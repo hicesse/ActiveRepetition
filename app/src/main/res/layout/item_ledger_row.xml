@@ -62,7 +62,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.Title"
-                android:text="Task Title" />
+                android:text="Card Title" />
 
             <TextView
                 android:id="@+id/txtRowNotes"
@@ -82,8 +82,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
-                android:textAppearance="@style/TextAppearance.AR.Supporting"
-                android:text="1d · EF 2.50 · 0r" />
+                android:textAppearance="@style/TextAppearance.AR.Meta"
+                android:text="New card" />
         </LinearLayout>
 
         <!-- Accessible 48dp overflow trigger (shown only on editable screens) -->
@@ -93,11 +93,12 @@
             android:layout_height="@dimen/touch_target_min"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_more_vert"
-            android:contentDescription="Task options"
+            android:contentDescription="Card options"
             android:visibility="gone" />
     </LinearLayout>
 
     <View
+        android:id="@+id/viewRowDivider"
         android:layout_width="match_parent"
         android:layout_height="@dimen/divider_thickness"
         android:layout_marginStart="@dimen/space_screen_h"
