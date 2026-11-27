@@ -1,20 +1,29 @@
 package com.hicesse.activerepetition.ui;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.domain.DateUtils;
@@ -23,6 +32,7 @@ import com.hicesse.activerepetition.model.Subject;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -36,8 +46,19 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
     public static final int MASTERY_INTERVAL_DAYS = 21;
 
     private TextView txtEyebrow;
-    private TextView txtEmpty;
+    private View layoutLoading;
+    private View layoutStatusBanner;
+    private ImageView imgStatusIcon;
+    private TextView txtStatusTitle;
+    private TextView txtStatusMessage;
+    private MaterialButton btnStatusRetry;
+    private View scrollEmpty;
+    private RecyclerView recycler;
     private SubjectIndexAdapter adapter;
+
+    private boolean hostDataLoaded = true;
+    @Nullable
+    private String hostSyncError = null;
 
     @Nullable
     @Override
@@ -53,9 +74,15 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         txtEyebrow = view.findViewById(R.id.txtSubjectsEyebrow);
-        txtEmpty = view.findViewById(R.id.txtSubjectsFragEmpty);
+        layoutLoading = view.findViewById(R.id.layoutSubjectsLoading);
+        layoutStatusBanner = view.findViewById(R.id.layoutSubjectsStatusBanner);
+        imgStatusIcon = view.findViewById(R.id.imgSubjectsStatusIcon);
+        txtStatusTitle = view.findViewById(R.id.txtSubjectsStatusTitle);
+        txtStatusMessage = view.findViewById(R.id.txtSubjectsStatusMessage);
+        btnStatusRetry = view.findViewById(R.id.btnSubjectsStatusRetry);
+        scrollEmpty = view.findViewById(R.id.scrollSubjectsEmpty);
 
-        RecyclerView recycler = view.findViewById(R.id.recyclerSubjects);
+        recycler = view.findViewById(R.id.recyclerSubjects);
         recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new SubjectIndexAdapter(new SubjectIndexAdapter.SubjectIndexListener() {
             @Override
@@ -86,19 +113,66 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
         });
         recycler.setAdapter(adapter);
 
-        view.findViewById(R.id.btnAddSubject).setOnClickListener(v -> {
+        View.OnClickListener openNewSubject = v -> {
             MainActivity host = host();
             if (host != null) {
                 SubjectDialogHelper.showSubjectDialog(requireContext(), host.getRepo(), null);
             }
-        });
+        };
+        view.findViewById(R.id.btnAddSubject).setOnClickListener(openNewSubject);
+        view.findViewById(R.id.btnSubjectsCreateFirst).setOnClickListener(openNewSubject);
+        btnStatusRetry.setOnClickListener(v -> handleRetry());
 
+        onDataUpdated();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        onDataUpdated();
+    }
+
+    /**
+     * Hook for MainActivity (Step 3 integration) to push initial-load & sync-error state.
+     */
+    public void updateSyncState(boolean initialDataLoaded, @Nullable String syncError) {
+        this.hostDataLoaded = initialDataLoaded;
+        this.hostSyncError = syncError;
+        if (isAdded() && getView() != null) {
+            onDataUpdated();
+        }
+    }
+
+    private void handleRetry() {
+        if (!isAdded()) return;
+        if (isDeviceOffline(requireContext())) {
+            TaskDialogHelper.showStyledFeedback(
+                    requireContext(), "Still offline. Check your connection and try again.");
+            onDataUpdated();
+            return;
+        }
+        hostSyncError = null;
+        // Step 3 handoff: MainActivity.retryListeners() will be invoked here once wired.
         onDataUpdated();
     }
 
     @Nullable
     private MainActivity host() {
         return getActivity() instanceof MainActivity ? (MainActivity) getActivity() : null;
+    }
+
+    private void showStatusBanner(boolean isError, String title, String message, String buttonLabel) {
+        layoutStatusBanner.setVisibility(View.VISIBLE);
+        layoutStatusBanner.setBackgroundResource(
+                isError ? R.drawable.bg_error_banner : R.drawable.bg_soft_container);
+        int accentTint = ContextCompat.getColor(
+                requireContext(), isError ? R.color.ar_error : R.color.ar_primary_text);
+        ImageViewCompat.setImageTintList(imgStatusIcon, ColorStateList.valueOf(accentTint));
+        txtStatusTitle.setText(title);
+        txtStatusTitle.setTextColor(ContextCompat.getColor(
+                requireContext(), isError ? R.color.ar_error : R.color.ar_text_primary));
+        txtStatusMessage.setText(message);
+        btnStatusRetry.setText(buttonLabel);
     }
 
     @Override
@@ -108,6 +182,57 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
         if (host == null) return;
 
         List<Subject> subjects = host.getSubjects();
+        boolean offline = isDeviceOffline(requireContext());
+
+        // 1. Offline with zero cached subjects
+        if (offline && subjects.isEmpty()) {
+            txtEyebrow.setText("CARD BOX · OFFLINE");
+            layoutLoading.setVisibility(View.GONE);
+            showStatusBanner(
+                    false,
+                    "You're offline",
+                    "Reconnect to load your subjects and study cards.",
+                    "Try again");
+            scrollEmpty.setVisibility(View.GONE);
+            recycler.setVisibility(View.GONE);
+            return;
+        }
+
+        // 2. Initial loading (online, before first Firestore snapshot)
+        if (!hostDataLoaded && subjects.isEmpty() && hostSyncError == null) {
+            txtEyebrow.setText("CARD BOX");
+            layoutLoading.setVisibility(View.VISIBLE);
+            layoutStatusBanner.setVisibility(View.GONE);
+            scrollEmpty.setVisibility(View.GONE);
+            recycler.setVisibility(View.GONE);
+            return;
+        }
+
+        layoutLoading.setVisibility(View.GONE);
+
+        // 3. Sync error or offline-with-cached-subjects banner
+        if (hostSyncError != null) {
+            showStatusBanner(
+                    true,
+                    "Couldn't sync subjects",
+                    friendlySyncError(hostSyncError, offline),
+                    "Try again");
+            if (subjects.isEmpty()) {
+                txtEyebrow.setText("CARD BOX");
+                scrollEmpty.setVisibility(View.GONE);
+                recycler.setVisibility(View.GONE);
+                return;
+            }
+        } else if (offline) {
+            showStatusBanner(
+                    false,
+                    "You're offline",
+                    "Showing saved subjects. Changes will sync when you reconnect.",
+                    "Retry");
+        } else {
+            layoutStatusBanner.setVisibility(View.GONE);
+        }
+
         String today = DateUtils.todayStr();
 
         // Compute total, due, and 4-stage distribution purely in-memory from already-loaded cards:
@@ -143,8 +268,15 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
                     c[0], c[1], c[2], c[3], c[4], c[5]));
         }
 
-        txtEyebrow.setText("CARD BOX · " + subjects.size() + (subjects.size() == 1 ? " SUBJECT" : " SUBJECTS"));
-        txtEmpty.setVisibility(subjects.isEmpty() ? View.VISIBLE : View.GONE);
+        if (subjects.isEmpty()) {
+            txtEyebrow.setText("CARD BOX");
+            scrollEmpty.setVisibility(View.VISIBLE);
+            recycler.setVisibility(View.GONE);
+        } else {
+            txtEyebrow.setText("CARD BOX · " + subjects.size() + (subjects.size() == 1 ? " SUBJECT" : " SUBJECTS"));
+            scrollEmpty.setVisibility(View.GONE);
+            recycler.setVisibility(View.VISIBLE);
+        }
         adapter.submitData(subjects, statsMap);
     }
 
@@ -165,10 +297,56 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
                             @Override
                             public void onError(String errorMessage) {
                                 if (isAdded()) {
-                                    Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show();
+                                    TaskDialogHelper.showStyledFeedback(
+                                            requireContext(),
+                                            friendlySyncError(errorMessage, isDeviceOffline(requireContext())));
                                 }
                             }
                         }))
                 .show();
+    }
+
+    private static boolean isDeviceOffline(@Nullable Context context) {
+        if (context == null) return false;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                Network active = cm.getActiveNetwork();
+                if (active == null) return true;
+                NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+                return caps == null || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+            }
+        } catch (SecurityException ignored) {
+            // Fall back to airplane mode check if ACCESS_NETWORK_STATE is not declared yet
+        } catch (Exception ignored) {
+            // Fall back below
+        }
+        try {
+            return Settings.Global.getInt(
+                    context.getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private static String friendlySyncError(@Nullable String rawError, boolean offline) {
+        if (offline) {
+            return "You're offline. Reconnect to sync your subjects.";
+        }
+        if (rawError != null) {
+            String lower = rawError.toLowerCase(Locale.US);
+            if (lower.contains("not signed in") || lower.contains("unauthenticated")) {
+                return "Your session expired. Sign in again to sync your subjects.";
+            }
+            if (lower.contains("permission")) {
+                return "We couldn't verify access to your card box. Try again shortly.";
+            }
+            if (lower.contains("unavailable") || lower.contains("network")
+                    || lower.contains("offline") || lower.contains("timeout")
+                    || lower.contains("resolve host")) {
+                return "Couldn't reach the server. Check your connection and try again.";
+            }
+        }
+        return "Couldn't complete that right now. Check your connection and try again.";
     }
 }

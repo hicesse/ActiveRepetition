@@ -1,15 +1,25 @@
 package com.hicesse.activerepetition.ui;
 
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.data.FirestoreRepository;
@@ -37,11 +47,18 @@ public class SubjectTasksActivity extends AppCompatActivity {
     private String subjectColor;
 
     private TextView txtCount;
-    private View layoutEmpty;
+    private View scrollEmpty;
     private View layoutLoading;
-    private TextView txtError;
+    private View layoutStatusBanner;
+    private ImageView imgStatusIcon;
+    private TextView txtStatusTitle;
+    private TextView txtStatusMessage;
+    private MaterialButton btnStatusRetry;
+    private RecyclerView recycler;
     private LedgerRowAdapter adapter;
     private boolean hasLoadedTasks = false;
+    @Nullable
+    private String syncErrorMessage = null;
 
     private final List<Subject> allSubjects = new ArrayList<>();
     private final List<StudyTask> tasks = new ArrayList<>();
@@ -78,16 +95,20 @@ public class SubjectTasksActivity extends AppCompatActivity {
 
         txtCount = findViewById(R.id.txtSubjectTaskCount);
         TextView desc = findViewById(R.id.txtSubjectHeaderDesc);
-        layoutEmpty = findViewById(R.id.txtTasksEmpty);
+        scrollEmpty = findViewById(R.id.scrollTasksEmpty);
         layoutLoading = findViewById(R.id.layoutSubjectTasksLoading);
-        txtError = findViewById(R.id.txtSubjectTasksError);
+        layoutStatusBanner = findViewById(R.id.layoutSubjectTasksStatusBanner);
+        imgStatusIcon = findViewById(R.id.imgSubjectTasksStatusIcon);
+        txtStatusTitle = findViewById(R.id.txtSubjectTasksStatusTitle);
+        txtStatusMessage = findViewById(R.id.txtSubjectTasksStatusMessage);
+        btnStatusRetry = findViewById(R.id.btnSubjectTasksStatusRetry);
 
         if (subjectDesc != null && !subjectDesc.trim().isEmpty()) {
             desc.setVisibility(View.VISIBLE);
             desc.setText(subjectDesc);
         }
 
-        RecyclerView recycler = findViewById(R.id.recyclerSubjectTasks);
+        recycler = findViewById(R.id.recyclerSubjectTasks);
         recycler.setLayoutManager(new LinearLayoutManager(this));
         adapter = new LedgerRowAdapter(new LedgerRowAdapter.TaskActionListener() {
             @Override
@@ -109,14 +130,47 @@ public class SubjectTasksActivity extends AppCompatActivity {
         };
         findViewById(R.id.btnAddSubjectTask).setOnClickListener(openAddCard);
         findViewById(R.id.btnEmptyAddFirstCard).setOnClickListener(openAddCard);
+
+        btnStatusRetry.setOnClickListener(v -> {
+            if (isDeviceOffline(this)) {
+                TaskDialogHelper.showStyledFeedback(
+                        this, "Still offline. Check your connection and try again.");
+                renderState();
+                return;
+            }
+            syncErrorMessage = null;
+            hasLoadedTasks = false;
+            attachListeners();
+            renderState();
+        });
     }
 
     @Override
     protected void onStart() {
         super.onStart();
-        if (!hasLoadedTasks && layoutLoading != null) {
-            layoutLoading.setVisibility(View.VISIBLE);
-        }
+        attachListeners();
+        renderState();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        renderState();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        detachListeners();
+    }
+
+    private void detachListeners() {
+        if (subjectsReg != null) { subjectsReg.remove(); subjectsReg = null; }
+        if (tasksReg != null) { tasksReg.remove(); tasksReg = null; }
+    }
+
+    private void attachListeners() {
+        detachListeners();
 
         subjectsReg = repo.listenSubjects(new FirestoreRepository.ListListener<Subject>() {
             @Override
@@ -135,29 +189,19 @@ public class SubjectTasksActivity extends AppCompatActivity {
             @Override
             public void onUpdate(List<StudyTask> items) {
                 hasLoadedTasks = true;
-                if (layoutLoading != null) layoutLoading.setVisibility(View.GONE);
-                if (txtError != null) txtError.setVisibility(View.GONE);
+                syncErrorMessage = null;
                 tasks.clear();
                 tasks.addAll(items);
-                renderTasks();
+                renderState();
             }
 
             @Override
             public void onError(String errorMessage) {
-                if (layoutLoading != null) layoutLoading.setVisibility(View.GONE);
-                if (txtError != null) {
-                    txtError.setText(errorMessage != null ? errorMessage : "Unable to load cards.");
-                    txtError.setVisibility(View.VISIBLE);
-                }
+                hasLoadedTasks = true;
+                syncErrorMessage = errorMessage;
+                renderState();
             }
         });
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        if (subjectsReg != null) { subjectsReg.remove(); subjectsReg = null; }
-        if (tasksReg != null) { tasksReg.remove(); tasksReg = null; }
     }
 
     private List<Subject> buildFallbackSubjectList() {
@@ -166,9 +210,84 @@ public class SubjectTasksActivity extends AppCompatActivity {
         return fallback;
     }
 
-    private void renderTasks() {
+    private void showStatusBanner(boolean isError, String title, String message, String buttonLabel) {
+        layoutStatusBanner.setVisibility(View.VISIBLE);
+        layoutStatusBanner.setBackgroundResource(
+                isError ? R.drawable.bg_error_banner : R.drawable.bg_soft_container);
+        int accentTint = ContextCompat.getColor(
+                this, isError ? R.color.ar_error : R.color.ar_primary_text);
+        ImageViewCompat.setImageTintList(imgStatusIcon, ColorStateList.valueOf(accentTint));
+        txtStatusTitle.setText(title);
+        txtStatusTitle.setTextColor(ContextCompat.getColor(
+                this, isError ? R.color.ar_error : R.color.ar_text_primary));
+        txtStatusMessage.setText(message);
+        btnStatusRetry.setText(buttonLabel);
+    }
+
+    private void renderState() {
+        boolean offline = isDeviceOffline(this);
+        boolean hasTasks = !tasks.isEmpty();
+
+        // 1. Offline with zero cached cards
+        if (offline && !hasTasks) {
+            txtCount.setText("Offline");
+            layoutLoading.setVisibility(View.GONE);
+            scrollEmpty.setVisibility(View.GONE);
+            recycler.setVisibility(View.GONE);
+            showStatusBanner(
+                    false,
+                    "You're offline",
+                    "Reconnect to load cards in this subject.",
+                    "Try again");
+            return;
+        }
+
+        // 2. Initial loading (online, waiting for first Firestore snapshot)
+        if (!hasLoadedTasks && !hasTasks && syncErrorMessage == null) {
+            txtCount.setText("Loading…");
+            layoutLoading.setVisibility(View.VISIBLE);
+            layoutStatusBanner.setVisibility(View.GONE);
+            scrollEmpty.setVisibility(View.GONE);
+            recycler.setVisibility(View.GONE);
+            return;
+        }
+
+        layoutLoading.setVisibility(View.GONE);
+
+        // 3. Firestore error state
+        if (syncErrorMessage != null) {
+            showStatusBanner(
+                    true,
+                    "Couldn't load cards",
+                    friendlySyncError(syncErrorMessage, offline),
+                    "Try again");
+            if (!hasTasks) {
+                txtCount.setText("Sync paused");
+                scrollEmpty.setVisibility(View.GONE);
+                recycler.setVisibility(View.GONE);
+                return;
+            }
+        } else if (offline) {
+            showStatusBanner(
+                    false,
+                    "You're offline",
+                    "Showing saved cards. Changes will sync when you reconnect.",
+                    "Retry");
+        } else {
+            layoutStatusBanner.setVisibility(View.GONE);
+        }
+
+        // 4. Loaded empty vs populated list
         txtCount.setText(tasks.size() + (tasks.size() == 1 ? " card" : " cards"));
-        layoutEmpty.setVisibility(tasks.isEmpty() ? View.VISIBLE : View.GONE);
+        if (tasks.isEmpty()) {
+            scrollEmpty.setVisibility(View.VISIBLE);
+            recycler.setVisibility(View.GONE);
+            adapter.submitList(new ArrayList<>());
+            return;
+        }
+
+        scrollEmpty.setVisibility(View.GONE);
+        recycler.setVisibility(View.VISIBLE);
 
         String today = DateUtils.todayStr();
         List<LedgerRowAdapter.RowItem> rows = new ArrayList<>();
@@ -218,9 +337,55 @@ public class SubjectTasksActivity extends AppCompatActivity {
 
                             @Override
                             public void onError(String errorMessage) {
-                                TaskDialogHelper.showStyledFeedback(SubjectTasksActivity.this, errorMessage);
+                                TaskDialogHelper.showStyledFeedback(
+                                        SubjectTasksActivity.this,
+                                        friendlySyncError(errorMessage, isDeviceOffline(SubjectTasksActivity.this)));
                             }
                         }))
                 .show();
+    }
+
+    private static boolean isDeviceOffline(@Nullable Context context) {
+        if (context == null) return false;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                Network active = cm.getActiveNetwork();
+                if (active == null) return true;
+                NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+                return caps == null || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+            }
+        } catch (SecurityException ignored) {
+            // Fall back to airplane mode check if ACCESS_NETWORK_STATE is not declared yet
+        } catch (Exception ignored) {
+            // Fall back below
+        }
+        try {
+            return Settings.Global.getInt(
+                    context.getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private static String friendlySyncError(@Nullable String rawError, boolean offline) {
+        if (offline) {
+            return "You're offline. Reconnect to sync your cards.";
+        }
+        if (rawError != null) {
+            String lower = rawError.toLowerCase(Locale.US);
+            if (lower.contains("not signed in") || lower.contains("unauthenticated")) {
+                return "Your session expired. Sign in again to load your cards.";
+            }
+            if (lower.contains("permission")) {
+                return "We couldn't verify access to this subject. Try again shortly.";
+            }
+            if (lower.contains("unavailable") || lower.contains("network")
+                    || lower.contains("offline") || lower.contains("timeout")
+                    || lower.contains("resolve host")) {
+                return "Couldn't reach the server. Check your connection and try again.";
+            }
+        }
+        return "Couldn't load cards right now. Check your connection and try again.";
     }
 }

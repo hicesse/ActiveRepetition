@@ -1,19 +1,28 @@
 package com.hicesse.activerepetition.ui;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -33,6 +42,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -49,10 +59,15 @@ public class CalendarActivity extends AppCompatActivity {
     private TextView txtSelectedDate;
     private TextView txtDayStatus;
     private MaterialButton btnReviewDay;
+    private View layoutNoSubjects;
     private TextView txtDueEmpty;
     private TextView txtCompletedHeader;
     private View layoutLoading;
-    private TextView txtError;
+    private View layoutStatusBanner;
+    private ImageView imgStatusIcon;
+    private TextView txtStatusTitle;
+    private TextView txtStatusMessage;
+    private MaterialButton btnStatusRetry;
 
     private LedgerRowAdapter dueAdapter;
     private LedgerRowAdapter completedAdapter;
@@ -64,7 +79,10 @@ public class CalendarActivity extends AppCompatActivity {
     private String selectedDate;
     private int displayYear;
     private int displayMonthZero;
+    private boolean hasLoadedSubjects = false;
     private boolean hasLoadedTasks = false;
+    @Nullable
+    private String syncErrorMessage = null;
 
     private final List<Subject> subjects = new ArrayList<>();
     private final Map<String, Subject> subjectMap = new HashMap<>();
@@ -105,10 +123,15 @@ public class CalendarActivity extends AppCompatActivity {
         txtSelectedDate = findViewById(R.id.txtCalendarSelectedDate);
         txtDayStatus = findViewById(R.id.txtCalendarDayStatus);
         btnReviewDay = findViewById(R.id.btnCalendarReviewDay);
+        layoutNoSubjects = findViewById(R.id.layoutCalendarNoSubjects);
         txtDueEmpty = findViewById(R.id.txtCalendarDueEmpty);
         txtCompletedHeader = findViewById(R.id.txtCalendarCompletedHeader);
         layoutLoading = findViewById(R.id.layoutCalendarLoading);
-        txtError = findViewById(R.id.txtCalendarError);
+        layoutStatusBanner = findViewById(R.id.layoutCalendarStatusBanner);
+        imgStatusIcon = findViewById(R.id.imgCalendarStatusIcon);
+        txtStatusTitle = findViewById(R.id.txtCalendarStatusTitle);
+        txtStatusMessage = findViewById(R.id.txtCalendarStatusMessage);
+        btnStatusRetry = findViewById(R.id.btnCalendarStatusRetry);
 
         RecyclerView rvDue = findViewById(R.id.recyclerCalendarDue);
         rvDue.setLayoutManager(new LinearLayoutManager(this));
@@ -162,10 +185,31 @@ public class CalendarActivity extends AppCompatActivity {
 
         findViewById(R.id.btnCalendarAddTask).setOnClickListener(v -> {
             if (subjects.isEmpty()) {
-                TaskDialogHelper.showStyledFeedback(this, "Create a subject first from the Subjects tab.");
+                SubjectDialogHelper.showSubjectDialog(this, repo, null);
             } else {
                 TaskDialogHelper.showTaskDialog(this, repo, subjects, null, null, selectedDate);
             }
+        });
+
+        findViewById(R.id.btnCalendarCreateSubject).setOnClickListener(v ->
+                SubjectDialogHelper.showSubjectDialog(this, repo, null));
+
+        findViewById(R.id.btnCalendarReturn).setOnClickListener(v -> finish());
+
+        btnStatusRetry.setOnClickListener(v -> {
+            if (isDeviceOffline(this)) {
+                TaskDialogHelper.showStyledFeedback(
+                        this, "Still offline. Check your connection and try again.");
+                refreshSyncStateUi();
+                renderSelectedDay();
+                return;
+            }
+            syncErrorMessage = null;
+            hasLoadedSubjects = false;
+            hasLoadedTasks = false;
+            attachListeners();
+            refreshSyncStateUi();
+            renderSelectedDay();
         });
 
         renderMonthGrid();
@@ -176,27 +220,55 @@ public class CalendarActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         todayStr = DateUtils.todayStr();
-        if (!hasLoadedTasks && layoutLoading != null) {
-            layoutLoading.setVisibility(View.VISIBLE);
-        }
+        attachListeners();
+        refreshSyncStateUi();
+        renderSelectedDay();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshSyncStateUi();
+        renderSelectedDay();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        detachListeners();
+    }
+
+    private void detachListeners() {
+        if (subjectsReg != null) { subjectsReg.remove(); subjectsReg = null; }
+        if (tasksReg != null) { tasksReg.remove(); tasksReg = null; }
+        if (dayLogsReg != null) { dayLogsReg.remove(); dayLogsReg = null; }
+    }
+
+    private void attachListeners() {
+        detachListeners();
 
         subjectsReg = repo.listenSubjects(new FirestoreRepository.ListListener<Subject>() {
             @Override
             public void onUpdate(List<Subject> items) {
+                hasLoadedSubjects = true;
+                syncErrorMessage = null;
                 subjects.clear();
                 subjects.addAll(items);
                 subjectMap.clear();
                 for (Subject s : items) {
                     subjectMap.put(s.getId(), s);
                 }
-                if (txtError != null) txtError.setVisibility(View.GONE);
+                refreshSyncStateUi();
                 renderMonthGrid();
                 renderSelectedDay();
             }
 
             @Override
             public void onError(String errorMessage) {
-                showErrorBanner(errorMessage);
+                hasLoadedSubjects = true;
+                syncErrorMessage = errorMessage;
+                refreshSyncStateUi();
+                renderSelectedDay();
             }
         });
 
@@ -204,37 +276,79 @@ public class CalendarActivity extends AppCompatActivity {
             @Override
             public void onUpdate(List<StudyTask> items) {
                 hasLoadedTasks = true;
-                if (layoutLoading != null) layoutLoading.setVisibility(View.GONE);
-                if (txtError != null) txtError.setVisibility(View.GONE);
+                syncErrorMessage = null;
                 allTasks.clear();
                 allTasks.addAll(items);
                 ReminderPreferences.cacheTaskSchedule(CalendarActivity.this, items);
+                refreshSyncStateUi();
                 renderMonthGrid();
                 renderSelectedDay();
             }
 
             @Override
             public void onError(String errorMessage) {
-                if (layoutLoading != null) layoutLoading.setVisibility(View.GONE);
-                showErrorBanner(errorMessage);
+                hasLoadedTasks = true;
+                syncErrorMessage = errorMessage;
+                refreshSyncStateUi();
+                renderSelectedDay();
             }
         });
 
         attachDayLogsListener();
     }
 
-    @Override
-    protected void onStop() {
-        super.onStop();
-        if (subjectsReg != null) { subjectsReg.remove(); subjectsReg = null; }
-        if (tasksReg != null) { tasksReg.remove(); tasksReg = null; }
-        if (dayLogsReg != null) { dayLogsReg.remove(); dayLogsReg = null; }
+    private boolean isInitialLoadPending() {
+        return !hasLoadedSubjects || !hasLoadedTasks;
     }
 
-    private void showErrorBanner(String message) {
-        if (txtError == null) return;
-        txtError.setText(message != null ? message : "Unable to load schedule.");
-        txtError.setVisibility(View.VISIBLE);
+    private void refreshSyncStateUi() {
+        boolean offline = isDeviceOffline(this);
+        boolean hasAnyData = !subjects.isEmpty() || !allTasks.isEmpty();
+
+        if (syncErrorMessage != null) {
+            layoutLoading.setVisibility(View.GONE);
+            showStatusBanner(
+                    true,
+                    "Couldn't sync schedule",
+                    friendlySyncError(syncErrorMessage, offline),
+                    "Try again");
+            return;
+        }
+
+        if (offline) {
+            layoutLoading.setVisibility(View.GONE);
+            if (!hasAnyData) {
+                showStatusBanner(
+                        false,
+                        "You're offline",
+                        "Reconnect to sync your calendar and scheduled cards.",
+                        "Try again");
+            } else {
+                showStatusBanner(
+                        false,
+                        "You're offline",
+                        "Showing saved schedule. Changes will sync when you reconnect.",
+                        "Retry");
+            }
+            return;
+        }
+
+        layoutStatusBanner.setVisibility(View.GONE);
+        layoutLoading.setVisibility(isInitialLoadPending() && !hasAnyData ? View.VISIBLE : View.GONE);
+    }
+
+    private void showStatusBanner(boolean isError, String title, String message, String buttonLabel) {
+        layoutStatusBanner.setVisibility(View.VISIBLE);
+        layoutStatusBanner.setBackgroundResource(
+                isError ? R.drawable.bg_error_banner : R.drawable.bg_soft_container);
+        int accentTint = ContextCompat.getColor(
+                this, isError ? R.color.ar_error : R.color.ar_primary_text);
+        ImageViewCompat.setImageTintList(imgStatusIcon, ColorStateList.valueOf(accentTint));
+        txtStatusTitle.setText(title);
+        txtStatusTitle.setTextColor(ContextCompat.getColor(
+                this, isError ? R.color.ar_error : R.color.ar_text_primary));
+        txtStatusMessage.setText(message);
+        btnStatusRetry.setText(buttonLabel);
     }
 
     private void attachDayLogsListener() {
@@ -408,6 +522,8 @@ public class CalendarActivity extends AppCompatActivity {
 
         boolean isFuture = selectedDate.compareTo(todayStr) > 0;
         boolean isToday = selectedDate.equals(todayStr);
+        boolean offline = isDeviceOffline(this);
+        boolean hasAnyData = !subjects.isEmpty() || !allTasks.isEmpty();
 
         List<LedgerRowAdapter.RowItem> dueRows = new ArrayList<>();
         for (StudyTask task : allTasks) {
@@ -432,7 +548,11 @@ public class CalendarActivity extends AppCompatActivity {
         }
 
         boolean canReview = !isFuture && !dueRows.isEmpty();
-        if (isFuture) {
+        if (isInitialLoadPending() && !hasAnyData && !offline && syncErrorMessage == null) {
+            txtDayStatus.setText("Syncing schedule…");
+        } else if (offline && !hasAnyData) {
+            txtDayStatus.setText("Offline · reconnect to load your schedule");
+        } else if (isFuture) {
             String noun = dueRows.size() == 1 ? "card" : "cards";
             txtDayStatus.setText("Future preview · " + dueRows.size() + " " + noun + " scheduled (locked until due)");
         } else if (isToday) {
@@ -448,7 +568,17 @@ public class CalendarActivity extends AppCompatActivity {
             btnReviewDay.setVisibility(View.GONE);
         }
 
-        txtDueEmpty.setVisibility(dueRows.isEmpty() ? View.VISIBLE : View.GONE);
+        // Hide premature empty cards until initial load finishes, or while offline/error with 0 items
+        if ((isInitialLoadPending() && !hasAnyData) || ((offline || syncErrorMessage != null) && !hasAnyData)) {
+            layoutNoSubjects.setVisibility(View.GONE);
+            txtDueEmpty.setVisibility(View.GONE);
+        } else if (subjects.isEmpty()) {
+            layoutNoSubjects.setVisibility(View.VISIBLE);
+            txtDueEmpty.setVisibility(View.GONE);
+        } else {
+            layoutNoSubjects.setVisibility(View.GONE);
+            txtDueEmpty.setVisibility(dueRows.isEmpty() ? View.VISIBLE : View.GONE);
+        }
         dueAdapter.submitList(dueRows);
 
         List<LedgerRowAdapter.RowItem> completedRows = new ArrayList<>();
@@ -488,9 +618,55 @@ public class CalendarActivity extends AppCompatActivity {
 
                             @Override
                             public void onError(String errorMessage) {
-                                TaskDialogHelper.showStyledFeedback(CalendarActivity.this, errorMessage);
+                                TaskDialogHelper.showStyledFeedback(
+                                        CalendarActivity.this,
+                                        friendlySyncError(errorMessage, isDeviceOffline(CalendarActivity.this)));
                             }
                         }))
                 .show();
+    }
+
+    private static boolean isDeviceOffline(@Nullable Context context) {
+        if (context == null) return false;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                Network active = cm.getActiveNetwork();
+                if (active == null) return true;
+                NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+                return caps == null || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+            }
+        } catch (SecurityException ignored) {
+            // Fall back to airplane mode check if ACCESS_NETWORK_STATE is not declared yet
+        } catch (Exception ignored) {
+            // Fall back below
+        }
+        try {
+            return Settings.Global.getInt(
+                    context.getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private static String friendlySyncError(@Nullable String rawError, boolean offline) {
+        if (offline) {
+            return "You're offline. Reconnect to sync your calendar.";
+        }
+        if (rawError != null) {
+            String lower = rawError.toLowerCase(Locale.US);
+            if (lower.contains("not signed in") || lower.contains("unauthenticated")) {
+                return "Your session expired. Sign in again to load your schedule.";
+            }
+            if (lower.contains("permission")) {
+                return "We couldn't verify access to your schedule. Try again shortly.";
+            }
+            if (lower.contains("unavailable") || lower.contains("network")
+                    || lower.contains("offline") || lower.contains("timeout")
+                    || lower.contains("resolve host")) {
+                return "Couldn't reach the server. Check your connection and try again.";
+            }
+        }
+        return "Couldn't load your schedule right now. Check your connection and try again.";
     }
 }

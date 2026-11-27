@@ -30,7 +30,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="CARD BOX · 0 SUBJECTS" />
+                android:text="CARD BOX" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -56,23 +56,151 @@
             app:iconTint="@color/ar_on_primary" />
     </LinearLayout>
 
+    <!-- Initial Sync Loading Card -->
+    <LinearLayout
+        android:id="@+id/layoutSubjectsLoading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_screen_h"
+        android:layout_marginEnd="@dimen/space_screen_h"
+        android:layout_marginTop="@dimen/space_sm"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_soft_container"
+        android:padding="@dimen/space_lg"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:indeterminateTint="@color/ar_primary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_md"
+            android:textAppearance="@style/TextAppearance.AR.Body"
+            android:text="Syncing subjects…" />
+    </LinearLayout>
+
+    <!-- Offline / Sync Error Banner Card -->
+    <LinearLayout
+        android:id="@+id/layoutSubjectsStatusBanner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_screen_h"
+        android:layout_marginEnd="@dimen/space_screen_h"
+        android:layout_marginTop="@dimen/space_sm"
+        android:layout_marginBottom="@dimen/space_xs"
+        android:orientation="vertical"
+        android:background="@drawable/bg_soft_container"
+        android:padding="@dimen/space_lg"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/imgSubjectsStatusIcon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginEnd="@dimen/space_sm"
+                android:src="@drawable/ic_info"
+                android:contentDescription="@null" />
+
+            <TextView
+                android:id="@+id/txtSubjectsStatusTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.AR.Title"
+                android:textSize="15sp"
+                android:text="You're offline" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/txtSubjectsStatusMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:textAppearance="@style/TextAppearance.AR.Body"
+            android:text="Reconnect to load your subjects." />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSubjectsStatusRetry"
+            style="@style/Widget.AR.TonalPillButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:text="Try again" />
+    </LinearLayout>
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <TextView
-            android:id="@+id/txtSubjectsFragEmpty"
+        <!-- Tactile Card Catalog First-Run Empty Card -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scrollSubjectsEmpty"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_screen_h"
-            android:layout_marginEnd="@dimen/space_screen_h"
-            android:layout_marginTop="@dimen/space_md"
-            android:background="@drawable/bg_soft_container"
-            android:padding="@dimen/space_xl"
-            android:textAppearance="@style/TextAppearance.AR.Body"
-            android:text="No subjects yet. Tap + New to create your first divider tab."
-            android:visibility="gone" />
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/space_screen_h"
+                android:paddingEnd="@dimen/space_screen_h"
+                android:paddingTop="@dimen/space_md"
+                android:paddingBottom="@dimen/floating_dock_clearance">
+
+                <LinearLayout
+                    android:id="@+id/layoutSubjectsEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_index_card"
+                    android:elevation="@dimen/card_elevation"
+                    android:padding="@dimen/space_xl">
+
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:src="@drawable/ic_card_box"
+                        android:contentDescription="@null" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:textAppearance="@style/TextAppearance.AR.Headline"
+                        android:textSize="22sp"
+                        android:text="No subjects yet." />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:text="Create your first divider tab to file study cards and track mastery." />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSubjectsCreateFirst"
+                        style="@style/Widget.AR.PrimaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:text="Create first subject" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerSubjects"

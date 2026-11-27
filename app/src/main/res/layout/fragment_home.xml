@@ -83,8 +83,86 @@
             android:textAppearance="@style/TextAppearance.AR.Body"
             android:text="Good afternoon, Learner" />
 
-        <!-- Two-Block Card Catalog Hero: Due Count + Daily Progress Arc + Review Pill -->
+        <!-- Initial Sync Loading Card -->
         <LinearLayout
+            android:id="@+id/layoutHomeLoading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_soft_container"
+            android:padding="@dimen/space_lg"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:indeterminateTint="@color/ar_primary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_md"
+                android:textAppearance="@style/TextAppearance.AR.Body"
+                android:text="Syncing your card box…" />
+        </LinearLayout>
+
+        <!-- Offline / Sync Error Banner Card -->
+        <LinearLayout
+            android:id="@+id/layoutHomeStatusBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:orientation="vertical"
+            android:background="@drawable/bg_soft_container"
+            android:padding="@dimen/space_lg"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/imgHomeStatusIcon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginEnd="@dimen/space_sm"
+                    android:src="@drawable/ic_info"
+                    android:contentDescription="@null" />
+
+                <TextView
+                    android:id="@+id/txtHomeStatusTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textAppearance="@style/TextAppearance.AR.Title"
+                    android:textSize="15sp"
+                    android:text="You're offline" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/txtHomeStatusMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:textAppearance="@style/TextAppearance.AR.Body"
+                android:text="Reconnect to sync your card box and review schedule." />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHomeStatusRetry"
+                style="@style/Widget.AR.TonalPillButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:text="Try again" />
+        </LinearLayout>
+
+        <!-- Two-Block Card Catalog Hero: Due Count + Daily Progress Arc + Review/Onboarding Pill -->
+        <LinearLayout
+            android:id="@+id/cardHomeHero"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
@@ -99,7 +177,7 @@
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
-                <!-- Left Block: Due Count + Fraunces Status -->
+                <!-- Left Block: Due Count or Glyph + Fraunces Status -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -119,7 +197,7 @@
                         android:id="@+id/imgHeroCaughtUpGlyph"
                         android:layout_width="46dp"
                         android:layout_height="46dp"
-                        android:layout_marginBottom="4dp"
+                        android:layout_marginBottom="6dp"
                         android:src="@drawable/ic_caught_up"
                         android:contentDescription="All caught up"
                         android:visibility="gone" />
@@ -138,7 +216,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:textAppearance="@style/TextAppearance.AR.Meta"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
                         android:textColor="@color/ar_accent"
                         android:visibility="gone" />
                 </LinearLayout>
@@ -162,6 +240,7 @@
 
         <!-- Soft Tonal 7-Day Week Strip Container -->
         <LinearLayout
+            android:id="@+id/layoutHomeWeekStrip"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
@@ -208,103 +287,110 @@
                 android:weightSum="7" />
         </LinearLayout>
 
-        <!-- Agenda Header: Due Items First -->
+        <!-- Agenda Header & Lists -->
         <LinearLayout
+            android:id="@+id/layoutHomeAgendaSection"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xl"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-
-            <TextView
-                android:id="@+id/txtAgendaTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="DUE TODAY" />
-
-            <TextView
-                android:id="@+id/btnAgendaAddTask"
-                android:layout_width="wrap_content"
-                android:layout_height="@dimen/touch_target_min"
-                android:gravity="center"
-                android:paddingStart="@dimen/space_md"
-                android:paddingEnd="@dimen/space_xs"
-                android:background="?attr/selectableItemBackground"
-                android:fontFamily="@font/dm_sans_medium"
-                android:textSize="13sp"
-                android:textColor="@color/ar_primary_text"
-                android:text="+ Add card" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/txtHomeAgendaEmpty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xs"
-            android:background="@drawable/bg_soft_container"
-            android:padding="@dimen/space_lg"
-            android:textAppearance="@style/TextAppearance.AR.Body"
-            android:text="No cards scheduled for this day."
-            android:visibility="gone" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerHomeDue"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:nestedScrollingEnabled="false" />
-
-        <!-- Collapsible "Done today (N)" Section -->
-        <LinearLayout
-            android:id="@+id/layoutHomeDoneSection"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:orientation="vertical"
-            android:visibility="gone">
+            android:orientation="vertical">
 
             <LinearLayout
-                android:id="@+id/layoutHomeDoneToggle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="@dimen/touch_target_min"
+                android:layout_marginTop="@dimen/space_xl"
                 android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="@drawable/bg_soft_container"
-                android:foreground="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:paddingStart="@dimen/space_lg"
-                android:paddingEnd="@dimen/space_md"
-                android:paddingTop="@dimen/space_sm"
-                android:paddingBottom="@dimen/space_sm">
+                android:gravity="center_vertical">
 
                 <TextView
-                    android:id="@+id/txtHomeDoneToggleLabel"
+                    android:id="@+id/txtAgendaTitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/dm_sans_medium"
-                    android:textSize="14sp"
-                    android:textColor="@color/ar_completed_fg"
-                    android:text="Done today (0)" />
+                    android:textAppearance="@style/TextAppearance.AR.Label"
+                    android:text="DUE TODAY" />
 
-                <ImageView
-                    android:id="@+id/imgHomeDoneChevron"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_expand_more"
-                    android:contentDescription="Toggle completed cards" />
+                <TextView
+                    android:id="@+id/btnAgendaAddTask"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:gravity="center"
+                    android:paddingStart="@dimen/space_md"
+                    android:paddingEnd="@dimen/space_xs"
+                    android:background="?attr/selectableItemBackground"
+                    android:fontFamily="@font/dm_sans_medium"
+                    android:textSize="13sp"
+                    android:textColor="@color/ar_primary_text"
+                    android:text="+ Add card" />
             </LinearLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerHomeDone"
+            <TextView
+                android:id="@+id/txtHomeAgendaEmpty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
-                android:nestedScrollingEnabled="false"
+                android:background="@drawable/bg_soft_container"
+                android:padding="@dimen/space_lg"
+                android:textAppearance="@style/TextAppearance.AR.Body"
+                android:text="No cards scheduled for this day."
                 android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerHomeDue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
+
+            <!-- Collapsible "Done today (N)" Section -->
+            <LinearLayout
+                android:id="@+id/layoutHomeDoneSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/layoutHomeDoneToggle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_soft_container"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingStart="@dimen/space_lg"
+                    android:paddingEnd="@dimen/space_md"
+                    android:paddingTop="@dimen/space_sm"
+                    android:paddingBottom="@dimen/space_sm">
+
+                    <TextView
+                        android:id="@+id/txtHomeDoneToggleLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/dm_sans_medium"
+                        android:textSize="14sp"
+                        android:textColor="@color/ar_completed_fg"
+                        android:text="Done today (0)" />
+
+                    <ImageView
+                        android:id="@+id/imgHomeDoneChevron"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_expand_more"
+                        android:contentDescription="Toggle completed cards" />
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerHomeDone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:nestedScrollingEnabled="false"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
 
     </LinearLayout>

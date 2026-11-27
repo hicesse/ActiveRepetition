@@ -72,33 +72,73 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:background="@drawable/bg_soft_container"
-                    android:padding="@dimen/space_md"
+                    android:padding="@dimen/space_lg"
                     android:visibility="gone">
 
                     <ProgressBar
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:indeterminateTint="@color/ar_primary" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_sm"
+                        android:layout_marginStart="@dimen/space_md"
                         android:textAppearance="@style/TextAppearance.AR.Body"
                         android:text="Syncing schedule…" />
                 </LinearLayout>
 
-                <!-- Error banner -->
-                <TextView
-                    android:id="@+id/txtCalendarError"
+                <!-- Designed Offline / Sync Error Card with Retry -->
+                <LinearLayout
+                    android:id="@+id/layoutCalendarStatusBanner"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_md"
-                    android:background="@drawable/bg_error_banner"
-                    android:padding="@dimen/space_md"
-                    android:textAppearance="@style/TextAppearance.AR.Body"
-                    android:textColor="@color/ar_error"
-                    android:visibility="gone" />
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_soft_container"
+                    android:padding="@dimen/space_lg"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:id="@+id/imgCalendarStatusIcon"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="@dimen/space_sm"
+                            android:src="@drawable/ic_info"
+                            android:contentDescription="@null" />
+
+                        <TextView
+                            android:id="@+id/txtCalendarStatusTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textAppearance="@style/TextAppearance.AR.Title"
+                            android:textSize="15sp"
+                            android:text="You're offline" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtCalendarStatusMessage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:text="Reconnect to sync your calendar and scheduled cards." />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCalendarStatusRetry"
+                        style="@style/Widget.AR.TonalPillButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:text="Try again" />
+                </LinearLayout>
 
                 <!-- Paper Index Card Month Grid -->
                 <LinearLayout
@@ -213,12 +253,63 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/txtCalendarScheduledHeader"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingTop="@dimen/space_xl"
                     android:paddingBottom="@dimen/space_xs"
                     android:textAppearance="@style/TextAppearance.AR.Label"
                     android:text="SCHEDULED CARDS" />
+
+                <!-- Designed 0-Subjects Empty Card -->
+                <LinearLayout
+                    android:id="@+id/layoutCalendarNoSubjects"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_index_card"
+                    android:elevation="@dimen/card_elevation"
+                    android:padding="@dimen/space_xl"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_card_box"
+                        android:contentDescription="@null" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:textAppearance="@style/TextAppearance.AR.Headline"
+                        android:textSize="20sp"
+                        android:text="No subjects yet." />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:text="Create a subject first from Subjects to schedule cards." />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCalendarCreateSubject"
+                        style="@style/Widget.AR.PrimaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:text="Create first subject" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCalendarReturn"
+                        style="@style/Widget.AR.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:text="Back to Home" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/txtCalendarDueEmpty"
