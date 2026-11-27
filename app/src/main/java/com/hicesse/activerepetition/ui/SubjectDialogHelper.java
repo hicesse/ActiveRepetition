@@ -160,6 +160,7 @@ public final class SubjectDialogHelper {
         });
 
         sheet.setContentView(view);
+        TaskDialogHelper.expandBottomSheet(sheet);
         sheet.show();
     }
 }

@@ -264,6 +264,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         optDark.setOnClickListener(pick);
 
         sheet.setContentView(sheetView);
+        TaskDialogHelper.expandBottomSheet(sheet);
         sheet.show();
     }
 
@@ -309,6 +310,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         });
 
         sheet.setContentView(sheetView);
+        TaskDialogHelper.expandBottomSheet(sheet);
         sheet.show();
     }
 
@@ -358,6 +360,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         });
 
         sheet.setContentView(sheetView);
+        TaskDialogHelper.expandBottomSheet(sheet);
         sheet.show();
     }
 

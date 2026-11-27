@@ -30,6 +30,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
@@ -194,7 +195,14 @@ public final class TaskDialogHelper {
         });
 
         sheet.setContentView(view);
+        expandBottomSheet(sheet);
         sheet.show();
+    }
+
+    /** Ensures bottom sheets expand fully on compact 16:9 screens and at 1.35x font scale. */
+    public static void expandBottomSheet(@NonNull BottomSheetDialog sheet) {
+        sheet.getBehavior().setSkipCollapsed(true);
+        sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
     }
 
     /**
