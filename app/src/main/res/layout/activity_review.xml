@@ -7,7 +7,7 @@
     android:orientation="vertical"
     android:background="@color/ar_surface_secondary">
 
-    <!-- Minimal Study Desk Top Bar -->
+    <!-- Card Catalog Study Desk Top Bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="@dimen/topbar_height"
@@ -24,17 +24,13 @@
             android:src="@drawable/ic_back"
             android:contentDescription="Exit Review" />
 
-        <ProgressBar
-            android:id="@+id/progressReviewSession"
-            style="?android:attr/progressBarStyleHorizontal"
+        <com.hicesse.activerepetition.ui.SegmentedTickBarView
+            android:id="@+id/tickBarReviewSession"
             android:layout_width="0dp"
-            android:layout_height="4dp"
+            android:layout_height="16dp"
             android:layout_weight="1"
             android:layout_marginStart="@dimen/space_sm"
             android:layout_marginEnd="@dimen/space_md"
-            android:progressTint="@color/ar_primary"
-            android:progressBackgroundTint="@color/ar_divider_strong"
-            android:max="100"
             android:visibility="invisible" />
 
         <TextView
@@ -43,7 +39,6 @@
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.AR.Supporting"
             android:textColor="@color/ar_text_primary"
-            android:textStyle="bold"
             android:text="" />
     </LinearLayout>
 
@@ -52,7 +47,7 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- Non-session states (Loading, Error, All Clear, Fallback Hub, Summary) -->
+        <!-- Non-session states (Loading, Error, Empty Queue / All Clear, Fallback Hub, Summary) -->
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -64,8 +59,8 @@
                 android:orientation="vertical"
                 android:paddingStart="@dimen/space_screen_h"
                 android:paddingEnd="@dimen/space_screen_h"
-                android:paddingTop="@dimen/space_sm"
-                android:paddingBottom="@dimen/space_xl">
+                android:paddingTop="@dimen/space_md"
+                android:paddingBottom="@dimen/space_2xl">
 
                 <!-- Loading -->
                 <TextView
@@ -74,15 +69,17 @@
                     android:layout_height="wrap_content"
                     android:paddingTop="@dimen/space_2xl"
                     android:textAppearance="@style/TextAppearance.AR.Body"
-                    android:text="Preparing recall deck..." />
+                    android:text="Preparing your card stack..." />
 
                 <!-- Restricted / Future Date Error -->
                 <LinearLayout
                     android:id="@+id/layoutReviewError"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xl"
                     android:orientation="vertical"
-                    android:paddingTop="@dimen/space_xl"
+                    android:background="@drawable/bg_soft_container"
+                    android:padding="@dimen/space_xl"
                     android:visibility="gone">
 
                     <TextView
@@ -97,7 +94,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Headline"
-                        android:text="Future reviews are locked." />
+                        android:text="Future cards are locked." />
 
                     <TextView
                         android:id="@+id/txtReviewErrorMsg"
@@ -115,26 +112,34 @@
                         android:text="Return" />
                 </LinearLayout>
 
-                <!-- Editorial All Caught Up State -->
+                <!-- Card Catalog Empty Queue / All Clear State -->
                 <LinearLayout
                     android:id="@+id/layoutAllCaughtUp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xl"
                     android:orientation="vertical"
-                    android:paddingTop="@dimen/space_xl"
+                    android:background="@drawable/bg_index_card"
+                    android:elevation="@dimen/card_elevation"
+                    android:padding="@dimen/space_xl"
                     android:visibility="gone">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill_chip"
+                        android:paddingStart="@dimen/space_md"
+                        android:paddingEnd="@dimen/space_md"
+                        android:paddingTop="@dimen/space_xs"
+                        android:paddingBottom="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Label"
-                        android:textColor="@color/ar_success"
-                        android:text="DECK COMPLETE" />
+                        android:textColor="@color/ar_completed_fg"
+                        android:text="BOX COMPLETE" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_xs"
+                        android:layout_marginTop="@dimen/space_lg"
                         android:textAppearance="@style/TextAppearance.AR.Display"
                         android:text="All clear." />
 
@@ -145,12 +150,18 @@
                         android:layout_marginTop="@dimen/space_sm"
                         android:textAppearance="@style/TextAppearance.AR.Body" />
 
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/divider_thickness"
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:layout_marginBottom="@dimen/space_md"
+                        android:background="@color/ar_card_rule" />
+
                     <TextView
                         android:id="@+id/txtNextUpcoming"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_lg"
-                        android:textAppearance="@style/TextAppearance.AR.Supporting"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
                         android:textColor="@color/ar_text_primary"
                         android:visibility="gone" />
 
@@ -219,153 +230,354 @@
                         android:nestedScrollingEnabled="false" />
                 </LinearLayout>
 
-                <!-- Editorial Session Complete Summary -->
+                <!-- Card Catalog Session Complete Summary -->
                 <LinearLayout
                     android:id="@+id/layoutReviewSummary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:paddingTop="@dimen/space_lg"
+                    android:paddingTop="@dimen/space_md"
                     android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:background="@drawable/bg_index_card"
+                        android:elevation="@dimen/card_elevation"
+                        android:padding="@dimen/space_xl">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_pill_chip"
+                            android:paddingStart="@dimen/space_md"
+                            android:paddingEnd="@dimen/space_md"
+                            android:paddingTop="@dimen/space_xs"
+                            android:paddingBottom="@dimen/space_xs"
+                            android:textAppearance="@style/TextAppearance.AR.Label"
+                            android:textColor="@color/ar_completed_fg"
+                            android:text="SESSION FILED" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_md"
+                            android:textAppearance="@style/TextAppearance.AR.Display"
+                            android:textSize="30sp"
+                            android:text="Session complete." />
+
+                        <TextView
+                            android:id="@+id/txtSummaryStats"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:textAppearance="@style/TextAppearance.AR.Body"
+                            android:textColor="@color/ar_text_secondary" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSummaryDone"
+                            style="@style/Widget.AR.PrimaryButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_xl"
+                            android:text="Done" />
+                    </LinearLayout>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xl"
+                        android:layout_marginBottom="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Label"
-                        android:textColor="@color/ar_success"
-                        android:text="SESSION LOGGED" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_xs"
-                        android:textAppearance="@style/TextAppearance.AR.Display"
-                        android:textSize="30sp"
-                        android:text="Session complete." />
-
-                    <TextView
-                        android:id="@+id/txtSummaryStats"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_sm"
-                        android:textAppearance="@style/TextAppearance.AR.Supporting"
-                        android:textColor="@color/ar_text_primary" />
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/divider_thickness"
-                        android:layout_marginTop="@dimen/space_lg"
-                        android:background="@color/ar_divider_strong" />
+                        android:text="CARDS REVIEWED" />
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/recyclerSummaryItems"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:nestedScrollingEnabled="false" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnSummaryDone"
-                        style="@style/Widget.AR.PrimaryButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_xl"
-                        android:text="Done" />
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
-        <!-- Active Recall Session: Scrollable Index Card above Pinned Bottom Thumb Rating Dock -->
+        <!-- Active Recall Session: Vertically Centered Card Stack + Segmented 0–5 Rating Dock -->
         <LinearLayout
             android:id="@+id/layoutReviewSession"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:visibility="gone">
 
-            <!-- Upper scrollable pane holding ONLY the tactile physical index card -->
-            <ScrollView
+            <!-- Vertically Centered Card Deck Stage -->
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
+                android:clipChildren="false"
                 android:clipToPadding="false"
                 android:paddingStart="@dimen/space_screen_h"
                 android:paddingEnd="@dimen/space_screen_h"
-                android:paddingTop="@dimen/space_sm"
-                android:paddingBottom="@dimen/space_lg">
+                android:paddingTop="@dimen/space_md"
+                android:paddingBottom="@dimen/space_xl">
 
-                <LinearLayout
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/deckStackStage"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:background="@drawable/bg_index_card"
-                    android:elevation="2dp">
+                    android:layout_gravity="center"
+                    android:layout_marginBottom="32dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
 
+                    <!-- Back Card 2 (visible when >= 2 cards remain behind) -->
                     <View
-                        android:id="@+id/viewCardSubjectBand"
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/subject_band_height"
-                        android:background="@color/ar_primary" />
+                        android:id="@+id/viewDeckBack2"
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_marginStart="24dp"
+                        android:layout_marginEnd="24dp"
+                        android:translationY="@dimen/card_stack_offset_2"
+                        android:rotation="1.8"
+                        android:importantForAccessibility="no"
+                        android:background="@drawable/bg_card_stack_2"
+                        app:layout_constraintTop_toTopOf="@id/cardActiveFront"
+                        app:layout_constraintBottom_toBottomOf="@id/cardActiveFront"
+                        app:layout_constraintStart_toStartOf="@id/cardActiveFront"
+                        app:layout_constraintEnd_toEndOf="@id/cardActiveFront" />
 
+                    <!-- Back Card 1 (visible when >= 1 card remains behind) -->
+                    <View
+                        android:id="@+id/viewDeckBack1"
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="12dp"
+                        android:translationY="@dimen/card_stack_offset_1"
+                        android:rotation="-1.4"
+                        android:importantForAccessibility="no"
+                        android:background="@drawable/bg_card_stack_1"
+                        app:layout_constraintTop_toTopOf="@id/cardActiveFront"
+                        app:layout_constraintBottom_toBottomOf="@id/cardActiveFront"
+                        app:layout_constraintStart_toStartOf="@id/cardActiveFront"
+                        app:layout_constraintEnd_toEndOf="@id/cardActiveFront" />
+
+                    <!-- Active Paper Index Card (~50-60% viewport height, slightly above center) -->
                     <LinearLayout
-                        android:layout_width="match_parent"
+                        android:id="@+id/cardActiveFront"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:minHeight="410dp"
                         android:orientation="vertical"
-                        android:padding="@dimen/space_xl">
+                        android:background="@drawable/bg_index_card"
+                        android:elevation="@dimen/card_elevation"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent">
 
-                        <TextView
-                            android:id="@+id/txtCardSubjectLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textAppearance="@style/TextAppearance.AR.Label"
-                            android:text="SUBJECT" />
+                        <!-- Subject color divider tab edge -->
+                        <View
+                            android:id="@+id/viewCardSubjectBand"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/subject_band_height"
+                            android:background="@color/ar_primary" />
 
-                        <TextView
-                            android:id="@+id/txtCardTitle"
+                        <!-- Index Card Top Metadata Strip (Subject + Stage Pips + Info Toggle) -->
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_md"
-                            android:textAppearance="@style/TextAppearance.AR.Headline"
-                            android:textSize="26sp"
-                            android:text="Recall Prompt" />
+                            android:minHeight="@dimen/touch_target_min"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingStart="@dimen/space_xl"
+                            android:paddingEnd="@dimen/space_xs">
 
-                        <TextView
-                            android:id="@+id/txtCardNotes"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_lg"
-                            android:background="@drawable/bg_note_well"
-                            android:padding="@dimen/space_md"
-                            android:autoLink="web"
-                            android:linksClickable="true"
-                            android:textColorLink="@color/ar_primary"
-                            android:textAppearance="@style/TextAppearance.AR.Body"
-                            android:textColor="@color/ar_text_primary"
-                            android:visibility="gone" />
+                            <TextView
+                                android:id="@+id/txtCardSubjectLabel"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:textAppearance="@style/TextAppearance.AR.Label"
+                                android:singleLine="true"
+                                android:ellipsize="end"
+                                android:text="SUBJECT" />
 
+                            <!-- 5-Pip Interval Stage Indicator -->
+                            <LinearLayout
+                                android:id="@+id/layoutCardPips"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:layout_marginEnd="@dimen/space_xs"
+                                android:contentDescription="Card mastery stage">
+
+                                <View
+                                    android:id="@+id/pipStage1"
+                                    android:layout_width="@dimen/pip_size"
+                                    android:layout_height="@dimen/pip_size"
+                                    android:layout_marginEnd="@dimen/space_xs"
+                                    android:background="@drawable/bg_pip_inactive" />
+
+                                <View
+                                    android:id="@+id/pipStage2"
+                                    android:layout_width="@dimen/pip_size"
+                                    android:layout_height="@dimen/pip_size"
+                                    android:layout_marginEnd="@dimen/space_xs"
+                                    android:background="@drawable/bg_pip_inactive" />
+
+                                <View
+                                    android:id="@+id/pipStage3"
+                                    android:layout_width="@dimen/pip_size"
+                                    android:layout_height="@dimen/pip_size"
+                                    android:layout_marginEnd="@dimen/space_xs"
+                                    android:background="@drawable/bg_pip_inactive" />
+
+                                <View
+                                    android:id="@+id/pipStage4"
+                                    android:layout_width="@dimen/pip_size"
+                                    android:layout_height="@dimen/pip_size"
+                                    android:layout_marginEnd="@dimen/space_xs"
+                                    android:background="@drawable/bg_pip_inactive" />
+
+                                <View
+                                    android:id="@+id/pipStage5"
+                                    android:layout_width="@dimen/pip_size"
+                                    android:layout_height="@dimen/pip_size"
+                                    android:background="@drawable/bg_pip_inactive" />
+                            </LinearLayout>
+
+                            <ImageButton
+                                android:id="@+id/btnCardInfo"
+                                android:layout_width="@dimen/touch_target_min"
+                                android:layout_height="@dimen/touch_target_min"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:src="@drawable/ic_info"
+                                android:contentDescription="Toggle card scheduling details" />
+                        </LinearLayout>
+
+                        <!-- Classic Index Card Top Rule -->
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="@dimen/divider_thickness"
-                            android:layout_marginTop="@dimen/space_xl"
-                            android:layout_marginBottom="@dimen/space_md"
-                            android:background="@color/ar_divider" />
+                            android:background="@color/ar_card_rule" />
 
-                        <TextView
-                            android:id="@+id/txtCardMeta"
+                        <!-- Scrollable Card Interior -->
+                        <ScrollView
+                            android:id="@+id/scrollCardBody"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textAppearance="@style/TextAppearance.AR.Supporting"
-                            android:text="INTERVAL 1d · EF 2.50 · 0 REPS" />
+                            android:fillViewport="true">
+
+                            <LinearLayout
+                                android:id="@+id/layoutCardBodyTapTarget"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="346dp"
+                                android:orientation="vertical"
+                                android:paddingStart="@dimen/space_xl"
+                                android:paddingEnd="@dimen/space_xl"
+                                android:paddingTop="@dimen/space_2xl"
+                                android:paddingBottom="@dimen/space_xl">
+
+                                <!-- Upper breathing spacer vertically centers short titles cleanly -->
+                                <View
+                                    android:id="@+id/spacerCardTitleTop"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="0dp"
+                                    android:layout_weight="1"
+                                    android:minHeight="@dimen/space_sm" />
+
+                                <!-- Learned Content Title (Fraunces Regular 30sp) -->
+                                <TextView
+                                    android:id="@+id/txtCardTitle"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="@style/TextAppearance.AR.CardTitle"
+                                    android:text="Recall Prompt" />
+
+                                <!-- Revealed Notes Container (hidden in initial title-only state) -->
+                                <LinearLayout
+                                    android:id="@+id/layoutRevealedContent"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/space_lg"
+                                    android:orientation="vertical"
+                                    android:visibility="gone">
+
+                                    <TextView
+                                        android:id="@+id/txtCardNotes"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:background="@drawable/bg_note_well"
+                                        android:padding="@dimen/space_lg"
+                                        android:autoLink="web"
+                                        android:linksClickable="true"
+                                        android:textColorLink="@color/ar_primary_text"
+                                        android:textAppearance="@style/TextAppearance.AR.Body"
+                                        android:textColor="@color/ar_text_primary"
+                                        android:visibility="gone" />
+
+                                    <TextView
+                                        android:id="@+id/txtCardNoNotes"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:background="@drawable/bg_note_well"
+                                        android:padding="@dimen/space_md"
+                                        android:textAppearance="@style/TextAppearance.AR.Body"
+                                        android:textColor="@color/ar_text_muted"
+                                        android:text="No notes attached. Rate how clearly you recalled it."
+                                        android:visibility="gone" />
+                                </LinearLayout>
+
+                                <!-- Breathing spacer pushes footer cues cleanly to bottom of card -->
+                                <View
+                                    android:layout_width="match_parent"
+                                    android:layout_height="0dp"
+                                    android:layout_weight="1"
+                                    android:minHeight="@dimen/space_lg" />
+
+                                <!-- Initial State Reveal Cue -->
+                                <TextView
+                                    android:id="@+id/txtTapToReveal"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="36dp"
+                                    android:gravity="center"
+                                    android:layout_gravity="start"
+                                    android:background="@drawable/bg_reveal_prompt"
+                                    android:paddingStart="@dimen/space_lg"
+                                    android:paddingEnd="@dimen/space_lg"
+                                    android:paddingTop="@dimen/space_xs"
+                                    android:paddingBottom="@dimen/space_xs"
+                                    android:textAppearance="@style/TextAppearance.AR.Label"
+                                    android:textColor="@color/ar_primary_text"
+                                    android:text="Tap card to reveal" />
+
+                                <!-- Optional SM-2 Technical Info Drawer (hidden until Info icon tapped) -->
+                                <TextView
+                                    android:id="@+id/txtCardMeta"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/space_md"
+                                    android:paddingTop="@dimen/space_sm"
+                                    android:textAppearance="@style/TextAppearance.AR.Supporting"
+                                    android:textColor="@color/ar_text_muted"
+                                    android:visibility="gone" />
+                            </LinearLayout>
+                        </ScrollView>
                     </LinearLayout>
-                </LinearLayout>
-            </ScrollView>
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </FrameLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/divider_thickness"
-                android:background="@color/ar_divider_strong" />
-
-            <!-- Pinned Bottom Thumb Rating Dock (always visible regardless of note length) -->
+            <!-- Pinned Bottom Unified Segmented 0–5 Rating Dock -->
             <LinearLayout
+                android:id="@+id/layoutRatingDock"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
@@ -375,141 +587,170 @@
                 android:paddingTop="@dimen/space_md"
                 android:paddingBottom="@dimen/space_lg">
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/txtRatingHint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:weightSum="3">
+                    android:layout_marginBottom="@dimen/space_sm"
+                    android:gravity="center_horizontal"
+                    android:textAppearance="@style/TextAppearance.AR.Label"
+                    android:textColor="@color/ar_text_secondary"
+                    android:text="REVEAL TO RATE" />
 
-                    <com.google.android.material.button.MaterialButton
+                <!-- One Unified Segmented 0–5 Scale (labels visible after reveal) -->
+                <LinearLayout
+                    android:id="@+id/layoutSegmentedScale"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:orientation="horizontal"
+                    android:background="@drawable/bg_rating_dock_frame"
+                    android:padding="1dp"
+                    android:weightSum="6">
+
+                    <TextView
                         android:id="@+id/btnRate0"
                         android:layout_width="0dp"
-                        android:layout_height="52dp"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:layout_marginEnd="@dimen/space_xs"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:padding="6dp"
-                        android:textAllCaps="false"
-                        android:fontFamily="sans-serif-medium"
-                        android:textSize="13sp"
-                        android:text="Blank"
-                        app:cornerRadius="@dimen/radius_md"
-                        app:backgroundTint="@color/ar_rate_0"
-                        app:rippleColor="@color/ar_divider_strong"
-                        app:elevation="0dp"
-                        android:stateListAnimator="@null"
-                        android:textColor="@color/ar_text_primary" />
+                        android:gravity="center"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:background="@color/ar_rate_0"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/dm_sans_medium"
+                        android:textColor="@color/ar_text_primary"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeMaxTextSize="12sp"
+                        android:contentDescription="Rate 0 Blank" />
 
-                    <com.google.android.material.button.MaterialButton
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/ar_bg" />
+
+                    <TextView
                         android:id="@+id/btnRate1"
                         android:layout_width="0dp"
-                        android:layout_height="52dp"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:layout_marginStart="2dp"
-                        android:layout_marginEnd="2dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:padding="6dp"
-                        android:textAllCaps="false"
-                        android:fontFamily="sans-serif-medium"
-                        android:textSize="13sp"
-                        android:text="Wrong"
-                        app:cornerRadius="@dimen/radius_md"
-                        app:backgroundTint="@color/ar_rate_1"
-                        app:rippleColor="@color/ar_divider_strong"
-                        app:elevation="0dp"
-                        android:stateListAnimator="@null"
-                        android:textColor="@color/ar_text_primary" />
+                        android:gravity="center"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:background="@color/ar_rate_1"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/dm_sans_medium"
+                        android:textColor="@color/ar_text_primary"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeMaxTextSize="12sp"
+                        android:contentDescription="Rate 1 Wrong" />
 
-                    <com.google.android.material.button.MaterialButton
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/ar_bg" />
+
+                    <TextView
                         android:id="@+id/btnRate2"
                         android:layout_width="0dp"
-                        android:layout_height="52dp"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:layout_marginStart="@dimen/space_xs"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:padding="6dp"
-                        android:textAllCaps="false"
-                        android:fontFamily="sans-serif-medium"
-                        android:textSize="13sp"
-                        android:text="Familiar"
-                        app:cornerRadius="@dimen/radius_md"
-                        app:backgroundTint="@color/ar_rate_2"
-                        app:rippleColor="@color/ar_divider_strong"
-                        app:elevation="0dp"
-                        android:stateListAnimator="@null"
-                        android:textColor="@color/ar_text_primary" />
-                </LinearLayout>
+                        android:gravity="center"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:background="@color/ar_rate_2"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/dm_sans_medium"
+                        android:textColor="@color/ar_text_primary"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeMaxTextSize="12sp"
+                        android:contentDescription="Rate 2 Familiar" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:orientation="horizontal"
-                    android:weightSum="3">
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/ar_bg" />
 
-                    <com.google.android.material.button.MaterialButton
+                    <TextView
                         android:id="@+id/btnRate3"
                         android:layout_width="0dp"
-                        android:layout_height="52dp"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:layout_marginEnd="@dimen/space_xs"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:padding="6dp"
-                        android:textAllCaps="false"
-                        android:fontFamily="sans-serif-medium"
-                        android:textSize="13sp"
-                        android:text="Hard"
-                        app:cornerRadius="@dimen/radius_md"
-                        app:backgroundTint="@color/ar_rate_3"
-                        app:rippleColor="@color/ar_divider_strong"
-                        app:elevation="0dp"
-                        android:stateListAnimator="@null"
-                        android:textColor="@color/ar_text_primary" />
+                        android:gravity="center"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:background="@color/ar_rate_3"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/dm_sans_medium"
+                        android:textColor="@color/ar_text_primary"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeMaxTextSize="12sp"
+                        android:contentDescription="Rate 3 Hard" />
 
-                    <com.google.android.material.button.MaterialButton
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/ar_bg" />
+
+                    <TextView
                         android:id="@+id/btnRate4"
                         android:layout_width="0dp"
-                        android:layout_height="52dp"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:layout_marginStart="2dp"
-                        android:layout_marginEnd="2dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:padding="6dp"
-                        android:textAllCaps="false"
-                        android:fontFamily="sans-serif-medium"
-                        android:textSize="13sp"
-                        android:text="Good"
-                        app:cornerRadius="@dimen/radius_md"
-                        app:backgroundTint="@color/ar_rate_4"
-                        app:rippleColor="@color/ar_divider_strong"
-                        app:elevation="0dp"
-                        android:stateListAnimator="@null"
-                        android:textColor="@color/ar_text_primary" />
+                        android:gravity="center"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:background="@color/ar_rate_4"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/dm_sans_medium"
+                        android:textColor="@color/ar_text_primary"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeMaxTextSize="12sp"
+                        android:contentDescription="Rate 4 Good" />
 
-                    <com.google.android.material.button.MaterialButton
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/ar_bg" />
+
+                    <TextView
                         android:id="@+id/btnRate5"
                         android:layout_width="0dp"
-                        android:layout_height="52dp"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:layout_marginStart="@dimen/space_xs"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:padding="6dp"
-                        android:textAllCaps="false"
-                        android:fontFamily="sans-serif-medium"
-                        android:textSize="13sp"
-                        android:text="Perfect"
-                        app:cornerRadius="@dimen/radius_md"
-                        app:backgroundTint="@color/ar_rate_5"
-                        app:rippleColor="@color/ar_divider_strong"
-                        app:elevation="0dp"
-                        android:stateListAnimator="@null"
-                        android:textColor="@color/ar_text_primary" />
+                        android:gravity="center"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:background="@color/ar_rate_5"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="@font/dm_sans_medium"
+                        android:textColor="@color/ar_text_primary"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeMaxTextSize="12sp"
+                        android:contentDescription="Rate 5 Perfect" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
