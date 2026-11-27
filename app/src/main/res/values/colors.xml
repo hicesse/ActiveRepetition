@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Warm Tactile Editorial — Light Mode (Earthy & Warm Neutral) -->
+    <!-- The Card Catalog — Light Mode (Earthy & Warm Neutral, WCAG AA verified) -->
     <color name="ar_bg">#FDF4EA</color>
     <color name="ar_surface">#FFFBF5</color>
     <color name="ar_surface_secondary">#F2DDC7</color>
+    <color name="ar_container_soft">#F6E7D5</color>
 
+    <!-- Index Card Stack & Rim -->
+    <color name="ar_card_back_1">#F5E4D0</color>
+    <color name="ar_card_back_2">#E8CEB2</color>
+    <color name="ar_card_rim">#946E49</color>
+    <color name="ar_card_rule">#D2B08C</color>
+
+    <!-- Brand & Accents -->
     <color name="ar_primary">#C07F5A</color>
+    <color name="ar_primary_text">#8F4E26</color>
     <color name="ar_primary_pressed">#9D5A0B</color>
     <color name="ar_primary_tint">#F2DDC7</color>
     <color name="ar_on_primary">#1F1301</color>
@@ -14,25 +23,45 @@
     <color name="ar_accent_tint">#F2DDC7</color>
     <color name="ar_on_accent">#FDF4EA</color>
 
+    <!-- Ink Hierarchy (all >= 4.5:1 on ar_bg and ar_surface) -->
     <color name="ar_text_primary">#1F1301</color>
-    <color name="ar_text_secondary">#8C6B5A</color>
-    <color name="ar_text_muted">#A68978</color>
+    <color name="ar_text_secondary">#6E5040</color>
+    <color name="ar_text_muted">#7D6050</color>
     <color name="ar_on_ink">#FDF4EA</color>
     <color name="ar_on_ink_muted">#D2B08C</color>
 
-    <color name="ar_divider">#E8D1BA</color>
-    <color name="ar_divider_strong">#D2B08C</color>
+    <!-- Hairlines & Borders (>= 3:1 UI border contrast) -->
+    <color name="ar_divider">#E5CEB6</color>
+    <color name="ar_divider_strong">#A37D57</color>
+    <color name="ar_input_stroke">#8C6B5A</color>
 
-    <color name="ar_success">#8C6B5A</color>
-    <color name="ar_success_tint">#F2DDC7</color>
+    <!-- Semantic & Card Catalog Cues -->
+    <color name="ar_success">#7D4F12</color>
+    <color name="ar_success_tint">#EFE0CA</color>
+    <color name="ar_completed_bg">#EFE1CF</color>
+    <color name="ar_completed_fg">#7A4C10</color>
+    <color name="ar_streak_bg">#F4DEC2</color>
+    <color name="ar_streak_fg">#8E4B06</color>
+    <color name="ar_pip_active">#8F4E26</color>
+    <color name="ar_pip_inactive">#A88565</color>
+    <color name="ar_dock_bg">#FFFBF5</color>
+    <color name="ar_dock_rim">#A37D57</color>
+    <color name="ar_dock_pill">#F2DDC7</color>
+
+    <!-- 4-Stage Subject Distribution Bar Tones (New / Learning / Maturing / Mastered) -->
+    <color name="ar_stage_new">#E6CEB6</color>
+    <color name="ar_stage_learning">#D5A87E</color>
+    <color name="ar_stage_maturing">#BE7D52</color>
+    <color name="ar_stage_mastered">#7E441F</color>
+
     <color name="ar_error">#A63D2A</color>
     <color name="ar_error_surface">#F8E5DC</color>
 
-    <!-- Cohesive Earthy SM-2 Rating Tints (high contrast with #1F1301 text) -->
-    <color name="ar_rate_0">#DEC3B2</color>
-    <color name="ar_rate_1">#E6CEBE</color>
-    <color name="ar_rate_2">#EED9C7</color>
-    <color name="ar_rate_3">#F2DDC7</color>
-    <color name="ar_rate_4">#E4C7A8</color>
-    <color name="ar_rate_5">#D2B08C</color>
+    <!-- Monotonic Warm-to-Deep SM-2 Rating Ramp (0..5, all >= 5.2:1 with #1F1301) -->
+    <color name="ar_rate_0">#F6E6D6</color>
+    <color name="ar_rate_1">#EED5BC</color>
+    <color name="ar_rate_2">#E5C09E</color>
+    <color name="ar_rate_3">#DBA97E</color>
+    <color name="ar_rate_4">#CE9263</color>
+    <color name="ar_rate_5">#BE7B4E</color>
 </resources>

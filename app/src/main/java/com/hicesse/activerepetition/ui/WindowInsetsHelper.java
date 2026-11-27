@@ -19,6 +19,12 @@ public final class WindowInsetsHelper {
 
     private WindowInsetsHelper() {}
 
+    public static void setStatusBarColor(Activity activity, int colorRes) {
+        if (activity == null || activity.getWindow() == null) return;
+        activity.getWindow().setStatusBarColor(
+                androidx.core.content.ContextCompat.getColor(activity, colorRes));
+    }
+
     public static void applyTopBottomInsets(View view) {
         syncSystemBarIconAppearance(view);
         final int baseLeft = view.getPaddingLeft();
@@ -43,6 +49,43 @@ public final class WindowInsetsHelper {
         ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
             Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(baseLeft + sys.left, baseTop + sys.top, baseRight + sys.right, baseBottom);
+            return insets;
+        });
+    }
+
+    /**
+     * Adds system bottom navigation bar inset (gesture pill or 3-button bar) to a floating dock's
+     * bottom margin and automatically hides the dock (and optional bottom scrim) while the IME
+     * keyboard is open so it never obstructs typing.
+     */
+    public static void applyBottomMarginInset(View view) {
+        applyBottomMarginInset(view, null);
+    }
+
+    public static void applyBottomMarginInset(View view, View optionalScrim) {
+        if (!(view.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams)) return;
+        android.view.ViewGroup.MarginLayoutParams initLp =
+                (android.view.ViewGroup.MarginLayoutParams) view.getLayoutParams();
+        final int baseBottom = initLp.bottomMargin;
+        final int baseLeft = initLp.leftMargin;
+        final int baseRight = initLp.rightMargin;
+
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
+            Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            boolean imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
+
+            android.view.ViewGroup.MarginLayoutParams lp =
+                    (android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            lp.leftMargin = baseLeft + sys.left;
+            lp.rightMargin = baseRight + sys.right;
+            lp.bottomMargin = baseBottom + sys.bottom;
+            v.setLayoutParams(lp);
+
+            int vis = imeVisible ? View.GONE : View.VISIBLE;
+            v.setVisibility(vis);
+            if (optionalScrim != null) {
+                optionalScrim.setVisibility(vis);
+            }
             return insets;
         });
     }

@@ -4,6 +4,9 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.os.LocaleListCompat;
+
+import java.util.Locale;
 
 /**
  * Persists and applies the user's Appearance preference (System / Light / Dark).
@@ -38,6 +41,12 @@ public final class ThemePreferences {
     }
 
     public static void applySavedTheme(Context context) {
+        // Keep platform Date/TimePickerDialogs consistently in English matching app copy.
+        Locale.setDefault(Locale.US);
+        LocaleListCompat english = LocaleListCompat.forLanguageTags("en");
+        if (!english.equals(AppCompatDelegate.getApplicationLocales())) {
+            AppCompatDelegate.setApplicationLocales(english);
+        }
         applyNightMode(getThemeMode(context));
     }
 
