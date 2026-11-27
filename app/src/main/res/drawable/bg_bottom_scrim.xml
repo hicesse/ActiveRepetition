@@ -6,5 +6,5 @@
         android:startColor="@color/ar_bg"
         android:centerColor="@color/ar_bg"
         android:centerY="0.45"
-        android:endColor="@android:color/transparent" />
+        android:endColor="@color/ar_bg_transparent" />
 </shape>

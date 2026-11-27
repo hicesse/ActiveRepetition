@@ -2,6 +2,7 @@
 <resources>
     <!-- The Card Catalog — Light Mode (Earthy & Warm Neutral, WCAG AA verified) -->
     <color name="ar_bg">#FDF4EA</color>
+    <color name="ar_bg_transparent">#00FDF4EA</color>
     <color name="ar_surface">#FFFBF5</color>
     <color name="ar_surface_secondary">#F2DDC7</color>
     <color name="ar_container_soft">#F6E7D5</color>

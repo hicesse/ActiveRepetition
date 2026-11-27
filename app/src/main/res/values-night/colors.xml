@@ -2,6 +2,7 @@
 <resources>
     <!-- The Card Catalog — Dark Mode (Deep Espresso & Vibrant Amber, WCAG AA verified) -->
     <color name="ar_bg">#1F1301</color>
+    <color name="ar_bg_transparent">#001F1301</color>
     <color name="ar_surface">#2D1C04</color>
     <color name="ar_surface_secondary">#140C01</color>
     <color name="ar_container_soft">#281803</color>
