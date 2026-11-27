@@ -3,16 +3,23 @@ package com.hicesse.activerepetition.ui;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.DialogInterface;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.Typeface;
+import android.os.LocaleList;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.DatePicker;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -34,6 +41,8 @@ import com.hicesse.activerepetition.domain.DateUtils;
 import com.hicesse.activerepetition.model.StudyTask;
 import com.hicesse.activerepetition.model.Subject;
 
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
@@ -41,6 +50,12 @@ import java.util.Locale;
  * XML-backed BottomSheetDialog for creating and editing study cards.
  */
 public final class TaskDialogHelper {
+
+    private static final Object LOCALE_LOCK = new Object();
+    private static int sPickerLocaleDepth = 0;
+    @Nullable private static LocaleList sSavedLocaleList;
+    @Nullable private static Locale sSavedDisplayLocale;
+    @Nullable private static Locale sSavedFormatLocale;
 
     private TaskDialogHelper() {}
 
@@ -183,25 +198,42 @@ public final class TaskDialogHelper {
     }
 
     /**
-     * Wraps an Activity context with an English Configuration override while preserving its
+     * Wraps an Activity context with an English LTR Configuration override while preserving its
      * window token so platform Date/TimePickerDialogs always match the app's English copy.
+     *
+     * <p>Also scopes JVM/Android default locales ({@link LocaleList}, {@link Locale.Category#DISPLAY},
+     * and {@link Locale.Category#FORMAT}) to {@link Locale#US} for the lifetime of the picker so
+     * platform delegates ({@code DatePickerCalendarDelegate}, {@code YearPickerView},
+     * {@code TimePickerClockDelegate}, {@code RadialTimePickerView}) format digits, month titles,
+     * weekday initials, and clock dials in English with ASCII digits. The original device locales
+     * are restored automatically when the picker dialog is dismissed via
+     * {@link #stylePickerDialog(Context, AlertDialog)}.
      */
     @NonNull
     public static Context createEnglishPickerContext(@NonNull Context context) {
-        Locale.setDefault(Locale.US);
+        acquireEnglishPickerLocale();
         ContextThemeWrapper wrapped = new ContextThemeWrapper(context, R.style.Theme_ActiveRepetition);
         Configuration config = new Configuration(context.getResources().getConfiguration());
+        config.setLocales(new LocaleList(Locale.US));
         config.setLocale(Locale.US);
+        config.setLayoutDirection(Locale.US);
         wrapped.applyOverrideConfiguration(config);
         return wrapped;
     }
 
     /**
      * Reinforces Card Catalog button contrast (ar_primary_text), header text contrast
-     * (ar_on_primary on ar_primary), and DM Sans typography on Date/TimePickerDialogs.
+     * (ar_on_primary on ar_primary), DM Sans typography, LTR layout direction, and 100% English
+     * header formatting on platform Date/TimePickerDialogs across Android 7–16 and OEM skins
+     * (including HyperOS under Indonesian and Arabic system locales).
      */
     public static void stylePickerDialog(@NonNull Context context, @NonNull AlertDialog dialog) {
+        final boolean[] watchersAttached = new boolean[] { false };
+        dialog.setOnDismissListener(d -> releaseEnglishPickerLocale());
         dialog.setOnShowListener(d -> {
+            applyEnglishDefaultLocale();
+            enforceLtrDirection(dialog);
+
             int btnColor = ContextCompat.getColor(context, R.color.ar_primary_text);
             int onPrimary = ContextCompat.getColor(context, R.color.ar_on_primary);
             Typeface dmMedium = ResourcesCompat.getFont(context, R.font.dm_sans_medium);
@@ -225,7 +257,7 @@ public final class TaskDialogHelper {
                     "date_picker_header_year", "date_picker_header_date",
                     "hours", "separator", "minutes", "am_label", "pm_label"
             };
-            android.content.res.Resources sysRes = context.getResources();
+            Resources sysRes = context.getResources();
             for (String idName : headerIds) {
                 int resId = sysRes.getIdentifier(idName, "id", "android");
                 if (resId != 0) {
@@ -235,7 +267,217 @@ public final class TaskDialogHelper {
                     }
                 }
             }
+
+            boolean attachWatchers = !watchersAttached[0];
+            watchersAttached[0] = true;
+
+            if (dialog instanceof DatePickerDialog) {
+                enforceEnglishDatePickerHeader((DatePickerDialog) dialog, sysRes, attachWatchers);
+            } else if (dialog instanceof TimePickerDialog) {
+                enforceEnglishTimePickerHeader(dialog, sysRes, attachWatchers);
+            }
         });
+    }
+
+    private static void acquireEnglishPickerLocale() {
+        synchronized (LOCALE_LOCK) {
+            if (sPickerLocaleDepth == 0) {
+                sSavedLocaleList = LocaleList.getDefault();
+                sSavedDisplayLocale = Locale.getDefault(Locale.Category.DISPLAY);
+                sSavedFormatLocale = Locale.getDefault(Locale.Category.FORMAT);
+            }
+            sPickerLocaleDepth++;
+            applyEnglishDefaultLocale();
+        }
+    }
+
+    private static void applyEnglishDefaultLocale() {
+        synchronized (LOCALE_LOCK) {
+            LocaleList.setDefault(new LocaleList(Locale.US));
+            Locale.setDefault(Locale.US);
+            Locale.setDefault(Locale.Category.DISPLAY, Locale.US);
+            Locale.setDefault(Locale.Category.FORMAT, Locale.US);
+        }
+    }
+
+    private static void releaseEnglishPickerLocale() {
+        synchronized (LOCALE_LOCK) {
+            if (sPickerLocaleDepth <= 0) return;
+            sPickerLocaleDepth--;
+            if (sPickerLocaleDepth == 0) {
+                if (sSavedLocaleList != null) {
+                    LocaleList.setDefault(sSavedLocaleList);
+                }
+                if (sSavedDisplayLocale != null) {
+                    Locale.setDefault(Locale.Category.DISPLAY, sSavedDisplayLocale);
+                }
+                if (sSavedFormatLocale != null) {
+                    Locale.setDefault(Locale.Category.FORMAT, sSavedFormatLocale);
+                }
+                sSavedLocaleList = null;
+                sSavedDisplayLocale = null;
+                sSavedFormatLocale = null;
+            }
+        }
+    }
+
+    private static void enforceLtrDirection(@NonNull AlertDialog dialog) {
+        Window window = dialog.getWindow();
+        if (window != null && window.getDecorView() != null) {
+            window.getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        }
+    }
+
+    /**
+     * Platform/OEM DatePickerCalendarDelegate (notably HyperOS Android 14–16) can still format
+     * date_picker_header_date via system ICU ULocale (e.g. "Jum, 27 Nov" in Indonesian or Arabic
+     * digits/month names) even when the dialog Context overrides Locale.US. Reformatting the header
+     * TextViews synchronously on show and via TextWatcher keeps the header 100% English with zero
+     * flicker on every date or year selection.
+     */
+    private static void enforceEnglishDatePickerHeader(
+            @NonNull DatePickerDialog dateDialog,
+            @NonNull Resources sysRes,
+            boolean attachWatchers
+    ) {
+        final DatePicker dp = dateDialog.getDatePicker();
+        if (dp == null) return;
+        dp.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+
+        int yearId = sysRes.getIdentifier("date_picker_header_year", "id", "android");
+        if (yearId != 0) {
+            enforceNormalizedText(
+                    dateDialog.findViewById(yearId),
+                    cur -> formatPickerHeaderYear(dp.getYear()),
+                    attachWatchers
+            );
+        }
+
+        int dateId = sysRes.getIdentifier("date_picker_header_date", "id", "android");
+        if (dateId != 0) {
+            enforceNormalizedText(
+                    dateDialog.findViewById(dateId),
+                    cur -> formatPickerHeaderDate(dp.getYear(), dp.getMonth(), dp.getDayOfMonth()),
+                    attachWatchers
+            );
+        }
+    }
+
+    /**
+     * Ensures TimePickerDialog header fields use ASCII digits, ":" separator (never Indonesian "."),
+     * English "AM"/"PM" labels (when shown), and LTR layout direction under Arabic/Indonesian locales.
+     */
+    private static void enforceEnglishTimePickerHeader(
+            @NonNull AlertDialog dialog,
+            @NonNull Resources sysRes,
+            boolean attachWatchers
+    ) {
+        int pickerId = sysRes.getIdentifier("timePicker", "id", "android");
+        if (pickerId != 0) {
+            View tp = dialog.findViewById(pickerId);
+            if (tp != null) {
+                tp.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            }
+        }
+
+        String[] digitFieldIds = new String[] { "hours", "minutes" };
+        for (String idName : digitFieldIds) {
+            int resId = sysRes.getIdentifier(idName, "id", "android");
+            if (resId != 0) {
+                enforceNormalizedText(dialog.findViewById(resId), TaskDialogHelper::toAsciiDigits, attachWatchers);
+            }
+        }
+
+        String[] sepIds = new String[] { "separator", "input_separator" };
+        for (String idName : sepIds) {
+            int resId = sysRes.getIdentifier(idName, "id", "android");
+            if (resId != 0) {
+                enforceNormalizedText(dialog.findViewById(resId), cur -> ":", attachWatchers);
+            }
+        }
+
+        int amId = sysRes.getIdentifier("am_label", "id", "android");
+        if (amId != 0) {
+            enforceNormalizedText(dialog.findViewById(amId), cur -> "AM", attachWatchers);
+        }
+
+        int pmId = sysRes.getIdentifier("pm_label", "id", "android");
+        if (pmId != 0) {
+            enforceNormalizedText(dialog.findViewById(pmId), cur -> "PM", attachWatchers);
+        }
+    }
+
+    private interface TextNormalizer {
+        @NonNull String normalize(@NonNull String current);
+    }
+
+    private static void enforceNormalizedText(
+            @Nullable View view,
+            @NonNull TextNormalizer normalizer,
+            boolean attachWatcher
+    ) {
+        if (!(view instanceof TextView)) return;
+        final TextView tv = (TextView) view;
+        final boolean[] updating = new boolean[] { false };
+        CharSequence initial = tv.getText();
+        String initialStr = initial != null ? initial.toString() : "";
+        String expected = normalizer.normalize(initialStr);
+        if (!expected.equals(initialStr)) {
+            updating[0] = true;
+            tv.setText(expected);
+            updating[0] = false;
+        }
+        if (!attachWatcher) return;
+        tv.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (updating[0] || s == null) return;
+                String cur = s.toString();
+                String normalized = normalizer.normalize(cur);
+                if (!normalized.equals(cur)) {
+                    updating[0] = true;
+                    tv.setText(normalized);
+                    updating[0] = false;
+                }
+            }
+        });
+    }
+
+    @NonNull
+    public static String formatPickerHeaderYear(int year) {
+        return String.format(Locale.US, "%d", year);
+    }
+
+    @NonNull
+    public static String formatPickerHeaderDate(int year, int monthZeroBased, int dayOfMonth) {
+        Calendar cal = Calendar.getInstance(Locale.US);
+        cal.clear();
+        cal.set(year, monthZeroBased, dayOfMonth, 12, 0, 0);
+        return new SimpleDateFormat("EEE, MMM d", Locale.US).format(cal.getTime());
+    }
+
+    @NonNull
+    public static String toAsciiDigits(@Nullable CharSequence input) {
+        if (input == null || input.length() == 0) return "";
+        StringBuilder sb = new StringBuilder(input.length());
+        for (int i = 0; i < input.length(); i++) {
+            char ch = input.charAt(i);
+            if (ch >= '0' && ch <= '9') {
+                sb.append(ch);
+            } else if (Character.isDigit(ch)) {
+                int digit = Character.digit(ch, 10);
+                sb.append(digit >= 0 && digit <= 9 ? (char) ('0' + digit) : ch);
+            } else {
+                sb.append(ch);
+            }
+        }
+        return sb.toString();
     }
 
     public static void showStyledFeedback(@NonNull Context context, @NonNull String message) {

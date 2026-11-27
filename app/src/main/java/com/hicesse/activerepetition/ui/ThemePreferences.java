@@ -4,9 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.core.os.LocaleListCompat;
-
-import java.util.Locale;
 
 /**
  * Persists and applies the user's Appearance preference (System / Light / Dark).
@@ -40,13 +37,25 @@ public final class ThemePreferences {
         applyNightMode(safe);
     }
 
+    /**
+     * Applies only the persisted Day/Night mode during Application.onCreate().
+     *
+     * <p>Locale is intentionally NOT mutated globally here:
+     * <ul>
+     *   <li>Calling {@code AppCompatDelegate.setApplicationLocales} inside
+     *       {@code Application.onCreate()} is a silent no-op on Android 13+ (API 33+) because no
+     *       Activity delegates exist yet, and triggers Activity recreations if invoked later while
+     *       an Activity is live.</li>
+     *   <li>Calling global {@code Locale.setDefault(Locale.US)} once at process startup is
+     *       overwritten by Android's configuration updates on Activity creation and does not
+     *       isolate OEM Date/Time picker delegates.</li>
+     * </ul>
+     * Instead, all app formatters pass {@link java.util.Locale#US} explicitly, and platform
+     * Date/TimePickerDialogs scope English locale and LTR direction per dialog via
+     * {@link TaskDialogHelper#createEnglishPickerContext(Context)} and
+     * {@link TaskDialogHelper#stylePickerDialog(Context, android.app.AlertDialog)}.
+     */
     public static void applySavedTheme(Context context) {
-        // Keep platform Date/TimePickerDialogs consistently in English matching app copy.
-        Locale.setDefault(Locale.US);
-        LocaleListCompat english = LocaleListCompat.forLanguageTags("en");
-        if (!english.equals(AppCompatDelegate.getApplicationLocales())) {
-            AppCompatDelegate.setApplicationLocales(english);
-        }
         applyNightMode(getThemeMode(context));
     }
 
