@@ -7,6 +7,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -65,7 +66,8 @@ public class SubjectTasksActivity extends AppCompatActivity {
         repo = new FirestoreRepository();
 
         View topBand = findViewById(R.id.viewSubjectTopBand);
-        topBand.setBackgroundColor(ColorUtils.parseSafeColor(subjectColor, 0xFF1B4332));
+        topBand.setBackgroundColor(ColorUtils.resolveAccentColor(
+                this, subjectColor, ContextCompat.getColor(this, R.color.ar_primary)));
 
         findViewById(R.id.btnSubjectTasksBack).setOnClickListener(v -> finish());
         TextView txtTitle = findViewById(R.id.txtSubjectTasksTitle);

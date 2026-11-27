@@ -99,7 +99,7 @@
         android:src="@drawable/ic_add"
         android:contentDescription="Add Task"
         app:backgroundTint="@color/ar_primary"
-        app:tint="@color/ar_surface"
+        app:tint="@color/ar_on_primary"
         app:elevation="3dp" />
 
 </FrameLayout>

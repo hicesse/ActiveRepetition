@@ -1,34 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Archival Swiss-Editorial ("Study Ledger") Color System -->
-    <color name="ar_bg">#F6F3EC</color>
-    <color name="ar_surface">#FFFDF9</color>
-    <color name="ar_surface_secondary">#ECE7DB</color>
+    <!-- Warm Tactile Editorial — Light Mode (Earthy & Warm Neutral) -->
+    <color name="ar_bg">#FDF4EA</color>
+    <color name="ar_surface">#FFFBF5</color>
+    <color name="ar_surface_secondary">#F2DDC7</color>
 
-    <color name="ar_primary">#1B4332</color>
-    <color name="ar_primary_pressed">#122E22</color>
-    <color name="ar_primary_tint">#E4ECE7</color>
+    <color name="ar_primary">#C07F5A</color>
+    <color name="ar_primary_pressed">#9D5A0B</color>
+    <color name="ar_primary_tint">#F2DDC7</color>
+    <color name="ar_on_primary">#1F1301</color>
 
-    <color name="ar_accent">#C84B31</color>
-    <color name="ar_accent_tint">#F9E7E2</color>
+    <color name="ar_accent">#9D5A0B</color>
+    <color name="ar_accent_tint">#F2DDC7</color>
+    <color name="ar_on_accent">#FDF4EA</color>
 
-    <color name="ar_text_primary">#18181B</color>
-    <color name="ar_text_secondary">#57534E</color>
-    <color name="ar_text_muted">#8C857B</color>
+    <color name="ar_text_primary">#1F1301</color>
+    <color name="ar_text_secondary">#8C6B5A</color>
+    <color name="ar_text_muted">#A68978</color>
+    <color name="ar_on_ink">#FDF4EA</color>
+    <color name="ar_on_ink_muted">#D2B08C</color>
 
-    <color name="ar_divider">#DDD6C8</color>
-    <color name="ar_divider_strong">#C8BFB0</color>
+    <color name="ar_divider">#E8D1BA</color>
+    <color name="ar_divider_strong">#D2B08C</color>
 
-    <color name="ar_success">#2D6A4F</color>
-    <color name="ar_success_tint">#E6F1EC</color>
-    <color name="ar_error">#B91C1C</color>
-    <color name="ar_error_surface">#FDECEC</color>
+    <color name="ar_success">#8C6B5A</color>
+    <color name="ar_success_tint">#F2DDC7</color>
+    <color name="ar_error">#A63D2A</color>
+    <color name="ar_error_surface">#F8E5DC</color>
 
-    <!-- Restrained Editorial SM-2 Rating Tints (high contrast with ar_text_primary) -->
-    <color name="ar_rate_0">#F5CFC8</color>
-    <color name="ar_rate_1">#F7DDD0</color>
-    <color name="ar_rate_2">#F5E7CC</color>
-    <color name="ar_rate_3">#E7ECDA</color>
-    <color name="ar_rate_4">#D7E8DC</color>
-    <color name="ar_rate_5">#C5E0CE</color>
+    <!-- Cohesive Earthy SM-2 Rating Tints (high contrast with #1F1301 text) -->
+    <color name="ar_rate_0">#DEC3B2</color>
+    <color name="ar_rate_1">#E6CEBE</color>
+    <color name="ar_rate_2">#EED9C7</color>
+    <color name="ar_rate_3">#F2DDC7</color>
+    <color name="ar_rate_4">#E4C7A8</color>
+    <color name="ar_rate_5">#D2B08C</color>
 </resources>

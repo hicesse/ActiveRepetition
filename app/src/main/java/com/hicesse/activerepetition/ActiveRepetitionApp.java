@@ -1,0 +1,16 @@
+package com.hicesse.activerepetition;
+
+import android.app.Application;
+
+import com.hicesse.activerepetition.ui.ThemePreferences;
+
+/**
+ * Application entry point that applies the saved Appearance mode before any Activity draws.
+ */
+public class ActiveRepetitionApp extends Application {
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        ThemePreferences.applySavedTheme(this);
+    }
+}

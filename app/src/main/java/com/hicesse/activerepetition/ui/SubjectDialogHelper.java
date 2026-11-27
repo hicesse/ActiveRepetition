@@ -68,7 +68,7 @@ public final class SubjectDialogHelper {
 
         Runnable refreshSwatches = () -> {
             for (int i = 0; i < swatchViews.length; i++) {
-                int color = Color.parseColor(ColorUtils.SUBJECT_COLORS[i]);
+                int color = ColorUtils.adaptAccentForTheme(context, Color.parseColor(ColorUtils.SUBJECT_COLORS[i]));
                 GradientDrawable bg = new GradientDrawable();
                 bg.setShape(GradientDrawable.RECTANGLE);
                 bg.setCornerRadius(8 * d);

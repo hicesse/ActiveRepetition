@@ -240,6 +240,8 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         List<StudyTask> tasks = host.getAllTasks();
 
         int ink = ContextCompat.getColor(requireContext(), R.color.ar_text_primary);
+        int onInk = ContextCompat.getColor(requireContext(), R.color.ar_on_ink);
+        int onInkMuted = ContextCompat.getColor(requireContext(), R.color.ar_on_ink_muted);
         int surface = ContextCompat.getColor(requireContext(), R.color.ar_surface);
         int secondary = ContextCompat.getColor(requireContext(), R.color.ar_text_secondary);
         int primary = ContextCompat.getColor(requireContext(), R.color.ar_primary);
@@ -269,7 +271,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             tvDow.setText(DateUtils.shortDayLabel(day).toUpperCase(Locale.US));
             tvDow.setTextSize(10f);
             tvDow.setGravity(Gravity.CENTER);
-            tvDow.setTextColor(isSelected ? Color.parseColor("#D6D3CD") : secondary);
+            tvDow.setTextColor(isSelected ? onInkMuted : secondary);
             cell.addView(tvDow);
 
             TextView tvNum = new TextView(requireContext());
@@ -278,7 +280,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             tvNum.setTypeface(null, android.graphics.Typeface.BOLD);
             tvNum.setGravity(Gravity.CENTER);
             tvNum.setPadding(0, (int) (3 * d), 0, (int) (5 * d));
-            tvNum.setTextColor(isSelected ? surface : ink);
+            tvNum.setTextColor(isSelected ? onInk : ink);
             cell.addView(tvNum);
 
             Set<String> dotColors = new LinkedHashSet<>();
@@ -298,7 +300,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
                 View dot = new View(requireContext());
                 GradientDrawable dotBg = new GradientDrawable();
                 dotBg.setShape(GradientDrawable.OVAL);
-                dotBg.setColor(isSelected ? surface : ColorUtils.parseSafeColor(hex, primary));
+                dotBg.setColor(isSelected ? onInk : ColorUtils.resolveAccentColor(requireContext(), hex, primary));
                 dot.setBackground(dotBg);
                 LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams((int) (5 * d), (int) (5 * d));
                 dLp.setMargins((int) (1.5f * d), 0, (int) (1.5f * d), 0);

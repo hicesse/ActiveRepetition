@@ -46,6 +46,7 @@ public class MainActivity extends AppCompatActivity {
     private ListenerRegistration tasksReg;
     private ListenerRegistration streakReg;
 
+    private static final String STATE_ACTIVE_NAV_ID = "state_active_nav_id";
     private int activeNavId = R.id.nav_home;
 
     @Override
@@ -62,6 +63,10 @@ public class MainActivity extends AppCompatActivity {
         WindowInsetsHelper.applyTopInset(findViewById(R.id.rootMain));
         bottomNav = findViewById(R.id.bottomNav);
 
+        if (savedInstanceState != null) {
+            activeNavId = savedInstanceState.getInt(STATE_ACTIVE_NAV_ID, R.id.nav_home);
+        }
+
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == activeNavId && getSupportFragmentManager().findFragmentById(R.id.fragmentContainer) != null) {
@@ -76,6 +81,12 @@ public class MainActivity extends AppCompatActivity {
             activeNavId = R.id.nav_home;
             showFragmentForTab(R.id.nav_home);
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_ACTIVE_NAV_ID, activeNavId);
     }
 
     @Override
@@ -198,7 +209,7 @@ public class MainActivity extends AppCompatActivity {
             badge.setVisible(true);
             badge.setNumber(dueAndOverdue);
             badge.setBackgroundColor(ContextCompat.getColor(this, R.color.ar_accent));
-            badge.setBadgeTextColor(ContextCompat.getColor(this, R.color.ar_surface));
+            badge.setBadgeTextColor(ContextCompat.getColor(this, R.color.ar_on_accent));
         } else {
             badge.setVisible(false);
         }

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Warm Tactile Editorial — Dark Mode (Deep Espresso & Vibrant Amber) -->
+    <color name="ar_bg">#1F1301</color>
+    <color name="ar_surface">#2D1C04</color>
+    <color name="ar_surface_secondary">#140C01</color>
+
+    <color name="ar_primary">#FFA800</color>
+    <color name="ar_primary_pressed">#9D5A0B</color>
+    <color name="ar_primary_tint">#3B2405</color>
+    <color name="ar_on_primary">#1F1301</color>
+
+    <color name="ar_accent">#FF8C24</color>
+    <color name="ar_accent_tint">#382006</color>
+    <color name="ar_on_accent">#1F1301</color>
+
+    <color name="ar_text_primary">#FFF2D8</color>
+    <color name="ar_text_secondary">#D2B08C</color>
+    <color name="ar_text_muted">#9E7D58</color>
+    <color name="ar_on_ink">#1F1301</color>
+    <color name="ar_on_ink_muted">#5A3908</color>
+
+    <color name="ar_divider">#3E2707</color>
+    <color name="ar_divider_strong">#5A3908</color>
+
+    <color name="ar_success">#FFA800</color>
+    <color name="ar_success_tint">#3B2405</color>
+    <color name="ar_error">#F47C5B</color>
+    <color name="ar_error_surface">#35170B</color>
+
+    <!-- Cohesive Espresso-to-Amber SM-2 Rating Tints (high contrast with #FFF2D8 text) -->
+    <color name="ar_rate_0">#331B0A</color>
+    <color name="ar_rate_1">#3E2209</color>
+    <color name="ar_rate_2">#4A2B09</color>
+    <color name="ar_rate_3">#5A3908</color>
+    <color name="ar_rate_4">#7A4809</color>
+    <color name="ar_rate_5">#9D5A0B</color>
+</resources>

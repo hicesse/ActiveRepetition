@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ActiveRepetition" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/ar_primary</item>
+        <item name="colorPrimaryVariant">@color/ar_primary_pressed</item>
+        <item name="colorOnPrimary">@color/ar_on_primary</item>
+        <item name="colorSecondary">@color/ar_accent</item>
+        <item name="colorOnSecondary">@color/ar_on_accent</item>
+        <item name="colorSurface">@color/ar_surface</item>
+        <item name="colorOnSurface">@color/ar_text_primary</item>
+        <item name="colorControlActivated">@color/ar_primary</item>
+        <item name="colorError">@color/ar_error</item>
+        <item name="android:textColorPrimary">@color/ar_text_primary</item>
+        <item name="android:textColorSecondary">@color/ar_text_secondary</item>
+        <item name="android:windowBackground">@color/ar_bg</item>
+        <item name="android:statusBarColor">@color/ar_bg</item>
+        <item name="android:navigationBarColor">@color/ar_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.AR.BottomSheet</item>
+    </style>
+</resources>

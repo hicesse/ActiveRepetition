@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ActiveRepetition" parent="Theme.MaterialComponents.Light.NoActionBar">
+    <style name="Theme.ActiveRepetition" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/ar_primary</item>
         <item name="colorPrimaryVariant">@color/ar_primary_pressed</item>
-        <item name="colorOnPrimary">@color/ar_surface</item>
+        <item name="colorOnPrimary">@color/ar_on_primary</item>
         <item name="colorSecondary">@color/ar_accent</item>
-        <item name="colorOnSecondary">@color/ar_surface</item>
+        <item name="colorOnSecondary">@color/ar_on_accent</item>
         <item name="colorSurface">@color/ar_surface</item>
         <item name="colorOnSurface">@color/ar_text_primary</item>
+        <item name="colorControlActivated">@color/ar_primary</item>
         <item name="colorError">@color/ar_error</item>
+        <item name="android:textColorPrimary">@color/ar_text_primary</item>
+        <item name="android:textColorSecondary">@color/ar_text_secondary</item>
         <item name="android:windowBackground">@color/ar_bg</item>
         <item name="android:statusBarColor">@color/ar_bg</item>
         <item name="android:navigationBarColor">@color/ar_surface</item>
@@ -75,7 +78,7 @@
         <item name="android:textSize">15sp</item>
         <item name="cornerRadius">@dimen/radius_md</item>
         <item name="backgroundTint">@color/ar_primary</item>
-        <item name="android:textColor">@color/ar_surface</item>
+        <item name="android:textColor">@color/ar_on_primary</item>
         <item name="android:minHeight">@dimen/button_primary_height</item>
         <item name="elevation">0dp</item>
         <item name="android:stateListAnimator">@null</item>

@@ -375,15 +375,6 @@
                 android:paddingTop="@dimen/space_md"
                 android:paddingBottom="@dimen/space_lg">
 
-                <!-- Band 1: Reset Interval (0–2) -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/space_xs"
-                    android:textAppearance="@style/TextAppearance.AR.Label"
-                    android:textColor="@color/ar_accent"
-                    android:text="RESET INTERVAL (0–2)" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -393,7 +384,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnRate0"
                         android:layout_width="0dp"
-                        android:layout_height="@dimen/rating_button_height"
+                        android:layout_height="52dp"
                         android:layout_weight="1"
                         android:layout_marginEnd="@dimen/space_xs"
                         android:insetTop="0dp"
@@ -401,8 +392,8 @@
                         android:padding="6dp"
                         android:textAllCaps="false"
                         android:fontFamily="sans-serif-medium"
-                        android:textSize="12sp"
-                        android:text="0 Blank\n1d"
+                        android:textSize="13sp"
+                        android:text="Blank"
                         app:cornerRadius="@dimen/radius_md"
                         app:backgroundTint="@color/ar_rate_0"
                         app:rippleColor="@color/ar_divider_strong"
@@ -413,7 +404,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnRate1"
                         android:layout_width="0dp"
-                        android:layout_height="@dimen/rating_button_height"
+                        android:layout_height="52dp"
                         android:layout_weight="1"
                         android:layout_marginStart="2dp"
                         android:layout_marginEnd="2dp"
@@ -422,8 +413,8 @@
                         android:padding="6dp"
                         android:textAllCaps="false"
                         android:fontFamily="sans-serif-medium"
-                        android:textSize="12sp"
-                        android:text="1 Wrong\n1d"
+                        android:textSize="13sp"
+                        android:text="Wrong"
                         app:cornerRadius="@dimen/radius_md"
                         app:backgroundTint="@color/ar_rate_1"
                         app:rippleColor="@color/ar_divider_strong"
@@ -434,7 +425,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnRate2"
                         android:layout_width="0dp"
-                        android:layout_height="@dimen/rating_button_height"
+                        android:layout_height="52dp"
                         android:layout_weight="1"
                         android:layout_marginStart="@dimen/space_xs"
                         android:insetTop="0dp"
@@ -442,8 +433,8 @@
                         android:padding="6dp"
                         android:textAllCaps="false"
                         android:fontFamily="sans-serif-medium"
-                        android:textSize="12sp"
-                        android:text="2 Familiar\n1d"
+                        android:textSize="13sp"
+                        android:text="Familiar"
                         app:cornerRadius="@dimen/radius_md"
                         app:backgroundTint="@color/ar_rate_2"
                         app:rippleColor="@color/ar_divider_strong"
@@ -452,26 +443,17 @@
                         android:textColor="@color/ar_text_primary" />
                 </LinearLayout>
 
-                <!-- Band 2: Advance Interval (3–5) -->
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:layout_marginBottom="@dimen/space_xs"
-                    android:textAppearance="@style/TextAppearance.AR.Label"
-                    android:textColor="@color/ar_success"
-                    android:text="ADVANCE INTERVAL (3–5)" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
                     android:orientation="horizontal"
                     android:weightSum="3">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnRate3"
                         android:layout_width="0dp"
-                        android:layout_height="@dimen/rating_button_height"
+                        android:layout_height="52dp"
                         android:layout_weight="1"
                         android:layout_marginEnd="@dimen/space_xs"
                         android:insetTop="0dp"
@@ -479,8 +461,8 @@
                         android:padding="6dp"
                         android:textAllCaps="false"
                         android:fontFamily="sans-serif-medium"
-                        android:textSize="12sp"
-                        android:text="3 Hard\n1d"
+                        android:textSize="13sp"
+                        android:text="Hard"
                         app:cornerRadius="@dimen/radius_md"
                         app:backgroundTint="@color/ar_rate_3"
                         app:rippleColor="@color/ar_divider_strong"
@@ -491,7 +473,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnRate4"
                         android:layout_width="0dp"
-                        android:layout_height="@dimen/rating_button_height"
+                        android:layout_height="52dp"
                         android:layout_weight="1"
                         android:layout_marginStart="2dp"
                         android:layout_marginEnd="2dp"
@@ -500,8 +482,8 @@
                         android:padding="6dp"
                         android:textAllCaps="false"
                         android:fontFamily="sans-serif-medium"
-                        android:textSize="12sp"
-                        android:text="4 Good\n1d"
+                        android:textSize="13sp"
+                        android:text="Good"
                         app:cornerRadius="@dimen/radius_md"
                         app:backgroundTint="@color/ar_rate_4"
                         app:rippleColor="@color/ar_divider_strong"
@@ -512,7 +494,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnRate5"
                         android:layout_width="0dp"
-                        android:layout_height="@dimen/rating_button_height"
+                        android:layout_height="52dp"
                         android:layout_weight="1"
                         android:layout_marginStart="@dimen/space_xs"
                         android:insetTop="0dp"
@@ -520,8 +502,8 @@
                         android:padding="6dp"
                         android:textAllCaps="false"
                         android:fontFamily="sans-serif-medium"
-                        android:textSize="12sp"
-                        android:text="5 Perfect\n1d"
+                        android:textSize="13sp"
+                        android:text="Perfect"
                         app:cornerRadius="@dimen/radius_md"
                         app:backgroundTint="@color/ar_rate_5"
                         app:rippleColor="@color/ar_divider_strong"

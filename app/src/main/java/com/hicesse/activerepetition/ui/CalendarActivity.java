@@ -242,6 +242,7 @@ public class CalendarActivity extends AppCompatActivity {
         int totalCells = ((offset + daysCount + 6) / 7) * 7;
 
         int ink = ContextCompat.getColor(this, R.color.ar_text_primary);
+        int onInk = ContextCompat.getColor(this, R.color.ar_on_ink);
         int surface = ContextCompat.getColor(this, R.color.ar_surface);
         int primary = ContextCompat.getColor(this, R.color.ar_primary);
         int accentTint = ContextCompat.getColor(this, R.color.ar_accent_tint);
@@ -297,7 +298,7 @@ public class CalendarActivity extends AppCompatActivity {
             if (isSelected || isToday) {
                 tvDay.setTypeface(null, android.graphics.Typeface.BOLD);
             }
-            tvDay.setTextColor(isSelected ? surface : ink);
+            tvDay.setTextColor(isSelected ? onInk : ink);
             cell.addView(tvDay);
 
             LinearLayout dotsRow = new LinearLayout(this);
@@ -309,7 +310,7 @@ public class CalendarActivity extends AppCompatActivity {
                     View dot = new View(this);
                     GradientDrawable dotBg = new GradientDrawable();
                     dotBg.setShape(GradientDrawable.OVAL);
-                    dotBg.setColor(isSelected ? surface : ColorUtils.parseSafeColor(hex, primary));
+                    dotBg.setColor(isSelected ? onInk : ColorUtils.resolveAccentColor(this, hex, primary));
                     dot.setBackground(dotBg);
                     LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams((int) (5 * d), (int) (5 * d));
                     dlp.setMargins((int) (1.5f * d), (int) (2 * d), (int) (1.5f * d), 0);

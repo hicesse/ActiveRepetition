@@ -413,14 +413,7 @@ public class ReviewActivity extends AppCompatActivity {
                 task.getIntervalDays(), task.getEaseFactor(), task.getRepetitions(), task.getNextReview()));
 
         for (int q = 0; q <= 5; q++) {
-            Sm2Algorithm.Result preview = Sm2Algorithm.calculate(
-                    q,
-                    task.getEaseFactor(),
-                    task.getRepetitions(),
-                    task.getIntervalDays(),
-                    todayStr
-            );
-            rateButtons[q].setText(q + " " + Sm2Algorithm.qualityLabel(q) + "\n" + preview.intervalDays + "d");
+            rateButtons[q].setText(Sm2Algorithm.qualityLabel(q));
         }
 
         setRateButtonsEnabled(!submitting);

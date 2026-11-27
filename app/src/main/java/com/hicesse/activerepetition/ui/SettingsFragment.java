@@ -43,6 +43,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
     private TextView txtAvatar;
     private TextView txtDisplayName;
     private TextView txtEmail;
+    private TextView txtAppearanceValue;
     private SwitchCompat switchDailyReminder;
     private LinearLayout layoutReminderTimeRow;
     private TextView txtReminderTime;
@@ -77,6 +78,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         txtAvatar = view.findViewById(R.id.txtSettingsAvatar);
         txtDisplayName = view.findViewById(R.id.txtSettingsDisplayName);
         txtEmail = view.findViewById(R.id.txtSettingsEmail);
+        txtAppearanceValue = view.findViewById(R.id.txtAppearanceValue);
         switchDailyReminder = view.findViewById(R.id.switchDailyReminder);
         layoutReminderTimeRow = view.findViewById(R.id.layoutReminderTimeRow);
         txtReminderTime = view.findViewById(R.id.txtReminderTime);
@@ -86,6 +88,10 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
             FirebaseUser user = host.getRepo().getCurrentUser();
             txtEmail.setText(user.getEmail() != null ? user.getEmail() : "");
         }
+
+        txtAppearanceValue.setText(ThemePreferences.getShortLabel(
+                ThemePreferences.getThemeMode(requireContext())));
+        view.findViewById(R.id.rowAppearance).setOnClickListener(v -> showAppearanceSheet());
 
         setupReminderControls();
 
@@ -200,6 +206,40 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                 ReminderPreferences.getMinute(requireContext())
         );
         Toast.makeText(requireContext(), "Daily reminder set for " + formatted, Toast.LENGTH_SHORT).show();
+    }
+
+    private void showAppearanceSheet() {
+        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        View sheetView = LayoutInflater.from(requireContext()).inflate(R.layout.bottom_sheet_appearance, null);
+
+        int current = ThemePreferences.getThemeMode(requireContext());
+        sheetView.findViewById(R.id.chkThemeSystem).setVisibility(
+                current == ThemePreferences.MODE_SYSTEM ? View.VISIBLE : View.INVISIBLE);
+        sheetView.findViewById(R.id.chkThemeLight).setVisibility(
+                current == ThemePreferences.MODE_LIGHT ? View.VISIBLE : View.INVISIBLE);
+        sheetView.findViewById(R.id.chkThemeDark).setVisibility(
+                current == ThemePreferences.MODE_DARK ? View.VISIBLE : View.INVISIBLE);
+
+        View.OnClickListener pick = v -> {
+            int chosen = ThemePreferences.MODE_SYSTEM;
+            if (v.getId() == R.id.optThemeLight) {
+                chosen = ThemePreferences.MODE_LIGHT;
+            } else if (v.getId() == R.id.optThemeDark) {
+                chosen = ThemePreferences.MODE_DARK;
+            }
+            sheet.dismiss();
+            if (chosen != current) {
+                txtAppearanceValue.setText(ThemePreferences.getShortLabel(chosen));
+                ThemePreferences.setThemeMode(requireContext(), chosen);
+            }
+        };
+
+        sheetView.findViewById(R.id.optThemeSystem).setOnClickListener(pick);
+        sheetView.findViewById(R.id.optThemeLight).setOnClickListener(pick);
+        sheetView.findViewById(R.id.optThemeDark).setOnClickListener(pick);
+
+        sheet.setContentView(sheetView);
+        sheet.show();
     }
 
     private void showEditDisplayNameSheet() {
