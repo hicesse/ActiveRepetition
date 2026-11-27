@@ -93,7 +93,8 @@ public final class HumanCopyFormatter {
         int[] target = DateUtils.parseYmd(ymd);
         int[] today = DateUtils.parseYmd(todayStr);
 
-        Calendar cal = Calendar.getInstance();
+        Calendar cal = Calendar.getInstance(Locale.US);
+        cal.clear();
         cal.set(target[0], target[1], target[2], 12, 0, 0);
 
         if (target[0] == today[0] && target[1] == today[1]) {

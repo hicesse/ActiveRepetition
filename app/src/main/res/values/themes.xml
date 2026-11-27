@@ -81,9 +81,11 @@
         <item name="colorPrimary">@color/ar_primary</item>
         <item name="colorOnPrimary">@color/ar_on_primary</item>
         <item name="colorAccent">@color/ar_primary</item>
+        <item name="colorControlActivated">@color/ar_primary</item>
         <item name="colorSurface">@color/ar_surface</item>
         <item name="colorOnSurface">@color/ar_text_primary</item>
         <item name="android:colorAccent">@color/ar_primary</item>
+        <item name="android:colorControlActivated">@color/ar_primary</item>
         <item name="android:colorControlNormal">@color/ar_text_secondary</item>
         <item name="android:windowBackground">@drawable/bg_popup_menu</item>
         <item name="android:textColorPrimary">@color/ar_text_primary</item>
@@ -101,7 +103,7 @@
         <item name="android:headerBackground">@color/ar_primary</item>
         <item name="android:headerYearTextAppearance">@style/TextAppearance.AR.PickerHeaderSub</item>
         <item name="android:headerDayOfMonthTextAppearance">@style/TextAppearance.AR.PickerHeader</item>
-        <item name="android:calendarTextColor">@color/ar_text_primary</item>
+        <item name="android:calendarTextColor">@color/selector_picker_calendar_day</item>
         <item name="android:dayOfWeekBackground">@color/ar_surface</item>
         <item name="android:yearListSelectorColor">@color/ar_primary</item>
     </style>
