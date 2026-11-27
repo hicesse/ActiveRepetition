@@ -51,6 +51,8 @@ public class SegmentedTickBarView extends View {
 
         remainingPaint.setStyle(Paint.Style.FILL);
         remainingPaint.setColor(ContextCompat.getColor(context, R.color.ar_pip_inactive));
+
+        setContentDescription("Card 1 of 1");
     }
 
     public void setProgress(int currentStep, int totalSteps) {
@@ -76,25 +78,39 @@ public class SegmentedTickBarView extends View {
         int visualCount = Math.min(totalSteps, 24);
         int completedCount;
         int activeIndex;
-        if (totalSteps <= 24) {
-            completedCount = Math.max(0, currentStep - 1);
+        if (currentStep <= 0) {
+            completedCount = 0;
+            activeIndex = -1;
+        } else if (totalSteps <= 24) {
+            completedCount = currentStep - 1;
             activeIndex = currentStep - 1;
         } else {
             float fraction = (currentStep - 1) / (float) totalSteps;
-            completedCount = Math.round(fraction * visualCount);
-            activeIndex = Math.min(visualCount - 1, completedCount);
+            completedCount = Math.min(visualCount - 1, Math.max(0, Math.round(fraction * visualCount)));
+            activeIndex = completedCount;
         }
 
         float gap = visualCount > 14 ? 3f * d : 5f * d;
+        if (visualCount > 1) {
+            float availablePerSeg = (w - gap * (visualCount - 1)) / visualCount;
+            if (availablePerSeg < 2f * d) {
+                gap = Math.max(1f * d, (w - (2f * d * visualCount)) / (visualCount - 1));
+                if (gap * (visualCount - 1) >= w) {
+                    gap = 0f;
+                }
+            }
+        }
         float totalGap = gap * Math.max(0, visualCount - 1);
-        float segWidth = Math.max(3f * d, (w - totalGap) / visualCount);
+        float segWidth = Math.max(1f, (w - totalGap) / visualCount);
         float normalH = Math.min(h, 4.5f * d);
         float activeH = Math.min(h, 7f * d);
+        float maxRight = startX + w;
 
         for (int i = 0; i < visualCount; i++) {
             float left = startX + i * (segWidth + gap);
-            float right = Math.min(startX + w, left + segWidth);
-            boolean isActive = (i == activeIndex && currentStep > 0);
+            float right = Math.min(maxRight, left + segWidth);
+            if (right <= left) break;
+            boolean isActive = (i == activeIndex);
             boolean isCompleted = (i < completedCount);
 
             float segH = isActive ? activeH : normalH;

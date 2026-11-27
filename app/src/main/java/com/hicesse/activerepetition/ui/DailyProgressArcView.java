@@ -9,6 +9,7 @@ import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.View;
 
+import androidx.annotation.FontRes;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
@@ -27,8 +28,10 @@ public class DailyProgressArcView extends View {
     private final Paint captionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF arcBounds = new RectF();
 
+    private float baseNumeralSizePx;
     private int doneCount = 0;
     private int totalCount = 0;
+    private String ratioText = "0";
 
     public DailyProgressArcView(Context context) {
         super(context);
@@ -63,23 +66,43 @@ public class DailyProgressArcView extends View {
         fillPaint.setStrokeWidth(7f * d);
         fillPaint.setColor(ContextCompat.getColor(context, R.color.ar_primary));
 
-        Typeface mono = ResourcesCompat.getFont(context, R.font.jetbrains_mono_semibold);
+        baseNumeralSizePx = Math.min(18f * d, numSp);
         numeralPaint.setTextAlign(Paint.Align.CENTER);
-        numeralPaint.setTextSize(Math.min(18f * d, numSp));
+        numeralPaint.setTextSize(baseNumeralSizePx);
         numeralPaint.setColor(ContextCompat.getColor(context, R.color.ar_text_primary));
-        if (mono != null) numeralPaint.setTypeface(mono);
+        numeralPaint.setTypeface(loadFontSafe(context, R.font.jetbrains_mono_semibold, Typeface.MONOSPACE));
 
-        Typeface sans = ResourcesCompat.getFont(context, R.font.dm_sans_regular);
         captionPaint.setTextAlign(Paint.Align.CENTER);
         captionPaint.setTextSize(Math.min(12f * d, capSp));
         captionPaint.setColor(ContextCompat.getColor(context, R.color.ar_text_muted));
-        if (sans != null) captionPaint.setTypeface(sans);
+        captionPaint.setTypeface(loadFontSafe(context, R.font.dm_sans_regular, Typeface.SANS_SERIF));
+
+        setContentDescription("No cards scheduled today");
+    }
+
+    private Typeface loadFontSafe(Context context, @FontRes int fontRes, Typeface fallback) {
+        if (isInEditMode()) {
+            return fallback;
+        }
+        try {
+            Typeface tf = ResourcesCompat.getFont(context, fontRes);
+            return tf != null ? tf : fallback;
+        } catch (RuntimeException e) {
+            return fallback;
+        }
     }
 
     public void setProgress(int done, int total) {
         this.doneCount = Math.max(0, done);
         this.totalCount = Math.max(0, total);
-        setContentDescription(doneCount + " of " + totalCount + " cards done today");
+        this.ratioText = totalCount > 0 ? (doneCount + "/" + totalCount) : String.valueOf(doneCount);
+        if (totalCount == 0 && doneCount == 0) {
+            setContentDescription("No cards scheduled today");
+        } else if (totalCount == 0) {
+            setContentDescription(doneCount + (doneCount == 1 ? " card done today" : " cards done today"));
+        } else {
+            setContentDescription(doneCount + " of " + totalCount + " cards done today");
+        }
         invalidate();
     }
 
@@ -87,18 +110,22 @@ public class DailyProgressArcView extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
 
-        int w = getWidth();
-        int h = getHeight();
+        int padL = getPaddingLeft();
+        int padT = getPaddingTop();
+        int w = getWidth() - padL - getPaddingRight();
+        int h = getHeight() - padT - getPaddingBottom();
         int size = Math.min(w, h);
         if (size <= 0) return;
 
+        float d = getResources().getDisplayMetrics().density;
         float stroke = trackPaint.getStrokeWidth();
-        float pad = stroke / 2f + 3f;
-        float left = (w - size) / 2f + pad;
-        float top = (h - size) / 2f + pad;
-        float right = left + size - 2f * pad;
-        float bottom = top + size - 2f * pad;
-        arcBounds.set(left, top, right, bottom);
+        float pad = stroke / 2f + (2f * d);
+        float innerSpan = size - 2f * pad;
+        if (innerSpan <= 0f) return;
+
+        float left = padL + (w - size) / 2f + pad;
+        float top = padT + (h - size) / 2f + pad;
+        arcBounds.set(left, top, left + innerSpan, top + innerSpan);
 
         float startAngle = 145f;
         float totalSweep = 250f;
@@ -115,10 +142,15 @@ public class DailyProgressArcView extends View {
             canvas.drawArc(arcBounds, startAngle, Math.max(8f, totalSweep * fraction), false, fillPaint);
         }
 
-        float d = getResources().getDisplayMetrics().density;
-        float cx = w / 2f;
-        float cy = h / 2f;
-        String ratioText = totalCount > 0 ? (doneCount + "/" + totalCount) : String.valueOf(doneCount);
+        float cx = padL + w / 2f;
+        float cy = padT + h / 2f;
+        float maxTextWidth = Math.max(1f, (innerSpan - stroke) * 0.84f);
+        numeralPaint.setTextSize(baseNumeralSizePx);
+        float measured = numeralPaint.measureText(ratioText);
+        if (measured > maxTextWidth && measured > 0f) {
+            numeralPaint.setTextSize(Math.max(10f * d, baseNumeralSizePx * (maxTextWidth / measured)));
+        }
+
         Paint.FontMetrics numFm = numeralPaint.getFontMetrics();
         float numY = cy - (numFm.ascent + numFm.descent) / 2f - (5f * d);
         canvas.drawText(ratioText, cx, numY, numeralPaint);

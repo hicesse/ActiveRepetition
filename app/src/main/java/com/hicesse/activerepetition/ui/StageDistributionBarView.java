@@ -27,6 +27,7 @@ public class StageDistributionBarView extends View {
     private final Paint[] stagePaints = new Paint[4];
     private final RectF rect = new RectF();
     private final int[] counts = new int[4];
+    private final float[] segWidths = new float[4];
 
     public StageDistributionBarView(Context context) {
         super(context);
@@ -44,6 +45,7 @@ public class StageDistributionBarView extends View {
     }
 
     private void init(Context context) {
+        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
         trackPaint.setStyle(Paint.Style.FILL);
         trackPaint.setColor(ContextCompat.getColor(context, R.color.ar_container_soft));
 
@@ -58,6 +60,7 @@ public class StageDistributionBarView extends View {
             stagePaints[i].setStyle(Paint.Style.FILL);
             stagePaints[i].setColor(ContextCompat.getColor(context, colorRes[i]));
         }
+        setContentDescription("No cards yet");
     }
 
     public void setDistribution(int newCount, int learningCount, int maturingCount, int masteredCount) {
@@ -80,34 +83,74 @@ public class StageDistributionBarView extends View {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
 
-        int w = getWidth();
-        int h = getHeight();
+        int padL = getPaddingLeft();
+        int padT = getPaddingTop();
+        int w = getWidth() - padL - getPaddingRight();
+        int h = getHeight() - padT - getPaddingBottom();
         if (w <= 0 || h <= 0) return;
 
+        float top = padT;
+        float bottom = padT + h;
+        float endX = padL + w;
         float radius = h / 2f;
-        rect.set(0f, 0f, w, h);
+        rect.set(padL, top, endX, bottom);
         canvas.drawRoundRect(rect, radius, radius, trackPaint);
 
         int total = counts[0] + counts[1] + counts[2] + counts[3];
         if (total <= 0) return;
 
         int activeStages = 0;
-        for (int c : counts) {
-            if (c > 0) activeStages++;
+        int lastActiveIndex = -1;
+        for (int i = 0; i < 4; i++) {
+            if (counts[i] > 0) {
+                activeStages++;
+                lastActiveIndex = i;
+            }
         }
+        if (activeStages == 0) return;
 
         float d = getResources().getDisplayMetrics().density;
-        float gap = 2f * d;
+        float gap = Math.min(2f * d, activeStages > 1 ? (w / (float) (activeStages * 4)) : 0f);
         float usableW = Math.max(0f, w - gap * Math.max(0, activeStages - 1));
-        float cursor = 0f;
+        if (usableW <= 0f) return;
 
+        // Ensure tiny stages stay visible as at least a circular dot while keeping total width == usableW.
+        float minSegW = Math.min(h, usableW / activeStages);
+        float bumpedExtra = 0f;
+        float flexibleTotal = 0f;
+        for (int i = 0; i < 4; i++) {
+            if (counts[i] <= 0) {
+                segWidths[i] = 0f;
+                continue;
+            }
+            float raw = usableW * (counts[i] / (float) total);
+            if (raw < minSegW) {
+                segWidths[i] = minSegW;
+                bumpedExtra += (minSegW - raw);
+            } else {
+                segWidths[i] = raw;
+                flexibleTotal += (raw - minSegW);
+            }
+        }
+        if (bumpedExtra > 0f && flexibleTotal > 0f) {
+            float shrinkRatio = Math.min(1f, bumpedExtra / flexibleTotal);
+            for (int i = 0; i < 4; i++) {
+                if (segWidths[i] > minSegW) {
+                    segWidths[i] -= (segWidths[i] - minSegW) * shrinkRatio;
+                }
+            }
+        }
+
+        float cursor = padL;
         for (int i = 0; i < 4; i++) {
             if (counts[i] <= 0) continue;
-            float segW = Math.max(h, usableW * (counts[i] / (float) total));
-            float right = Math.min(w, cursor + segW);
-            rect.set(cursor, 0f, right, h);
-            canvas.drawRoundRect(rect, radius, radius, stagePaints[i]);
+            float right = (i == lastActiveIndex) ? endX : Math.min(endX, cursor + segWidths[i]);
+            if (right > cursor) {
+                rect.set(cursor, top, right, bottom);
+                canvas.drawRoundRect(rect, radius, radius, stagePaints[i]);
+            }
             cursor = right + gap;
+            if (cursor >= endX) break;
         }
     }
 }
