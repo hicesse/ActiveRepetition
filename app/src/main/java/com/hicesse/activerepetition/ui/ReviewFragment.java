@@ -172,6 +172,11 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
             startActivity(intent);
         });
 
+        MainActivity host = host();
+        if (host != null) {
+            hostDataLoaded = host.isInitialSyncComplete();
+            hostSyncError = host.getLastSyncError();
+        }
         onDataUpdated();
     }
 
@@ -201,8 +206,12 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
             return;
         }
         hostSyncError = null;
-        // Step 3 handoff: MainActivity.retryListeners() will be invoked here once wired.
-        onDataUpdated();
+        MainActivity host = host();
+        if (host != null) {
+            host.retrySync();
+        } else {
+            onDataUpdated();
+        }
     }
 
     @Nullable

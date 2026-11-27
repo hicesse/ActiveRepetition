@@ -215,6 +215,11 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             }
         });
 
+        MainActivity host = host();
+        if (host != null) {
+            hostDataLoaded = host.isInitialSyncComplete();
+            hostSyncError = host.getLastSyncError();
+        }
         onDataUpdated();
     }
 
@@ -270,8 +275,12 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         hostSyncError = null;
         attachTodayLogsListener();
         attachSelectedDayLogsListener();
-        // Step 3 handoff: MainActivity.retryListeners() will be invoked here once wired.
-        onDataUpdated();
+        MainActivity host = host();
+        if (host != null) {
+            host.retrySync();
+        } else {
+            onDataUpdated();
+        }
     }
 
     @Nullable

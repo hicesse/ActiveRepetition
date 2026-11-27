@@ -22,12 +22,14 @@
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.AR.AlertDialog</item>
         <item name="popupMenuStyle">@style/Widget.AR.PopupMenu</item>
         <item name="android:popupMenuStyle">@style/Widget.AR.PopupMenu</item>
+        <item name="textAppearanceLargePopupMenu">@style/TextAppearance.AR.PopupMenuItem</item>
+        <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.AR.PopupMenuItem</item>
         <item name="android:itemTextAppearance">@style/TextAppearance.AR.PopupMenuItem</item>
         <item name="android:textColorPrimary">@color/ar_text_primary</item>
         <item name="android:textColorSecondary">@color/ar_text_secondary</item>
         <item name="android:windowBackground">@color/ar_bg</item>
         <item name="android:statusBarColor">@color/ar_bg</item>
-        <item name="android:navigationBarColor">@color/ar_bg</item>
+        <item name="android:navigationBarColor">@color/ar_text_primary</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.AR.BottomSheet</item>
     </style>
@@ -307,9 +309,16 @@
     <style name="Widget.AR.TextInput" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundColor">@color/ar_surface</item>
         <item name="boxStrokeColor">@color/selector_input_stroke</item>
+        <item name="boxStrokeErrorColor">@color/ar_error</item>
         <item name="boxStrokeWidth">1dp</item>
         <item name="boxStrokeWidthFocused">1.5dp</item>
         <item name="hintTextColor">@color/ar_primary_text</item>
+        <item name="hintTextAppearance">@style/TextAppearance.AR.Meta</item>
+        <item name="errorTextColor">@color/ar_error</item>
+        <item name="errorTextAppearance">@style/TextAppearance.AR.Meta</item>
+        <item name="helperTextTextColor">@color/ar_text_muted</item>
+        <item name="helperTextTextAppearance">@style/TextAppearance.AR.Meta</item>
+        <item name="endIconTint">@color/ar_text_secondary</item>
         <item name="android:textColorHint">@color/ar_text_muted</item>
         <item name="boxCornerRadiusTopStart">@dimen/radius_input</item>
         <item name="boxCornerRadiusTopEnd">@dimen/radius_input</item>

@@ -164,14 +164,11 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onError(String errorMessage) {
                 if (isFinishing() || isDestroyed()) return;
-                boolean hadError = getLastSyncError() != null;
+                subjectsLoaded = true;
                 subjectsSyncError = (errorMessage != null && !errorMessage.trim().isEmpty())
                         ? errorMessage.trim()
                         : "Unable to load subjects.";
                 notifyActiveFragment();
-                if (!hadError) {
-                    Toast.makeText(MainActivity.this, subjectsSyncError, Toast.LENGTH_SHORT).show();
-                }
             }
         });
 
@@ -191,14 +188,11 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onError(String errorMessage) {
                 if (isFinishing() || isDestroyed()) return;
-                boolean hadError = getLastSyncError() != null;
+                tasksLoaded = true;
                 tasksSyncError = (errorMessage != null && !errorMessage.trim().isEmpty())
                         ? errorMessage.trim()
                         : "Unable to load cards.";
                 notifyActiveFragment();
-                if (!hadError) {
-                    Toast.makeText(MainActivity.this, tasksSyncError, Toast.LENGTH_SHORT).show();
-                }
             }
         });
 
@@ -372,8 +366,16 @@ public class MainActivity extends AppCompatActivity {
 
     private void notifyActiveFragment() {
         Fragment f = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
-        if (f instanceof TabRefreshable && f.isAdded()) {
-            ((TabRefreshable) f).onDataUpdated();
+        if (f != null && f.isAdded()) {
+            if (f instanceof HomeFragment) {
+                ((HomeFragment) f).updateSyncState(isInitialSyncComplete(), getLastSyncError());
+            } else if (f instanceof ReviewFragment) {
+                ((ReviewFragment) f).updateSyncState(isInitialSyncComplete(), getLastSyncError());
+            } else if (f instanceof SubjectsFragment) {
+                ((SubjectsFragment) f).updateSyncState(isInitialSyncComplete(), getLastSyncError());
+            } else if (f instanceof TabRefreshable) {
+                ((TabRefreshable) f).onDataUpdated();
+            }
         }
     }
 

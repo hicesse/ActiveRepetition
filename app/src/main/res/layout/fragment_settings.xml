@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ar_bg">
@@ -53,6 +54,7 @@
                     android:background="@drawable/bg_streak_tag"
                     android:gravity="center"
                     android:fontFamily="@font/fraunces_semibold"
+        app:fontFamily="@font/fraunces_semibold"
                     android:textSize="17sp"
                     android:textColor="@color/ar_streak_fg"
                     android:text="AR" />
@@ -101,6 +103,7 @@
                     android:paddingStart="@dimen/space_md"
                     android:paddingEnd="@dimen/space_md"
                     android:fontFamily="@font/dm_sans_medium"
+        app:fontFamily="@font/dm_sans_medium"
                     android:textSize="13sp"
                     android:textColor="@color/ar_text_primary"
                     android:text="Edit" />
@@ -163,6 +166,7 @@
                     android:paddingTop="4dp"
                     android:paddingBottom="4dp"
                     android:fontFamily="@font/dm_sans_medium"
+        app:fontFamily="@font/dm_sans_medium"
                     android:textSize="12sp"
                     android:textColor="@color/ar_text_primary"
                     android:text="System" />
@@ -236,6 +240,7 @@
                         android:paddingTop="5dp"
                         android:paddingBottom="5dp"
                         android:fontFamily="@font/jetbrains_mono_semibold"
+        app:fontFamily="@font/jetbrains_mono_semibold"
                         android:textSize="13sp"
                         android:textColor="@color/ar_streak_fg"
                         android:text="09:00" />

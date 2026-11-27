@@ -123,6 +123,11 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
         view.findViewById(R.id.btnSubjectsCreateFirst).setOnClickListener(openNewSubject);
         btnStatusRetry.setOnClickListener(v -> handleRetry());
 
+        MainActivity host = host();
+        if (host != null) {
+            hostDataLoaded = host.isInitialSyncComplete();
+            hostSyncError = host.getLastSyncError();
+        }
         onDataUpdated();
     }
 
@@ -152,8 +157,12 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
             return;
         }
         hostSyncError = null;
-        // Step 3 handoff: MainActivity.retryListeners() will be invoked here once wired.
-        onDataUpdated();
+        MainActivity host = host();
+        if (host != null) {
+            host.retrySync();
+        } else {
+            onDataUpdated();
+        }
     }
 
     @Nullable

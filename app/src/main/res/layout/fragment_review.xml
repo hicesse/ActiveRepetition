@@ -252,6 +252,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/dm_sans_medium"
+        app:fontFamily="@font/dm_sans_medium"
                         android:textSize="13sp"
                         android:textColor="@color/ar_text_primary"
                         android:text="Today · 0" />
@@ -273,6 +274,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/dm_sans_medium"
+        app:fontFamily="@font/dm_sans_medium"
                         android:textSize="13sp"
                         android:textColor="@color/ar_text_muted"
                         android:text="Overdue · 0" />
@@ -364,6 +366,7 @@
                             android:paddingTop="4dp"
                             android:paddingBottom="4dp"
                             android:fontFamily="@font/dm_sans_medium"
+        app:fontFamily="@font/dm_sans_medium"
                             android:textSize="12sp"
                             android:textColor="@color/ar_completed_fg"
                             android:text="3 cards · ~5 min" />

@@ -22,6 +22,8 @@
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.AR.AlertDialog</item>
         <item name="popupMenuStyle">@style/Widget.AR.PopupMenu</item>
         <item name="android:popupMenuStyle">@style/Widget.AR.PopupMenu</item>
+        <item name="textAppearanceLargePopupMenu">@style/TextAppearance.AR.PopupMenuItem</item>
+        <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.AR.PopupMenuItem</item>
         <item name="android:itemTextAppearance">@style/TextAppearance.AR.PopupMenuItem</item>
         <item name="android:textColorPrimary">@color/ar_text_primary</item>
         <item name="android:textColorSecondary">@color/ar_text_secondary</item>

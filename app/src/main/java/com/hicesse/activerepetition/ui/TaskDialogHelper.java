@@ -494,6 +494,13 @@ public final class TaskDialogHelper {
         Snackbar bar = Snackbar.make(root, message, Snackbar.LENGTH_SHORT);
         bar.setBackgroundTint(ContextCompat.getColor(activity, R.color.ar_text_primary));
         bar.setTextColor(ContextCompat.getColor(activity, R.color.ar_on_ink));
+        TextView snackText = bar.getView().findViewById(com.google.android.material.R.id.snackbar_text);
+        if (snackText != null) {
+            try {
+                Typeface dmMedium = ResourcesCompat.getFont(activity, R.font.dm_sans_medium);
+                if (dmMedium != null) snackText.setTypeface(dmMedium);
+            } catch (Exception ignored) {}
+        }
         View dock = activity.findViewById(R.id.floatingNavDock);
         if (dock != null && dock.getVisibility() == View.VISIBLE) {
             bar.setAnchorView(dock);
