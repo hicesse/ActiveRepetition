@@ -1,10 +1,16 @@
 package com.hicesse.activerepetition.ui;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,12 +18,12 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -42,15 +48,31 @@ import java.util.Set;
 
 /**
  * The Card Catalog Home screen: two-block hero (due count + daily progress arc + streak ember),
- * warm stationery week strip, due items first, and collapsible "Done today (N)" drawer.
+ * warm stationery week strip, due items first, collapsible "Done today (N)" drawer,
+ * first-run empty-box guidance, and offline/sync status feedback.
  */
 public class HomeFragment extends Fragment implements MainActivity.TabRefreshable {
+
+    private static final int HERO_ACTION_REVIEW = 0;
+    private static final int HERO_ACTION_CREATE_SUBJECT = 1;
+    private static final int HERO_ACTION_ADD_CARD = 2;
 
     private TextView txtTodayDate;
     private TextView txtGreetingLine;
     private View layoutStreakBadge;
     private TextView txtStreakCount;
     private TextView txtStreakSuffix;
+
+    private View layoutLoading;
+    private View layoutStatusBanner;
+    private ImageView imgStatusIcon;
+    private TextView txtStatusTitle;
+    private TextView txtStatusMessage;
+    private MaterialButton btnStatusRetry;
+
+    private View cardHero;
+    private View layoutWeekStrip;
+    private View layoutAgendaSection;
     private TextView txtDueBigNumber;
     private ImageView imgHeroCaughtUpGlyph;
     private TextView txtDueHeadline;
@@ -72,7 +94,15 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
     private String todayStr;
     private String selectedDate;
     private String primaryCtaMode = ReviewActivity.MODE_TODAY;
+    private int heroAction = HERO_ACTION_REVIEW;
     private boolean doneExpanded = false;
+
+    // Sync state hooks (populated via updateSyncState() once MainActivity exposes initial-load & error hooks)
+    private boolean hostDataLoaded = true;
+    @Nullable
+    private String hostSyncError = null;
+    @Nullable
+    private String logsSyncError = null;
 
     private final List<ReviewLog> todayLogs = new ArrayList<>();
     private final List<ReviewLog> selectedDayLogs = new ArrayList<>();
@@ -102,6 +132,17 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         layoutStreakBadge = view.findViewById(R.id.layoutStreakBadge);
         txtStreakCount = view.findViewById(R.id.txtStreakCount);
         txtStreakSuffix = view.findViewById(R.id.txtStreakSuffix);
+
+        layoutLoading = view.findViewById(R.id.layoutHomeLoading);
+        layoutStatusBanner = view.findViewById(R.id.layoutHomeStatusBanner);
+        imgStatusIcon = view.findViewById(R.id.imgHomeStatusIcon);
+        txtStatusTitle = view.findViewById(R.id.txtHomeStatusTitle);
+        txtStatusMessage = view.findViewById(R.id.txtHomeStatusMessage);
+        btnStatusRetry = view.findViewById(R.id.btnHomeStatusRetry);
+
+        cardHero = view.findViewById(R.id.cardHomeHero);
+        layoutWeekStrip = view.findViewById(R.id.layoutHomeWeekStrip);
+        layoutAgendaSection = view.findViewById(R.id.layoutHomeAgendaSection);
         txtDueBigNumber = view.findViewById(R.id.txtDueBigNumber);
         imgHeroCaughtUpGlyph = view.findViewById(R.id.imgHeroCaughtUpGlyph);
         txtDueHeadline = view.findViewById(R.id.txtDueHeadline);
@@ -134,11 +175,22 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             applyDoneDrawerState();
         });
 
+        btnStatusRetry.setOnClickListener(v -> handleRetry());
+
         btnHeroStartReview.setOnClickListener(v -> {
-            Intent intent = new Intent(requireContext(), ReviewActivity.class);
-            intent.putExtra(ReviewActivity.EXTRA_MODE, primaryCtaMode);
-            intent.putExtra(ReviewActivity.EXTRA_AUTO_START, true);
-            startActivity(intent);
+            MainActivity host = host();
+            if (host == null) return;
+            if (heroAction == HERO_ACTION_CREATE_SUBJECT) {
+                SubjectDialogHelper.showSubjectDialog(requireContext(), host.getRepo(), null);
+            } else if (heroAction == HERO_ACTION_ADD_CARD) {
+                TaskDialogHelper.showTaskDialog(
+                        requireContext(), host.getRepo(), host.getSubjects(), null, null, todayStr);
+            } else {
+                Intent intent = new Intent(requireContext(), ReviewActivity.class);
+                intent.putExtra(ReviewActivity.EXTRA_MODE, primaryCtaMode);
+                intent.putExtra(ReviewActivity.EXTRA_AUTO_START, true);
+                startActivity(intent);
+            }
         });
 
         view.findViewById(R.id.btnOpenFullCalendar).setOnClickListener(v -> {
@@ -156,8 +208,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             MainActivity host = host();
             if (host == null) return;
             if (host.getSubjects().isEmpty()) {
-                Toast.makeText(requireContext(), "Create a subject first.", Toast.LENGTH_SHORT).show();
-                host.switchToTab(R.id.nav_subjects);
+                SubjectDialogHelper.showSubjectDialog(requireContext(), host.getRepo(), null);
             } else {
                 TaskDialogHelper.showTaskDialog(
                         requireContext(), host.getRepo(), host.getSubjects(), null, null, selectedDate);
@@ -177,6 +228,12 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        onDataUpdated();
+    }
+
+    @Override
     public void onStop() {
         super.onStop();
         if (todayLogsReg != null) {
@@ -187,6 +244,34 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             selectedDayLogsReg.remove();
             selectedDayLogsReg = null;
         }
+    }
+
+    /**
+     * Hook for MainActivity (Step 3 integration) to push initial-load & sync-error state
+     * into this fragment without tight coupling.
+     */
+    public void updateSyncState(boolean initialDataLoaded, @Nullable String syncError) {
+        this.hostDataLoaded = initialDataLoaded;
+        this.hostSyncError = syncError;
+        if (isAdded() && getView() != null) {
+            onDataUpdated();
+        }
+    }
+
+    private void handleRetry() {
+        if (!isAdded()) return;
+        if (isDeviceOffline(requireContext())) {
+            TaskDialogHelper.showStyledFeedback(
+                    requireContext(), "Still offline. Check your connection and try again.");
+            onDataUpdated();
+            return;
+        }
+        logsSyncError = null;
+        hostSyncError = null;
+        attachTodayLogsListener();
+        attachSelectedDayLogsListener();
+        // Step 3 handoff: MainActivity.retryListeners() will be invoked here once wired.
+        onDataUpdated();
     }
 
     @Nullable
@@ -206,21 +291,20 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
                 new FirestoreRepository.ListListener<ReviewLog>() {
                     @Override
                     public void onUpdate(List<ReviewLog> items) {
+                        logsSyncError = null;
                         todayLogs.clear();
                         todayLogs.addAll(items);
                         if (isAdded()) {
-                            renderHero();
-                            if (todayStr.equals(selectedDate)) {
-                                selectedDayLogs.clear();
-                                selectedDayLogs.addAll(items);
-                                renderAgenda();
-                            }
+                            onDataUpdated();
                         }
                     }
 
                     @Override
                     public void onError(String errorMessage) {
-                        // Non-fatal
+                        logsSyncError = errorMessage;
+                        if (isAdded()) {
+                            onDataUpdated();
+                        }
                     }
                 });
     }
@@ -251,7 +335,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
 
                     @Override
                     public void onError(String errorMessage) {
-                        // Non-fatal
+                        // Non-fatal for secondary day preview
                     }
                 });
     }
@@ -277,18 +361,126 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             layoutStreakBadge.setVisibility(View.GONE);
         }
 
+        boolean offline = isDeviceOffline(requireContext());
+        boolean hasAnyData = !host.getSubjects().isEmpty() || !host.getAllTasks().isEmpty();
+        String activeError = hostSyncError != null ? hostSyncError : logsSyncError;
+
+        // 1. Offline with zero cached items -> show calm offline card and hide premature empty void
+        if (offline && !hasAnyData) {
+            layoutLoading.setVisibility(View.GONE);
+            showStatusBanner(
+                    false,
+                    "You're offline",
+                    "Reconnect to load your card box and review schedule.",
+                    "Try again");
+            cardHero.setVisibility(View.GONE);
+            layoutWeekStrip.setVisibility(View.GONE);
+            layoutAgendaSection.setVisibility(View.GONE);
+            return;
+        }
+
+        // 2. Initial loading (online, before first Firestore snapshot)
+        if (!hostDataLoaded && !hasAnyData && activeError == null) {
+            layoutLoading.setVisibility(View.VISIBLE);
+            layoutStatusBanner.setVisibility(View.GONE);
+            cardHero.setVisibility(View.GONE);
+            layoutWeekStrip.setVisibility(View.GONE);
+            layoutAgendaSection.setVisibility(View.GONE);
+            return;
+        }
+
+        layoutLoading.setVisibility(View.GONE);
+
+        // 3. Sync error or offline-with-cached-data banner
+        if (activeError != null) {
+            showStatusBanner(
+                    true,
+                    "Couldn't sync right now",
+                    friendlySyncError(activeError, offline),
+                    "Try again");
+            if (!hasAnyData) {
+                cardHero.setVisibility(View.GONE);
+                layoutWeekStrip.setVisibility(View.GONE);
+                layoutAgendaSection.setVisibility(View.GONE);
+                return;
+            }
+        } else if (offline) {
+            showStatusBanner(
+                    false,
+                    "You're offline",
+                    "Showing saved cards. Changes will sync when you reconnect.",
+                    "Retry");
+        } else {
+            layoutStatusBanner.setVisibility(View.GONE);
+        }
+
+        cardHero.setVisibility(View.VISIBLE);
+        layoutWeekStrip.setVisibility(View.VISIBLE);
+        layoutAgendaSection.setVisibility(View.VISIBLE);
+
         renderHero();
         renderWeekStrip();
         renderAgenda();
+    }
+
+    private void showStatusBanner(boolean isError, String title, String message, String buttonLabel) {
+        layoutStatusBanner.setVisibility(View.VISIBLE);
+        layoutStatusBanner.setBackgroundResource(
+                isError ? R.drawable.bg_error_banner : R.drawable.bg_soft_container);
+        int accentTint = ContextCompat.getColor(
+                requireContext(), isError ? R.color.ar_error : R.color.ar_primary_text);
+        ImageViewCompat.setImageTintList(imgStatusIcon, ColorStateList.valueOf(accentTint));
+        txtStatusTitle.setText(title);
+        txtStatusTitle.setTextColor(ContextCompat.getColor(
+                requireContext(), isError ? R.color.ar_error : R.color.ar_text_primary));
+        txtStatusMessage.setText(message);
+        btnStatusRetry.setText(buttonLabel);
     }
 
     private void renderHero() {
         MainActivity host = host();
         if (host == null || !isAdded()) return;
 
+        List<Subject> subjects = host.getSubjects();
+        List<StudyTask> allTasks = host.getAllTasks();
+
+        // First-run state 1: Brand-new account with 0 subjects (and 0 cards)
+        if (subjects.isEmpty() && allTasks.isEmpty()) {
+            heroAction = HERO_ACTION_CREATE_SUBJECT;
+            txtDueBigNumber.setVisibility(View.GONE);
+            progressArcView.setVisibility(View.GONE);
+            imgHeroCaughtUpGlyph.setVisibility(View.VISIBLE);
+            imgHeroCaughtUpGlyph.setImageResource(R.drawable.ic_card_box);
+            imgHeroCaughtUpGlyph.setContentDescription("Empty card box");
+            txtDueHeadline.setText("Your card box is empty.");
+            txtOverdueSubline.setVisibility(View.VISIBLE);
+            txtOverdueSubline.setTextColor(ContextCompat.getColor(requireContext(), R.color.ar_text_secondary));
+            txtOverdueSubline.setText("Create a subject divider to start filing study cards.");
+            btnHeroStartReview.setVisibility(View.VISIBLE);
+            btnHeroStartReview.setText("Create first subject");
+            return;
+        }
+
+        // First-run state 2: Subjects exist (>0) but 0 cards have been added yet
+        if (allTasks.isEmpty()) {
+            heroAction = HERO_ACTION_ADD_CARD;
+            txtDueBigNumber.setVisibility(View.GONE);
+            progressArcView.setVisibility(View.GONE);
+            imgHeroCaughtUpGlyph.setVisibility(View.VISIBLE);
+            imgHeroCaughtUpGlyph.setImageResource(R.drawable.ic_card_box);
+            imgHeroCaughtUpGlyph.setContentDescription("No study cards yet");
+            txtDueHeadline.setText("Ready for your first card.");
+            txtOverdueSubline.setVisibility(View.VISIBLE);
+            txtOverdueSubline.setTextColor(ContextCompat.getColor(requireContext(), R.color.ar_text_secondary));
+            txtOverdueSubline.setText("File a concept under one of your subjects to begin spaced repetition.");
+            btnHeroStartReview.setVisibility(View.VISIBLE);
+            btnHeroStartReview.setText("Add your first card");
+            return;
+        }
+
         int dueToday = 0;
         int overdue = 0;
-        for (StudyTask t : host.getAllTasks()) {
+        for (StudyTask t : allTasks) {
             if (!t.isReviewableOn(todayStr) || t.getNextReview() == null) continue;
             int cmp = t.getNextReview().compareTo(todayStr);
             if (cmp == 0) dueToday++;
@@ -298,9 +490,15 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         // Arc counts are derived in-memory from already-loaded tasks + existing daily log listener (no extra reads).
         int doneToday = todayLogs.size();
         int totalToday = doneToday + dueToday;
-        progressArcView.setProgress(doneToday, totalToday);
+        if (totalToday > 0) {
+            progressArcView.setVisibility(View.VISIBLE);
+            progressArcView.setProgress(doneToday, totalToday);
+        } else {
+            progressArcView.setVisibility(View.GONE);
+        }
 
         if (dueToday > 0) {
+            heroAction = HERO_ACTION_REVIEW;
             primaryCtaMode = ReviewActivity.MODE_TODAY;
             txtDueBigNumber.setVisibility(View.VISIBLE);
             imgHeroCaughtUpGlyph.setVisibility(View.GONE);
@@ -317,6 +515,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             btnHeroStartReview.setVisibility(View.VISIBLE);
             btnHeroStartReview.setText("Begin review");
         } else if (overdue > 0) {
+            heroAction = HERO_ACTION_REVIEW;
             primaryCtaMode = ReviewActivity.MODE_OVERDUE;
             txtDueBigNumber.setVisibility(View.VISIBLE);
             imgHeroCaughtUpGlyph.setVisibility(View.GONE);
@@ -327,15 +526,25 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             btnHeroStartReview.setVisibility(View.VISIBLE);
             btnHeroStartReview.setText("Catch up overdue");
         } else {
+            heroAction = HERO_ACTION_REVIEW;
             txtDueBigNumber.setVisibility(View.GONE);
             imgHeroCaughtUpGlyph.setVisibility(View.VISIBLE);
+            imgHeroCaughtUpGlyph.setImageResource(R.drawable.ic_caught_up);
+            imgHeroCaughtUpGlyph.setContentDescription("All caught up");
             txtDueHeadline.setText("All caught up.");
             if (doneToday > 0) {
                 txtOverdueSubline.setVisibility(View.VISIBLE);
                 txtOverdueSubline.setTextColor(ContextCompat.getColor(requireContext(), R.color.ar_text_secondary));
                 txtOverdueSubline.setText(doneToday + (doneToday == 1 ? " card reviewed today" : " cards reviewed today"));
             } else {
-                txtOverdueSubline.setVisibility(View.GONE);
+                StreakCalculator.NextUpcoming next = StreakCalculator.findNextUpcoming(allTasks, todayStr);
+                if (next != null) {
+                    txtOverdueSubline.setVisibility(View.VISIBLE);
+                    txtOverdueSubline.setTextColor(ContextCompat.getColor(requireContext(), R.color.ar_text_secondary));
+                    txtOverdueSubline.setText(HumanCopyFormatter.formatNextDueProse(next.date, next.count, todayStr));
+                } else {
+                    txtOverdueSubline.setVisibility(View.GONE);
+                }
             }
             btnHeroStartReview.setVisibility(View.GONE);
         }
@@ -496,9 +705,12 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         boolean noDueAndNoDone = dueRows.isEmpty() && doneRows.isEmpty();
         if (noDueAndNoDone) {
             txtAgendaEmpty.setVisibility(View.VISIBLE);
-            txtAgendaEmpty.setText("No cards scheduled for this day.");
+            if (host.getSubjects().isEmpty() && host.getAllTasks().isEmpty()) {
+                txtAgendaEmpty.setText("Once you create a subject and add cards, your daily schedule appears here.");
+            } else {
+                txtAgendaEmpty.setText("No cards scheduled for this day.");
+            }
         } else {
-            // Avoid duplicating "All caught up for today." when Done today (N) is right below
             txtAgendaEmpty.setVisibility(View.GONE);
         }
 
@@ -517,5 +729,49 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         imgDoneChevron.setRotation(doneExpanded ? 180f : 0f);
         layoutDoneToggle.setContentDescription(
                 txtDoneToggleLabel.getText() + ", " + (doneExpanded ? "expanded, tap to collapse" : "collapsed, tap to expand"));
+    }
+
+    private static boolean isDeviceOffline(@Nullable Context context) {
+        if (context == null) return false;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                Network active = cm.getActiveNetwork();
+                if (active == null) return true;
+                NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+                return caps == null || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+            }
+        } catch (SecurityException ignored) {
+            // Fall back to airplane mode check if ACCESS_NETWORK_STATE is not declared yet
+        } catch (Exception ignored) {
+            // Fall back below
+        }
+        try {
+            return Settings.Global.getInt(
+                    context.getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private static String friendlySyncError(@Nullable String rawError, boolean offline) {
+        if (offline) {
+            return "You're offline. We'll sync your card box as soon as you reconnect.";
+        }
+        if (rawError != null) {
+            String lower = rawError.toLowerCase(Locale.US);
+            if (lower.contains("not signed in") || lower.contains("unauthenticated")) {
+                return "Your session expired. Sign in again to sync your cards.";
+            }
+            if (lower.contains("permission")) {
+                return "We couldn't verify access to your card box. Try again shortly.";
+            }
+            if (lower.contains("unavailable") || lower.contains("network")
+                    || lower.contains("offline") || lower.contains("timeout")
+                    || lower.contains("resolve host")) {
+                return "Couldn't reach the server. Check your connection and try again.";
+            }
+        }
+        return "Couldn't sync your cards right now. Check your connection and try again.";
     }
 }

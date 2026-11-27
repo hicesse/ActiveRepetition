@@ -58,7 +58,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.Meta"
-                android:text="0 cards" />
+                android:text="Loading…" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -77,6 +77,8 @@
         android:paddingStart="56dp"
         android:paddingEnd="@dimen/space_screen_h"
         android:paddingBottom="@dimen/space_md"
+        android:maxLines="3"
+        android:ellipsize="end"
         android:textAppearance="@style/TextAppearance.AR.Body"
         android:visibility="gone" />
 
@@ -101,79 +103,129 @@
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
                 android:background="@drawable/bg_soft_container"
-                android:padding="@dimen/space_md"
+                android:padding="@dimen/space_lg"
                 android:visibility="gone">
 
                 <ProgressBar
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:indeterminateTint="@color/ar_primary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_sm"
+                    android:layout_marginStart="@dimen/space_md"
                     android:textAppearance="@style/TextAppearance.AR.Body"
                     android:text="Loading cards…" />
             </LinearLayout>
 
-            <!-- Error Banner -->
-            <TextView
-                android:id="@+id/txtSubjectTasksError"
+            <!-- Designed Offline / Sync Error Card with Retry -->
+            <LinearLayout
+                android:id="@+id/layoutSubjectTasksStatusBanner"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_screen_h"
                 android:layout_marginEnd="@dimen/space_screen_h"
                 android:layout_marginTop="@dimen/space_md"
-                android:background="@drawable/bg_error_banner"
-                android:padding="@dimen/space_md"
-                android:textAppearance="@style/TextAppearance.AR.Body"
-                android:textColor="@color/ar_error"
-                android:visibility="gone" />
-
-            <!-- Soft Tonal Empty State with Card-Box Glyph & CTA Pill -->
-            <LinearLayout
-                android:id="@+id/txtTasksEmpty"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_screen_h"
-                android:layout_marginEnd="@dimen/space_screen_h"
-                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginBottom="@dimen/space_xs"
                 android:orientation="vertical"
-                android:gravity="start"
                 android:background="@drawable/bg_soft_container"
-                android:padding="@dimen/space_xl"
+                android:padding="@dimen/space_lg"
                 android:visibility="gone">
 
-                <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_card_box"
-                    android:contentDescription="@null" />
-
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:textAppearance="@style/TextAppearance.AR.Headline"
-                    android:textSize="20sp"
-                    android:text="No cards filed yet." />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <ImageView
+                        android:id="@+id/imgSubjectTasksStatusIcon"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:src="@drawable/ic_info"
+                        android:contentDescription="@null" />
+
+                    <TextView
+                        android:id="@+id/txtSubjectTasksStatusTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textAppearance="@style/TextAppearance.AR.Title"
+                        android:textSize="15sp"
+                        android:text="You're offline" />
+                </LinearLayout>
 
                 <TextView
+                    android:id="@+id/txtSubjectTasksStatusMessage"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xs"
                     android:textAppearance="@style/TextAppearance.AR.Body"
-                    android:text="Start this divider tab by adding your first concept to recall." />
+                    android:text="Reconnect to load cards in this subject." />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnEmptyAddFirstCard"
-                    style="@style/Widget.AR.PrimaryButton"
+                    android:id="@+id/btnSubjectTasksStatusRetry"
+                    style="@style/Widget.AR.TonalPillButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_lg"
-                    android:text="Add first card" />
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="Try again" />
             </LinearLayout>
+
+            <!-- Scrollable Soft Tonal Empty State with Card-Box Glyph & CTA Pill -->
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/scrollTasksEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/txtTasksEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_screen_h"
+                    android:layout_marginEnd="@dimen/space_screen_h"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:layout_marginBottom="@dimen/space_2xl"
+                    android:orientation="vertical"
+                    android:gravity="start"
+                    android:background="@drawable/bg_soft_container"
+                    android:padding="@dimen/space_xl">
+
+                    <ImageView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_card_box"
+                        android:contentDescription="@null" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:textAppearance="@style/TextAppearance.AR.Headline"
+                        android:textSize="20sp"
+                        android:text="No cards filed yet." />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:text="Start this divider tab by adding your first concept to recall." />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEmptyAddFirstCard"
+                        style="@style/Widget.AR.PrimaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:text="Add first card" />
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerSubjectTasks"
