@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_bottom_sheet"
+    android:paddingStart="@dimen/space_screen_h"
+    android:paddingEnd="@dimen/space_screen_h"
+    android:paddingTop="@dimen/space_md"
+    android:paddingBottom="@dimen/space_xl">
+
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="@dimen/space_lg"
+        android:background="@color/ar_divider_strong" />
+
+    <TextView
+        android:id="@+id/txtSheetSubjectTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.AR.Headline"
+        android:text="New subject" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilSheetSubjectName"
+        style="@style/Widget.AR.TextInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_lg"
+        android:hint="Subject name (e.g., Cell Biology)">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edtSheetSubjectName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapWords" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.AR.TextInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
+        android:hint="Short description (optional)">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edtSheetSubjectDesc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapSentences" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_lg"
+        android:layout_marginBottom="@dimen/space_sm"
+        android:textAppearance="@style/TextAppearance.AR.Label"
+        android:text="Index Marker Color" />
+
+    <LinearLayout
+        android:id="@+id/containerColorSwatches"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSheetSaveSubject"
+        style="@style/Widget.AR.PrimaryButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xl"
+        android:text="Create Subject" />
+
+</LinearLayout>

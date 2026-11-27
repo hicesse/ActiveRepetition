@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spacing Scale (4dp base grid) -->
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">12dp</dimen>
+    <dimen name="space_lg">16dp</dimen>
+    <dimen name="space_screen_h">20dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+    <dimen name="space_2xl">32dp</dimen>
+
+    <!-- Shapes -->
+    <dimen name="radius_xs">4dp</dimen>
+    <dimen name="radius_sm">8dp</dimen>
+    <dimen name="radius_md">10dp</dimen>
+    <dimen name="radius_sheet">16dp</dimen>
+
+    <!-- Standard Component Dimensions -->
+    <dimen name="touch_target_min">48dp</dimen>
+    <dimen name="topbar_height">56dp</dimen>
+    <dimen name="divider_thickness">1dp</dimen>
+    <dimen name="accent_bar_width">4dp</dimen>
+    <dimen name="subject_band_height">6dp</dimen>
+    <dimen name="button_primary_height">52dp</dimen>
+    <dimen name="rating_button_height">68dp</dimen>
+</resources>

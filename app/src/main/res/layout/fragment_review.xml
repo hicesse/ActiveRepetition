@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ar_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/space_xl">
+
+        <!-- Editorial All Clear State (no clipart, serene typography) -->
+        <LinearLayout
+            android:id="@+id/layoutHubCaughtUp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/space_screen_h"
+            android:paddingEnd="@dimen/space_screen_h"
+            android:paddingTop="@dimen/space_2xl"
+            android:paddingBottom="@dimen/space_2xl"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.AR.Label"
+                android:textColor="@color/ar_success"
+                android:text="REVIEW STATUS" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:textAppearance="@style/TextAppearance.AR.Display"
+                android:text="All clear." />
+
+            <TextView
+                android:id="@+id/txtHubCaughtUpSub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:textAppearance="@style/TextAppearance.AR.Body"
+                android:text="Every scheduled recall item for today is complete." />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/divider_thickness"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_lg"
+                android:background="@color/ar_divider" />
+
+            <TextView
+                android:id="@+id/txtHubNextUpcoming"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.AR.Supporting"
+                android:textColor="@color/ar_text_primary"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnHubOpenCalendar"
+                style="@style/Widget.AR.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="Inspect Full Calendar" />
+        </LinearLayout>
+
+        <!-- Active Queue Hub: Recessed Tonal Band + Hairline Queue -->
+        <LinearLayout
+            android:id="@+id/layoutHubActive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <!-- Tonal top band -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@color/ar_surface_secondary"
+                android:paddingStart="@dimen/space_screen_h"
+                android:paddingEnd="@dimen/space_screen_h"
+                android:paddingTop="@dimen/space_xl"
+                android:paddingBottom="@dimen/space_lg">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.AR.Label"
+                    android:text="STUDY QUEUE" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textAppearance="@style/TextAppearance.AR.Headline"
+                    android:text="Review Queue" />
+
+                <!-- Editorial Underline Tabs anchored on a Swiss baseline rule -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/tabHubTodayWrap"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:layout_marginEnd="@dimen/space_xl"
+                        android:orientation="vertical"
+                        android:gravity="bottom"
+                        android:background="?attr/selectableItemBackground">
+
+                        <TextView
+                            android:id="@+id/tabHubToday"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingBottom="@dimen/space_sm"
+                            android:textAppearance="@style/TextAppearance.AR.Label"
+                            android:text="TODAY · 0" />
+
+                        <View
+                            android:id="@+id/indHubToday"
+                            android:layout_width="match_parent"
+                            android:layout_height="2dp"
+                            android:background="@color/ar_primary" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/tabHubOverdueWrap"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:orientation="vertical"
+                        android:gravity="bottom"
+                        android:background="?attr/selectableItemBackground">
+
+                        <TextView
+                            android:id="@+id/tabHubOverdue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingBottom="@dimen/space_sm"
+                            android:textAppearance="@style/TextAppearance.AR.Label"
+                            android:text="OVERDUE · 0" />
+
+                        <View
+                            android:id="@+id/indHubOverdue"
+                            android:layout_width="match_parent"
+                            android:layout_height="2dp"
+                            android:background="@color/ar_accent"
+                            android:visibility="invisible" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/divider_thickness"
+                    android:background="@color/ar_divider_strong" />
+
+                <TextView
+                    android:id="@+id/txtHubEstimate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:textAppearance="@style/TextAppearance.AR.Supporting"
+                    android:textColor="@color/ar_text_primary"
+                    android:text="4 CARDS · EST. ~6 MIN" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHubLaunch"
+                    style="@style/Widget.AR.PrimaryButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="Start Session" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/divider_thickness"
+                android:background="@color/ar_divider" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="@dimen/space_screen_h"
+                android:paddingEnd="@dimen/space_screen_h"
+                android:paddingTop="@dimen/space_lg"
+                android:paddingBottom="@dimen/space_xs"
+                android:textAppearance="@style/TextAppearance.AR.Label"
+                android:text="UP NEXT" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerHubQueue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
+        </LinearLayout>
+
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

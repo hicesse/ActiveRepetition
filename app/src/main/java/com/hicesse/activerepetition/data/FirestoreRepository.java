@@ -1,0 +1,593 @@
+package com.hicesse.activerepetition.data;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.google.firebase.auth.AuthCredential;
+import com.google.firebase.auth.EmailAuthProvider;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.UserProfileChangeRequest;
+import com.google.firebase.firestore.CollectionReference;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.firestore.WriteBatch;
+import com.hicesse.activerepetition.domain.DateUtils;
+import com.hicesse.activerepetition.domain.Sm2Algorithm;
+import com.hicesse.activerepetition.model.ReviewLog;
+import com.hicesse.activerepetition.model.StudyTask;
+import com.hicesse.activerepetition.model.Subject;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Per-user Firebase Auth + Firestore repository.
+ * Every collection is strictly scoped under users/{uid}/.
+ */
+public class FirestoreRepository {
+
+    public interface Callback<T> {
+        void onSuccess(T data);
+        void onError(String errorMessage);
+    }
+
+    public interface ListListener<T> {
+        void onUpdate(List<T> items);
+        void onError(String errorMessage);
+    }
+
+    private final FirebaseAuth auth;
+    private final FirebaseFirestore db;
+
+    public FirestoreRepository() {
+        this.auth = FirebaseAuth.getInstance();
+        this.db = FirebaseFirestore.getInstance();
+    }
+
+    @Nullable
+    public FirebaseUser getCurrentUser() {
+        return auth.getCurrentUser();
+    }
+
+    @Nullable
+    public String getCurrentUid() {
+        FirebaseUser user = auth.getCurrentUser();
+        return user != null ? user.getUid() : null;
+    }
+
+    public void signOut() {
+        auth.signOut();
+    }
+
+    private DocumentReference userDoc(String uid) {
+        return db.collection("users").document(uid);
+    }
+
+    private CollectionReference subjectsCol(String uid) {
+        return userDoc(uid).collection("subjects");
+    }
+
+    private CollectionReference tasksCol(String uid) {
+        return userDoc(uid).collection("tasks");
+    }
+
+    private CollectionReference reviewLogCol(String uid) {
+        return userDoc(uid).collection("review_log");
+    }
+
+    // -------------------------------------------------------------------------
+    // User Profile & Account
+    // -------------------------------------------------------------------------
+
+    public void createUserProfile(
+            @NonNull String uid,
+            @NonNull String email,
+            @Nullable String displayName,
+            @NonNull Callback<Void> cb
+    ) {
+        Map<String, Object> profile = new HashMap<>();
+        profile.put("email", email);
+        profile.put("displayName", displayName != null && !displayName.trim().isEmpty() ? displayName.trim() : null);
+        profile.put("createdAt", System.currentTimeMillis());
+
+        userDoc(uid).set(profile, SetOptions.merge())
+                .addOnSuccessListener(v -> cb.onSuccess(null))
+                .addOnFailureListener(e -> cb.onError(readableError(e)));
+    }
+
+    public void getUserDisplayName(@NonNull Callback<String> cb) {
+        FirebaseUser user = getCurrentUser();
+        if (user == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        userDoc(user.getUid()).get()
+                .addOnSuccessListener(doc -> {
+                    String name = doc.getString("displayName");
+                    if (name == null || name.trim().isEmpty()) {
+                        name = user.getDisplayName();
+                    }
+                    cb.onSuccess(name != null ? name : "");
+                })
+                .addOnFailureListener(e -> {
+                    String fallback = user.getDisplayName();
+                    cb.onSuccess(fallback != null ? fallback : "");
+                });
+    }
+
+    public void updateDisplayName(@NonNull String newName, @NonNull Callback<Void> cb) {
+        FirebaseUser user = getCurrentUser();
+        if (user == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        String trimmed = newName.trim();
+        UserProfileChangeRequest req = new UserProfileChangeRequest.Builder()
+                .setDisplayName(trimmed)
+                .build();
+        user.updateProfile(req)
+                .addOnSuccessListener(v -> {
+                    Map<String, Object> update = new HashMap<>();
+                    update.put("displayName", trimmed);
+                    userDoc(user.getUid()).set(update, SetOptions.merge())
+                            .addOnSuccessListener(v2 -> cb.onSuccess(null))
+                            .addOnFailureListener(e -> cb.onError(readableError(e)));
+                })
+                .addOnFailureListener(e -> cb.onError(readableError(e)));
+    }
+
+    public void changePassword(
+            @NonNull String currentPassword,
+            @NonNull String newPassword,
+            @NonNull Callback<Void> cb
+    ) {
+        FirebaseUser user = getCurrentUser();
+        if (user == null || user.getEmail() == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        AuthCredential cred = EmailAuthProvider.getCredential(user.getEmail(), currentPassword);
+        user.reauthenticate(cred)
+                .addOnSuccessListener(v -> user.updatePassword(newPassword)
+                        .addOnSuccessListener(v2 -> cb.onSuccess(null))
+                        .addOnFailureListener(e -> cb.onError(readableError(e))))
+                .addOnFailureListener(e -> cb.onError("Current password is incorrect."));
+    }
+
+    /**
+     * Re-authenticates with password, deletes user's subjects/tasks/profile, and deletes Auth account.
+     * Note: review_log is immutable by security rule (cannot be deleted from client).
+     */
+    public void deleteAccount(@NonNull String password, @NonNull Callback<Void> cb) {
+        FirebaseUser user = getCurrentUser();
+        if (user == null || user.getEmail() == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        if (password.isEmpty()) {
+            cb.onError("Password confirmation is required.");
+            return;
+        }
+        String uid = user.getUid();
+        AuthCredential cred = EmailAuthProvider.getCredential(user.getEmail(), password);
+        user.reauthenticate(cred)
+                .addOnSuccessListener(v -> deleteUserCollectionsAndAuth(user, uid, cb))
+                .addOnFailureListener(e -> cb.onError("Incorrect password. Account deletion cancelled."));
+    }
+
+    private void deleteUserCollectionsAndAuth(FirebaseUser user, String uid, Callback<Void> cb) {
+        tasksCol(uid).get().addOnSuccessListener(taskSnap ->
+                subjectsCol(uid).get().addOnSuccessListener(subSnap -> {
+                    WriteBatch batch = db.batch();
+                    for (DocumentSnapshot d : taskSnap.getDocuments()) {
+                        batch.delete(d.getReference());
+                    }
+                    for (DocumentSnapshot d : subSnap.getDocuments()) {
+                        batch.delete(d.getReference());
+                    }
+                    batch.delete(userDoc(uid));
+                    batch.commit()
+                            .addOnSuccessListener(v -> user.delete()
+                                    .addOnSuccessListener(v2 -> cb.onSuccess(null))
+                                    .addOnFailureListener(e -> cb.onError(readableError(e))))
+                            .addOnFailureListener(e -> cb.onError(readableError(e)));
+                }).addOnFailureListener(e -> cb.onError(readableError(e)))
+        ).addOnFailureListener(e -> cb.onError(readableError(e)));
+    }
+
+    // -------------------------------------------------------------------------
+    // Subjects
+    // -------------------------------------------------------------------------
+
+    @Nullable
+    public ListenerRegistration listenSubjects(@NonNull ListListener<Subject> listener) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            listener.onError("Not signed in");
+            return null;
+        }
+        return subjectsCol(uid)
+                .orderBy("createdAt", Query.Direction.ASCENDING)
+                .addSnapshotListener((snap, err) -> {
+                    if (err != null) {
+                        listener.onError(readableError(err));
+                        return;
+                    }
+                    List<Subject> list = new ArrayList<>();
+                    if (snap != null) {
+                        for (QueryDocumentSnapshot doc : snap) {
+                            Subject s = doc.toObject(Subject.class);
+                            s.setId(doc.getId());
+                            list.add(s);
+                        }
+                    }
+                    listener.onUpdate(list);
+                });
+    }
+
+    public void createSubject(
+            @NonNull String title,
+            @Nullable String description,
+            @Nullable String color,
+            @NonNull Callback<Subject> cb
+    ) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        String trimmedTitle = title.trim();
+        if (trimmedTitle.isEmpty()) {
+            cb.onError("Subject title is required.");
+            return;
+        }
+        String validColor = (color != null && color.matches("^#[0-9A-Fa-f]{6}$")) ? color : "#4A90E2";
+        DocumentReference ref = subjectsCol(uid).document();
+        Subject subject = new Subject(
+                ref.getId(),
+                trimmedTitle,
+                description != null && !description.trim().isEmpty() ? description.trim() : null,
+                validColor,
+                System.currentTimeMillis()
+        );
+        ref.set(subject)
+                .addOnSuccessListener(v -> cb.onSuccess(subject))
+                .addOnFailureListener(e -> cb.onError(readableError(e)));
+    }
+
+    public void updateSubject(
+            @NonNull String subjectId,
+            @NonNull String title,
+            @Nullable String description,
+            @Nullable String color,
+            @NonNull Callback<Void> cb
+    ) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        String trimmedTitle = title.trim();
+        if (trimmedTitle.isEmpty()) {
+            cb.onError("Subject title is required.");
+            return;
+        }
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("title", trimmedTitle);
+        updates.put("description", description != null && !description.trim().isEmpty() ? description.trim() : null);
+        if (color != null && color.matches("^#[0-9A-Fa-f]{6}$")) {
+            updates.put("color", color);
+        }
+        subjectsCol(uid).document(subjectId).update(updates)
+                .addOnSuccessListener(v -> cb.onSuccess(null))
+                .addOnFailureListener(e -> cb.onError(readableError(e)));
+    }
+
+    public void deleteSubjectCascade(@NonNull String subjectId, @NonNull Callback<Void> cb) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        tasksCol(uid).whereEqualTo("subjectId", subjectId).get()
+                .addOnSuccessListener(snap -> {
+                    WriteBatch batch = db.batch();
+                    for (DocumentSnapshot doc : snap.getDocuments()) {
+                        batch.delete(doc.getReference());
+                    }
+                    batch.delete(subjectsCol(uid).document(subjectId));
+                    batch.commit()
+                            .addOnSuccessListener(v -> cb.onSuccess(null))
+                            .addOnFailureListener(e -> cb.onError(readableError(e)));
+                })
+                .addOnFailureListener(e -> cb.onError(readableError(e)));
+    }
+
+    // -------------------------------------------------------------------------
+    // Tasks
+    // -------------------------------------------------------------------------
+
+    @Nullable
+    public ListenerRegistration listenAllTasks(@NonNull ListListener<StudyTask> listener) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            listener.onError("Not signed in");
+            return null;
+        }
+        return tasksCol(uid)
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .addSnapshotListener((snap, err) -> {
+                    if (err != null) {
+                        listener.onError(readableError(err));
+                        return;
+                    }
+                    List<StudyTask> list = new ArrayList<>();
+                    if (snap != null) {
+                        for (QueryDocumentSnapshot doc : snap) {
+                            StudyTask t = doc.toObject(StudyTask.class);
+                            t.setId(doc.getId());
+                            list.add(t);
+                        }
+                    }
+                    listener.onUpdate(list);
+                });
+    }
+
+    @Nullable
+    public ListenerRegistration listenTasksForSubject(
+            @NonNull String subjectId,
+            @NonNull ListListener<StudyTask> listener
+    ) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            listener.onError("Not signed in");
+            return null;
+        }
+        // Single-field whereEqualTo avoids requiring a Firestore composite index
+        return tasksCol(uid)
+                .whereEqualTo("subjectId", subjectId)
+                .addSnapshotListener((snap, err) -> {
+                    if (err != null) {
+                        listener.onError(readableError(err));
+                        return;
+                    }
+                    List<StudyTask> list = new ArrayList<>();
+                    if (snap != null) {
+                        for (QueryDocumentSnapshot doc : snap) {
+                            StudyTask t = doc.toObject(StudyTask.class);
+                            t.setId(doc.getId());
+                            list.add(t);
+                        }
+                    }
+                    Collections.sort(list, (a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
+                    listener.onUpdate(list);
+                });
+    }
+
+    public void createTask(
+            @NonNull String subjectId,
+            @NonNull String title,
+            @Nullable String notes,
+            @Nullable String scheduledDate,
+            @NonNull Callback<StudyTask> cb
+    ) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        String trimmedTitle = title.trim();
+        if (trimmedTitle.isEmpty()) {
+            cb.onError("Task title is required.");
+            return;
+        }
+        String nextReview = DateUtils.isValidDate(scheduledDate)
+                ? scheduledDate
+                : DateUtils.tomorrowStr(DateUtils.todayStr());
+
+        DocumentReference ref = tasksCol(uid).document();
+        StudyTask task = new StudyTask();
+        task.setId(ref.getId());
+        task.setSubjectId(subjectId);
+        task.setTitle(trimmedTitle);
+        task.setNotes(notes != null && !notes.trim().isEmpty() ? notes.trim() : null);
+        task.setNextReview(nextReview);
+        task.setEaseFactor(Sm2Algorithm.INITIAL_EASE_FACTOR);
+        task.setIntervalDays(Sm2Algorithm.INITIAL_INTERVAL_DAYS);
+        task.setRepetitions(Sm2Algorithm.INITIAL_REPETITIONS);
+        task.setLastReviewedDate(null);
+        task.setCreatedAt(System.currentTimeMillis());
+
+        ref.set(task)
+                .addOnSuccessListener(v -> cb.onSuccess(task))
+                .addOnFailureListener(e -> cb.onError(readableError(e)));
+    }
+
+    public void updateTask(
+            @NonNull String taskId,
+            @NonNull String subjectId,
+            @NonNull String title,
+            @Nullable String notes,
+            @Nullable String scheduledDate,
+            @NonNull Callback<Void> cb
+    ) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        String trimmedTitle = title.trim();
+        if (trimmedTitle.isEmpty()) {
+            cb.onError("Task title is required.");
+            return;
+        }
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("subjectId", subjectId);
+        updates.put("title", trimmedTitle);
+        updates.put("notes", notes != null && !notes.trim().isEmpty() ? notes.trim() : null);
+        if (DateUtils.isValidDate(scheduledDate)) {
+            updates.put("nextReview", scheduledDate);
+        }
+        tasksCol(uid).document(taskId).update(updates)
+                .addOnSuccessListener(v -> cb.onSuccess(null))
+                .addOnFailureListener(e -> cb.onError(readableError(e)));
+    }
+
+    public void deleteTask(@NonNull String taskId, @NonNull Callback<Void> cb) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        tasksCol(uid).document(taskId).delete()
+                .addOnSuccessListener(v -> cb.onSuccess(null))
+                .addOnFailureListener(e -> cb.onError(readableError(e)));
+    }
+
+    // -------------------------------------------------------------------------
+    // Reviews (SM-2 + Atomic WriteBatch enforcing Rules 1, 2, 3)
+    // -------------------------------------------------------------------------
+
+    public void submitReview(
+            @NonNull StudyTask task,
+            int quality,
+            @NonNull Callback<Sm2Algorithm.Result> cb
+    ) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        if (quality < 0 || quality > 5) {
+            cb.onError("Quality must be between 0 and 5.");
+            return;
+        }
+
+        String today = DateUtils.todayStr();
+
+        // Rule 1: No future reviews
+        if (task.getNextReview() == null || task.getNextReview().compareTo(today) > 0) {
+            cb.onError("Cannot review tasks scheduled for the future (due " + task.getNextReview() + ").");
+            return;
+        }
+
+        // Rule 3: One review per scheduled cycle (local calendar date check)
+        if (task.getLastReviewedDate() != null
+                && task.getLastReviewedDate().compareTo(task.getNextReview()) >= 0) {
+            cb.onError("Task has already been reviewed for this schedule cycle.");
+            return;
+        }
+
+        Sm2Algorithm.Result sm2 = Sm2Algorithm.calculate(
+                quality,
+                task.getEaseFactor(),
+                task.getRepetitions(),
+                task.getIntervalDays(),
+                today
+        );
+
+        DocumentReference taskRef = tasksCol(uid).document(task.getId());
+        DocumentReference logRef = reviewLogCol(uid).document();
+
+        Map<String, Object> taskUpdates = new HashMap<>();
+        taskUpdates.put("nextReview", sm2.nextReview);
+        taskUpdates.put("easeFactor", sm2.easeFactor);
+        taskUpdates.put("intervalDays", sm2.intervalDays);
+        taskUpdates.put("repetitions", sm2.repetitions);
+        taskUpdates.put("lastReviewedDate", today);
+
+        ReviewLog logEntry = new ReviewLog();
+        logEntry.setId(logRef.getId());
+        logEntry.setTaskId(task.getId());
+        logEntry.setTaskTitle(task.getTitle());
+        logEntry.setSubjectId(task.getSubjectId());
+        logEntry.setReviewedDate(today);
+        logEntry.setReviewedAt(System.currentTimeMillis());
+        logEntry.setQuality(quality);
+        logEntry.setEaseFactor(sm2.easeFactor);
+        logEntry.setIntervalDays(sm2.intervalDays);
+        logEntry.setNextReview(sm2.nextReview);
+
+        // Atomic batch: update task schedule + append immutable review_log.
+        // Firestore applies the batch to its local SQLite cache synchronously and syncs in the background,
+        // so advancing immediately keeps 0-5 rating responsive even offline or on slow connections.
+        WriteBatch batch = db.batch();
+        batch.update(taskRef, taskUpdates);
+        batch.set(logRef, logEntry);
+
+        batch.commit().addOnFailureListener(e -> cb.onError(readableError(e)));
+        cb.onSuccess(sm2);
+    }
+
+    @Nullable
+    public ListenerRegistration listenReviewLogsForDate(
+            @NonNull String dateStr,
+            @NonNull ListListener<ReviewLog> listener
+    ) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            listener.onError("Not signed in");
+            return null;
+        }
+        return reviewLogCol(uid)
+                .whereEqualTo("reviewedDate", dateStr)
+                .addSnapshotListener((snap, err) -> {
+                    if (err != null) {
+                        listener.onError(readableError(err));
+                        return;
+                    }
+                    List<ReviewLog> logs = new ArrayList<>();
+                    if (snap != null) {
+                        for (QueryDocumentSnapshot doc : snap) {
+                            ReviewLog log = doc.toObject(ReviewLog.class);
+                            log.setId(doc.getId());
+                            logs.add(log);
+                        }
+                    }
+                    Collections.sort(logs, (a, b) -> Long.compare(b.getReviewedAt(), a.getReviewedAt()));
+                    listener.onUpdate(logs);
+                });
+    }
+
+    @Nullable
+    public ListenerRegistration listenAllReviewDates(@NonNull ListListener<String> listener) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            listener.onError("Not signed in");
+            return null;
+        }
+        return reviewLogCol(uid).addSnapshotListener((snap, err) -> {
+            if (err != null) {
+                listener.onError(readableError(err));
+                return;
+            }
+            List<String> dates = new ArrayList<>();
+            if (snap != null) {
+                for (QueryDocumentSnapshot doc : snap) {
+                    String d = doc.getString("reviewedDate");
+                    if (d != null && !d.isEmpty()) {
+                        dates.add(d);
+                    }
+                }
+            }
+            listener.onUpdate(dates);
+        });
+    }
+
+    public static String readableError(@Nullable Exception e) {
+        if (e == null || e.getMessage() == null || e.getMessage().trim().isEmpty()) {
+            return "An unexpected error occurred.";
+        }
+        return e.getMessage();
+    }
+}

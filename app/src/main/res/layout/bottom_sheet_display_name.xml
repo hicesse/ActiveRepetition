@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_bottom_sheet"
+    android:paddingStart="@dimen/space_screen_h"
+    android:paddingEnd="@dimen/space_screen_h"
+    android:paddingTop="@dimen/space_md"
+    android:paddingBottom="@dimen/space_xl">
+
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="@dimen/space_lg"
+        android:background="@color/ar_divider_strong" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.AR.Headline"
+        android:text="Edit display name" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilSheetDisplayName"
+        style="@style/Widget.AR.TextInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_lg"
+        android:hint="Display name">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edtSheetDisplayName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textPersonName|textCapWords" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSheetSaveDisplayName"
+        style="@style/Widget.AR.PrimaryButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xl"
+        android:text="Save Name" />
+
+</LinearLayout>

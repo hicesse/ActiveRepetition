@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="?attr/selectableItemBackground">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/space_screen_h"
+        android:paddingEnd="@dimen/space_xs"
+        android:paddingTop="@dimen/space_lg"
+        android:paddingBottom="@dimen/space_lg">
+
+        <!-- Restrained 4dp vertical subject marker -->
+        <View
+            android:id="@+id/viewIndexColorBar"
+            android:layout_width="@dimen/accent_bar_width"
+            android:layout_height="36dp"
+            android:layout_marginEnd="@dimen/space_md"
+            android:background="@color/ar_primary" />
+
+        <!-- Editorial index number (01, 02, ...) -->
+        <TextView
+            android:id="@+id/txtIndexNumber"
+            android:layout_width="28dp"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.AR.Supporting"
+            android:textColor="@color/ar_text_muted"
+            android:text="01" />
+
+        <!-- Primary content: Subject name + optional description -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/space_sm"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtIndexTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.AR.Title"
+                android:textSize="17sp"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:text="Subject Name" />
+
+            <TextView
+                android:id="@+id/txtIndexDesc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/TextAppearance.AR.Body"
+                android:textSize="13sp"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Secondary metadata: Task count -->
+        <TextView
+            android:id="@+id/txtIndexCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.AR.Supporting"
+            android:textColor="@color/ar_text_secondary"
+            android:text="0 tasks" />
+
+        <!-- Accessible 48dp overflow menu -->
+        <ImageButton
+            android:id="@+id/btnIndexMore"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_more_vert"
+            android:contentDescription="Subject options" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/divider_thickness"
+        android:layout_marginStart="@dimen/space_screen_h"
+        android:background="@color/ar_divider" />
+
+</LinearLayout>

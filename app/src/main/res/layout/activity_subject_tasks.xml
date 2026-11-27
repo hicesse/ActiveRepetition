@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootSubjectTasks"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ar_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Subject Color Accent Strip -->
+        <View
+            android:id="@+id/viewSubjectTopBand"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/subject_band_height"
+            android:background="@color/ar_primary" />
+
+        <!-- Minimal Top Bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/topbar_height"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="@dimen/space_xs"
+            android:paddingEnd="@dimen/space_screen_h">
+
+            <ImageButton
+                android:id="@+id/btnSubjectTasksBack"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_back"
+                android:contentDescription="Back" />
+
+            <TextView
+                android:id="@+id/txtSubjectTasksTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="@dimen/space_xs"
+                android:textAppearance="@style/TextAppearance.AR.Headline"
+                android:textSize="20sp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:text="Subject" />
+
+            <TextView
+                android:id="@+id/txtSubjectTaskCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.AR.Supporting"
+                android:text="0 TASKS" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/txtSubjectHeaderDesc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/space_screen_h"
+            android:paddingEnd="@dimen/space_screen_h"
+            android:paddingBottom="@dimen/space_md"
+            android:textAppearance="@style/TextAppearance.AR.Body"
+            android:visibility="gone" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/divider_thickness"
+            android:background="@color/ar_divider" />
+
+        <TextView
+            android:id="@+id/txtTasksEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/space_screen_h"
+            android:paddingEnd="@dimen/space_screen_h"
+            android:paddingTop="@dimen/space_2xl"
+            android:textAppearance="@style/TextAppearance.AR.Body"
+            android:text="No study tasks in this subject yet. Tap + to add one."
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerSubjectTasks"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipToPadding="false"
+            android:paddingBottom="88dp" />
+    </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAddTask"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/space_screen_h"
+        android:src="@drawable/ic_add"
+        android:contentDescription="Add Task"
+        app:backgroundTint="@color/ar_primary"
+        app:tint="@color/ar_surface"
+        app:elevation="3dp" />
+
+</FrameLayout>

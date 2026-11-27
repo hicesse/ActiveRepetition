@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="?attr/selectableItemBackground">
+
+    <LinearLayout
+        android:id="@+id/layoutRowContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="@dimen/space_md"
+        android:paddingBottom="@dimen/space_md"
+        android:paddingStart="@dimen/space_screen_h"
+        android:paddingEnd="@dimen/space_screen_h"
+        android:gravity="top">
+
+        <!-- 4dp vertical subject marker bar -->
+        <View
+            android:id="@+id/viewSubjectBar"
+            android:layout_width="@dimen/accent_bar_width"
+            android:layout_height="match_parent"
+            android:minHeight="40dp"
+            android:layout_marginEnd="@dimen/space_md"
+            android:background="@color/ar_primary" />
+
+        <!-- Primary text column -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/txtRowSubject"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textAppearance="@style/TextAppearance.AR.Label"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:text="SUBJECT" />
+
+                <TextView
+                    android:id="@+id/txtRowStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.AR.Label"
+                    android:text="DUE" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/txtRowTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/TextAppearance.AR.Title"
+                android:text="Task Title" />
+
+            <TextView
+                android:id="@+id/txtRowNotes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:textAppearance="@style/TextAppearance.AR.Body"
+                android:autoLink="web"
+                android:linksClickable="true"
+                android:textColorLink="@color/ar_primary"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/txtRowMeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:textAppearance="@style/TextAppearance.AR.Supporting"
+                android:text="1d · EF 2.50 · 0r" />
+        </LinearLayout>
+
+        <!-- Accessible 48dp overflow trigger (shown only on editable screens) -->
+        <ImageButton
+            android:id="@+id/btnRowMore"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_more_vert"
+            android:contentDescription="Task options"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/divider_thickness"
+        android:layout_marginStart="@dimen/space_screen_h"
+        android:background="@color/ar_divider" />
+
+</LinearLayout>

@@ -26,6 +26,12 @@ render.experimental.xml
 # Local configuration & Android SDK path
 local.properties
 
+# Firebase configuration (contains project pointers; keep out of public repo)
+app/google-services.json
+
+# JVM heap dumps
+*.hprof
+
 # Keystore and signing keys
 *.jks
 *.keystore
