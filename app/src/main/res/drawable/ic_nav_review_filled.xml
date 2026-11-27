@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Custom filled stacked index cards (selected) -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M6,5 L18,5 C19.38,5 20.5,6.12 20.5,7.5 L20.5,14.5 C20.5,15.88 19.38,17 18,17 L6,17 C4.62,17 3.5,15.88 3.5,14.5 L3.5,7.5 C3.5,6.12 4.62,5 6,5 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2.0"
+        android:strokeLineCap="round"
+        android:pathData="M6.5,20 L17.5,20" />
+</vector>

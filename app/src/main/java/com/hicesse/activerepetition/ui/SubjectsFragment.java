@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.data.FirestoreRepository;
+import com.hicesse.activerepetition.domain.DateUtils;
 import com.hicesse.activerepetition.model.StudyTask;
 import com.hicesse.activerepetition.model.Subject;
 
@@ -25,9 +26,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Swiss Editorial Numbered Subject Index.
+ * The Card Catalog Divider-Tab Subjects screen.
+ * Computes per-subject due counts and mastery (share of cards with intervalDays >= 21 days)
+ * purely in-memory from already-loaded cards (zero extra Firestore reads).
  */
 public class SubjectsFragment extends Fragment implements MainActivity.TabRefreshable {
+
+    /** Mastery threshold: a card is considered mastered once its SM-2 interval reaches 21+ days. */
+    public static final int MASTERY_INTERVAL_DAYS = 21;
 
     private TextView txtEyebrow;
     private TextView txtEmpty;
@@ -80,7 +86,7 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
         });
         recycler.setAdapter(adapter);
 
-        view.findViewById(R.id.fabAddSubject).setOnClickListener(v -> {
+        view.findViewById(R.id.btnAddSubject).setOnClickListener(v -> {
             MainActivity host = host();
             if (host != null) {
                 SubjectDialogHelper.showSubjectDialog(requireContext(), host.getRepo(), null);
@@ -102,29 +108,57 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
         if (host == null) return;
 
         List<Subject> subjects = host.getSubjects();
-        Map<String, Integer> countMap = new HashMap<>();
+        String today = DateUtils.todayStr();
+
+        // Compute total, due, and 4-stage distribution purely in-memory from already-loaded cards:
+        //  New (reps == 0) | Learning (reps >= 1 & interval < 6) | Maturing (6 <= interval < 21) | Mastered (interval >= 21)
+        Map<String, int[]> accum = new HashMap<>();
         for (StudyTask t : host.getAllTasks()) {
-            if (t.getSubjectId() == null) continue;
-            Integer c = countMap.get(t.getSubjectId());
-            countMap.put(t.getSubjectId(), c == null ? 1 : c + 1);
+            String subId = t.getSubjectId();
+            if (subId == null) continue;
+            int[] counts = accum.get(subId);
+            if (counts == null) {
+                counts = new int[6]; // [total, due, new, learning, maturing, mastered]
+                accum.put(subId, counts);
+            }
+            counts[0]++;
+            if (t.isReviewableOn(today)) {
+                counts[1]++;
+            }
+            if (t.getRepetitions() <= 0) {
+                counts[2]++;
+            } else if (t.getIntervalDays() >= MASTERY_INTERVAL_DAYS) {
+                counts[5]++;
+            } else if (t.getIntervalDays() >= 6) {
+                counts[4]++;
+            } else {
+                counts[3]++;
+            }
         }
 
-        txtEyebrow.setText("INDEX · " + subjects.size() + (subjects.size() == 1 ? " TOPIC" : " TOPICS"));
+        Map<String, SubjectIndexAdapter.SubjectStats> statsMap = new HashMap<>();
+        for (Map.Entry<String, int[]> e : accum.entrySet()) {
+            int[] c = e.getValue();
+            statsMap.put(e.getKey(), new SubjectIndexAdapter.SubjectStats(
+                    c[0], c[1], c[2], c[3], c[4], c[5]));
+        }
+
+        txtEyebrow.setText("CARD BOX · " + subjects.size() + (subjects.size() == 1 ? " SUBJECT" : " SUBJECTS"));
         txtEmpty.setVisibility(subjects.isEmpty() ? View.VISIBLE : View.GONE);
-        adapter.submitData(subjects, countMap);
+        adapter.submitData(subjects, statsMap);
     }
 
     private void confirmDeleteSubject(MainActivity host, Subject sub) {
         new AlertDialog.Builder(requireContext())
                 .setTitle("Delete subject")
-                .setMessage("Delete \"" + sub.getTitle() + "\" and all of its tasks?")
+                .setMessage("Delete \"" + sub.getTitle() + "\" and all of its cards?")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", (d, w) ->
                         host.getRepo().deleteSubjectCascade(sub.getId(), new FirestoreRepository.Callback<Void>() {
                             @Override
                             public void onSuccess(Void data) {
                                 if (isAdded()) {
-                                    Toast.makeText(requireContext(), "Subject deleted.", Toast.LENGTH_SHORT).show();
+                                    TaskDialogHelper.showStyledFeedback(requireContext(), "Subject deleted");
                                 }
                             }
 

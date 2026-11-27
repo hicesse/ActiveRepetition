@@ -16,13 +16,51 @@ import com.hicesse.activerepetition.model.Subject;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
- * Swiss Editorial Numbered Subject Index adapter.
+ * The Card Catalog Divider-Tab Subjects adapter.
+ * Displays colored divider tab edge, per-subject "N due" badge, card count, and a 4-stage
+ * distribution bar (New / Learning / Maturing / Mastered).
+ *
+ * Stage definitions (computed in-memory in SubjectsFragment from already-loaded cards; zero extra reads):
+ *  - New:      repetitions == 0
+ *  - Learning: repetitions >= 1 and intervalDays < 6
+ *  - Maturing: intervalDays >= 6 and intervalDays < 21
+ *  - Mastered: intervalDays >= 21
+ * Percentage text is hidden when mastered share == 0%.
  */
 public class SubjectIndexAdapter extends RecyclerView.Adapter<SubjectIndexAdapter.IndexViewHolder> {
+
+    public static final class SubjectStats {
+        public final int totalCards;
+        public final int dueCards;
+        public final int newCards;
+        public final int learningCards;
+        public final int maturingCards;
+        public final int masteredCards;
+
+        public SubjectStats(
+                int totalCards,
+                int dueCards,
+                int newCards,
+                int learningCards,
+                int maturingCards,
+                int masteredCards
+        ) {
+            this.totalCards = totalCards;
+            this.dueCards = dueCards;
+            this.newCards = newCards;
+            this.learningCards = learningCards;
+            this.maturingCards = maturingCards;
+            this.masteredCards = masteredCards;
+        }
+
+        public int masteryPercent() {
+            if (totalCards <= 0) return 0;
+            return Math.round((masteredCards * 100f) / totalCards);
+        }
+    }
 
     public interface SubjectIndexListener {
         void onSubjectClick(Subject subject);
@@ -31,18 +69,18 @@ public class SubjectIndexAdapter extends RecyclerView.Adapter<SubjectIndexAdapte
     }
 
     private final List<Subject> subjects = new ArrayList<>();
-    private final Map<String, Integer> countMap = new HashMap<>();
+    private final Map<String, SubjectStats> statsMap = new HashMap<>();
     private final SubjectIndexListener listener;
 
     public SubjectIndexAdapter(@NonNull SubjectIndexListener listener) {
         this.listener = listener;
     }
 
-    public void submitData(List<Subject> newSubjects, Map<String, Integer> newCounts) {
+    public void submitData(List<Subject> newSubjects, Map<String, SubjectStats> newStats) {
         subjects.clear();
         if (newSubjects != null) subjects.addAll(newSubjects);
-        countMap.clear();
-        if (newCounts != null) countMap.putAll(newCounts);
+        statsMap.clear();
+        if (newStats != null) statsMap.putAll(newStats);
         notifyDataSetChanged();
     }
 
@@ -57,10 +95,14 @@ public class SubjectIndexAdapter extends RecyclerView.Adapter<SubjectIndexAdapte
     @Override
     public void onBindViewHolder(@NonNull IndexViewHolder holder, int position) {
         Subject subject = subjects.get(position);
-        int count = countMap.containsKey(subject.getId()) ? countMap.get(subject.getId()) : 0;
+        SubjectStats stats = statsMap.get(subject.getId());
+        if (stats == null) {
+            stats = new SubjectStats(0, 0, 0, 0, 0, 0);
+        }
 
-        ColorUtils.styleSubjectBar(holder.viewColorBar, subject.getColor());
-        holder.txtNumber.setText(String.format(Locale.US, "%02d", position + 1));
+        holder.cardSubjectTab.setClipToOutline(true);
+        ColorUtils.styleTabEdge(holder.viewColorBar, subject.getColor());
+
         holder.txtTitle.setText(subject.getTitle());
 
         if (subject.getDescription() != null && !subject.getDescription().trim().isEmpty()) {
@@ -70,9 +112,32 @@ public class SubjectIndexAdapter extends RecyclerView.Adapter<SubjectIndexAdapte
             holder.txtDesc.setVisibility(View.GONE);
         }
 
-        holder.txtCount.setText(count + (count == 1 ? " task" : " tasks"));
+        if (stats.dueCards > 0) {
+            holder.txtDueBadge.setVisibility(View.VISIBLE);
+            holder.txtDueBadge.setText(stats.dueCards + " due");
+        } else {
+            holder.txtDueBadge.setVisibility(View.GONE);
+        }
 
-        holder.itemView.setOnClickListener(v -> listener.onSubjectClick(subject));
+        if (stats.totalCards == 0) {
+            holder.txtCount.setText("No cards yet");
+        } else {
+            holder.txtCount.setText(stats.totalCards + (stats.totalCards == 1 ? " card" : " cards"));
+        }
+
+        // Hide mastery percentage text when 0%
+        int pct = stats.masteryPercent();
+        if (pct > 0) {
+            holder.txtMastery.setVisibility(View.VISIBLE);
+            holder.txtMastery.setText(pct + "% mastered");
+        } else {
+            holder.txtMastery.setVisibility(View.GONE);
+        }
+
+        holder.viewStageDistribution.setDistribution(
+                stats.newCards, stats.learningCards, stats.maturingCards, stats.masteredCards);
+
+        holder.cardSubjectTab.setOnClickListener(v -> listener.onSubjectClick(subject));
         holder.btnMore.setOnClickListener(v -> {
             PopupMenu menu = new PopupMenu(v.getContext(), v);
             menu.getMenu().add(0, 1, 0, "Edit subject");
@@ -97,20 +162,26 @@ public class SubjectIndexAdapter extends RecyclerView.Adapter<SubjectIndexAdapte
     }
 
     static final class IndexViewHolder extends RecyclerView.ViewHolder {
+        final View cardSubjectTab;
         final View viewColorBar;
-        final TextView txtNumber;
         final TextView txtTitle;
+        final TextView txtDueBadge;
         final TextView txtDesc;
         final TextView txtCount;
+        final TextView txtMastery;
+        final StageDistributionBarView viewStageDistribution;
         final ImageButton btnMore;
 
         IndexViewHolder(@NonNull View itemView) {
             super(itemView);
+            cardSubjectTab = itemView.findViewById(R.id.cardSubjectTab);
             viewColorBar = itemView.findViewById(R.id.viewIndexColorBar);
-            txtNumber = itemView.findViewById(R.id.txtIndexNumber);
             txtTitle = itemView.findViewById(R.id.txtIndexTitle);
+            txtDueBadge = itemView.findViewById(R.id.txtSubjectDueBadge);
             txtDesc = itemView.findViewById(R.id.txtIndexDesc);
             txtCount = itemView.findViewById(R.id.txtIndexCount);
+            txtMastery = itemView.findViewById(R.id.txtSubjectMastery);
+            viewStageDistribution = itemView.findViewById(R.id.viewStageDistribution);
             btnMore = itemView.findViewById(R.id.btnIndexMore);
         }
     }

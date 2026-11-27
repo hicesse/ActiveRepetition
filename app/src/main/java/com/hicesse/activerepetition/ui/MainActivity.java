@@ -1,15 +1,19 @@
 package com.hicesse.activerepetition.ui;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.fragment.app.Fragment;
 
-import com.google.android.material.badge.BadgeDrawable;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.data.FirestoreRepository;
@@ -24,8 +28,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 4-tab Aura Study host activity (Home, Review, Subjects, Settings).
- * Owns the shared live Firestore listeners so tab switches are instant and the Review badge stays synced.
+ * 4-tab Card Catalog host activity with a bespoke floating capsule navigation dock.
+ * Owns shared live Firestore listeners so tab switches are instant and the Review badge stays synced.
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -34,7 +38,20 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private FirestoreRepository repo;
-    private BottomNavigationView bottomNav;
+
+    private View tabNavHome;
+    private View tabNavReview;
+    private View tabNavSubjects;
+    private View tabNavSettings;
+    private ImageView iconNavHome;
+    private ImageView iconNavReview;
+    private ImageView iconNavSubjects;
+    private ImageView iconNavSettings;
+    private TextView labelNavHome;
+    private TextView labelNavReview;
+    private TextView labelNavSubjects;
+    private TextView labelNavSettings;
+    private TextView txtNavReviewBadge;
 
     private final List<Subject> subjects = new ArrayList<>();
     private final Map<String, Subject> subjectMap = new HashMap<>();
@@ -60,31 +77,43 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_main);
-        WindowInsetsHelper.applyTopInset(findViewById(R.id.rootMain));
-        bottomNav = findViewById(R.id.bottomNav);
+        WindowInsetsHelper.setStatusBarColor(this, R.color.ar_bg);
+        WindowInsetsHelper.applyTopInset(findViewById(R.id.fragmentContainer));
+        WindowInsetsHelper.applyBottomMarginInset(
+                findViewById(R.id.floatingNavDock),
+                findViewById(R.id.viewDockBottomScrim));
+
+        tabNavHome = findViewById(R.id.tabNavHome);
+        tabNavReview = findViewById(R.id.tabNavReview);
+        tabNavSubjects = findViewById(R.id.tabNavSubjects);
+        tabNavSettings = findViewById(R.id.tabNavSettings);
+        iconNavHome = findViewById(R.id.iconNavHome);
+        iconNavReview = findViewById(R.id.iconNavReview);
+        iconNavSubjects = findViewById(R.id.iconNavSubjects);
+        iconNavSettings = findViewById(R.id.iconNavSettings);
+        labelNavHome = findViewById(R.id.labelNavHome);
+        labelNavReview = findViewById(R.id.labelNavReview);
+        labelNavSubjects = findViewById(R.id.labelNavSubjects);
+        labelNavSettings = findViewById(R.id.labelNavSettings);
+        txtNavReviewBadge = findViewById(R.id.txtNavReviewBadge);
+
+        tabNavHome.setOnClickListener(v -> selectNavTab(R.id.nav_home));
+        tabNavReview.setOnClickListener(v -> selectNavTab(R.id.nav_review));
+        tabNavSubjects.setOnClickListener(v -> selectNavTab(R.id.nav_subjects));
+        tabNavSettings.setOnClickListener(v -> selectNavTab(R.id.nav_settings));
 
         if (savedInstanceState != null) {
             activeNavId = savedInstanceState.getInt(STATE_ACTIVE_NAV_ID, R.id.nav_home);
-        }
-
-        bottomNav.setOnItemSelectedListener(item -> {
-            int id = item.getItemId();
-            if (id == activeNavId && getSupportFragmentManager().findFragmentById(R.id.fragmentContainer) != null) {
-                return true;
-            }
-            activeNavId = id;
-            showFragmentForTab(id);
-            return true;
-        });
-
-        if (savedInstanceState == null) {
+            updateFloatingDockState();
+        } else {
             activeNavId = R.id.nav_home;
+            updateFloatingDockState();
             showFragmentForTab(R.id.nav_home);
         }
     }
 
     @Override
-    protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle outState) {
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_ACTIVE_NAV_ID, activeNavId);
     }
@@ -156,6 +185,58 @@ public class MainActivity extends AppCompatActivity {
         if (streakReg != null) { streakReg.remove(); streakReg = null; }
     }
 
+    private void selectNavTab(int tabId) {
+        if (tabId == activeNavId && getSupportFragmentManager().findFragmentById(R.id.fragmentContainer) != null) {
+            return;
+        }
+        activeNavId = tabId;
+        updateFloatingDockState();
+        showFragmentForTab(tabId);
+    }
+
+    private void updateFloatingDockState() {
+        int activeTint = ContextCompat.getColor(this, R.color.ar_on_primary);
+        int mutedTint = ContextCompat.getColor(this, R.color.ar_text_muted);
+
+        styleNavItem(tabNavHome, iconNavHome, labelNavHome,
+                activeNavId == R.id.nav_home,
+                R.drawable.ic_nav_home_filled, R.drawable.ic_nav_home,
+                activeTint, mutedTint);
+
+        styleNavItem(tabNavReview, iconNavReview, labelNavReview,
+                activeNavId == R.id.nav_review,
+                R.drawable.ic_nav_review_filled, R.drawable.ic_nav_review,
+                activeTint, mutedTint);
+
+        styleNavItem(tabNavSubjects, iconNavSubjects, labelNavSubjects,
+                activeNavId == R.id.nav_subjects,
+                R.drawable.ic_nav_subjects_filled, R.drawable.ic_nav_subjects,
+                activeTint, mutedTint);
+
+        styleNavItem(tabNavSettings, iconNavSettings, labelNavSettings,
+                activeNavId == R.id.nav_settings,
+                R.drawable.ic_nav_settings_filled, R.drawable.ic_nav_settings,
+                activeTint, mutedTint);
+    }
+
+    private void styleNavItem(
+            View container,
+            ImageView icon,
+            TextView label,
+            boolean selected,
+            int filledRes,
+            int outlineRes,
+            int activeTint,
+            int mutedTint
+    ) {
+        container.setBackgroundResource(selected ? R.drawable.bg_dock_active_pill : 0);
+        icon.setImageResource(selected ? filledRes : outlineRes);
+        int tint = selected ? activeTint : mutedTint;
+        ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(tint));
+        label.setTextColor(tint);
+        container.setSelected(selected);
+    }
+
     private void showFragmentForTab(int tabId) {
         Fragment fragment;
         if (tabId == R.id.nav_review) {
@@ -175,9 +256,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void switchToTab(int tabId) {
-        if (bottomNav != null) {
-            bottomNav.setSelectedItemId(tabId);
-        }
+        selectNavTab(tabId);
     }
 
     public void refreshDisplayName() {
@@ -196,7 +275,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateReviewBadge() {
-        if (bottomNav == null) return;
+        if (txtNavReviewBadge == null) return;
         String today = DateUtils.todayStr();
         int dueAndOverdue = 0;
         for (StudyTask t : allTasks) {
@@ -204,14 +283,14 @@ public class MainActivity extends AppCompatActivity {
                 dueAndOverdue++;
             }
         }
-        BadgeDrawable badge = bottomNav.getOrCreateBadge(R.id.nav_review);
         if (dueAndOverdue > 0) {
-            badge.setVisible(true);
-            badge.setNumber(dueAndOverdue);
-            badge.setBackgroundColor(ContextCompat.getColor(this, R.color.ar_accent));
-            badge.setBadgeTextColor(ContextCompat.getColor(this, R.color.ar_on_accent));
+            txtNavReviewBadge.setVisibility(View.VISIBLE);
+            txtNavReviewBadge.setText(dueAndOverdue > 99 ? "99+" : String.valueOf(dueAndOverdue));
+            tabNavReview.setContentDescription("Review, " + dueAndOverdue
+                    + (dueAndOverdue == 1 ? " card due" : " cards due"));
         } else {
-            badge.setVisible(false);
+            txtNavReviewBadge.setVisibility(View.GONE);
+            tabNavReview.setContentDescription("Review, no cards due");
         }
     }
 
