@@ -37,6 +37,7 @@ public class LoginActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_login);
         WindowInsetsHelper.applyTopBottomInsets(findViewById(R.id.rootLogin));
+        WindowInsetsHelper.setStatusBarColor(this, R.color.ar_bg);
 
         edtEmail = findViewById(R.id.edtEmail);
         edtPassword = findViewById(R.id.edtPassword);

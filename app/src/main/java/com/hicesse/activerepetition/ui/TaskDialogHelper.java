@@ -1,10 +1,18 @@
 package com.hicesse.activerepetition.ui;
 
+import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.DialogInterface;
+import android.content.res.Configuration;
+import android.graphics.Typeface;
+import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -12,9 +20,12 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.hicesse.activerepetition.R;
@@ -24,9 +35,10 @@ import com.hicesse.activerepetition.model.StudyTask;
 import com.hicesse.activerepetition.model.Subject;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
- * XML-backed BottomSheetDialog for creating and editing study tasks.
+ * XML-backed BottomSheetDialog for creating and editing study cards.
  */
 public final class TaskDialogHelper {
 
@@ -41,7 +53,7 @@ public final class TaskDialogHelper {
             @Nullable String defaultDateStr
     ) {
         if (subjects.isEmpty()) {
-            Toast.makeText(context, "Create a subject first before adding tasks.", Toast.LENGTH_LONG).show();
+            showStyledFeedback(context, "Create a subject first before adding cards.");
             return;
         }
 
@@ -58,11 +70,12 @@ public final class TaskDialogHelper {
         MaterialButton btnToday = view.findViewById(R.id.btnSheetToday);
         MaterialButton btnSave = view.findViewById(R.id.btnSheetSaveTask);
 
-        txtTitle.setText(editingTask == null ? "New study task" : "Edit study task");
-        btnSave.setText(editingTask == null ? "Create Task" : "Save Changes");
+        txtTitle.setText(editingTask == null ? "New card" : "Edit card");
+        btnSave.setText(editingTask == null ? "Add Card" : "Save Changes");
 
         ArrayAdapter<Subject> adapter = new ArrayAdapter<>(
-                context, android.R.layout.simple_spinner_dropdown_item, subjects);
+                context, R.layout.item_spinner_subject, subjects);
+        adapter.setDropDownViewResource(R.layout.item_spinner_subject);
         subjectSpinner.setAdapter(adapter);
 
         String preselectSubId = editingTask != null ? editingTask.getSubjectId() : fixedSubjectId;
@@ -93,10 +106,20 @@ public final class TaskDialogHelper {
         btnPickDate.setText(DateUtils.formatDisplayDate(selectedDate[0]));
         btnPickDate.setOnClickListener(v -> {
             int[] ymd = DateUtils.parseYmd(selectedDate[0]);
-            new DatePickerDialog(context, (picker, year, month, dayOfMonth) -> {
-                selectedDate[0] = DateUtils.formatFromYmd(year, month, dayOfMonth);
-                btnPickDate.setText(DateUtils.formatDisplayDate(selectedDate[0]));
-            }, ymd[0], ymd[1], ymd[2]).show();
+            Context pickerCtx = createEnglishPickerContext(context);
+            DatePickerDialog picker = new DatePickerDialog(
+                    pickerCtx,
+                    R.style.ThemeOverlay_AR_PickerDialog,
+                    (p, year, month, dayOfMonth) -> {
+                        selectedDate[0] = DateUtils.formatFromYmd(year, month, dayOfMonth);
+                        btnPickDate.setText(DateUtils.formatDisplayDate(selectedDate[0]));
+                    },
+                    ymd[0],
+                    ymd[1],
+                    ymd[2]
+            );
+            stylePickerDialog(context, picker);
+            picker.show();
         });
 
         btnToday.setOnClickListener(v -> {
@@ -108,7 +131,7 @@ public final class TaskDialogHelper {
             String title = edtTitle.getText() != null ? edtTitle.getText().toString().trim() : "";
             String notes = edtNotes.getText() != null ? edtNotes.getText().toString().trim() : "";
             if (title.isEmpty()) {
-                tilTitle.setError("Task title is required");
+                tilTitle.setError("Card title is required");
                 return;
             }
             tilTitle.setError(null);
@@ -128,7 +151,7 @@ public final class TaskDialogHelper {
                             @Override
                             public void onSuccess(StudyTask data) {
                                 sheet.dismiss();
-                                Toast.makeText(context, "Task added to ledger.", Toast.LENGTH_SHORT).show();
+                                showStyledFeedback(context, "Card added");
                             }
 
                             @Override
@@ -143,7 +166,7 @@ public final class TaskDialogHelper {
                             @Override
                             public void onSuccess(Void data) {
                                 sheet.dismiss();
-                                Toast.makeText(context, "Task updated.", Toast.LENGTH_SHORT).show();
+                                showStyledFeedback(context, "Card updated");
                             }
 
                             @Override
@@ -157,5 +180,92 @@ public final class TaskDialogHelper {
 
         sheet.setContentView(view);
         sheet.show();
+    }
+
+    /**
+     * Wraps an Activity context with an English Configuration override while preserving its
+     * window token so platform Date/TimePickerDialogs always match the app's English copy.
+     */
+    @NonNull
+    public static Context createEnglishPickerContext(@NonNull Context context) {
+        Locale.setDefault(Locale.US);
+        ContextThemeWrapper wrapped = new ContextThemeWrapper(context, R.style.Theme_ActiveRepetition);
+        Configuration config = new Configuration(context.getResources().getConfiguration());
+        config.setLocale(Locale.US);
+        wrapped.applyOverrideConfiguration(config);
+        return wrapped;
+    }
+
+    /**
+     * Reinforces Card Catalog button contrast (ar_primary_text), header text contrast
+     * (ar_on_primary on ar_primary), and DM Sans typography on Date/TimePickerDialogs.
+     */
+    public static void stylePickerDialog(@NonNull Context context, @NonNull AlertDialog dialog) {
+        dialog.setOnShowListener(d -> {
+            int btnColor = ContextCompat.getColor(context, R.color.ar_primary_text);
+            int onPrimary = ContextCompat.getColor(context, R.color.ar_on_primary);
+            Typeface dmMedium = ResourcesCompat.getFont(context, R.font.dm_sans_medium);
+            Button pos = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
+            Button neg = dialog.getButton(DialogInterface.BUTTON_NEGATIVE);
+            if (pos != null) {
+                pos.setText("OK");
+                pos.setAllCaps(false);
+                pos.setTextColor(btnColor);
+                if (dmMedium != null) pos.setTypeface(dmMedium);
+            }
+            if (neg != null) {
+                neg.setText("Cancel");
+                neg.setAllCaps(false);
+                neg.setTextColor(btnColor);
+                if (dmMedium != null) neg.setTypeface(dmMedium);
+            }
+
+            // Guarantee >= 4.5:1 ar_on_primary ink on the ar_primary header across OEM skins
+            String[] headerIds = new String[] {
+                    "date_picker_header_year", "date_picker_header_date",
+                    "hours", "separator", "minutes", "am_label", "pm_label"
+            };
+            android.content.res.Resources sysRes = context.getResources();
+            for (String idName : headerIds) {
+                int resId = sysRes.getIdentifier(idName, "id", "android");
+                if (resId != 0) {
+                    View v = dialog.findViewById(resId);
+                    if (v instanceof TextView) {
+                        ((TextView) v).setTextColor(onPrimary);
+                    }
+                }
+            }
+        });
+    }
+
+    public static void showStyledFeedback(@NonNull Context context, @NonNull String message) {
+        Activity activity = findActivity(context);
+        if (activity == null) {
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        View root = activity.findViewById(android.R.id.content);
+        if (root == null) {
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Snackbar bar = Snackbar.make(root, message, Snackbar.LENGTH_SHORT);
+        bar.setBackgroundTint(ContextCompat.getColor(activity, R.color.ar_text_primary));
+        bar.setTextColor(ContextCompat.getColor(activity, R.color.ar_on_ink));
+        View dock = activity.findViewById(R.id.floatingNavDock);
+        if (dock != null && dock.getVisibility() == View.VISIBLE) {
+            bar.setAnchorView(dock);
+        }
+        bar.show();
+    }
+
+    @Nullable
+    private static Activity findActivity(Context context) {
+        Context current = context;
+        while (current instanceof ContextWrapper) {
+            if (current instanceof Activity) return (Activity) current;
+            current = ((ContextWrapper) current).getBaseContext();
+        }
+        return null;
     }
 }

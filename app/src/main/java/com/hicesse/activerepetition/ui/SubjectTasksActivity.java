@@ -3,7 +3,6 @@ package com.hicesse.activerepetition.ui;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -23,7 +22,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Color-Accented Ledger for tasks inside a single Subject.
+ * Color-Accented Card Box listing all study cards inside a single Subject.
  */
 public class SubjectTasksActivity extends AppCompatActivity {
 
@@ -38,8 +37,11 @@ public class SubjectTasksActivity extends AppCompatActivity {
     private String subjectColor;
 
     private TextView txtCount;
-    private TextView txtEmpty;
+    private View layoutEmpty;
+    private View layoutLoading;
+    private TextView txtError;
     private LedgerRowAdapter adapter;
+    private boolean hasLoadedTasks = false;
 
     private final List<Subject> allSubjects = new ArrayList<>();
     private final List<StudyTask> tasks = new ArrayList<>();
@@ -52,6 +54,7 @@ public class SubjectTasksActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_subject_tasks);
         WindowInsetsHelper.applyTopBottomInsets(findViewById(R.id.rootSubjectTasks));
+        WindowInsetsHelper.setStatusBarColor(this, R.color.ar_bg);
 
         subjectId = getIntent().getStringExtra(EXTRA_SUBJECT_ID);
         subjectTitle = getIntent().getStringExtra(EXTRA_SUBJECT_TITLE);
@@ -75,7 +78,9 @@ public class SubjectTasksActivity extends AppCompatActivity {
 
         txtCount = findViewById(R.id.txtSubjectTaskCount);
         TextView desc = findViewById(R.id.txtSubjectHeaderDesc);
-        txtEmpty = findViewById(R.id.txtTasksEmpty);
+        layoutEmpty = findViewById(R.id.txtTasksEmpty);
+        layoutLoading = findViewById(R.id.layoutSubjectTasksLoading);
+        txtError = findViewById(R.id.txtSubjectTasksError);
 
         if (subjectDesc != null && !subjectDesc.trim().isEmpty()) {
             desc.setVisibility(View.VISIBLE);
@@ -98,15 +103,21 @@ public class SubjectTasksActivity extends AppCompatActivity {
         });
         recycler.setAdapter(adapter);
 
-        findViewById(R.id.fabAddTask).setOnClickListener(v -> {
+        View.OnClickListener openAddCard = v -> {
             List<Subject> list = !allSubjects.isEmpty() ? allSubjects : buildFallbackSubjectList();
             TaskDialogHelper.showTaskDialog(this, repo, list, subjectId, null, DateUtils.todayStr());
-        });
+        };
+        findViewById(R.id.btnAddSubjectTask).setOnClickListener(openAddCard);
+        findViewById(R.id.btnEmptyAddFirstCard).setOnClickListener(openAddCard);
     }
 
     @Override
     protected void onStart() {
         super.onStart();
+        if (!hasLoadedTasks && layoutLoading != null) {
+            layoutLoading.setVisibility(View.VISIBLE);
+        }
+
         subjectsReg = repo.listenSubjects(new FirestoreRepository.ListListener<Subject>() {
             @Override
             public void onUpdate(List<Subject> items) {
@@ -123,6 +134,9 @@ public class SubjectTasksActivity extends AppCompatActivity {
         tasksReg = repo.listenTasksForSubject(subjectId, new FirestoreRepository.ListListener<StudyTask>() {
             @Override
             public void onUpdate(List<StudyTask> items) {
+                hasLoadedTasks = true;
+                if (layoutLoading != null) layoutLoading.setVisibility(View.GONE);
+                if (txtError != null) txtError.setVisibility(View.GONE);
                 tasks.clear();
                 tasks.addAll(items);
                 renderTasks();
@@ -130,7 +144,11 @@ public class SubjectTasksActivity extends AppCompatActivity {
 
             @Override
             public void onError(String errorMessage) {
-                Toast.makeText(SubjectTasksActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                if (layoutLoading != null) layoutLoading.setVisibility(View.GONE);
+                if (txtError != null) {
+                    txtError.setText(errorMessage != null ? errorMessage : "Unable to load cards.");
+                    txtError.setVisibility(View.VISIBLE);
+                }
             }
         });
     }
@@ -149,8 +167,8 @@ public class SubjectTasksActivity extends AppCompatActivity {
     }
 
     private void renderTasks() {
-        txtCount.setText(tasks.size() + (tasks.size() == 1 ? " TASK" : " TASKS"));
-        txtEmpty.setVisibility(tasks.isEmpty() ? View.VISIBLE : View.GONE);
+        txtCount.setText(tasks.size() + (tasks.size() == 1 ? " card" : " cards"));
+        layoutEmpty.setVisibility(tasks.isEmpty() ? View.VISIBLE : View.GONE);
 
         String today = DateUtils.todayStr();
         List<LedgerRowAdapter.RowItem> rows = new ArrayList<>();
@@ -158,18 +176,20 @@ public class SubjectTasksActivity extends AppCompatActivity {
             String next = task.getNextReview() != null ? task.getNextReview() : "";
             String statusLabel;
             int statusColor;
+            String meta;
             if (next.compareTo(today) < 0) {
                 statusLabel = "OVERDUE";
                 statusColor = R.color.ar_accent;
+                meta = HumanCopyFormatter.formatOverdueMeta(task, today) + " · " + HumanCopyFormatter.formatTaskMeta(task);
             } else if (next.equals(today)) {
                 statusLabel = "DUE TODAY";
-                statusColor = R.color.ar_primary;
+                statusColor = R.color.ar_primary_text;
+                meta = HumanCopyFormatter.formatTaskMeta(task);
             } else {
-                statusLabel = "UPCOMING";
+                statusLabel = HumanCopyFormatter.formatShortDate(next, today).toUpperCase(Locale.US);
                 statusColor = R.color.ar_text_muted;
+                meta = HumanCopyFormatter.formatTaskMeta(task);
             }
-            String meta = String.format(Locale.US, "Next %s · %dd · EF %.2f · %dr",
-                    next, task.getIntervalDays(), task.getEaseFactor(), task.getRepetitions());
             rows.add(new LedgerRowAdapter.RowItem(
                     subjectTitle != null ? subjectTitle : "SUBJECT",
                     subjectColor,
@@ -186,19 +206,19 @@ public class SubjectTasksActivity extends AppCompatActivity {
 
     private void confirmDeleteTask(StudyTask task) {
         new AlertDialog.Builder(this)
-                .setTitle("Delete task")
+                .setTitle("Delete card")
                 .setMessage("Delete \"" + task.getTitle() + "\"?")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", (d, w) ->
                         repo.deleteTask(task.getId(), new FirestoreRepository.Callback<Void>() {
                             @Override
                             public void onSuccess(Void data) {
-                                Toast.makeText(SubjectTasksActivity.this, "Task deleted.", Toast.LENGTH_SHORT).show();
+                                TaskDialogHelper.showStyledFeedback(SubjectTasksActivity.this, "Card deleted");
                             }
 
                             @Override
                             public void onError(String errorMessage) {
-                                Toast.makeText(SubjectTasksActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                                TaskDialogHelper.showStyledFeedback(SubjectTasksActivity.this, errorMessage);
                             }
                         }))
                 .show();

@@ -1,25 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ar_bg">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingBottom="@dimen/space_2xl">
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
-        <!-- Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:paddingStart="@dimen/space_screen_h"
             android:paddingEnd="@dimen/space_screen_h"
             android:paddingTop="@dimen/space_xl"
-            android:paddingBottom="@dimen/space_lg">
+            android:paddingBottom="@dimen/floating_dock_clearance">
 
+            <!-- Header -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -32,35 +34,17 @@
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.Headline"
                 android:text="Settings" />
-        </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/divider_thickness"
-            android:background="@color/ar_divider" />
-
-        <!-- PROFILE: Clean identity row with dedicated Edit interaction -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="@dimen/space_screen_h"
-            android:paddingEnd="@dimen/space_sm"
-            android:paddingTop="@dimen/space_lg"
-            android:paddingBottom="@dimen/space_lg">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="PROFILE" />
-
+            <!-- PROFILE: Paper Index Card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
+                android:layout_marginTop="@dimen/space_lg"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_index_card"
+                android:elevation="@dimen/card_elevation"
+                android:padding="@dimen/space_lg">
 
                 <TextView
                     android:id="@+id/txtSettingsAvatar"
@@ -68,8 +52,9 @@
                     android:layout_height="48dp"
                     android:background="@drawable/bg_streak_tag"
                     android:gravity="center"
-                    android:textAppearance="@style/TextAppearance.AR.Title"
-                    android:textColor="@color/ar_primary"
+                    android:fontFamily="@font/fraunces_semibold"
+                    android:textSize="17sp"
+                    android:textColor="@color/ar_streak_fg"
                     android:text="AR" />
 
                 <LinearLayout
@@ -77,14 +62,15 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="@dimen/space_md"
+                    android:layout_marginEnd="@dimen/space_sm"
                     android:orientation="vertical">
 
                     <TextView
                         android:id="@+id/txtSettingsDisplayName"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.AR.Title"
-                        android:textSize="18sp"
+                        android:textAppearance="@style/TextAppearance.AR.Headline"
+                        android:textSize="20sp"
                         android:singleLine="true"
                         android:ellipsize="end"
                         android:text="Learner" />
@@ -94,7 +80,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:textAppearance="@style/TextAppearance.AR.Supporting"
+                        android:textAppearance="@style/TextAppearance.AR.Meta"
                         android:textColor="@color/ar_text_secondary"
                         android:singleLine="true"
                         android:ellipsize="end"
@@ -104,36 +90,28 @@
                 <TextView
                     android:id="@+id/btnEditDisplayName"
                     android:layout_width="wrap_content"
-                    android:layout_height="@dimen/touch_target_min"
+                    android:layout_height="wrap_content"
+                    android:minHeight="40dp"
+                    android:minWidth="48dp"
                     android:gravity="center"
+                    android:background="@drawable/bg_pill_chip"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:paddingStart="@dimen/space_md"
                     android:paddingEnd="@dimen/space_md"
-                    android:background="?attr/selectableItemBackground"
-                    android:fontFamily="sans-serif-medium"
-                    android:textSize="14sp"
-                    android:textColor="@color/ar_primary"
+                    android:fontFamily="@font/dm_sans_medium"
+                    android:textSize="13sp"
+                    android:textColor="@color/ar_text_primary"
                     android:text="Edit" />
             </LinearLayout>
-        </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/divider_thickness"
-            android:background="@color/ar_divider" />
-
-        <!-- APPEARANCE: Clean theme preference row opening BottomSheet -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="@dimen/space_lg"
-            android:paddingBottom="@dimen/space_md">
-
+            <!-- APPEARANCE -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingStart="@dimen/space_screen_h"
-                android:paddingEnd="@dimen/space_screen_h"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.AR.Label"
                 android:text="APPEARANCE" />
 
@@ -141,15 +119,17 @@
                 android:id="@+id/rowAppearance"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="60dp"
-                android:layout_marginTop="@dimen/space_xs"
+                android:minHeight="64dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:paddingStart="@dimen/space_screen_h"
+                android:background="@drawable/bg_soft_container"
+                android:foreground="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingStart="@dimen/space_lg"
                 android:paddingEnd="@dimen/space_md"
-                android:paddingTop="@dimen/space_sm"
-                android:paddingBottom="@dimen/space_sm"
-                android:background="?attr/selectableItemBackground">
+                android:paddingTop="@dimen/space_md"
+                android:paddingBottom="@dimen/space_md">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -177,9 +157,14 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/space_xs"
-                    android:textAppearance="@style/TextAppearance.AR.Supporting"
-                    android:textColor="@color/ar_primary"
-                    android:textStyle="bold"
+                    android:background="@drawable/bg_pill_chip"
+                    android:paddingStart="@dimen/space_md"
+                    android:paddingEnd="@dimen/space_md"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:fontFamily="@font/dm_sans_medium"
+                    android:textSize="12sp"
+                    android:textColor="@color/ar_text_primary"
                     android:text="System" />
 
                 <ImageView
@@ -188,88 +173,81 @@
                     android:src="@drawable/ic_chevron_right"
                     android:contentDescription="@null" />
             </LinearLayout>
-        </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/divider_thickness"
-            android:background="@color/ar_divider" />
-
-        <!-- DAILY REMINDER: Stable secondary time row dimmed when disabled -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="@dimen/space_screen_h"
-            android:paddingEnd="@dimen/space_screen_h"
-            android:paddingTop="@dimen/space_lg"
-            android:paddingBottom="@dimen/space_lg">
-
+            <!-- DAILY REMINDER -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.AR.Label"
                 android:text="DAILY REMINDER" />
 
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/switchDailyReminder"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/touch_target_min"
-                android:layout_marginTop="@dimen/space_sm"
-                android:text="Notify when tasks are due"
-                android:textAppearance="@style/TextAppearance.AR.Title"
-                android:textSize="15sp" />
-
             <LinearLayout
-                android:id="@+id/layoutReminderTimeRow"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/touch_target_min"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="?attr/selectableItemBackground">
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_soft_container"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_lg"
+                android:paddingTop="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_sm">
 
-                <TextView
-                    android:layout_width="0dp"
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/switchDailyReminder"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textAppearance="@style/TextAppearance.AR.Body"
-                    android:textColor="@color/ar_text_secondary"
-                    android:text="Reminder time" />
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="Notify when cards are due"
+                    android:textAppearance="@style/TextAppearance.AR.Title"
+                    android:textSize="15sp" />
 
-                <TextView
-                    android:id="@+id/txtReminderTime"
-                    android:layout_width="wrap_content"
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/divider_thickness"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:layout_marginBottom="@dimen/space_xs"
+                    android:background="@color/ar_divider" />
+
+                <LinearLayout
+                    android:id="@+id/layoutReminderTimeRow"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_streak_tag"
-                    android:paddingStart="@dimen/space_md"
-                    android:paddingEnd="@dimen/space_md"
-                    android:paddingTop="@dimen/space_xs"
-                    android:paddingBottom="@dimen/space_xs"
-                    android:textAppearance="@style/TextAppearance.AR.Supporting"
-                    android:textColor="@color/ar_primary"
-                    android:textStyle="bold"
-                    android:text="09:00" />
+                    android:minHeight="@dimen/touch_target_min"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="?attr/selectableItemBackground">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:textColor="@color/ar_text_secondary"
+                        android:text="Reminder time" />
+
+                    <TextView
+                        android:id="@+id/txtReminderTime"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_streak_tag"
+                        android:paddingStart="@dimen/space_md"
+                        android:paddingEnd="@dimen/space_md"
+                        android:paddingTop="5dp"
+                        android:paddingBottom="5dp"
+                        android:fontFamily="@font/jetbrains_mono_semibold"
+                        android:textSize="13sp"
+                        android:textColor="@color/ar_streak_fg"
+                        android:text="09:00" />
+                </LinearLayout>
             </LinearLayout>
-        </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/divider_thickness"
-            android:background="@color/ar_divider" />
-
-        <!-- SECURITY: Clean preference row opening BottomSheet -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="@dimen/space_lg"
-            android:paddingBottom="@dimen/space_md">
-
+            <!-- SECURITY -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingStart="@dimen/space_screen_h"
-                android:paddingEnd="@dimen/space_screen_h"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.AR.Label"
                 android:text="SECURITY" />
 
@@ -277,15 +255,17 @@
                 android:id="@+id/rowChangePassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="60dp"
-                android:layout_marginTop="@dimen/space_xs"
+                android:minHeight="64dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:paddingStart="@dimen/space_screen_h"
+                android:background="@drawable/bg_soft_container"
+                android:foreground="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingStart="@dimen/space_lg"
                 android:paddingEnd="@dimen/space_md"
-                android:paddingTop="@dimen/space_sm"
-                android:paddingBottom="@dimen/space_sm"
-                android:background="?attr/selectableItemBackground">
+                android:paddingTop="@dimen/space_md"
+                android:paddingBottom="@dimen/space_md">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -314,60 +294,62 @@
                     android:src="@drawable/ic_chevron_right"
                     android:contentDescription="@null" />
             </LinearLayout>
-        </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/divider_thickness"
-            android:background="@color/ar_divider" />
-
-        <!-- ACCOUNT: Ordinary action clearly separated from destructive action -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="@dimen/space_xl"
-            android:paddingBottom="@dimen/space_lg">
-
+            <!-- ACCOUNT: Ordinary action clearly separated from destructive action -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingStart="@dimen/space_screen_h"
-                android:paddingEnd="@dimen/space_screen_h"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.AR.Label"
                 android:text="ACCOUNT" />
 
-            <TextView
+            <LinearLayout
                 android:id="@+id/btnLogout"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/touch_target_min"
-                android:layout_marginTop="@dimen/space_sm"
-                android:paddingStart="@dimen/space_screen_h"
-                android:paddingEnd="@dimen/space_screen_h"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:background="?attr/selectableItemBackground"
-                android:textAppearance="@style/TextAppearance.AR.Title"
-                android:text="Sign out" />
+                android:background="@drawable/bg_soft_container"
+                android:foreground="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_md"
+                android:paddingTop="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_sm">
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/divider_thickness"
-                android:layout_marginTop="@dimen/space_md"
-                android:layout_marginBottom="@dimen/space_md"
-                android:background="@color/ar_divider" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textAppearance="@style/TextAppearance.AR.Title"
+                    android:text="Sign out" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_chevron_right"
+                    android:contentDescription="@null" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/btnDeleteAccount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="60dp"
+                android:minHeight="64dp"
+                android:layout_marginTop="@dimen/space_md"
                 android:orientation="vertical"
                 android:gravity="center_vertical"
-                android:paddingStart="@dimen/space_screen_h"
-                android:paddingEnd="@dimen/space_screen_h"
-                android:paddingTop="@dimen/space_sm"
-                android:paddingBottom="@dimen/space_sm"
-                android:background="?attr/selectableItemBackground">
+                android:background="@drawable/bg_error_banner"
+                android:foreground="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_lg"
+                android:paddingTop="@dimen/space_md"
+                android:paddingBottom="@dimen/space_md">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -382,9 +364,9 @@
                     android:layout_marginTop="2dp"
                     android:textAppearance="@style/TextAppearance.AR.Body"
                     android:textSize="13sp"
-                    android:text="Permanently remove your account and study data" />
+                    android:text="Permanently remove your account and study cards" />
             </LinearLayout>
-        </LinearLayout>
 
-    </LinearLayout>
-</ScrollView>
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

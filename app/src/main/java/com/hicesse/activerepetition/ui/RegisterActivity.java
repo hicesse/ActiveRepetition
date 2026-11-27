@@ -35,6 +35,7 @@ public class RegisterActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
         WindowInsetsHelper.applyTopBottomInsets(findViewById(R.id.rootRegister));
+        WindowInsetsHelper.setStatusBarColor(this, R.color.ar_bg);
 
         auth = FirebaseAuth.getInstance();
         repo = new FirestoreRepository();

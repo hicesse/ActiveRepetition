@@ -1,49 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/rootSubjectTasks"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:background="@color/ar_bg">
 
+    <!-- Subject Divider Tab Accent Strip -->
+    <View
+        android:id="@+id/viewSubjectTopBand"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/subject_band_height"
+        android:background="@color/ar_primary" />
+
+    <!-- Header with Back, Title (max 2 lines), and + New Pill -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/topbar_height"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/ar_bg"
+        android:paddingStart="@dimen/space_xs"
+        android:paddingEnd="@dimen/space_screen_h"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingBottom="@dimen/space_xs">
 
-        <!-- Subject Color Accent Strip -->
-        <View
-            android:id="@+id/viewSubjectTopBand"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/subject_band_height"
-            android:background="@color/ar_primary" />
+        <ImageButton
+            android:id="@+id/btnSubjectTasksBack"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_back"
+            android:contentDescription="Back" />
 
-        <!-- Minimal Top Bar -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/topbar_height"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingStart="@dimen/space_xs"
-            android:paddingEnd="@dimen/space_screen_h">
-
-            <ImageButton
-                android:id="@+id/btnSubjectTasksBack"
-                android:layout_width="@dimen/touch_target_min"
-                android:layout_height="@dimen/touch_target_min"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_back"
-                android:contentDescription="Back" />
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/space_xs"
+            android:layout_marginEnd="@dimen/space_sm"
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/txtSubjectTasksTitle"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.AR.Headline"
-                android:textSize="20sp"
-                android:singleLine="true"
+                android:textSize="22sp"
+                android:maxLines="2"
                 android:ellipsize="end"
                 android:text="Subject" />
 
@@ -51,55 +56,140 @@
                 android:id="@+id/txtSubjectTaskCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.AR.Supporting"
-                android:text="0 TASKS" />
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/TextAppearance.AR.Meta"
+                android:text="0 cards" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/txtSubjectHeaderDesc"
-            android:layout_width="match_parent"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAddSubjectTask"
+            style="@style/Widget.AR.TonalPillButton"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingStart="@dimen/space_screen_h"
-            android:paddingEnd="@dimen/space_screen_h"
-            android:paddingBottom="@dimen/space_md"
-            android:textAppearance="@style/TextAppearance.AR.Body"
-            android:visibility="gone" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/divider_thickness"
-            android:background="@color/ar_divider" />
-
-        <TextView
-            android:id="@+id/txtTasksEmpty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="@dimen/space_screen_h"
-            android:paddingEnd="@dimen/space_screen_h"
-            android:paddingTop="@dimen/space_2xl"
-            android:textAppearance="@style/TextAppearance.AR.Body"
-            android:text="No study tasks in this subject yet. Tap + to add one."
-            android:visibility="gone" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerSubjectTasks"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:clipToPadding="false"
-            android:paddingBottom="88dp" />
+            android:text="+ New" />
     </LinearLayout>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabAddTask"
-        android:layout_width="wrap_content"
+    <TextView
+        android:id="@+id/txtSubjectHeaderDesc"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="@dimen/space_screen_h"
-        android:src="@drawable/ic_add"
-        android:contentDescription="Add Task"
-        app:backgroundTint="@color/ar_primary"
-        app:tint="@color/ar_on_primary"
-        app:elevation="3dp" />
+        android:background="@color/ar_bg"
+        android:paddingStart="56dp"
+        android:paddingEnd="@dimen/space_screen_h"
+        android:paddingBottom="@dimen/space_md"
+        android:textAppearance="@style/TextAppearance.AR.Body"
+        android:visibility="gone" />
 
-</FrameLayout>
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <!-- Loading State -->
+            <LinearLayout
+                android:id="@+id/layoutSubjectTasksLoading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_screen_h"
+                android:layout_marginEnd="@dimen/space_screen_h"
+                android:layout_marginTop="@dimen/space_md"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_soft_container"
+                android:padding="@dimen/space_md"
+                android:visibility="gone">
+
+                <ProgressBar
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:indeterminateTint="@color/ar_primary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:textAppearance="@style/TextAppearance.AR.Body"
+                    android:text="Loading cards…" />
+            </LinearLayout>
+
+            <!-- Error Banner -->
+            <TextView
+                android:id="@+id/txtSubjectTasksError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_screen_h"
+                android:layout_marginEnd="@dimen/space_screen_h"
+                android:layout_marginTop="@dimen/space_md"
+                android:background="@drawable/bg_error_banner"
+                android:padding="@dimen/space_md"
+                android:textAppearance="@style/TextAppearance.AR.Body"
+                android:textColor="@color/ar_error"
+                android:visibility="gone" />
+
+            <!-- Soft Tonal Empty State with Card-Box Glyph & CTA Pill -->
+            <LinearLayout
+                android:id="@+id/txtTasksEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_screen_h"
+                android:layout_marginEnd="@dimen/space_screen_h"
+                android:layout_marginTop="@dimen/space_lg"
+                android:orientation="vertical"
+                android:gravity="start"
+                android:background="@drawable/bg_soft_container"
+                android:padding="@dimen/space_xl"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_card_box"
+                    android:contentDescription="@null" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:textAppearance="@style/TextAppearance.AR.Headline"
+                    android:textSize="20sp"
+                    android:text="No cards filed yet." />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:textAppearance="@style/TextAppearance.AR.Body"
+                    android:text="Start this divider tab by adding your first concept to recall." />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEmptyAddFirstCard"
+                    style="@style/Widget.AR.PrimaryButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:text="Add first card" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerSubjectTasks"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingTop="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_2xl" />
+        </LinearLayout>
+
+        <!-- Soft top fade scrim beneath header -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="16dp"
+            android:layout_gravity="top"
+            android:background="@drawable/bg_top_scrim" />
+    </FrameLayout>
+</LinearLayout>
