@@ -9,6 +9,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
@@ -62,6 +63,13 @@ public class MainActivity extends AppCompatActivity {
     private ListenerRegistration subjectsReg;
     private ListenerRegistration tasksReg;
     private ListenerRegistration streakReg;
+
+    private boolean subjectsLoaded = false;
+    private boolean tasksLoaded = false;
+    @Nullable
+    private String subjectsSyncError = null;
+    @Nullable
+    private String tasksSyncError = null;
 
     private static final String STATE_ACTIVE_NAV_ID = "state_active_nav_id";
     private int activeNavId = R.id.nav_home;
@@ -125,12 +133,25 @@ public class MainActivity extends AppCompatActivity {
             goToLogin();
             return;
         }
+        detachListeners();
+        attachListeners();
+    }
 
+    @Override
+    protected void onStop() {
+        super.onStop();
+        detachListeners();
+    }
+
+    private void attachListeners() {
         refreshDisplayName();
 
         subjectsReg = repo.listenSubjects(new FirestoreRepository.ListListener<Subject>() {
             @Override
             public void onUpdate(List<Subject> items) {
+                if (isFinishing() || isDestroyed()) return;
+                subjectsLoaded = true;
+                subjectsSyncError = null;
                 subjects.clear();
                 subjects.addAll(items);
                 subjectMap.clear();
@@ -142,13 +163,24 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onError(String errorMessage) {
-                Toast.makeText(MainActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
+                if (isFinishing() || isDestroyed()) return;
+                boolean hadError = getLastSyncError() != null;
+                subjectsSyncError = (errorMessage != null && !errorMessage.trim().isEmpty())
+                        ? errorMessage.trim()
+                        : "Unable to load subjects.";
+                notifyActiveFragment();
+                if (!hadError) {
+                    Toast.makeText(MainActivity.this, subjectsSyncError, Toast.LENGTH_SHORT).show();
+                }
             }
         });
 
         tasksReg = repo.listenAllTasks(new FirestoreRepository.ListListener<StudyTask>() {
             @Override
             public void onUpdate(List<StudyTask> items) {
+                if (isFinishing() || isDestroyed()) return;
+                tasksLoaded = true;
+                tasksSyncError = null;
                 allTasks.clear();
                 allTasks.addAll(items);
                 ReminderPreferences.cacheTaskSchedule(MainActivity.this, items);
@@ -158,13 +190,22 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onError(String errorMessage) {
-                Toast.makeText(MainActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
+                if (isFinishing() || isDestroyed()) return;
+                boolean hadError = getLastSyncError() != null;
+                tasksSyncError = (errorMessage != null && !errorMessage.trim().isEmpty())
+                        ? errorMessage.trim()
+                        : "Unable to load cards.";
+                notifyActiveFragment();
+                if (!hadError) {
+                    Toast.makeText(MainActivity.this, tasksSyncError, Toast.LENGTH_SHORT).show();
+                }
             }
         });
 
         streakReg = repo.listenAllReviewDates(new FirestoreRepository.ListListener<String>() {
             @Override
             public void onUpdate(List<String> dates) {
+                if (isFinishing() || isDestroyed()) return;
                 allReviewDates.clear();
                 allReviewDates.addAll(dates);
                 notifyActiveFragment();
@@ -177,9 +218,7 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    @Override
-    protected void onStop() {
-        super.onStop();
+    private void detachListeners() {
         if (subjectsReg != null) { subjectsReg.remove(); subjectsReg = null; }
         if (tasksReg != null) { tasksReg.remove(); tasksReg = null; }
         if (streakReg != null) { streakReg.remove(); streakReg = null; }
@@ -263,6 +302,7 @@ public class MainActivity extends AppCompatActivity {
         repo.getUserDisplayName(new FirestoreRepository.Callback<String>() {
             @Override
             public void onSuccess(String name) {
+                if (isFinishing() || isDestroyed()) return;
                 displayName = name != null ? name.trim() : "";
                 notifyActiveFragment();
             }
@@ -272,6 +312,42 @@ public class MainActivity extends AppCompatActivity {
                 // Keep existing
             }
         });
+    }
+
+    /**
+     * Returns true once both core Firestore listeners (subjects and tasks) have delivered
+     * at least one snapshot (from cache or server).
+     */
+    public boolean isInitialSyncComplete() {
+        return subjectsLoaded && tasksLoaded;
+    }
+
+    /**
+     * Returns the most recent sync error from the tasks or subjects listeners, or null if healthy.
+     */
+    @Nullable
+    public String getLastSyncError() {
+        return tasksSyncError != null ? tasksSyncError : subjectsSyncError;
+    }
+
+    /**
+     * Clears transient sync errors and re-attaches existing Firestore listeners without altering
+     * repository logic. Immediately notifies the active fragment so loading UI can render.
+     */
+    public void retrySync() {
+        if (repo == null || repo.getCurrentUser() == null) {
+            goToLogin();
+            return;
+        }
+        subjectsSyncError = null;
+        tasksSyncError = null;
+        if (!isInitialSyncComplete()) {
+            subjectsLoaded = false;
+            tasksLoaded = false;
+        }
+        detachListeners();
+        attachListeners();
+        notifyActiveFragment();
     }
 
     private void updateReviewBadge() {

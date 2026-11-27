@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/rootMain"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -25,7 +26,8 @@
     <LinearLayout
         android:id="@+id/floatingNavDock"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/dock_height"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/dock_height"
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginStart="@dimen/space_lg"
         android:layout_marginEnd="@dimen/space_lg"
@@ -33,6 +35,8 @@
         android:background="@drawable/bg_floating_dock"
         android:elevation="8dp"
         android:orientation="horizontal"
+        android:baselineAligned="false"
+        android:clipChildren="false"
         android:gravity="center_vertical"
         android:paddingStart="6dp"
         android:paddingEnd="6dp"
@@ -44,9 +48,13 @@
         <LinearLayout
             android:id="@+id/tabNavHome"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:minHeight="@dimen/touch_target_min"
+            android:minHeight="52dp"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
             android:gravity="center"
             android:orientation="vertical"
             android:clickable="true"
@@ -66,6 +74,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.NavLabel"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:text="Today" />
@@ -75,9 +84,15 @@
         <LinearLayout
             android:id="@+id/tabNavReview"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:minHeight="@dimen/touch_target_min"
+            android:minHeight="52dp"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:gravity="center"
             android:orientation="vertical"
             android:clickable="true"
@@ -85,8 +100,12 @@
             android:contentDescription="Review">
 
             <FrameLayout
-                android:layout_width="40dp"
-                android:layout_height="24dp">
+                android:layout_width="wrap_content"
+                android:minWidth="44dp"
+                android:layout_height="wrap_content"
+                android:minHeight="24dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
 
                 <ImageView
                     android:id="@+id/iconNavReview"
@@ -99,14 +118,18 @@
                 <TextView
                     android:id="@+id/txtNavReviewBadge"
                     android:layout_width="wrap_content"
-                    android:layout_height="17dp"
+                    android:layout_height="wrap_content"
                     android:minWidth="17dp"
+                    android:minHeight="17dp"
                     android:layout_gravity="top|end"
                     android:gravity="center"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
+                    android:paddingTop="2dp"
+                    android:paddingBottom="2dp"
                     android:background="@drawable/bg_nav_badge"
                     android:fontFamily="@font/jetbrains_mono_semibold"
+                    app:fontFamily="@font/jetbrains_mono_semibold"
                     android:textSize="9sp"
                     android:includeFontPadding="false"
                     android:textColor="@color/ar_on_accent"
@@ -120,6 +143,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:textAppearance="@style/TextAppearance.AR.NavLabel"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:text="Review" />
@@ -129,9 +153,13 @@
         <LinearLayout
             android:id="@+id/tabNavSubjects"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:minHeight="@dimen/touch_target_min"
+            android:minHeight="52dp"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
             android:gravity="center"
             android:orientation="vertical"
             android:clickable="true"
@@ -151,6 +179,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.NavLabel"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:text="Subjects" />
@@ -160,9 +189,13 @@
         <LinearLayout
             android:id="@+id/tabNavSettings"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:minHeight="@dimen/touch_target_min"
+            android:minHeight="52dp"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
             android:gravity="center"
             android:orientation="vertical"
             android:clickable="true"
@@ -182,6 +215,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.NavLabel"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:text="Settings" />
