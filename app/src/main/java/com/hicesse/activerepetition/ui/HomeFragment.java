@@ -303,6 +303,10 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
                         logsSyncError = null;
                         todayLogs.clear();
                         todayLogs.addAll(items);
+                        if (todayStr.equals(selectedDate)) {
+                            selectedDayLogs.clear();
+                            selectedDayLogs.addAll(items);
+                        }
                         if (isAdded()) {
                             onDataUpdated();
                         }
@@ -692,8 +696,9 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             ));
         }
 
+        List<ReviewLog> activeLogs = isTodaySelected ? todayLogs : selectedDayLogs;
         List<LedgerRowAdapter.RowItem> doneRows = new ArrayList<>();
-        for (ReviewLog log : selectedDayLogs) {
+        for (ReviewLog log : activeLogs) {
             Subject sub = subjectMap.get(log.getSubjectId());
             doneRows.add(new LedgerRowAdapter.RowItem(
                     sub != null ? sub.getTitle() : "REVIEWED",
