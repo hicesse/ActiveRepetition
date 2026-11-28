@@ -164,6 +164,9 @@ public final class WindowInsetsHelper {
             int navColorRes = lightBars ? R.color.ar_text_primary : R.color.ar_bg;
             window.setNavigationBarColor(ContextCompat.getColor(activity, navColorRes));
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.setNavigationBarContrastEnforced(false);
+        }
 
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, view);
         if (controller != null) {

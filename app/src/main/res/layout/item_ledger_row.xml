@@ -72,7 +72,7 @@
                 android:textAppearance="@style/TextAppearance.AR.Body"
                 android:autoLink="web"
                 android:linksClickable="true"
-                android:textColorLink="@color/ar_primary"
+                android:textColorLink="@color/ar_primary_text"
                 android:maxLines="2"
                 android:ellipsize="end"
                 android:visibility="gone" />

@@ -15,7 +15,7 @@
 
     <!-- Brand & Accents -->
     <color name="ar_primary">#C07F5A</color>
-    <color name="ar_primary_text">#8F4E26</color>
+    <color name="ar_primary_text">#7E411C</color>
     <color name="ar_primary_pressed">#9D5A0B</color>
     <color name="ar_primary_tint">#F2DDC7</color>
     <color name="ar_on_primary">#1F1301</color>

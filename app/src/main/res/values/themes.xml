@@ -27,6 +27,7 @@
         <item name="android:itemTextAppearance">@style/TextAppearance.AR.PopupMenuItem</item>
         <item name="android:textColorPrimary">@color/ar_text_primary</item>
         <item name="android:textColorSecondary">@color/ar_text_secondary</item>
+        <item name="android:textColorLink">@color/ar_primary_text</item>
         <item name="android:windowBackground">@color/ar_bg</item>
         <item name="android:statusBarColor">@color/ar_bg</item>
         <item name="android:navigationBarColor">@color/ar_text_primary</item>
@@ -59,6 +60,7 @@
         <item name="android:background">@color/ar_surface</item>
         <item name="android:textColorPrimary">@color/ar_text_primary</item>
         <item name="android:textColorSecondary">@color/ar_text_secondary</item>
+        <item name="android:textColorLink">@color/ar_primary_text</item>
         <item name="android:windowTitleStyle">@style/TextAppearance.AR.DialogTitle</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.AR.DialogButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.AR.DialogButton</item>
