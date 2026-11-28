@@ -1,11 +1,18 @@
 package com.hicesse.activerepetition.ui;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -30,7 +37,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Physical Index Card Active Recall Desk.
+ * The Card Catalog — Active Recall Desk.
+ * Stacked physical index cards with tap-to-reveal notes, stage pips, optional SM-2 info drawer,
+ * segmented tick progress bar, and unified segmented 0–5 rating dock.
  */
 public class ReviewActivity extends AppCompatActivity {
 
@@ -74,14 +83,25 @@ public class ReviewActivity extends AppCompatActivity {
     private LedgerRowAdapter hubFallbackAdapter;
 
     private LinearLayout layoutSession;
-    private ProgressBar progressBar;
+    private SegmentedTickBarView tickBar;
     private TextView txtProgress;
+    private View viewDeckBack1;
+    private View viewDeckBack2;
+    private View cardActiveFront;
     private View viewCardSubjectBand;
     private TextView txtCardSubjectLabel;
+    private final View[] stagePips = new View[5];
+    private ImageButton btnCardInfo;
+    private ScrollView scrollCardBody;
     private TextView txtCardTitle;
+    private View layoutRevealedContent;
     private TextView txtCardNotes;
+    private TextView txtCardNoNotes;
+    private TextView txtTapToReveal;
     private TextView txtCardMeta;
-    private final Button[] rateButtons = new Button[6];
+    private TextView txtRatingHint;
+    private View layoutSegmentedScale;
+    private final TextView[] rateButtons = new TextView[6];
 
     private LinearLayout layoutSummary;
     private TextView txtSummaryStats;
@@ -98,6 +118,8 @@ public class ReviewActivity extends AppCompatActivity {
     private boolean isCompleted = false;
     private boolean submitting = false;
     private boolean dataLoaded = false;
+    private boolean cardRevealed = false;
+    private boolean infoExpanded = false;
 
     private final List<StudyTask> sessionQueue = new ArrayList<>();
     private final List<HistoryItem> sessionHistory = new ArrayList<>();
@@ -110,6 +132,7 @@ public class ReviewActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_review);
+        WindowInsetsHelper.setStatusBarColor(this, R.color.ar_surface_secondary);
         WindowInsetsHelper.applyTopBottomInsets(findViewById(R.id.rootReview));
 
         findViewById(R.id.btnReviewBack).setOnClickListener(v -> finish());
@@ -139,16 +162,53 @@ public class ReviewActivity extends AppCompatActivity {
         RecyclerView rvFallback = findViewById(R.id.recyclerReviewHubFallback);
         rvFallback.setLayoutManager(new LinearLayoutManager(this));
         hubFallbackAdapter = new LedgerRowAdapter(null);
+        hubFallbackAdapter.setFlushHorizontal(true);
         rvFallback.setAdapter(hubFallbackAdapter);
 
         layoutSession = findViewById(R.id.layoutReviewSession);
-        progressBar = findViewById(R.id.progressReviewSession);
+        tickBar = findViewById(R.id.tickBarReviewSession);
         txtProgress = findViewById(R.id.txtReviewProgress);
+        viewDeckBack1 = findViewById(R.id.viewDeckBack1);
+        viewDeckBack2 = findViewById(R.id.viewDeckBack2);
+        cardActiveFront = findViewById(R.id.cardActiveFront);
         viewCardSubjectBand = findViewById(R.id.viewCardSubjectBand);
         txtCardSubjectLabel = findViewById(R.id.txtCardSubjectLabel);
+        stagePips[0] = findViewById(R.id.pipStage1);
+        stagePips[1] = findViewById(R.id.pipStage2);
+        stagePips[2] = findViewById(R.id.pipStage3);
+        stagePips[3] = findViewById(R.id.pipStage4);
+        stagePips[4] = findViewById(R.id.pipStage5);
+        btnCardInfo = findViewById(R.id.btnCardInfo);
+        scrollCardBody = findViewById(R.id.scrollCardBody);
         txtCardTitle = findViewById(R.id.txtCardTitle);
+        layoutRevealedContent = findViewById(R.id.layoutRevealedContent);
         txtCardNotes = findViewById(R.id.txtCardNotes);
+        txtCardNoNotes = findViewById(R.id.txtCardNoNotes);
+        txtTapToReveal = findViewById(R.id.txtTapToReveal);
         txtCardMeta = findViewById(R.id.txtCardMeta);
+        txtRatingHint = findViewById(R.id.txtRatingHint);
+        layoutSegmentedScale = findViewById(R.id.layoutSegmentedScale);
+
+        // Clip rounded outlines cleanly for the physical card and unified 0–5 segmented dock
+        cardActiveFront.setClipToOutline(true);
+        layoutSegmentedScale.setClipToOutline(true);
+
+        View.OnClickListener revealTrigger = v -> {
+            if (!cardRevealed && inSession && !submitting) {
+                v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                revealCurrentCard();
+            }
+        };
+        cardActiveFront.setOnClickListener(revealTrigger);
+        findViewById(R.id.layoutCardBodyTapTarget).setOnClickListener(revealTrigger);
+        txtTapToReveal.setOnClickListener(revealTrigger);
+        txtRatingHint.setOnClickListener(revealTrigger);
+
+        btnCardInfo.setOnClickListener(v -> {
+            infoExpanded = !infoExpanded;
+            txtCardMeta.setVisibility(infoExpanded ? View.VISIBLE : View.GONE);
+            btnCardInfo.setAlpha(infoExpanded ? 1.0f : 0.65f);
+        });
 
         rateButtons[0] = findViewById(R.id.btnRate0);
         rateButtons[1] = findViewById(R.id.btnRate1);
@@ -160,7 +220,12 @@ public class ReviewActivity extends AppCompatActivity {
         for (int q = 0; q <= 5; q++) {
             final int rating = q;
             rateButtons[q].setOnClickListener(v -> {
-                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                if (!cardRevealed) {
+                    v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                    revealCurrentCard();
+                    return;
+                }
+                v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
                 submitRating(rating);
             });
         }
@@ -170,6 +235,7 @@ public class ReviewActivity extends AppCompatActivity {
         RecyclerView rvSummary = findViewById(R.id.recyclerSummaryItems);
         rvSummary.setLayoutManager(new LinearLayoutManager(this));
         summaryAdapter = new LedgerRowAdapter(null);
+        summaryAdapter.setFlushHorizontal(true);
         rvSummary.setAdapter(summaryAdapter);
 
         findViewById(R.id.btnReviewErrorBack).setOnClickListener(v -> finish());
@@ -193,7 +259,7 @@ public class ReviewActivity extends AppCompatActivity {
 
         if (MODE_SINGLE_DATE.equals(mode) && targetDate != null && targetDate.compareTo(todayStr) > 0) {
             showOnly(layoutError);
-            txtErrorMsg.setText("Tasks scheduled for " + DateUtils.formatDisplayDate(targetDate) + " unlock on that day.");
+            txtErrorMsg.setText("Cards scheduled for " + DateUtils.formatDisplayDate(targetDate) + " unlock on that day.");
         }
     }
 
@@ -283,6 +349,19 @@ public class ReviewActivity extends AppCompatActivity {
         if (tasksReg != null) { tasksReg.remove(); tasksReg = null; }
     }
 
+    private boolean areAnimationsEnabled() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ValueAnimator.areAnimatorsEnabled()) {
+            return false;
+        }
+        try {
+            float scale = Settings.Global.getFloat(
+                    getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1.0f);
+            return scale > 0f;
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
     private void showOnly(View target) {
         txtLoading.setVisibility(target == txtLoading ? View.VISIBLE : View.GONE);
         layoutError.setVisibility(target == layoutError ? View.VISIBLE : View.GONE);
@@ -292,7 +371,7 @@ public class ReviewActivity extends AppCompatActivity {
         layoutSummary.setVisibility(target == layoutSummary ? View.VISIBLE : View.GONE);
 
         boolean showProgress = (target == layoutSession);
-        progressBar.setVisibility(showProgress ? View.VISIBLE : View.INVISIBLE);
+        tickBar.setVisibility(showProgress ? View.VISIBLE : View.INVISIBLE);
         if (!showProgress) {
             txtProgress.setText("");
         }
@@ -304,12 +383,12 @@ public class ReviewActivity extends AppCompatActivity {
             return;
         }
         if (inSession) {
-            renderCurrentCard();
+            renderCurrentCard(false);
             return;
         }
         if (todayTasks.isEmpty() && overdueTasks.isEmpty()) {
             showOnly(layoutAllCaughtUp);
-            txtCaughtUpSub.setText("Every scheduled review for " + DateUtils.formatDisplayDate(todayStr) + " is complete.");
+            txtCaughtUpSub.setText("Every card scheduled for " + DateUtils.formatDisplayDate(todayStr) + " is filed away.");
             renderNextUpcomingHint();
             return;
         }
@@ -327,12 +406,7 @@ public class ReviewActivity extends AppCompatActivity {
             txtNextUpcoming.setVisibility(View.GONE);
             return;
         }
-        String tomorrow = DateUtils.tomorrowStr(todayStr);
-        String dateLabel = tomorrow.equals(next.date)
-                ? "TOMORROW"
-                : DateUtils.formatDisplayDate(next.date).toUpperCase(Locale.US);
-        txtNextUpcoming.setText("NEXT SCHEDULED · " + dateLabel + " (" + next.count
-                + (next.count == 1 ? " TASK)" : " TASKS)"));
+        txtNextUpcoming.setText(HumanCopyFormatter.formatNextDueProse(next.date, next.count, todayStr));
         txtNextUpcoming.setVisibility(View.VISIBLE);
     }
 
@@ -353,16 +427,14 @@ public class ReviewActivity extends AppCompatActivity {
         List<LedgerRowAdapter.RowItem> rows = new ArrayList<>();
         for (StudyTask task : activeList) {
             Subject sub = subjectMap.get(task.getSubjectId());
-            String meta = String.format(Locale.US, "%dd · EF %.2f · %dr",
-                    task.getIntervalDays(), task.getEaseFactor(), task.getRepetitions());
             rows.add(new LedgerRowAdapter.RowItem(
                     sub != null ? sub.getTitle() : "SUBJECT",
-                    sub != null ? sub.getColor() : "#1B4332",
-                    isTodayTab ? "DUE" : "LATE · " + task.getNextReview(),
-                    isTodayTab ? R.color.ar_primary : R.color.ar_accent,
+                    sub != null ? sub.getColor() : "#C07F5A",
+                    isTodayTab ? "DUE" : "OVERDUE",
+                    isTodayTab ? R.color.ar_primary_text : R.color.ar_accent,
                     task.getTitle(),
                     null,
-                    meta,
+                    formatHumanTaskMeta(task),
                     null
             ));
         }
@@ -376,10 +448,10 @@ public class ReviewActivity extends AppCompatActivity {
         currentIndex = 0;
         inSession = true;
         isCompleted = false;
-        renderCurrentCard();
+        renderCurrentCard(false);
     }
 
-    private void renderCurrentCard() {
+    private void renderCurrentCard(boolean animateEntrance) {
         if (currentIndex >= sessionQueue.size()) {
             inSession = false;
             isCompleted = true;
@@ -391,36 +463,141 @@ public class ReviewActivity extends AppCompatActivity {
         StudyTask task = sessionQueue.get(currentIndex);
         int total = sessionQueue.size();
         int step = currentIndex + 1;
+        int remainingBehind = total - step;
 
-        progressBar.setProgress((step * 100) / total);
+        tickBar.setProgress(step, total);
         txtProgress.setText(String.format(Locale.US, "%02d / %02d", step, total));
+
+        // Update physical peeking stack behind active card
+        viewDeckBack1.setVisibility(remainingBehind >= 1 ? View.VISIBLE : View.GONE);
+        viewDeckBack2.setVisibility(remainingBehind >= 2 ? View.VISIBLE : View.GONE);
+
+        // Reset card reveal & info drawer state
+        cardRevealed = false;
+        infoExpanded = false;
+        scrollCardBody.scrollTo(0, 0);
 
         Subject sub = subjectMap.get(task.getSubjectId());
         String subTitle = sub != null ? sub.getTitle() : "SUBJECT";
-        String subColor = sub != null ? sub.getColor() : "#1B4332";
+        String subColor = sub != null ? sub.getColor() : "#C07F5A";
         ColorUtils.styleTopBand(viewCardSubjectBand, subColor);
         txtCardSubjectLabel.setText(subTitle);
 
-        txtCardTitle.setText(task.getTitle());
-        if (task.getNotes() != null && !task.getNotes().trim().isEmpty()) {
-            txtCardNotes.setVisibility(View.VISIBLE);
-            txtCardNotes.setText(task.getNotes());
-        } else {
-            txtCardNotes.setVisibility(View.GONE);
+        // Render 5 stage pips driven by repetition + interval stage
+        int filledPips = HumanCopyFormatter.computeStagePips(task);
+        for (int i = 0; i < stagePips.length; i++) {
+            stagePips[i].setBackgroundResource(
+                    i < filledPips ? R.drawable.bg_pip_active : R.drawable.bg_pip_inactive);
         }
+        View pipsGroup = findViewById(R.id.layoutCardPips);
+        if (pipsGroup != null) {
+            pipsGroup.setContentDescription("Mastery stage " + filledPips + " of 5");
+        }
+
+        txtCardTitle.setText(task.getTitle());
+
+        boolean hasNotes = task.getNotes() != null && !task.getNotes().trim().isEmpty();
+        if (hasNotes) {
+            txtCardNotes.setText(task.getNotes());
+            txtCardNotes.setVisibility(View.VISIBLE);
+            txtCardNoNotes.setVisibility(View.GONE);
+            txtTapToReveal.setText("Tap card to reveal notes");
+        } else {
+            txtCardNotes.setText("");
+            txtCardNotes.setVisibility(View.GONE);
+            txtCardNoNotes.setVisibility(View.VISIBLE);
+            txtTapToReveal.setText("Tap card to reveal");
+        }
+
+        layoutRevealedContent.setVisibility(View.GONE);
+        layoutRevealedContent.setAlpha(0f);
+        txtTapToReveal.setVisibility(View.VISIBLE);
+        txtTapToReveal.setAlpha(1f);
 
         txtCardMeta.setText(String.format(Locale.US, "INTERVAL %dd · EF %.2f · %d REPS · DUE %s",
                 task.getIntervalDays(), task.getEaseFactor(), task.getRepetitions(), task.getNextReview()));
+        txtCardMeta.setVisibility(View.GONE);
+        btnCardInfo.setAlpha(0.65f);
+
+        // Reset segmented rating dock to quiet pre-reveal state (labels hidden until reveal)
+        txtRatingHint.setText("REVEAL TO RATE");
+        layoutSegmentedScale.setAlpha(0.38f);
+        for (int q = 0; q <= 5; q++) {
+            rateButtons[q].setText("");
+        }
+        setRateButtonsEnabled(!submitting);
+
+        // Reset card transforms & optionally rise cleanly from the stack
+        cardActiveFront.animate().cancel();
+        viewDeckBack1.animate().cancel();
+        cardActiveFront.setTranslationX(0f);
+        cardActiveFront.setRotation(0f);
+
+        if (animateEntrance && areAnimationsEnabled()) {
+            float d = getResources().getDisplayMetrics().density;
+            cardActiveFront.setTranslationY(18f * d);
+            cardActiveFront.setScaleX(0.96f);
+            cardActiveFront.setScaleY(0.96f);
+            cardActiveFront.setAlpha(0f);
+            cardActiveFront.animate()
+                    .translationY(0f)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .alpha(1f)
+                    .setDuration(190)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
+        } else {
+            cardActiveFront.setTranslationY(0f);
+            cardActiveFront.setScaleX(1f);
+            cardActiveFront.setScaleY(1f);
+            cardActiveFront.setAlpha(1f);
+        }
+    }
+
+    private void revealCurrentCard() {
+        if (cardRevealed) return;
+        cardRevealed = true;
+
+        txtTapToReveal.setVisibility(View.GONE);
+        layoutRevealedContent.setVisibility(View.VISIBLE);
+        txtRatingHint.setText("RATE YOUR RECALL");
 
         for (int q = 0; q <= 5; q++) {
             rateButtons[q].setText(Sm2Algorithm.qualityLabel(q));
         }
 
-        setRateButtonsEnabled(!submitting);
+        if (areAnimationsEnabled()) {
+            // Subtle tactile flip-tilt + crisp reveal fade
+            cardActiveFront.setScaleX(0.985f);
+            cardActiveFront.animate()
+                    .scaleX(1f)
+                    .setDuration(160)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
+
+            layoutRevealedContent.setAlpha(0f);
+            layoutRevealedContent.setTranslationY(8f * getResources().getDisplayMetrics().density);
+            layoutRevealedContent.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setDuration(180)
+                    .setInterpolator(new DecelerateInterpolator())
+                    .start();
+
+            layoutSegmentedScale.animate()
+                    .alpha(1.0f)
+                    .setDuration(180)
+                    .start();
+        } else {
+            layoutRevealedContent.setAlpha(1f);
+            layoutRevealedContent.setTranslationY(0f);
+            layoutSegmentedScale.setAlpha(1.0f);
+        }
     }
 
     private void setRateButtonsEnabled(boolean enabled) {
-        for (Button b : rateButtons) {
+        for (TextView b : rateButtons) {
             b.setEnabled(enabled);
         }
     }
@@ -434,10 +611,8 @@ public class ReviewActivity extends AppCompatActivity {
         repo.submitReview(currentTask, quality, new FirestoreRepository.Callback<Sm2Algorithm.Result>() {
             @Override
             public void onSuccess(Sm2Algorithm.Result result) {
-                submitting = false;
                 sessionHistory.add(new HistoryItem(currentTask, quality, result));
-                currentIndex++;
-                renderCurrentCard();
+                advanceWithCardTransition();
             }
 
             @Override
@@ -449,38 +624,66 @@ public class ReviewActivity extends AppCompatActivity {
         });
     }
 
+    private void advanceWithCardTransition() {
+        if (!areAnimationsEnabled()) {
+            submitting = false;
+            currentIndex++;
+            renderCurrentCard(false);
+            return;
+        }
+
+        float d = getResources().getDisplayMetrics().density;
+        cardActiveFront.animate()
+                .translationX(-110f * d)
+                .rotation(-3f)
+                .alpha(0f)
+                .setDuration(180)
+                .setInterpolator(new DecelerateInterpolator())
+                .setListener(new AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(Animator animation) {
+                        cardActiveFront.animate().setListener(null);
+                        submitting = false;
+                        currentIndex++;
+                        renderCurrentCard(true);
+                    }
+                })
+                .start();
+    }
+
     private void renderSummary() {
         showOnly(layoutSummary);
         int total = sessionHistory.size();
         int correct = 0;
-        int sumQ = 0;
         for (HistoryItem h : sessionHistory) {
             if (h.quality >= 3) correct++;
-            sumQ += h.quality;
         }
         int accuracyPct = total > 0 ? Math.round((correct * 100f) / total) : 0;
-        double avgQ = total > 0 ? (sumQ * 1.0 / total) : 0.0;
 
         txtSummaryStats.setText(String.format(Locale.US,
-                "%d REVIEWED · %d%% RECALL (Q≥3) · AVG %.1f/5",
-                total, accuracyPct, avgQ));
+                "%d %s · %d%% recalled",
+                total, total == 1 ? "card" : "cards", accuracyPct));
 
         List<LedgerRowAdapter.RowItem> rows = new ArrayList<>();
         for (HistoryItem h : sessionHistory) {
             Subject sub = subjectMap.get(h.task.getSubjectId());
-            String meta = String.format(Locale.US, "Next %s (%dd) · EF %.2f",
-                    h.result.nextReview, h.result.intervalDays, h.result.easeFactor);
+            String nextLabel = HumanCopyFormatter.formatNextIntervalHuman(h.result.intervalDays);
             rows.add(new LedgerRowAdapter.RowItem(
                     sub != null ? sub.getTitle() : "SUBJECT",
-                    sub != null ? sub.getColor() : "#1B4332",
-                    "Q" + h.quality + " · " + Sm2Algorithm.qualityLabel(h.quality).toUpperCase(Locale.US),
-                    h.quality >= 3 ? R.color.ar_success : R.color.ar_accent,
+                    sub != null ? sub.getColor() : "#C07F5A",
+                    Sm2Algorithm.qualityLabel(h.quality),
+                    h.quality >= 3 ? R.color.ar_completed_fg : R.color.ar_accent,
                     h.task.getTitle(),
                     null,
-                    meta,
-                    null
+                    nextLabel,
+                    null,
+                    h.quality >= 3
             ));
         }
         summaryAdapter.submitList(rows);
+    }
+
+    private String formatHumanTaskMeta(StudyTask task) {
+        return HumanCopyFormatter.formatTaskMeta(task);
     }
 }

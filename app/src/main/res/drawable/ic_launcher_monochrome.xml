@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Single-tone Card Catalog silhouette for Android 13+ monochrome themed icons,
+         centered cleanly inside the 66dp circular safe zone ([21..87]). -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.86"
+        android:scaleY="0.86"
+        android:translateY="-1">
+        <!-- Peeking top divider tab -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M30,33 L49,33 C51.2,33 52.6,34.4 53.5,36.2 L55,39.5 L27,39.5 L27,36 C27,34.3 28.3,33 30,33 Z" />
+        <!-- Front index card frame with crisp top rule & study line cutouts -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M30,41 L78,41 C80.2,41 82,42.8 82,45 L82,73 C82,75.2 80.2,77 78,77 L30,77 C27.8,77 26,75.2 26,73 L26,45 C26,42.8 27.8,41 30,41 Z M28,49.5 L80,49.5 L80,52 L28,52 Z M34,58 L67,58 C68.1,58 69,58.9 69,60 C69,61.1 68.1,62 67,62 L34,62 C32.9,62 32,61.1 32,60 C32,58.9 32.9,58 34,58 Z M34,66 L57,66 C58.1,66 59,66.9 59,68 C59,69.1 58.1,70 57,70 L34,70 C32.9,70 32,69.1 32,68 C32,66.9 32.9,66 34,66 Z M72.5,64.5 A3.5,3.5 0 1,0 72.5,71.5 A3.5,3.5 0 1,0 72.5,64.5 Z" />
+    </group>
+</vector>

@@ -13,6 +13,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
@@ -64,6 +65,7 @@ public final class SubjectDialogHelper {
 
         float d = context.getResources().getDisplayMetrics().density;
         int inkBorder = ContextCompat.getColor(context, R.color.ar_text_primary);
+        android.graphics.Typeface dmMedium = ResourcesCompat.getFont(context, R.font.dm_sans_medium);
         final TextView[] swatchViews = new TextView[ColorUtils.SUBJECT_COLORS.length];
 
         Runnable refreshSwatches = () -> {
@@ -71,15 +73,17 @@ public final class SubjectDialogHelper {
                 int color = ColorUtils.adaptAccentForTheme(context, Color.parseColor(ColorUtils.SUBJECT_COLORS[i]));
                 GradientDrawable bg = new GradientDrawable();
                 bg.setShape(GradientDrawable.RECTANGLE);
-                bg.setCornerRadius(8 * d);
+                bg.setCornerRadius(10 * d);
                 bg.setColor(color);
                 if (i == selectedIdx[0]) {
                     bg.setStroke((int) (2.5f * d), inkBorder);
                     swatchViews[i].setText("✓");
                     swatchViews[i].setTextColor(ColorUtils.contrastTextColor(color));
+                    swatchViews[i].setContentDescription("Color option " + (i + 1) + ", selected");
                 } else {
                     bg.setStroke(0, Color.TRANSPARENT);
                     swatchViews[i].setText("");
+                    swatchViews[i].setContentDescription("Color option " + (i + 1));
                 }
                 swatchViews[i].setBackground(bg);
             }
@@ -96,8 +100,8 @@ public final class SubjectDialogHelper {
                 final int idx = row * 4 + col;
                 TextView swatch = new TextView(context);
                 swatch.setGravity(Gravity.CENTER);
-                swatch.setTextSize(16f);
-                swatch.setTypeface(null, android.graphics.Typeface.BOLD);
+                swatch.setTextSize(17f);
+                if (dmMedium != null) swatch.setTypeface(dmMedium);
                 swatch.setContentDescription("Color option " + (idx + 1));
                 LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(
                         0, (int) (48 * d), 1f);
@@ -129,7 +133,7 @@ public final class SubjectDialogHelper {
                     @Override
                     public void onSuccess(Subject data) {
                         sheet.dismiss();
-                        Toast.makeText(context, "Subject created.", Toast.LENGTH_SHORT).show();
+                        TaskDialogHelper.showStyledFeedback(context, "Subject created");
                     }
 
                     @Override
@@ -143,7 +147,7 @@ public final class SubjectDialogHelper {
                     @Override
                     public void onSuccess(Void data) {
                         sheet.dismiss();
-                        Toast.makeText(context, "Subject updated.", Toast.LENGTH_SHORT).show();
+                        TaskDialogHelper.showStyledFeedback(context, "Subject updated");
                     }
 
                     @Override
@@ -156,6 +160,7 @@ public final class SubjectDialogHelper {
         });
 
         sheet.setContentView(view);
+        TaskDialogHelper.expandBottomSheet(sheet);
         sheet.show();
     }
 }

@@ -9,18 +9,33 @@
     <dimen name="space_xl">24dp</dimen>
     <dimen name="space_2xl">32dp</dimen>
 
-    <!-- Shapes -->
+    <!-- Shapes (The Card Catalog) -->
     <dimen name="radius_xs">4dp</dimen>
-    <dimen name="radius_sm">8dp</dimen>
-    <dimen name="radius_md">10dp</dimen>
-    <dimen name="radius_sheet">16dp</dimen>
+    <dimen name="radius_sm">10dp</dimen>
+    <dimen name="radius_md">14dp</dimen>
+    <dimen name="radius_input">14dp</dimen>
+    <dimen name="radius_card">16dp</dimen>
+    <dimen name="radius_chip">20dp</dimen>
+    <dimen name="radius_sheet">28dp</dimen>
+    <dimen name="radius_pill">28dp</dimen>
+    <dimen name="radius_dock">32dp</dimen>
 
     <!-- Standard Component Dimensions -->
     <dimen name="touch_target_min">48dp</dimen>
     <dimen name="topbar_height">56dp</dimen>
     <dimen name="divider_thickness">1dp</dimen>
-    <dimen name="accent_bar_width">4dp</dimen>
+    <dimen name="border_card">1dp</dimen>
+    <dimen name="border_card_dark">1.5dp</dimen>
+    <dimen name="accent_bar_width">5dp</dimen>
+    <dimen name="subject_tab_edge_width">8dp</dimen>
     <dimen name="subject_band_height">6dp</dimen>
     <dimen name="button_primary_height">52dp</dimen>
-    <dimen name="rating_button_height">68dp</dimen>
+    <dimen name="button_pill_sm_height">48dp</dimen>
+    <dimen name="rating_button_height">52dp</dimen>
+    <dimen name="card_elevation">5dp</dimen>
+    <dimen name="card_stack_offset_1">16dp</dimen>
+    <dimen name="card_stack_offset_2">30dp</dimen>
+    <dimen name="pip_size">7dp</dimen>
+    <dimen name="dock_height">64dp</dimen>
+    <dimen name="floating_dock_clearance">124dp</dimen>
 </resources>

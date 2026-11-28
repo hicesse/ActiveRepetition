@@ -9,10 +9,9 @@ import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -36,7 +35,7 @@ import com.hicesse.activerepetition.notification.ReminderScheduler;
 import java.util.Locale;
 
 /**
- * Refined Swiss-Editorial Settings screen: clean preference rows + dedicated BottomSheets for edits.
+ * The Card Catalog Settings screen: warm stationery cards + dedicated BottomSheets.
  */
 public class SettingsFragment extends Fragment implements MainActivity.TabRefreshable {
 
@@ -57,7 +56,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                     switchDailyReminder.setChecked(false);
                     ReminderPreferences.setEnabled(requireContext(), false);
                     applyReminderTimeRowState(false);
-                    Toast.makeText(requireContext(), "Notification permission is needed for reminders.", Toast.LENGTH_LONG).show();
+                    TaskDialogHelper.showStyledFeedback(requireContext(), "Notification permission is needed for reminders.");
                 }
             });
 
@@ -82,6 +81,16 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         switchDailyReminder = view.findViewById(R.id.switchDailyReminder);
         layoutReminderTimeRow = view.findViewById(R.id.layoutReminderTimeRow);
         txtReminderTime = view.findViewById(R.id.txtReminderTime);
+
+        // Clip rounded ripple masks cleanly on interactive cards and pills
+        int[] roundedClickableIds = new int[] {
+                R.id.btnEditDisplayName, R.id.rowAppearance,
+                R.id.rowChangePassword, R.id.btnLogout, R.id.btnDeleteAccount
+        };
+        for (int id : roundedClickableIds) {
+            View v = view.findViewById(id);
+            if (v != null) v.setClipToOutline(true);
+        }
 
         MainActivity host = host();
         if (host != null && host.getRepo().getCurrentUser() != null) {
@@ -157,7 +166,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                 ReminderPreferences.setEnabled(requireContext(), false);
                 ReminderScheduler.cancel(requireContext());
                 applyReminderTimeRowState(false);
-                Toast.makeText(requireContext(), "Daily reminder turned off.", Toast.LENGTH_SHORT).show();
+                TaskDialogHelper.showStyledFeedback(requireContext(), "Daily reminder turned off");
             }
         });
 
@@ -165,25 +174,34 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
             if (!ReminderPreferences.isEnabled(requireContext())) return;
             int curH = ReminderPreferences.getHour(requireContext());
             int curM = ReminderPreferences.getMinute(requireContext());
-            new TimePickerDialog(requireContext(), (view, selectedHour, selectedMinute) -> {
-                ReminderPreferences.setTime(requireContext(), selectedHour, selectedMinute);
-                String formatted = ReminderPreferences.formatTime(selectedHour, selectedMinute);
-                txtReminderTime.setText(formatted);
-                if (ReminderPreferences.isEnabled(requireContext())) {
-                    ReminderScheduler.scheduleNext(requireContext());
-                    Toast.makeText(requireContext(), "Daily reminder set for " + formatted, Toast.LENGTH_SHORT).show();
-                }
-            }, curH, curM, true).show();
+            TimePickerDialog picker = new TimePickerDialog(
+                    TaskDialogHelper.createEnglishPickerContext(requireContext()),
+                    R.style.ThemeOverlay_AR_PickerDialog,
+                    (view, selectedHour, selectedMinute) -> {
+                        ReminderPreferences.setTime(requireContext(), selectedHour, selectedMinute);
+                        String formatted = ReminderPreferences.formatTime(selectedHour, selectedMinute);
+                        txtReminderTime.setText(formatted);
+                        if (ReminderPreferences.isEnabled(requireContext())) {
+                            ReminderScheduler.scheduleNext(requireContext());
+                            TaskDialogHelper.showStyledFeedback(requireContext(), "Daily reminder set for " + formatted);
+                        }
+                    },
+                    curH,
+                    curM,
+                    true
+            );
+            TaskDialogHelper.stylePickerDialog(requireContext(), picker);
+            picker.show();
         });
     }
 
     private void applyReminderTimeRowState(boolean enabled) {
         layoutReminderTimeRow.setEnabled(enabled);
         layoutReminderTimeRow.setClickable(enabled);
-        layoutReminderTimeRow.setAlpha(enabled ? 1.0f : 0.42f);
+        layoutReminderTimeRow.setAlpha(enabled ? 1.0f : 0.45f);
         txtReminderTime.setTextColor(ContextCompat.getColor(
                 requireContext(),
-                enabled ? R.color.ar_primary : R.color.ar_text_muted
+                enabled ? R.color.ar_streak_fg : R.color.ar_text_muted
         ));
     }
 
@@ -205,12 +223,19 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                 ReminderPreferences.getHour(requireContext()),
                 ReminderPreferences.getMinute(requireContext())
         );
-        Toast.makeText(requireContext(), "Daily reminder set for " + formatted, Toast.LENGTH_SHORT).show();
+        TaskDialogHelper.showStyledFeedback(requireContext(), "Daily reminder set for " + formatted);
     }
 
     private void showAppearanceSheet() {
         BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
         View sheetView = LayoutInflater.from(requireContext()).inflate(R.layout.bottom_sheet_appearance, null);
+
+        View optSystem = sheetView.findViewById(R.id.optThemeSystem);
+        View optLight = sheetView.findViewById(R.id.optThemeLight);
+        View optDark = sheetView.findViewById(R.id.optThemeDark);
+        optSystem.setClipToOutline(true);
+        optLight.setClipToOutline(true);
+        optDark.setClipToOutline(true);
 
         int current = ThemePreferences.getThemeMode(requireContext());
         sheetView.findViewById(R.id.chkThemeSystem).setVisibility(
@@ -234,11 +259,12 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
             }
         };
 
-        sheetView.findViewById(R.id.optThemeSystem).setOnClickListener(pick);
-        sheetView.findViewById(R.id.optThemeLight).setOnClickListener(pick);
-        sheetView.findViewById(R.id.optThemeDark).setOnClickListener(pick);
+        optSystem.setOnClickListener(pick);
+        optLight.setOnClickListener(pick);
+        optDark.setOnClickListener(pick);
 
         sheet.setContentView(sheetView);
+        TaskDialogHelper.expandBottomSheet(sheet);
         sheet.show();
     }
 
@@ -271,19 +297,20 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                     if (!isAdded()) return;
                     sheet.dismiss();
                     host.refreshDisplayName();
-                    Toast.makeText(requireContext(), "Display name updated.", Toast.LENGTH_SHORT).show();
+                    TaskDialogHelper.showStyledFeedback(requireContext(), "Display name updated");
                 }
 
                 @Override
                 public void onError(String errorMessage) {
                     if (!isAdded()) return;
                     btnSave.setEnabled(true);
-                    Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show();
+                    til.setError(errorMessage);
                 }
             });
         });
 
         sheet.setContentView(sheetView);
+        TaskDialogHelper.expandBottomSheet(sheet);
         sheet.show();
     }
 
@@ -320,7 +347,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                 public void onSuccess(Void data) {
                     if (!isAdded()) return;
                     sheet.dismiss();
-                    Toast.makeText(requireContext(), "Password updated.", Toast.LENGTH_SHORT).show();
+                    TaskDialogHelper.showStyledFeedback(requireContext(), "Password updated");
                 }
 
                 @Override
@@ -333,6 +360,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         });
 
         sheet.setContentView(sheetView);
+        TaskDialogHelper.expandBottomSheet(sheet);
         sheet.show();
     }
 
@@ -340,21 +368,31 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         MainActivity host = host();
         if (host == null) return;
 
-        EditText passwordInput = new EditText(requireContext());
-        passwordInput.setHint("Enter your password to confirm");
+        float d = getResources().getDisplayMetrics().density;
+        FrameLayout wrapper = new FrameLayout(requireContext());
+        int padH = (int) (20 * d);
+        int padTop = (int) (12 * d);
+        wrapper.setPadding(padH, padTop, padH, 0);
+
+        TextInputLayout til = new TextInputLayout(
+                new android.view.ContextThemeWrapper(requireContext(), R.style.Widget_AR_TextInput));
+        til.setHint("Password");
+        til.setEndIconMode(TextInputLayout.END_ICON_PASSWORD_TOGGLE);
+        TextInputEditText passwordInput = new TextInputEditText(til.getContext());
         passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        int pad = (int) (16 * getResources().getDisplayMetrics().density);
-        passwordInput.setPadding(pad, pad, pad, pad);
+        til.addView(passwordInput, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        wrapper.addView(til);
 
         new AlertDialog.Builder(requireContext())
                 .setTitle("Delete account")
-                .setMessage("This permanently removes your account, subjects, and tasks. Enter your password to confirm.")
-                .setView(passwordInput)
+                .setMessage("This permanently removes your account, subjects, and cards. Enter your password to confirm.")
+                .setView(wrapper)
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", (dialog, which) -> {
-                    String pwd = passwordInput.getText().toString();
+                    String pwd = passwordInput.getText() != null ? passwordInput.getText().toString() : "";
                     if (pwd.isEmpty()) {
-                        Toast.makeText(requireContext(), "Password is required.", Toast.LENGTH_SHORT).show();
+                        TaskDialogHelper.showStyledFeedback(requireContext(), "Password is required.");
                         return;
                     }
                     host.getRepo().deleteAccount(pwd, new FirestoreRepository.Callback<Void>() {
@@ -363,14 +401,14 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                             if (!isAdded()) return;
                             ReminderPreferences.clearTaskSchedule(requireContext());
                             ReminderScheduler.cancel(requireContext());
-                            Toast.makeText(requireContext(), "Account deleted.", Toast.LENGTH_SHORT).show();
+                            TaskDialogHelper.showStyledFeedback(requireContext(), "Account deleted");
                             host.goToLogin();
                         }
 
                         @Override
                         public void onError(String errorMessage) {
                             if (!isAdded()) return;
-                            Toast.makeText(requireContext(), errorMessage, Toast.LENGTH_LONG).show();
+                            TaskDialogHelper.showStyledFeedback(requireContext(), errorMessage);
                         }
                     });
                 })

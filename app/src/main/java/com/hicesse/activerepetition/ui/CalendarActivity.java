@@ -1,18 +1,28 @@
 package com.hicesse.activerepetition.ui;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
+import androidx.core.widget.ImageViewCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -29,6 +39,7 @@ import com.hicesse.activerepetition.notification.ReminderPreferences;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -36,9 +47,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Swiss Typographic 7-Column Month Grid + RecyclerView Day Detail Ledger.
+ * The Card Catalog 7-Column Month Card + Human-Readable Day Schedule.
  */
 public class CalendarActivity extends AppCompatActivity {
+
+    public static final String EXTRA_REVIEWED_DATES = "reviewed_dates";
 
     private FirestoreRepository repo;
     private TextView txtMonthTitle;
@@ -46,21 +59,37 @@ public class CalendarActivity extends AppCompatActivity {
     private TextView txtSelectedDate;
     private TextView txtDayStatus;
     private MaterialButton btnReviewDay;
+    private View layoutNoSubjects;
     private TextView txtDueEmpty;
     private TextView txtCompletedHeader;
+    private View layoutLoading;
+    private View layoutStatusBanner;
+    private ImageView imgStatusIcon;
+    private TextView txtStatusTitle;
+    private TextView txtStatusMessage;
+    private MaterialButton btnStatusRetry;
 
     private LedgerRowAdapter dueAdapter;
     private LedgerRowAdapter completedAdapter;
+
+    private Typeface monoRegular;
+    private Typeface monoSemiBold;
 
     private String todayStr;
     private String selectedDate;
     private int displayYear;
     private int displayMonthZero;
+    private boolean hasLoadedSubjects = false;
+    private boolean hasLoadedTasks = false;
+    @Nullable
+    private String syncErrorMessage = null;
 
     private final List<Subject> subjects = new ArrayList<>();
     private final Map<String, Subject> subjectMap = new HashMap<>();
     private final List<StudyTask> allTasks = new ArrayList<>();
     private final List<ReviewLog> dayLogs = new ArrayList<>();
+    // Populated purely from already-loaded MainActivity review dates (no extra Firestore reads).
+    private final Set<String> reviewedDates = new HashSet<>();
 
     private ListenerRegistration subjectsReg;
     private ListenerRegistration tasksReg;
@@ -71,10 +100,19 @@ public class CalendarActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_calendar);
         WindowInsetsHelper.applyTopBottomInsets(findViewById(R.id.rootCalendar));
+        WindowInsetsHelper.setStatusBarColor(this, R.color.ar_bg);
 
         repo = new FirestoreRepository();
         todayStr = DateUtils.todayStr();
         selectedDate = todayStr;
+
+        ArrayList<String> preloadedReviewed = getIntent().getStringArrayListExtra(EXTRA_REVIEWED_DATES);
+        if (preloadedReviewed != null) {
+            reviewedDates.addAll(preloadedReviewed);
+        }
+
+        monoRegular = ResourcesCompat.getFont(this, R.font.jetbrains_mono_regular);
+        monoSemiBold = ResourcesCompat.getFont(this, R.font.jetbrains_mono_semibold);
 
         int[] ymd = DateUtils.parseYmd(todayStr);
         displayYear = ymd[0];
@@ -85,8 +123,15 @@ public class CalendarActivity extends AppCompatActivity {
         txtSelectedDate = findViewById(R.id.txtCalendarSelectedDate);
         txtDayStatus = findViewById(R.id.txtCalendarDayStatus);
         btnReviewDay = findViewById(R.id.btnCalendarReviewDay);
+        layoutNoSubjects = findViewById(R.id.layoutCalendarNoSubjects);
         txtDueEmpty = findViewById(R.id.txtCalendarDueEmpty);
         txtCompletedHeader = findViewById(R.id.txtCalendarCompletedHeader);
+        layoutLoading = findViewById(R.id.layoutCalendarLoading);
+        layoutStatusBanner = findViewById(R.id.layoutCalendarStatusBanner);
+        imgStatusIcon = findViewById(R.id.imgCalendarStatusIcon);
+        txtStatusTitle = findViewById(R.id.txtCalendarStatusTitle);
+        txtStatusMessage = findViewById(R.id.txtCalendarStatusMessage);
+        btnStatusRetry = findViewById(R.id.btnCalendarStatusRetry);
 
         RecyclerView rvDue = findViewById(R.id.recyclerCalendarDue);
         rvDue.setLayoutManager(new LinearLayoutManager(this));
@@ -101,11 +146,13 @@ public class CalendarActivity extends AppCompatActivity {
                 confirmDeleteTask(task);
             }
         });
+        dueAdapter.setFlushHorizontal(true);
         rvDue.setAdapter(dueAdapter);
 
         RecyclerView rvCompleted = findViewById(R.id.recyclerCalendarCompleted);
         rvCompleted.setLayoutManager(new LinearLayoutManager(this));
         completedAdapter = new LedgerRowAdapter(null);
+        completedAdapter.setFlushHorizontal(true);
         rvCompleted.setAdapter(completedAdapter);
 
         findViewById(R.id.btnCalendarBack).setOnClickListener(v -> finish());
@@ -138,62 +185,170 @@ public class CalendarActivity extends AppCompatActivity {
 
         findViewById(R.id.btnCalendarAddTask).setOnClickListener(v -> {
             if (subjects.isEmpty()) {
-                Toast.makeText(this, "Create a subject first from the Subjects tab.", Toast.LENGTH_SHORT).show();
+                SubjectDialogHelper.showSubjectDialog(this, repo, null);
             } else {
                 TaskDialogHelper.showTaskDialog(this, repo, subjects, null, null, selectedDate);
             }
         });
+
+        findViewById(R.id.btnCalendarCreateSubject).setOnClickListener(v ->
+                SubjectDialogHelper.showSubjectDialog(this, repo, null));
+
+        findViewById(R.id.btnCalendarReturn).setOnClickListener(v -> finish());
+
+        btnStatusRetry.setOnClickListener(v -> {
+            if (isDeviceOffline(this)) {
+                TaskDialogHelper.showStyledFeedback(
+                        this, "Still offline. Check your connection and try again.");
+                refreshSyncStateUi();
+                renderSelectedDay();
+                return;
+            }
+            syncErrorMessage = null;
+            hasLoadedSubjects = false;
+            hasLoadedTasks = false;
+            attachListeners();
+            refreshSyncStateUi();
+            renderSelectedDay();
+        });
+
+        renderMonthGrid();
+        renderSelectedDay();
     }
 
     @Override
     protected void onStart() {
         super.onStart();
         todayStr = DateUtils.todayStr();
+        attachListeners();
+        refreshSyncStateUi();
+        renderSelectedDay();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshSyncStateUi();
+        renderSelectedDay();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        detachListeners();
+    }
+
+    private void detachListeners() {
+        if (subjectsReg != null) { subjectsReg.remove(); subjectsReg = null; }
+        if (tasksReg != null) { tasksReg.remove(); tasksReg = null; }
+        if (dayLogsReg != null) { dayLogsReg.remove(); dayLogsReg = null; }
+    }
+
+    private void attachListeners() {
+        detachListeners();
 
         subjectsReg = repo.listenSubjects(new FirestoreRepository.ListListener<Subject>() {
             @Override
             public void onUpdate(List<Subject> items) {
+                hasLoadedSubjects = true;
+                syncErrorMessage = null;
                 subjects.clear();
                 subjects.addAll(items);
                 subjectMap.clear();
                 for (Subject s : items) {
                     subjectMap.put(s.getId(), s);
                 }
+                refreshSyncStateUi();
                 renderMonthGrid();
                 renderSelectedDay();
             }
 
             @Override
             public void onError(String errorMessage) {
-                Toast.makeText(CalendarActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
+                hasLoadedSubjects = true;
+                syncErrorMessage = errorMessage;
+                refreshSyncStateUi();
+                renderSelectedDay();
             }
         });
 
         tasksReg = repo.listenAllTasks(new FirestoreRepository.ListListener<StudyTask>() {
             @Override
             public void onUpdate(List<StudyTask> items) {
+                hasLoadedTasks = true;
+                syncErrorMessage = null;
                 allTasks.clear();
                 allTasks.addAll(items);
                 ReminderPreferences.cacheTaskSchedule(CalendarActivity.this, items);
+                refreshSyncStateUi();
                 renderMonthGrid();
                 renderSelectedDay();
             }
 
             @Override
             public void onError(String errorMessage) {
-                Toast.makeText(CalendarActivity.this, errorMessage, Toast.LENGTH_SHORT).show();
+                hasLoadedTasks = true;
+                syncErrorMessage = errorMessage;
+                refreshSyncStateUi();
+                renderSelectedDay();
             }
         });
 
         attachDayLogsListener();
     }
 
-    @Override
-    protected void onStop() {
-        super.onStop();
-        if (subjectsReg != null) { subjectsReg.remove(); subjectsReg = null; }
-        if (tasksReg != null) { tasksReg.remove(); tasksReg = null; }
-        if (dayLogsReg != null) { dayLogsReg.remove(); dayLogsReg = null; }
+    private boolean isInitialLoadPending() {
+        return !hasLoadedSubjects || !hasLoadedTasks;
+    }
+
+    private void refreshSyncStateUi() {
+        boolean offline = isDeviceOffline(this);
+        boolean hasAnyData = !subjects.isEmpty() || !allTasks.isEmpty();
+
+        if (syncErrorMessage != null) {
+            layoutLoading.setVisibility(View.GONE);
+            showStatusBanner(
+                    true,
+                    "Couldn't sync schedule",
+                    friendlySyncError(syncErrorMessage, offline),
+                    "Try again");
+            return;
+        }
+
+        if (offline) {
+            layoutLoading.setVisibility(View.GONE);
+            if (!hasAnyData) {
+                showStatusBanner(
+                        false,
+                        "You're offline",
+                        "Reconnect to sync your calendar and scheduled cards.",
+                        "Try again");
+            } else {
+                showStatusBanner(
+                        false,
+                        "You're offline",
+                        "Showing saved schedule. Changes will sync when you reconnect.",
+                        "Retry");
+            }
+            return;
+        }
+
+        layoutStatusBanner.setVisibility(View.GONE);
+        layoutLoading.setVisibility(isInitialLoadPending() && !hasAnyData ? View.VISIBLE : View.GONE);
+    }
+
+    private void showStatusBanner(boolean isError, String title, String message, String buttonLabel) {
+        layoutStatusBanner.setVisibility(View.VISIBLE);
+        layoutStatusBanner.setBackgroundResource(
+                isError ? R.drawable.bg_error_banner : R.drawable.bg_soft_container);
+        int accentTint = ContextCompat.getColor(
+                this, isError ? R.color.ar_error : R.color.ar_primary_text);
+        ImageViewCompat.setImageTintList(imgStatusIcon, ColorStateList.valueOf(accentTint));
+        txtStatusTitle.setText(title);
+        txtStatusTitle.setTextColor(ContextCompat.getColor(
+                this, isError ? R.color.ar_error : R.color.ar_text_primary));
+        txtStatusMessage.setText(message);
+        btnStatusRetry.setText(buttonLabel);
     }
 
     private void attachDayLogsListener() {
@@ -207,6 +362,9 @@ public class CalendarActivity extends AppCompatActivity {
             public void onUpdate(List<ReviewLog> items) {
                 dayLogs.clear();
                 dayLogs.addAll(items);
+                if (!items.isEmpty() && reviewedDates.add(selectedDate)) {
+                    renderMonthGrid();
+                }
                 renderSelectedDay();
             }
 
@@ -218,13 +376,16 @@ public class CalendarActivity extends AppCompatActivity {
     }
 
     private void renderMonthGrid() {
-        txtMonthTitle.setText(DateUtils.formatMonthYear(displayYear, displayMonthZero).toUpperCase(Locale.US));
+        String monthTitle = DateUtils.formatMonthYear(displayYear, displayMonthZero);
+        txtMonthTitle.setText(monthTitle);
         containerMonthGrid.removeAllViews();
 
         Map<String, Set<String>> dotsByDate = new HashMap<>();
+        Map<String, Integer> countsByDate = new HashMap<>();
         for (StudyTask t : allTasks) {
             String nr = t.getNextReview();
             if (nr == null) continue;
+            countsByDate.put(nr, countsByDate.getOrDefault(nr, 0) + 1);
             Set<String> set = dotsByDate.get(nr);
             if (set == null) {
                 set = new LinkedHashSet<>();
@@ -232,7 +393,7 @@ public class CalendarActivity extends AppCompatActivity {
             }
             if (set.size() < 3) {
                 Subject s = subjectMap.get(t.getSubjectId());
-                set.add(s != null ? s.getColor() : "#1B4332");
+                set.add(s != null ? s.getColor() : ColorUtils.SUBJECT_COLORS[0]);
             }
         }
 
@@ -246,6 +407,7 @@ public class CalendarActivity extends AppCompatActivity {
         int surface = ContextCompat.getColor(this, R.color.ar_surface);
         int primary = ContextCompat.getColor(this, R.color.ar_primary);
         int accentTint = ContextCompat.getColor(this, R.color.ar_accent_tint);
+        int completedColor = ContextCompat.getColor(this, R.color.ar_completed_fg);
 
         LinearLayout currentRow = null;
         for (int i = 0; i < totalCells; i++) {
@@ -262,7 +424,7 @@ public class CalendarActivity extends AppCompatActivity {
             int dayNum = i - offset + 1;
             if (dayNum < 1 || dayNum > daysCount) {
                 View spacer = new View(this);
-                currentRow.addView(spacer, new LinearLayout.LayoutParams(0, (int) (48 * d), 1f));
+                currentRow.addView(spacer, new LinearLayout.LayoutParams(0, (int) (46 * d), 1f));
                 continue;
             }
 
@@ -270,15 +432,17 @@ public class CalendarActivity extends AppCompatActivity {
             boolean isSelected = dateStr.equals(selectedDate);
             boolean isToday = dateStr.equals(todayStr);
             boolean isPast = dateStr.compareTo(todayStr) < 0;
+            boolean hasPastCompleted = isPast && reviewedDates.contains(dateStr);
             Set<String> dots = dotsByDate.get(dateStr);
+            int scheduledCount = countsByDate.getOrDefault(dateStr, 0);
 
             LinearLayout cell = new LinearLayout(this);
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setGravity(Gravity.CENTER);
-            cell.setPadding(0, (int) (6 * d), 0, (int) (6 * d));
+            cell.setPadding(0, (int) (5 * d), 0, (int) (5 * d));
 
             GradientDrawable bg = new GradientDrawable();
-            bg.setCornerRadius(8 * d);
+            bg.setCornerRadius(10 * d);
             if (isSelected) {
                 bg.setColor(ink);
             } else if (isToday) {
@@ -293,11 +457,10 @@ public class CalendarActivity extends AppCompatActivity {
 
             TextView tvDay = new TextView(this);
             tvDay.setText(String.valueOf(dayNum));
-            tvDay.setTextSize(14f);
+            tvDay.setTextSize(13f);
             tvDay.setGravity(Gravity.CENTER);
-            if (isSelected || isToday) {
-                tvDay.setTypeface(null, android.graphics.Typeface.BOLD);
-            }
+            Typeface tf = (isSelected || isToday) ? monoSemiBold : monoRegular;
+            if (tf != null) tvDay.setTypeface(tf);
             tvDay.setTextColor(isSelected ? onInk : ink);
             cell.addView(tvDay);
 
@@ -305,7 +468,7 @@ public class CalendarActivity extends AppCompatActivity {
             dotsRow.setOrientation(LinearLayout.HORIZONTAL);
             dotsRow.setGravity(Gravity.CENTER);
             dotsRow.setMinimumHeight((int) (7 * d));
-            if (dots != null) {
+            if (dots != null && !dots.isEmpty()) {
                 for (String hex : dots) {
                     View dot = new View(this);
                     GradientDrawable dotBg = new GradientDrawable();
@@ -316,8 +479,30 @@ public class CalendarActivity extends AppCompatActivity {
                     dlp.setMargins((int) (1.5f * d), (int) (2 * d), (int) (1.5f * d), 0);
                     dotsRow.addView(dot, dlp);
                 }
+            } else if (hasPastCompleted) {
+                // Subtle completed-review tick bar for past days with logged reviews
+                View tick = new View(this);
+                GradientDrawable tickBg = new GradientDrawable();
+                tickBg.setShape(GradientDrawable.RECTANGLE);
+                tickBg.setCornerRadius(2 * d);
+                tickBg.setColor(isSelected ? onInk : completedColor);
+                tick.setBackground(tickBg);
+                LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams((int) (14 * d), (int) (2.5f * d));
+                tlp.setMargins(0, (int) (3 * d), 0, 0);
+                dotsRow.addView(tick, tlp);
             }
             cell.addView(dotsRow);
+
+            StringBuilder desc = new StringBuilder(DateUtils.formatDisplayDate(dateStr));
+            if (isToday) desc.append(", today");
+            if (isSelected) desc.append(", selected");
+            if (scheduledCount > 0) {
+                desc.append(", ").append(scheduledCount).append(scheduledCount == 1 ? " card scheduled" : " cards scheduled");
+            }
+            if (hasPastCompleted) {
+                desc.append(", has completed reviews");
+            }
+            cell.setContentDescription(desc.toString());
 
             cell.setOnClickListener(v -> {
                 selectedDate = dateStr;
@@ -326,7 +511,7 @@ public class CalendarActivity extends AppCompatActivity {
                 renderSelectedDay();
             });
 
-            LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, (int) (48 * d), 1f);
+            LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, (int) (46 * d), 1f);
             cLp.setMargins((int) (1.5f * d), 0, (int) (1.5f * d), 0);
             currentRow.addView(cell, cLp);
         }
@@ -337,6 +522,8 @@ public class CalendarActivity extends AppCompatActivity {
 
         boolean isFuture = selectedDate.compareTo(todayStr) > 0;
         boolean isToday = selectedDate.equals(todayStr);
+        boolean offline = isDeviceOffline(this);
+        boolean hasAnyData = !subjects.isEmpty() || !allTasks.isEmpty();
 
         List<LedgerRowAdapter.RowItem> dueRows = new ArrayList<>();
         for (StudyTask task : allTasks) {
@@ -344,12 +531,13 @@ public class CalendarActivity extends AppCompatActivity {
             Subject sub = subjectMap.get(task.getSubjectId());
             String statusLabel = isFuture ? "SCHEDULED" : (isToday ? "DUE" : "OVERDUE");
             int statusColor = isFuture ? R.color.ar_text_muted
-                    : (isToday ? R.color.ar_primary : R.color.ar_accent);
-            String meta = String.format(Locale.US, "%dd · EF %.2f · %dr",
-                    task.getIntervalDays(), task.getEaseFactor(), task.getRepetitions());
+                    : (isToday ? R.color.ar_primary_text : R.color.ar_accent);
+            String meta = isFuture || isToday
+                    ? HumanCopyFormatter.formatTaskMeta(task)
+                    : HumanCopyFormatter.formatOverdueMeta(task, todayStr) + " · " + HumanCopyFormatter.formatTaskMeta(task);
             dueRows.add(new LedgerRowAdapter.RowItem(
                     sub != null ? sub.getTitle() : "SUBJECT",
-                    sub != null ? sub.getColor() : "#1B4332",
+                    sub != null ? sub.getColor() : ColorUtils.SUBJECT_COLORS[0],
                     statusLabel,
                     statusColor,
                     task.getTitle(),
@@ -360,66 +548,125 @@ public class CalendarActivity extends AppCompatActivity {
         }
 
         boolean canReview = !isFuture && !dueRows.isEmpty();
-        if (isFuture) {
-            txtDayStatus.setText("FUTURE PREVIEW (LOCKED) · " + dueRows.size() + " SCHEDULED");
+        if (isInitialLoadPending() && !hasAnyData && !offline && syncErrorMessage == null) {
+            txtDayStatus.setText("Syncing schedule…");
+        } else if (offline && !hasAnyData) {
+            txtDayStatus.setText("Offline · reconnect to load your schedule");
+        } else if (isFuture) {
+            String noun = dueRows.size() == 1 ? "card" : "cards";
+            txtDayStatus.setText("Future preview · " + dueRows.size() + " " + noun + " scheduled (locked until due)");
         } else if (isToday) {
-            txtDayStatus.setText("TODAY · " + dueRows.size() + " DUE · " + dayLogs.size() + " COMPLETED");
+            txtDayStatus.setText("Today · " + dueRows.size() + " due · " + dayLogs.size() + " done");
         } else {
-            txtDayStatus.setText("PAST · " + dueRows.size() + " OVERDUE · " + dayLogs.size() + " COMPLETED");
+            txtDayStatus.setText("Past day · " + dueRows.size() + " overdue · " + dayLogs.size() + " done");
         }
 
         if (canReview) {
             btnReviewDay.setVisibility(View.VISIBLE);
-            btnReviewDay.setText("Begin Review (" + dueRows.size() + ")");
+            btnReviewDay.setText("Begin review (" + dueRows.size() + ")");
         } else {
             btnReviewDay.setVisibility(View.GONE);
         }
 
-        txtDueEmpty.setVisibility(dueRows.isEmpty() ? View.VISIBLE : View.GONE);
+        // Hide premature empty cards until initial load finishes, or while offline/error with 0 items
+        if ((isInitialLoadPending() && !hasAnyData) || ((offline || syncErrorMessage != null) && !hasAnyData)) {
+            layoutNoSubjects.setVisibility(View.GONE);
+            txtDueEmpty.setVisibility(View.GONE);
+        } else if (subjects.isEmpty()) {
+            layoutNoSubjects.setVisibility(View.VISIBLE);
+            txtDueEmpty.setVisibility(View.GONE);
+        } else {
+            layoutNoSubjects.setVisibility(View.GONE);
+            txtDueEmpty.setVisibility(dueRows.isEmpty() ? View.VISIBLE : View.GONE);
+        }
         dueAdapter.submitList(dueRows);
 
         List<LedgerRowAdapter.RowItem> completedRows = new ArrayList<>();
         for (ReviewLog log : dayLogs) {
             Subject sub = subjectMap.get(log.getSubjectId());
-            String meta = String.format(Locale.US, "%s · next %s (%dd) · EF %.2f",
-                    Sm2Algorithm.qualityLabel(log.getQuality()),
-                    log.getNextReview(),
-                    log.getIntervalDays(),
-                    log.getEaseFactor());
+            String meta = HumanCopyFormatter.formatCompletedMeta(log, todayStr);
+            String qualityLabel = Sm2Algorithm.qualityLabel(log.getQuality());
             completedRows.add(new LedgerRowAdapter.RowItem(
                     sub != null ? sub.getTitle() : "REVIEWED",
-                    sub != null ? sub.getColor() : "#57534E",
-                    "Q" + log.getQuality() + " · " + Sm2Algorithm.qualityLabel(log.getQuality()).toUpperCase(Locale.US),
-                    R.color.ar_success,
-                    log.getTaskTitle() != null ? log.getTaskTitle() : "Completed Task",
+                    sub != null ? sub.getColor() : ColorUtils.SUBJECT_COLORS[0],
+                    qualityLabel,
+                    R.color.ar_completed_fg,
+                    log.getTaskTitle() != null ? log.getTaskTitle() : "Reviewed card",
                     null,
                     meta,
-                    null
+                    null,
+                    true
             ));
         }
 
         txtCompletedHeader.setVisibility(completedRows.isEmpty() ? View.GONE : View.VISIBLE);
-        txtCompletedHeader.setText("COMPLETED (" + completedRows.size() + ")");
+        txtCompletedHeader.setText("DONE ON THIS DAY (" + completedRows.size() + ")");
         completedAdapter.submitList(completedRows);
     }
 
     private void confirmDeleteTask(StudyTask task) {
         new AlertDialog.Builder(this)
-                .setTitle("Delete task")
+                .setTitle("Delete card")
                 .setMessage("Delete \"" + task.getTitle() + "\"?")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Delete", (d, w) ->
                         repo.deleteTask(task.getId(), new FirestoreRepository.Callback<Void>() {
                             @Override
                             public void onSuccess(Void data) {
-                                Toast.makeText(CalendarActivity.this, "Task deleted.", Toast.LENGTH_SHORT).show();
+                                TaskDialogHelper.showStyledFeedback(CalendarActivity.this, "Card deleted");
                             }
 
                             @Override
                             public void onError(String errorMessage) {
-                                Toast.makeText(CalendarActivity.this, errorMessage, Toast.LENGTH_LONG).show();
+                                TaskDialogHelper.showStyledFeedback(
+                                        CalendarActivity.this,
+                                        friendlySyncError(errorMessage, isDeviceOffline(CalendarActivity.this)));
                             }
                         }))
                 .show();
+    }
+
+    private static boolean isDeviceOffline(@Nullable Context context) {
+        if (context == null) return false;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                Network active = cm.getActiveNetwork();
+                if (active == null) return true;
+                NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+                return caps == null || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+            }
+        } catch (SecurityException ignored) {
+            // Fall back to airplane mode check if ACCESS_NETWORK_STATE is not declared yet
+        } catch (Exception ignored) {
+            // Fall back below
+        }
+        try {
+            return Settings.Global.getInt(
+                    context.getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private static String friendlySyncError(@Nullable String rawError, boolean offline) {
+        if (offline) {
+            return "You're offline. Reconnect to sync your calendar.";
+        }
+        if (rawError != null) {
+            String lower = rawError.toLowerCase(Locale.US);
+            if (lower.contains("not signed in") || lower.contains("unauthenticated")) {
+                return "Your session expired. Sign in again to load your schedule.";
+            }
+            if (lower.contains("permission")) {
+                return "We couldn't verify access to your schedule. Try again shortly.";
+            }
+            if (lower.contains("unavailable") || lower.contains("network")
+                    || lower.contains("offline") || lower.contains("timeout")
+                    || lower.contains("resolve host")) {
+                return "Couldn't reach the server. Check your connection and try again.";
+            }
+        }
+        return "Couldn't load your schedule right now. Check your connection and try again.";
     }
 }

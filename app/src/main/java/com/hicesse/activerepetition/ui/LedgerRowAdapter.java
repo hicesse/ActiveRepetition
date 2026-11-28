@@ -4,11 +4,11 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
-import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -19,7 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reusable flat-ledger RecyclerView adapter for scheduled tasks and completed review logs.
+ * Reusable flat-ledger RecyclerView adapter for scheduled cards and completed review logs.
+ * Supports flush alignment inside padded containers and distinct pill cues for completed items.
  */
 public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowViewHolder> {
 
@@ -32,6 +33,7 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
         @Nullable public final String notes;
         public final String meta;
         @Nullable public final StudyTask editableTask;
+        public final boolean completedCue;
 
         public RowItem(
                 String subjectName,
@@ -43,6 +45,20 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
                 String meta,
                 @Nullable StudyTask editableTask
         ) {
+            this(subjectName, subjectColor, statusLabel, statusColorRes, title, notes, meta, editableTask, false);
+        }
+
+        public RowItem(
+                String subjectName,
+                String subjectColor,
+                String statusLabel,
+                int statusColorRes,
+                String title,
+                @Nullable String notes,
+                String meta,
+                @Nullable StudyTask editableTask,
+                boolean completedCue
+        ) {
             this.subjectName = subjectName;
             this.subjectColor = subjectColor;
             this.statusLabel = statusLabel;
@@ -51,6 +67,7 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
             this.notes = notes;
             this.meta = meta;
             this.editableTask = editableTask;
+            this.completedCue = completedCue;
         }
     }
 
@@ -61,9 +78,14 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
 
     private final List<RowItem> items = new ArrayList<>();
     @Nullable private final TaskActionListener actionListener;
+    private boolean flushHorizontal = false;
 
     public LedgerRowAdapter(@Nullable TaskActionListener actionListener) {
         this.actionListener = actionListener;
+    }
+
+    public void setFlushHorizontal(boolean flushHorizontal) {
+        this.flushHorizontal = flushHorizontal;
     }
 
     public void submitList(List<RowItem> newItems) {
@@ -85,11 +107,23 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
     @Override
     public void onBindViewHolder(@NonNull RowViewHolder holder, int position) {
         RowItem item = items.get(position);
+        float d = holder.itemView.getResources().getDisplayMetrics().density;
 
         ColorUtils.styleSubjectBar(holder.viewSubjectBar, item.subjectColor);
         holder.txtSubject.setText(item.subjectName != null ? item.subjectName : "SUBJECT");
         holder.txtStatus.setText(item.statusLabel);
         holder.txtStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), item.statusColorRes));
+
+        if (item.completedCue) {
+            holder.txtStatus.setBackgroundResource(R.drawable.bg_pill_chip);
+            holder.txtStatus.setPadding((int) (10 * d), (int) (3 * d), (int) (10 * d), (int) (3 * d));
+            holder.txtTitle.setAlpha(0.82f);
+        } else {
+            holder.txtStatus.setBackground(null);
+            holder.txtStatus.setPadding(0, 0, 0, 0);
+            holder.txtTitle.setAlpha(1.0f);
+        }
+
         holder.txtTitle.setText(item.title);
 
         if (item.notes != null && !item.notes.trim().isEmpty()) {
@@ -106,17 +140,24 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
             holder.txtMeta.setVisibility(View.GONE);
         }
 
-        int padH = holder.itemView.getResources().getDimensionPixelSize(R.dimen.space_screen_h);
+        int padStart = flushHorizontal
+                ? 0
+                : holder.itemView.getResources().getDimensionPixelSize(R.dimen.space_screen_h);
         int padSmall = holder.itemView.getResources().getDimensionPixelSize(R.dimen.space_xs);
         int padV = holder.itemView.getResources().getDimensionPixelSize(R.dimen.space_md);
 
+        ViewGroup.MarginLayoutParams divLp = (ViewGroup.MarginLayoutParams) holder.viewRowDivider.getLayoutParams();
+        divLp.setMarginStart(padStart);
+        holder.viewRowDivider.setLayoutParams(divLp);
+        holder.viewRowDivider.setVisibility(position == items.size() - 1 ? View.GONE : View.VISIBLE);
+
         if (actionListener != null && item.editableTask != null) {
-            holder.layoutRowContent.setPadding(padH, padV, padSmall, padV);
+            holder.layoutRowContent.setPadding(padStart, padV, padSmall, padV);
             holder.btnMore.setVisibility(View.VISIBLE);
             holder.btnMore.setOnClickListener(v -> {
                 PopupMenu menu = new PopupMenu(v.getContext(), v);
-                menu.getMenu().add(0, 1, 0, "Edit task");
-                menu.getMenu().add(0, 2, 1, "Delete task");
+                menu.getMenu().add(0, 1, 0, "Edit card");
+                menu.getMenu().add(0, 2, 1, "Delete card");
                 menu.setOnMenuItemClickListener(menuItem -> {
                     if (menuItem.getItemId() == 1) {
                         actionListener.onEditTask(item.editableTask);
@@ -130,7 +171,8 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
                 menu.show();
             });
         } else {
-            holder.layoutRowContent.setPadding(padH, padV, padH, padV);
+            int padEnd = flushHorizontal ? 0 : padStart;
+            holder.layoutRowContent.setPadding(padStart, padV, padEnd, padV);
             holder.btnMore.setVisibility(View.GONE);
             holder.btnMore.setOnClickListener(null);
         }
@@ -150,6 +192,7 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
         final TextView txtNotes;
         final TextView txtMeta;
         final ImageButton btnMore;
+        final View viewRowDivider;
 
         RowViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -161,6 +204,7 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
             txtNotes = itemView.findViewById(R.id.txtRowNotes);
             txtMeta = itemView.findViewById(R.id.txtRowMeta);
             btnMore = itemView.findViewById(R.id.btnRowMore);
+            viewRowDivider = itemView.findViewById(R.id.viewRowDivider);
         }
     }
 }

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="44dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Card Catalog index-card box glyph -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/ar_primary_text"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M5,8 L5,6.5 C5,5.67 5.67,5 6.5,5 L10.2,5 C10.75,5 11.25,5.3 11.52,5.78 L12.2,7 L17.5,7 C18.33,7 19,7.67 19,8.5 L19,10" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/ar_primary_text"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4.5,10 L19.5,10 C20.33,10 21,10.67 21,11.5 L21,17.5 C21,18.33 20.33,19 19.5,19 L4.5,19 C3.67,19 3,18.33 3,17.5 L3,11.5 C3,10.67 3.67,10 4.5,10 Z" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="@color/ar_primary_text"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M9.5,14.5 L14.5,14.5" />
+</vector>

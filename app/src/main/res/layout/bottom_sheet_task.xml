@@ -1,27 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
     android:background="@drawable/bg_bottom_sheet"
-    android:paddingStart="@dimen/space_screen_h"
-    android:paddingEnd="@dimen/space_screen_h"
-    android:paddingTop="@dimen/space_md"
-    android:paddingBottom="@dimen/space_xl">
+    android:overScrollMode="ifContentScrolls">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_screen_h"
+        android:paddingEnd="@dimen/space_screen_h"
+        android:paddingTop="@dimen/space_md"
+        android:paddingBottom="@dimen/space_xl">
 
     <View
-        android:layout_width="36dp"
+        android:layout_width="38dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="@dimen/space_lg"
-        android:background="@color/ar_divider_strong" />
+        android:background="@drawable/bg_sheet_handle" />
 
     <TextView
         android:id="@+id/txtSheetTaskTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textAppearance="@style/TextAppearance.AR.Headline"
-        android:text="New study task" />
+        android:text="New card" />
 
     <LinearLayout
         android:id="@+id/layoutSubjectPicker"
@@ -36,11 +41,20 @@
             android:textAppearance="@style/TextAppearance.AR.Label"
             android:text="Subject" />
 
-        <Spinner
-            android:id="@+id/spinnerSheetSubject"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="@dimen/touch_target_min"
-            android:layout_marginTop="@dimen/space_xs" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:background="@drawable/bg_soft_container"
+            android:paddingStart="@dimen/space_xs"
+            android:paddingEnd="@dimen/space_xs">
+
+            <Spinner
+                android:id="@+id/spinnerSheetSubject"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/touch_target_min"
+                android:popupBackground="@drawable/bg_popup_menu" />
+        </FrameLayout>
     </LinearLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -94,11 +108,11 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginEnd="@dimen/space_sm"
-            android:text="2026-11-27" />
+            android:text="Nov 27, 2026" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSheetToday"
-            style="@style/Widget.AR.OutlinedButton"
+            style="@style/Widget.AR.TonalPillButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Today" />
@@ -110,6 +124,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_xl"
-        android:text="Create Task" />
+        android:text="Add Card" />
 
-</LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

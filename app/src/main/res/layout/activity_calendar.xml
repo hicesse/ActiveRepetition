@@ -6,14 +6,15 @@
     android:orientation="vertical"
     android:background="@color/ar_bg">
 
-    <!-- Minimal Top Bar -->
+    <!-- Card Catalog Top Bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="@dimen/topbar_height"
         android:orientation="horizontal"
         android:gravity="center_vertical"
+        android:background="@color/ar_bg"
         android:paddingStart="@dimen/space_xs"
-        android:paddingEnd="@dimen/space_sm">
+        android:paddingEnd="@dimen/space_screen_h">
 
         <ImageButton
             android:id="@+id/btnCalendarBack"
@@ -29,201 +30,328 @@
             android:layout_weight="1"
             android:layout_marginStart="@dimen/space_xs"
             android:textAppearance="@style/TextAppearance.AR.Headline"
-            android:textSize="20sp"
+            android:textSize="22sp"
             android:text="Calendar" />
 
-        <TextView
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCalendarAddTask"
+            style="@style/Widget.AR.TonalPillButton"
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/touch_target_min"
-            android:gravity="center"
-            android:paddingStart="@dimen/space_md"
-            android:paddingEnd="@dimen/space_md"
-            android:background="?attr/selectableItemBackground"
-            android:fontFamily="sans-serif-medium"
-            android:textSize="13sp"
-            android:textColor="@color/ar_primary"
-            android:text="+ Add Task" />
+            android:layout_height="wrap_content"
+            android:text="+ Add card" />
     </LinearLayout>
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/divider_thickness"
-        android:background="@color/ar_divider" />
-
-    <androidx.core.widget.NestedScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <LinearLayout
+        <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="@dimen/space_xl">
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
-            <!-- Flat Swiss Typographic Month Grid (directly on paper, no wrapping card) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:paddingStart="@dimen/space_screen_h"
                 android:paddingEnd="@dimen/space_screen_h"
                 android:paddingTop="@dimen/space_md"
-                android:paddingBottom="@dimen/space_lg">
+                android:paddingBottom="@dimen/space_2xl">
 
+                <!-- Loading indicator for initial sync -->
                 <LinearLayout
+                    android:id="@+id/layoutCalendarLoading"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/touch_target_min"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_md"
                     android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_soft_container"
+                    android:padding="@dimen/space_lg"
+                    android:visibility="gone">
 
-                    <ImageButton
-                        android:id="@+id/btnPrevMonth"
-                        android:layout_width="@dimen/touch_target_min"
-                        android:layout_height="@dimen/touch_target_min"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:src="@drawable/ic_chevron_left"
-                        android:contentDescription="Previous month" />
+                    <ProgressBar
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:indeterminateTint="@color/ar_primary" />
 
                     <TextView
-                        android:id="@+id/txtMonthTitle"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:textAppearance="@style/TextAppearance.AR.Label"
-                        android:textColor="@color/ar_text_primary"
-                        android:textSize="13sp"
-                        android:text="NOVEMBER 2026" />
+                        android:layout_marginStart="@dimen/space_md"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:text="Syncing schedule…" />
+                </LinearLayout>
 
-                    <ImageButton
-                        android:id="@+id/btnNextMonth"
-                        android:layout_width="@dimen/touch_target_min"
+                <!-- Designed Offline / Sync Error Card with Retry -->
+                <LinearLayout
+                    android:id="@+id/layoutCalendarStatusBanner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_md"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_soft_container"
+                    android:padding="@dimen/space_lg"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:id="@+id/imgCalendarStatusIcon"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="@dimen/space_sm"
+                            android:src="@drawable/ic_info"
+                            android:contentDescription="@null" />
+
+                        <TextView
+                            android:id="@+id/txtCalendarStatusTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textAppearance="@style/TextAppearance.AR.Title"
+                            android:textSize="15sp"
+                            android:text="You're offline" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtCalendarStatusMessage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:text="Reconnect to sync your calendar and scheduled cards." />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCalendarStatusRetry"
+                        style="@style/Widget.AR.TonalPillButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:text="Try again" />
+                </LinearLayout>
+
+                <!-- Paper Index Card Month Grid -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_index_card"
+                    android:elevation="@dimen/card_elevation"
+                    android:paddingStart="@dimen/space_md"
+                    android:paddingEnd="@dimen/space_md"
+                    android:paddingTop="@dimen/space_sm"
+                    android:paddingBottom="@dimen/space_md">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="@dimen/touch_target_min"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:src="@drawable/ic_chevron_right"
-                        android:contentDescription="Next month" />
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <ImageButton
+                            android:id="@+id/btnPrevMonth"
+                            android:layout_width="@dimen/touch_target_min"
+                            android:layout_height="@dimen/touch_target_min"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@drawable/ic_chevron_left"
+                            android:contentDescription="Previous month" />
+
+                        <TextView
+                            android:id="@+id/txtMonthTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:textAppearance="@style/TextAppearance.AR.Headline"
+                            android:textSize="18sp"
+                            android:text="November 2026" />
+
+                        <ImageButton
+                            android:id="@+id/btnNextMonth"
+                            android:layout_width="@dimen/touch_target_min"
+                            android:layout_height="@dimen/touch_target_min"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:src="@drawable/ic_chevron_right"
+                            android:contentDescription="Next month" />
+                    </LinearLayout>
+
+                    <!-- Day-of-week header -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:layout_marginBottom="@dimen/space_xs"
+                        android:orientation="horizontal"
+                        android:weightSum="7">
+
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="S" android:textAppearance="@style/TextAppearance.AR.Label" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="M" android:textAppearance="@style/TextAppearance.AR.Label" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="T" android:textAppearance="@style/TextAppearance.AR.Label" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="W" android:textAppearance="@style/TextAppearance.AR.Label" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="T" android:textAppearance="@style/TextAppearance.AR.Label" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="F" android:textAppearance="@style/TextAppearance.AR.Label" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="S" android:textAppearance="@style/TextAppearance.AR.Label" />
+                    </LinearLayout>
+
+                    <!-- Index Card Top Rule -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/divider_thickness"
+                        android:layout_marginBottom="@dimen/space_xs"
+                        android:background="@color/ar_card_rule" />
+
+                    <LinearLayout
+                        android:id="@+id/containerMonthGrid"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
                 </LinearLayout>
 
-                <!-- Day-of-week header -->
+                <!-- Selected Day Soft Summary Container -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:layout_marginBottom="@dimen/space_xs"
-                    android:orientation="horizontal"
-                    android:weightSum="7">
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_soft_container"
+                    android:padding="@dimen/space_lg">
 
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="S" android:textAppearance="@style/TextAppearance.AR.Label" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="M" android:textAppearance="@style/TextAppearance.AR.Label" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="T" android:textAppearance="@style/TextAppearance.AR.Label" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="W" android:textAppearance="@style/TextAppearance.AR.Label" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="T" android:textAppearance="@style/TextAppearance.AR.Label" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="F" android:textAppearance="@style/TextAppearance.AR.Label" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="S" android:textAppearance="@style/TextAppearance.AR.Label" />
+                    <TextView
+                        android:id="@+id/txtCalendarSelectedDate"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.AR.Headline"
+                        android:textSize="20sp"
+                        android:text="Selected Date" />
+
+                    <TextView
+                        android:id="@+id/txtCalendarDayStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:textColor="@color/ar_text_secondary" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCalendarReviewDay"
+                        style="@style/Widget.AR.PrimaryButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:text="Begin review"
+                        android:visibility="gone" />
                 </LinearLayout>
 
+                <TextView
+                    android:id="@+id/txtCalendarScheduledHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="@dimen/space_xl"
+                    android:paddingBottom="@dimen/space_xs"
+                    android:textAppearance="@style/TextAppearance.AR.Label"
+                    android:text="SCHEDULED CARDS" />
+
+                <!-- Designed 0-Subjects Empty Card -->
                 <LinearLayout
-                    android:id="@+id/containerMonthGrid"
+                    android:id="@+id/layoutCalendarNoSubjects"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-            </LinearLayout>
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_index_card"
+                    android:elevation="@dimen/card_elevation"
+                    android:padding="@dimen/space_xl"
+                    android:visibility="gone">
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/divider_thickness"
-                android:background="@color/ar_divider" />
+                    <ImageView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_card_box"
+                        android:contentDescription="@null" />
 
-            <!-- Selected Day Header Band -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="@color/ar_surface_secondary"
-                android:paddingStart="@dimen/space_screen_h"
-                android:paddingEnd="@dimen/space_screen_h"
-                android:paddingTop="@dimen/space_lg"
-                android:paddingBottom="@dimen/space_lg">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:textAppearance="@style/TextAppearance.AR.Headline"
+                        android:textSize="20sp"
+                        android:text="No subjects yet." />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:text="Create a subject first from Subjects to schedule cards." />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCalendarCreateSubject"
+                        style="@style/Widget.AR.PrimaryButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:text="Create first subject" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCalendarReturn"
+                        style="@style/Widget.AR.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:text="Back to Home" />
+                </LinearLayout>
 
                 <TextView
-                    android:id="@+id/txtCalendarSelectedDate"
+                    android:id="@+id/txtCalendarDueEmpty"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.AR.Headline"
-                    android:textSize="20sp"
-                    android:text="Selected Date" />
-
-                <TextView
-                    android:id="@+id/txtCalendarDayStatus"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textAppearance="@style/TextAppearance.AR.Supporting"
-                    android:textColor="@color/ar_text_secondary" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnCalendarReviewDay"
-                    style="@style/Widget.AR.PrimaryButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:text="Begin Review"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:background="@drawable/bg_soft_container"
+                    android:padding="@dimen/space_lg"
+                    android:textAppearance="@style/TextAppearance.AR.Body"
+                    android:text="No cards scheduled for this date."
                     android:visibility="gone" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerCalendarDue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" />
+
+                <TextView
+                    android:id="@+id/txtCalendarCompletedHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="@dimen/space_xl"
+                    android:paddingBottom="@dimen/space_xs"
+                    android:textAppearance="@style/TextAppearance.AR.Label"
+                    android:text="DONE ON THIS DAY"
+                    android:visibility="gone" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerCalendarCompleted"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" />
+
             </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/divider_thickness"
-                android:background="@color/ar_divider" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingStart="@dimen/space_screen_h"
-                android:paddingEnd="@dimen/space_screen_h"
-                android:paddingTop="@dimen/space_lg"
-                android:paddingBottom="@dimen/space_xs"
-                android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="SCHEDULED TASKS" />
-
-            <TextView
-                android:id="@+id/txtCalendarDueEmpty"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingStart="@dimen/space_screen_h"
-                android:paddingEnd="@dimen/space_screen_h"
-                android:paddingTop="@dimen/space_md"
-                android:paddingBottom="@dimen/space_md"
-                android:textAppearance="@style/TextAppearance.AR.Body"
-                android:text="No unreviewed tasks scheduled for this date."
-                android:visibility="gone" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerCalendarDue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false" />
-
-            <TextView
-                android:id="@+id/txtCalendarCompletedHeader"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingStart="@dimen/space_screen_h"
-                android:paddingEnd="@dimen/space_screen_h"
-                android:paddingTop="@dimen/space_lg"
-                android:paddingBottom="@dimen/space_xs"
-                android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="COMPLETED"
-                android:visibility="gone" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerCalendarCompleted"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false" />
-
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+        <!-- Soft top fade scrim beneath header -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="14dp"
+            android:layout_gravity="top"
+            android:background="@drawable/bg_top_scrim" />
+    </FrameLayout>
 </LinearLayout>
