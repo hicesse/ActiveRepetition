@@ -26,11 +26,14 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.UserInfo;
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.notification.ReminderPreferences;
 import com.hicesse.activerepetition.notification.ReminderScheduler;
+import com.hicesse.activerepetition.ui.auth.GoogleSignInHelper;
 
 import java.util.Locale;
 
@@ -105,14 +108,38 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         setupReminderControls();
 
         view.findViewById(R.id.btnEditDisplayName).setOnClickListener(v -> showEditDisplayNameSheet());
-        view.findViewById(R.id.rowChangePassword).setOnClickListener(v -> showChangePasswordSheet());
-        view.findViewById(R.id.btnLogout).setOnClickListener(v -> {
+
+        View securityLabel = view.findViewById(R.id.txtSecuritySectionLabel);
+        View rowChangePassword = view.findViewById(R.id.rowChangePassword);
+        boolean hasPasswordProvider = false;
+        if (host != null && host.getRepo().getCurrentUser() != null) {
+            for (UserInfo info : host.getRepo().getCurrentUser().getProviderData()) {
+                if (EmailAuthProvider.PROVIDER_ID.equals(info.getProviderId())) {
+                    hasPasswordProvider = true;
+                    break;
+                }
+            }
+        }
+        if (hasPasswordProvider) {
+            rowChangePassword.setOnClickListener(v -> showChangePasswordSheet());
+        } else {
+            if (securityLabel != null) securityLabel.setVisibility(View.GONE);
+            if (rowChangePassword != null) rowChangePassword.setVisibility(View.GONE);
+        }
+
+        View btnLogout = view.findViewById(R.id.btnLogout);
+        btnLogout.setOnClickListener(v -> {
             MainActivity h = host();
             if (h == null) return;
+            btnLogout.setEnabled(false);
             ReminderPreferences.clearTaskSchedule(requireContext());
             ReminderScheduler.cancel(requireContext());
             h.getRepo().signOut();
-            h.goToLogin();
+            GoogleSignInHelper.clearCredentialState(h, () -> {
+                if (!h.isFinishing() && !h.isDestroyed()) {
+                    h.goToLogin();
+                }
+            });
         });
         view.findViewById(R.id.btnDeleteAccount).setOnClickListener(v -> confirmDeleteAccount());
 

@@ -41,7 +41,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_sm"
                 android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="ACTIVE REPETITION" />
+                android:text="@string/auth_brand_label" />
         </LinearLayout>
 
         <TextView
@@ -53,16 +53,16 @@
             android:textSize="32sp"
             android:lineSpacingMultiplier="1.12"
             android:breakStrategy="balanced"
-            android:text="Sign in to your card box." />
+            android:text="@string/auth_headline" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
             android:textAppearance="@style/TextAppearance.AR.Body"
-            android:text="Your spaced repetition schedule syncs automatically across devices." />
+            android:text="@string/auth_subtitle" />
 
-        <!-- Paper Index Card Form Container -->
+        <!-- Paper Index Card Auth Container -->
         <LinearLayout
             android:id="@+id/cardLoginForm"
             android:layout_width="match_parent"
@@ -84,7 +84,7 @@
                 android:paddingBottom="@dimen/space_md"
                 android:textAppearance="@style/TextAppearance.AR.Label"
                 android:textColor="@color/ar_text_muted"
-                android:text="MEMBER SIGN IN" />
+                android:text="@string/auth_card_strip" />
 
             <!-- Classic Index Card Top Archival Rule -->
             <View
@@ -101,11 +101,55 @@
                 android:paddingTop="@dimen/space_lg"
                 android:paddingBottom="@dimen/space_xl">
 
+                <!-- Offline State Banner -->
+                <LinearLayout
+                    android:id="@+id/bannerAuthOffline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_lg"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_soft_container"
+                    android:padding="@dimen/space_md"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="@dimen/space_sm"
+                            android:src="@drawable/ic_info"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textAppearance="@style/TextAppearance.AR.Title"
+                            android:textSize="15sp"
+                            android:text="@string/auth_offline_title" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:text="@string/auth_offline_message" />
+                </LinearLayout>
+
+                <!-- Error Banner -->
                 <TextView
                     android:id="@+id/txtLoginError"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="@dimen/space_md"
+                    android:layout_marginBottom="@dimen/space_lg"
                     android:background="@drawable/bg_error_banner"
                     android:padding="@dimen/space_md"
                     android:textAppearance="@style/TextAppearance.AR.Body"
@@ -113,81 +157,53 @@
                     android:accessibilityLiveRegion="polite"
                     android:visibility="gone" />
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilLoginEmail"
-                    style="@style/Widget.AR.TextInput"
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Email address"
-                    app:hintTextAppearance="@style/TextAppearance.AR.Meta"
-                    app:errorTextAppearance="@style/TextAppearance.AR.Meta"
-                    app:errorTextColor="@color/ar_error"
-                    app:boxStrokeErrorColor="@color/ar_error"
-                    app:errorIconDrawable="@null">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/edtEmail"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/dm_sans_regular"
-        app:fontFamily="@font/dm_sans_regular"
-                        android:textSize="15sp"
-                        android:textColor="@color/ar_text_primary"
-                        android:inputType="textEmailAddress"
-                        android:imeOptions="actionNext"
-                        android:nextFocusForward="@id/edtPassword"
-                        android:maxLines="1"
-                        android:autofillHints="emailAddress" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilLoginPassword"
-                    style="@style/Widget.AR.TextInput"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:hint="Password"
-                    app:hintTextAppearance="@style/TextAppearance.AR.Meta"
-                    app:errorTextAppearance="@style/TextAppearance.AR.Meta"
-                    app:errorTextColor="@color/ar_error"
-                    app:boxStrokeErrorColor="@color/ar_error"
-                    app:errorIconDrawable="@null"
-                    app:endIconMode="password_toggle"
-                    app:endIconTint="@color/ar_text_secondary"
-                    app:endIconContentDescription="Toggle password visibility">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/edtPassword"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/dm_sans_regular"
-        app:fontFamily="@font/dm_sans_regular"
-                        android:textSize="15sp"
-                        android:textColor="@color/ar_text_primary"
-                        android:inputType="textPassword"
-                        android:imeOptions="actionDone"
-                        android:imeActionLabel="Sign in"
-                        android:maxLines="1"
-                        android:autofillHints="password" />
-                </com.google.android.material.textfield.TextInputLayout>
+                    android:textAppearance="@style/TextAppearance.AR.Body"
+                    android:text="@string/auth_card_description" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnLogin"
+                    android:id="@+id/btnContinueWithGoogle"
                     style="@style/Widget.AR.PrimaryButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xl"
-                    android:text="Sign in" />
+                    android:text="@string/auth_continue_google"
+                    app:icon="@drawable/ic_google_g"
+                    app:iconGravity="textStart"
+                    app:iconPadding="12dp"
+                    app:iconSize="18dp"
+                    app:iconTint="@color/ar_on_primary" />
 
-                <ProgressBar
-                    android:id="@+id/progressLogin"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                <!-- Loading Row -->
+                <LinearLayout
+                    android:id="@+id/layoutAuthLoading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
                     android:layout_marginTop="@dimen/space_md"
-                    android:indeterminateTint="@color/ar_primary_text"
-                    android:importantForAccessibility="no"
-                    android:visibility="gone" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone">
+
+                    <ProgressBar
+                        android:id="@+id/progressLogin"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:indeterminateTint="@color/ar_primary_text"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:id="@+id/txtAuthLoadingLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_sm"
+                        android:textAppearance="@style/TextAppearance.AR.Meta"
+                        android:textColor="@color/ar_text_secondary"
+                        android:text="@string/auth_loading_status" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
@@ -197,46 +213,12 @@
             android:layout_weight="1"
             android:minHeight="@dimen/space_lg" />
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <TextView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <TextView
-                android:id="@+id/txtLoginFooterPrompt"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.AR.Body"
-                android:text="New here?"
-                app:layout_constrainedWidth="true"
-                app:layout_constraintHorizontal_chainStyle="packed"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/btnGoRegister"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnGoRegister"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="0dp"
-                android:minHeight="@dimen/touch_target_min"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:textAllCaps="false"
-                android:letterSpacing="0.0"
-                android:textSize="14sp"
-                android:text="Create an account"
-                android:textColor="@color/ar_primary_text"
-                android:fontFamily="@font/dm_sans_medium"
-        app:fontFamily="@font/dm_sans_medium"
-                app:layout_constraintStart_toEndOf="@id/txtLoginFooterPrompt"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.AR.Meta"
+            android:text="@string/auth_footer_note" />
 
     </LinearLayout>
 </ScrollView>
