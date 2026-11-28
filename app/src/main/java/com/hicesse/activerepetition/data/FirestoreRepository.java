@@ -1,5 +1,7 @@
 package com.hicesse.activerepetition.data;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
@@ -16,6 +18,7 @@ import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.WriteBatch;
 import com.hicesse.activerepetition.domain.DateUtils;
 import com.hicesse.activerepetition.domain.Sm2Algorithm;
@@ -589,5 +592,87 @@ public class FirestoreRepository {
             return "An unexpected error occurred.";
         }
         return e.getMessage();
+    }
+
+    private static final int DELETE_BATCH_LIMIT = 450;
+    private static final String TAG_ACCOUNT_DELETION = "AccountDeletion";
+
+    /**
+     * Deletes all server-side Firestore data for the currently signed-in user:
+     * users/{uid}/review_log, users/{uid}/tasks, users/{uid}/subjects, and users/{uid} last.
+     * Uses Source.SERVER reads and sequential WriteBatch chunks of <= 450 operations,
+     * stopping at the first failure so users/{uid} is never deleted if a subcollection fails.
+     */
+    public void deleteUserDataForUid(@NonNull String uid, @NonNull Callback<Void> cb) {
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null || !uid.equals(currentUser.getUid())) {
+            cb.onError("Account mismatch. Deletion aborted.");
+            return;
+        }
+
+        reviewLogCol(uid).get(Source.SERVER)
+                .addOnSuccessListener(reviewLogSnap -> tasksCol(uid).get(Source.SERVER)
+                        .addOnSuccessListener(tasksSnap -> subjectsCol(uid).get(Source.SERVER)
+                                .addOnSuccessListener(subjectsSnap -> {
+                                    int reviewLogCount = reviewLogSnap.size();
+                                    int taskCount = tasksSnap.size();
+                                    int subjectCount = subjectsSnap.size();
+
+                                    List<DocumentReference> subcollectionRefs = new ArrayList<>(
+                                            reviewLogCount + taskCount + subjectCount);
+                                    for (DocumentSnapshot d : reviewLogSnap.getDocuments()) {
+                                        subcollectionRefs.add(d.getReference());
+                                    }
+                                    for (DocumentSnapshot d : tasksSnap.getDocuments()) {
+                                        subcollectionRefs.add(d.getReference());
+                                    }
+                                    for (DocumentSnapshot d : subjectsSnap.getDocuments()) {
+                                        subcollectionRefs.add(d.getReference());
+                                    }
+
+                                    deleteReferencesSequentially(subcollectionRefs, 0, new Callback<Void>() {
+                                        @Override
+                                        public void onSuccess(Void data) {
+                                            userDoc(uid).delete()
+                                                    .addOnSuccessListener(v -> {
+                                                        Log.i(TAG_ACCOUNT_DELETION,
+                                                                "Deleted Firestore data for uid=" + uid
+                                                                        + ": review_log=" + reviewLogCount
+                                                                        + ", tasks=" + taskCount
+                                                                        + ", subjects=" + subjectCount
+                                                                        + ", users/{uid}=1");
+                                                        cb.onSuccess(null);
+                                                    })
+                                                    .addOnFailureListener(e -> cb.onError(readableError(e)));
+                                        }
+
+                                        @Override
+                                        public void onError(String errorMessage) {
+                                            cb.onError(errorMessage);
+                                        }
+                                    });
+                                })
+                                .addOnFailureListener(e -> cb.onError(readableError(e))))
+                        .addOnFailureListener(e -> cb.onError(readableError(e))))
+                .addOnFailureListener(e -> cb.onError(readableError(e)));
+    }
+
+    private void deleteReferencesSequentially(
+            @NonNull List<DocumentReference> refs,
+            int startIndex,
+            @NonNull Callback<Void> cb
+    ) {
+        if (startIndex >= refs.size()) {
+            cb.onSuccess(null);
+            return;
+        }
+        int endIndex = Math.min(startIndex + DELETE_BATCH_LIMIT, refs.size());
+        WriteBatch batch = db.batch();
+        for (int i = startIndex; i < endIndex; i++) {
+            batch.delete(refs.get(i));
+        }
+        batch.commit()
+                .addOnSuccessListener(v -> deleteReferencesSequentially(refs, endIndex, cb))
+                .addOnFailureListener(e -> cb.onError(readableError(e)));
     }
 }

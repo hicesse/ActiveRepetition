@@ -5,12 +5,14 @@ import android.app.TimePickerDialog;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.text.InputType;
+import android.os.CancellationSignal;
+import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -26,9 +28,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
-import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.auth.UserInfo;
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.notification.ReminderPreferences;
@@ -42,6 +42,8 @@ import java.util.Locale;
  */
 public class SettingsFragment extends Fragment implements MainActivity.TabRefreshable {
 
+    private static final String TAG_ACCOUNT_DELETION = "AccountDeletion";
+
     private TextView txtAvatar;
     private TextView txtDisplayName;
     private TextView txtEmail;
@@ -49,6 +51,13 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
     private SwitchCompat switchDailyReminder;
     private LinearLayout layoutReminderTimeRow;
     private TextView txtReminderTime;
+    private View btnDeleteAccount;
+
+    private boolean isDeletingAccount = false;
+    @Nullable
+    private CancellationSignal deleteCancellationSignal;
+    @Nullable
+    private AlertDialog deleteProgressDialog;
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -84,11 +93,12 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         switchDailyReminder = view.findViewById(R.id.switchDailyReminder);
         layoutReminderTimeRow = view.findViewById(R.id.layoutReminderTimeRow);
         txtReminderTime = view.findViewById(R.id.txtReminderTime);
+        btnDeleteAccount = view.findViewById(R.id.btnDeleteAccount);
 
         // Clip rounded ripple masks cleanly on interactive cards and pills
         int[] roundedClickableIds = new int[] {
                 R.id.btnEditDisplayName, R.id.rowAppearance,
-                R.id.rowChangePassword, R.id.btnLogout, R.id.btnDeleteAccount
+                R.id.btnLogout, R.id.btnDeleteAccount
         };
         for (int id : roundedClickableIds) {
             View v = view.findViewById(id);
@@ -109,28 +119,10 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
 
         view.findViewById(R.id.btnEditDisplayName).setOnClickListener(v -> showEditDisplayNameSheet());
 
-        View securityLabel = view.findViewById(R.id.txtSecuritySectionLabel);
-        View rowChangePassword = view.findViewById(R.id.rowChangePassword);
-        boolean hasPasswordProvider = false;
-        if (host != null && host.getRepo().getCurrentUser() != null) {
-            for (UserInfo info : host.getRepo().getCurrentUser().getProviderData()) {
-                if (EmailAuthProvider.PROVIDER_ID.equals(info.getProviderId())) {
-                    hasPasswordProvider = true;
-                    break;
-                }
-            }
-        }
-        if (hasPasswordProvider) {
-            rowChangePassword.setOnClickListener(v -> showChangePasswordSheet());
-        } else {
-            if (securityLabel != null) securityLabel.setVisibility(View.GONE);
-            if (rowChangePassword != null) rowChangePassword.setVisibility(View.GONE);
-        }
-
         View btnLogout = view.findViewById(R.id.btnLogout);
         btnLogout.setOnClickListener(v -> {
             MainActivity h = host();
-            if (h == null) return;
+            if (h == null || isDeletingAccount) return;
             btnLogout.setEnabled(false);
             ReminderPreferences.clearTaskSchedule(requireContext());
             ReminderScheduler.cancel(requireContext());
@@ -141,9 +133,20 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                 }
             });
         });
-        view.findViewById(R.id.btnDeleteAccount).setOnClickListener(v -> confirmDeleteAccount());
+
+        btnDeleteAccount.setOnClickListener(v -> confirmDeleteAccount());
 
         onDataUpdated();
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (deleteCancellationSignal != null && !deleteCancellationSignal.isCanceled()) {
+            deleteCancellationSignal.cancel();
+        }
+        deleteCancellationSignal = null;
+        dismissDeleteProgressDialog();
     }
 
     @Nullable
@@ -341,104 +344,208 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         sheet.show();
     }
 
-    private void showChangePasswordSheet() {
-        MainActivity host = host();
-        if (host == null) return;
-
-        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
-        View sheetView = LayoutInflater.from(requireContext()).inflate(R.layout.bottom_sheet_password, null);
-        TextInputLayout tilCurrent = sheetView.findViewById(R.id.tilSheetCurrentPwd);
-        TextInputLayout tilNew = sheetView.findViewById(R.id.tilSheetNewPwd);
-        TextInputEditText edtCurrent = sheetView.findViewById(R.id.edtSheetCurrentPwd);
-        TextInputEditText edtNew = sheetView.findViewById(R.id.edtSheetNewPwd);
-        MaterialButton btnUpdate = sheetView.findViewById(R.id.btnSheetUpdatePwd);
-
-        btnUpdate.setOnClickListener(v -> {
-            String current = edtCurrent.getText() != null ? edtCurrent.getText().toString() : "";
-            String next = edtNew.getText() != null ? edtNew.getText().toString() : "";
-            tilCurrent.setError(null);
-            tilNew.setError(null);
-
-            if (current.isEmpty()) {
-                tilCurrent.setError("Current password is required");
-                return;
-            }
-            if (next.length() < 6) {
-                tilNew.setError("New password must be at least 6 characters");
-                return;
-            }
-
-            btnUpdate.setEnabled(false);
-            host.getRepo().changePassword(current, next, new FirestoreRepository.Callback<Void>() {
-                @Override
-                public void onSuccess(Void data) {
-                    if (!isAdded()) return;
-                    sheet.dismiss();
-                    TaskDialogHelper.showStyledFeedback(requireContext(), "Password updated");
-                }
-
-                @Override
-                public void onError(String errorMessage) {
-                    if (!isAdded()) return;
-                    btnUpdate.setEnabled(true);
-                    tilCurrent.setError(errorMessage);
-                }
-            });
-        });
-
-        sheet.setContentView(sheetView);
-        TaskDialogHelper.expandBottomSheet(sheet);
-        sheet.show();
-    }
-
     private void confirmDeleteAccount() {
         MainActivity host = host();
-        if (host == null) return;
+        if (host == null || isDeletingAccount) return;
+
+        // 3g. Offline pre-check before starting
+        if (!GoogleSignInHelper.isOnline(requireContext())) {
+            showInfoDialog(
+                    getString(R.string.delete_account_offline_title),
+                    getString(R.string.delete_account_offline_message));
+            return;
+        }
+
+        // 3a. Confirm dialog (no password prompt)
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.delete_account_dialog_title)
+                .setMessage(R.string.delete_account_dialog_message)
+                .setNegativeButton(R.string.delete_account_cancel, null)
+                .setPositiveButton(R.string.delete_account_continue, (dialog, which) ->
+                        beginGoogleReauthAndDelete())
+                .show();
+    }
+
+    private void beginGoogleReauthAndDelete() {
+        MainActivity host = host();
+        if (host == null || !isAdded() || isDeletingAccount) return;
+
+        if (!GoogleSignInHelper.isOnline(requireContext())) {
+            showInfoDialog(
+                    getString(R.string.delete_account_offline_title),
+                    getString(R.string.delete_account_offline_message));
+            return;
+        }
+
+        setDeletingState(true);
+        deleteCancellationSignal = new CancellationSignal();
+        String serverClientId = getString(R.string.default_web_client_id);
+
+        // 3b & 3c. Reauthenticate with a fresh Google credential; abort on cancel or mismatch
+        GoogleSignInHelper.reauthenticateCurrentUser(
+                host,
+                serverClientId,
+                deleteCancellationSignal,
+                new GoogleSignInHelper.ReauthCallback() {
+                    @Override
+                    public void onReauthenticated(@NonNull FirebaseUser user) {
+                        if (!isAdded() || host.isFinishing() || host.isDestroyed()) return;
+                        deleteFirestoreThenAuthUser(host, user);
+                    }
+
+                    @Override
+                    public void onWrongAccount(@NonNull String message) {
+                        if (!isAdded()) return;
+                        setDeletingState(false);
+                        showInfoDialog(
+                                getString(R.string.delete_account_mismatch_title),
+                                message);
+                    }
+
+                    @Override
+                    public void onCancelled() {
+                        if (!isAdded()) return;
+                        setDeletingState(false);
+                        TaskDialogHelper.showStyledFeedback(
+                                requireContext(),
+                                getString(R.string.delete_account_cancelled));
+                    }
+
+                    @Override
+                    public void onError(@NonNull String message) {
+                        if (!isAdded()) return;
+                        setDeletingState(false);
+                        if (!GoogleSignInHelper.isOnline(requireContext())) {
+                            showInfoDialog(
+                                    getString(R.string.delete_account_offline_title),
+                                    getString(R.string.delete_account_offline_message));
+                        } else {
+                            showInfoDialog(
+                                    getString(R.string.delete_account_error_title),
+                                    message);
+                        }
+                    }
+                }
+        );
+    }
+
+    private void deleteFirestoreThenAuthUser(
+            @NonNull MainActivity host,
+            @NonNull FirebaseUser user
+    ) {
+        if (!GoogleSignInHelper.isOnline(host)) {
+            setDeletingState(false);
+            showInfoDialog(
+                    getString(R.string.delete_account_offline_title),
+                    getString(R.string.delete_account_offline_message));
+            return;
+        }
+
+        showDeleteProgressDialog();
+        final String uid = user.getUid();
+
+        // 3d. Delete Firestore data first (review_log, tasks, subjects, then users/{uid})
+        host.getRepo().deleteUserDataForUid(uid, new FirestoreRepository.Callback<Void>() {
+            @Override
+            public void onSuccess(Void data) {
+                if (host.isFinishing() || host.isDestroyed()) return;
+                // 3e. Only if all Firestore deletion succeeded: delete Firebase Auth user
+                user.delete()
+                        .addOnSuccessListener(unused -> {
+                            Log.i(TAG_ACCOUNT_DELETION, "Firebase Auth user deleted for uid=" + uid);
+                            ReminderPreferences.clearTaskSchedule(host);
+                            ReminderScheduler.cancel(host);
+                            // 3f. ClearCredentialStateRequest, then return to LoginActivity
+                            GoogleSignInHelper.clearCredentialState(host, () -> {
+                                dismissDeleteProgressDialog();
+                                if (!host.isFinishing() && !host.isDestroyed()) {
+                                    host.goToLogin();
+                                }
+                            });
+                        })
+                        .addOnFailureListener(e -> {
+                            Log.e(TAG_ACCOUNT_DELETION, "Firebase Auth user.delete() failed", e);
+                            dismissDeleteProgressDialog();
+                            if (!isAdded()) return;
+                            setDeletingState(false);
+                            showInfoDialog(
+                                    getString(R.string.delete_account_error_title),
+                                    GoogleSignInHelper.mapFirebaseAuthException(e));
+                        });
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                // Data deletion failed: do NOT delete the Auth user
+                Log.e(TAG_ACCOUNT_DELETION,
+                        "Firestore data deletion failed; Auth user NOT deleted: " + errorMessage);
+                dismissDeleteProgressDialog();
+                if (!isAdded()) return;
+                setDeletingState(false);
+                showInfoDialog(
+                        getString(R.string.delete_account_error_title),
+                        getString(R.string.delete_account_data_failed_prefix) + " " + errorMessage);
+            }
+        });
+    }
+
+    private void setDeletingState(boolean deleting) {
+        isDeletingAccount = deleting;
+        if (btnDeleteAccount != null) {
+            btnDeleteAccount.setEnabled(!deleting);
+            btnDeleteAccount.setAlpha(deleting ? 0.55f : 1.0f);
+        }
+    }
+
+    private void showDeleteProgressDialog() {
+        if (!isAdded()) return;
+        dismissDeleteProgressDialog();
 
         float d = getResources().getDisplayMetrics().density;
-        FrameLayout wrapper = new FrameLayout(requireContext());
-        int padH = (int) (20 * d);
-        int padTop = (int) (12 * d);
-        wrapper.setPadding(padH, padTop, padH, 0);
+        LinearLayout row = new LinearLayout(requireContext());
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        int padH = (int) (24 * d);
+        int padV = (int) (20 * d);
+        row.setPadding(padH, padV, padH, padV);
 
-        TextInputLayout til = new TextInputLayout(
-                new android.view.ContextThemeWrapper(requireContext(), R.style.Widget_AR_TextInput));
-        til.setHint("Password");
-        til.setEndIconMode(TextInputLayout.END_ICON_PASSWORD_TOGGLE);
-        TextInputEditText passwordInput = new TextInputEditText(til.getContext());
-        passwordInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        til.addView(passwordInput, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        wrapper.addView(til);
+        ProgressBar spinner = new ProgressBar(requireContext());
+        int size = (int) (24 * d);
+        row.addView(spinner, new LinearLayout.LayoutParams(size, size));
 
+        TextView msg = new TextView(requireContext());
+        msg.setText(R.string.delete_account_progress_message);
+        msg.setTextAppearance(R.style.TextAppearance_AR_Body);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMarginStart((int) (16 * d));
+        row.addView(msg, lp);
+
+        deleteProgressDialog = new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.delete_account_progress_title)
+                .setView(row)
+                .setCancelable(false)
+                .show();
+    }
+
+    private void dismissDeleteProgressDialog() {
+        if (deleteProgressDialog != null && deleteProgressDialog.isShowing()) {
+            try {
+                deleteProgressDialog.dismiss();
+            } catch (Exception ignored) {
+                // Dialog window already detached
+            }
+        }
+        deleteProgressDialog = null;
+    }
+
+    private void showInfoDialog(@NonNull String title, @NonNull String message) {
+        if (!isAdded()) return;
         new AlertDialog.Builder(requireContext())
-                .setTitle("Delete account")
-                .setMessage("This permanently removes your account, subjects, and cards. Enter your password to confirm.")
-                .setView(wrapper)
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Delete", (dialog, which) -> {
-                    String pwd = passwordInput.getText() != null ? passwordInput.getText().toString() : "";
-                    if (pwd.isEmpty()) {
-                        TaskDialogHelper.showStyledFeedback(requireContext(), "Password is required.");
-                        return;
-                    }
-                    host.getRepo().deleteAccount(pwd, new FirestoreRepository.Callback<Void>() {
-                        @Override
-                        public void onSuccess(Void data) {
-                            if (!isAdded()) return;
-                            ReminderPreferences.clearTaskSchedule(requireContext());
-                            ReminderScheduler.cancel(requireContext());
-                            TaskDialogHelper.showStyledFeedback(requireContext(), "Account deleted");
-                            host.goToLogin();
-                        }
-
-                        @Override
-                        public void onError(String errorMessage) {
-                            if (!isAdded()) return;
-                            TaskDialogHelper.showStyledFeedback(requireContext(), errorMessage);
-                        }
-                    });
-                })
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton(android.R.string.ok, null)
                 .show();
     }
 }

@@ -15,4 +15,18 @@
     <string name="auth_offline_message">Connect to the internet to sign in with Google.</string>
     <string name="auth_error_gmail_only">Only @gmail.com accounts are supported. Choose a personal Gmail address to continue.</string>
     <string name="auth_footer_note">Personal @gmail.com accounts only.</string>
+
+    <!-- Google-only Delete Account Flow -->
+    <string name="delete_account_dialog_title">Delete account</string>
+    <string name="delete_account_dialog_message">This permanently deletes your subjects, cards, review history, and account. Next, confirm with your signed-in Google account.</string>
+    <string name="delete_account_cancel">Cancel</string>
+    <string name="delete_account_continue">Continue</string>
+    <string name="delete_account_offline_title">You\'re offline</string>
+    <string name="delete_account_offline_message">Connect to the internet to delete your account.</string>
+    <string name="delete_account_mismatch_title">Wrong Google account</string>
+    <string name="delete_account_cancelled">Account deletion cancelled.</string>
+    <string name="delete_account_error_title">Could not delete account</string>
+    <string name="delete_account_data_failed_prefix">Your account was not deleted because we could not remove all data:</string>
+    <string name="delete_account_progress_title">Deleting account…</string>
+    <string name="delete_account_progress_message">Removing your study data and account…</string>
 </resources>

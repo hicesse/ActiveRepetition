@@ -2,7 +2,11 @@ package com.hicesse.activerepetition.ui.auth;
 
 import android.app.Activity;
 import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.CancellationSignal;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -28,6 +32,7 @@ import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GoogleAuthProvider;
@@ -36,9 +41,12 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Credential Manager + Firebase Auth wrapper for Google-only (@gmail.com) sign-in.
+ * Credential Manager + Firebase Auth wrapper for Google-only (@gmail.com) sign-in
+ * and fresh re-authentication prior to account deletion.
  */
 public final class GoogleSignInHelper {
+
+    private static final String TAG_ACCOUNT_DELETION = "AccountDeletion";
 
     public interface Callback {
         void onSuccess(@NonNull FirebaseUser user, boolean isNewUser);
@@ -47,7 +55,26 @@ public final class GoogleSignInHelper {
         void onError(@NonNull String message);
     }
 
+    public interface ReauthCallback {
+        void onReauthenticated(@NonNull FirebaseUser user);
+        void onWrongAccount(@NonNull String message);
+        void onCancelled();
+        void onError(@NonNull String message);
+    }
+
     private GoogleSignInHelper() {}
+
+    /**
+     * Returns true iff an active network with internet capability is available.
+     */
+    public static boolean isOnline(@NonNull Context context) {
+        ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm == null) return true;
+        Network active = cm.getActiveNetwork();
+        if (active == null) return false;
+        NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+        return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+    }
 
     /**
      * Launches the Credential Manager Google account picker, validates that the chosen account
@@ -65,16 +92,7 @@ public final class GoogleSignInHelper {
             return;
         }
 
-        GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
-                .setFilterByAuthorizedAccounts(false)
-                .setServerClientId(serverClientId)
-                .setAutoSelectEnabled(false)
-                .build();
-
-        GetCredentialRequest request = new GetCredentialRequest.Builder()
-                .addCredentialOption(googleIdOption)
-                .build();
-
+        GetCredentialRequest request = buildGoogleIdRequest(serverClientId);
         CredentialManager credentialManager = CredentialManager.create(activity);
         credentialManager.getCredentialAsync(
                 activity,
@@ -99,21 +117,92 @@ public final class GoogleSignInHelper {
         );
     }
 
-    private static void handleCredentialResponse(
-            @NonNull GetCredentialResponse result,
-            @NonNull Callback callback
+    /**
+     * Requests a fresh Google credential via Credential Manager and re-authenticates the
+     * currently signed-in Firebase user (never calls signInWithCredential).
+     * Aborts on cancellation, non-@gmail.com account, email mismatch, or UID mismatch.
+     */
+    public static void reauthenticateCurrentUser(
+            @NonNull Activity activity,
+            @NonNull String serverClientId,
+            @Nullable CancellationSignal cancellationSignal,
+            @NonNull ReauthCallback callback
+    ) {
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null) {
+            callback.onError("You are not signed in.");
+            return;
+        }
+        if (serverClientId.trim().isEmpty()) {
+            callback.onError("Google sign-in is not configured for this build.");
+            return;
+        }
+
+        final String expectedUid = currentUser.getUid();
+        final String currentEmail = currentUser.getEmail();
+
+        GetCredentialRequest request = buildGoogleIdRequest(serverClientId);
+        CredentialManager credentialManager = CredentialManager.create(activity);
+        credentialManager.getCredentialAsync(
+                activity,
+                request,
+                cancellationSignal,
+                ContextCompat.getMainExecutor(activity),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(@NonNull GetCredentialResponse result) {
+                        handleReauthCredentialResponse(
+                                currentUser, expectedUid, currentEmail, result, callback);
+                    }
+
+                    @Override
+                    public void onError(@NonNull GetCredentialException e) {
+                        if (e instanceof GetCredentialCancellationException) {
+                            Log.i(TAG_ACCOUNT_DELETION, "Reauth picker cancelled; deletion aborted.");
+                            callback.onCancelled();
+                            return;
+                        }
+                        callback.onError(mapCredentialException(e));
+                    }
+                }
+        );
+    }
+
+    @NonNull
+    private static GetCredentialRequest buildGoogleIdRequest(@NonNull String serverClientId) {
+        GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
+                .setFilterByAuthorizedAccounts(false)
+                .setServerClientId(serverClientId)
+                .setAutoSelectEnabled(false)
+                .build();
+
+        return new GetCredentialRequest.Builder()
+                .addCredentialOption(googleIdOption)
+                .build();
+    }
+
+    @Nullable
+    private static GoogleIdTokenCredential parseGoogleCredential(
+            @NonNull GetCredentialResponse result
     ) {
         Credential credential = result.getCredential();
         if (!(credential instanceof CustomCredential)
                 || !GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(credential.getType())) {
-            callback.onError("Unexpected credential type returned by Google.");
-            return;
+            return null;
         }
-
-        GoogleIdTokenCredential googleCredential;
         try {
-            googleCredential = GoogleIdTokenCredential.createFrom(credential.getData());
+            return GoogleIdTokenCredential.createFrom(credential.getData());
         } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static void handleCredentialResponse(
+            @NonNull GetCredentialResponse result,
+            @NonNull Callback callback
+    ) {
+        GoogleIdTokenCredential googleCredential = parseGoogleCredential(result);
+        if (googleCredential == null) {
             callback.onError("Could not read your Google account details. Please try again.");
             return;
         }
@@ -144,6 +233,74 @@ public final class GoogleSignInHelper {
                     callback.onSuccess(user, isNewUser);
                 })
                 .addOnFailureListener(e -> callback.onError(mapFirebaseAuthException(e)));
+    }
+
+    private static void handleReauthCredentialResponse(
+            @NonNull FirebaseUser currentUser,
+            @NonNull String expectedUid,
+            @Nullable String currentEmail,
+            @NonNull GetCredentialResponse result,
+            @NonNull ReauthCallback callback
+    ) {
+        GoogleIdTokenCredential googleCredential = parseGoogleCredential(result);
+        if (googleCredential == null) {
+            callback.onError("Could not read your Google account details. Please try again.");
+            return;
+        }
+
+        String chosenEmail = googleCredential.getId();
+        if (!GmailValidator.isAllowedGmail(chosenEmail)) {
+            Log.w(TAG_ACCOUNT_DELETION, "Reauth rejected non-@gmail.com account; nothing deleted.");
+            callback.onWrongAccount(
+                    "Only @gmail.com accounts are supported. Account deletion was cancelled.");
+            return;
+        }
+
+        if (!AccountDeletionGuard.isSameAccountEmail(currentEmail, chosenEmail)) {
+            Log.w(TAG_ACCOUNT_DELETION,
+                    "Reauth rejected mismatched account; expected current user, nothing deleted.");
+            String expectedLabel = currentEmail != null && !currentEmail.trim().isEmpty()
+                    ? " (" + currentEmail.trim() + ")"
+                    : "";
+            callback.onWrongAccount(
+                    "You selected a different Google account. Choose the signed-in account"
+                            + expectedLabel + " to delete it. Nothing was deleted.");
+            return;
+        }
+
+        String idToken = googleCredential.getIdToken();
+        if (idToken == null || idToken.trim().isEmpty()) {
+            callback.onError("Google did not return a valid verification token. Please try again.");
+            return;
+        }
+
+        AuthCredential firebaseCredential = GoogleAuthProvider.getCredential(idToken, null);
+        currentUser.reauthenticate(firebaseCredential)
+                .addOnSuccessListener(unused -> {
+                    FirebaseUser afterUser = FirebaseAuth.getInstance().getCurrentUser();
+                    if (afterUser == null
+                            || !AccountDeletionGuard.isSameUid(expectedUid, afterUser.getUid())) {
+                        Log.w(TAG_ACCOUNT_DELETION,
+                                "Post-reauth UID mismatch; deletion aborted, nothing deleted.");
+                        callback.onWrongAccount(
+                                "The selected Google account does not match your signed-in account. Nothing was deleted.");
+                        return;
+                    }
+                    Log.i(TAG_ACCOUNT_DELETION, "Fresh Google reauth verified for uid=" + expectedUid);
+                    callback.onReauthenticated(afterUser);
+                })
+                .addOnFailureListener(e -> {
+                    String msg = e.getMessage() != null ? e.getMessage().toLowerCase(Locale.US) : "";
+                    if (e instanceof FirebaseAuthInvalidCredentialsException
+                            || msg.contains("mismatch")
+                            || msg.contains("different user")) {
+                        Log.w(TAG_ACCOUNT_DELETION, "Firebase reauth rejected mismatched credential.");
+                        callback.onWrongAccount(
+                                "The selected Google account does not match your signed-in account. Nothing was deleted.");
+                        return;
+                    }
+                    callback.onError(mapFirebaseAuthException(e));
+                });
     }
 
     /**
@@ -211,6 +368,9 @@ public final class GoogleSignInHelper {
         }
         if (e instanceof FirebaseTooManyRequestsException) {
             return "Too many sign-in attempts. Please wait a moment and try again.";
+        }
+        if (e instanceof FirebaseAuthRecentLoginRequiredException) {
+            return "Please verify your Google account again before deleting your account.";
         }
         if (e instanceof FirebaseAuthUserCollisionException) {
             return "An account with this email already exists with a different sign-in method.";
