@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.os.Build;
 
 import java.util.Calendar;
+import java.util.Locale;
 
 /**
  * Schedules and cancels the local daily study reminder notification.
@@ -47,25 +48,31 @@ public final class ReminderScheduler {
         int hour = ReminderPreferences.getHour(context);
         int minute = ReminderPreferences.getMinute(context);
 
-        Calendar target = Calendar.getInstance();
-        target.set(Calendar.HOUR_OF_DAY, hour);
-        target.set(Calendar.MINUTE, minute);
-        target.set(Calendar.SECOND, 0);
-        target.set(Calendar.MILLISECOND, 0);
-
-        if (target.getTimeInMillis() <= System.currentTimeMillis()) {
-            target.add(Calendar.DAY_OF_YEAR, 1);
-        }
+        long triggerAtMillis = computeNextTriggerMillis(hour, minute, System.currentTimeMillis());
 
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) return;
 
         PendingIntent pendingIntent = buildPendingIntent(context);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, target.getTimeInMillis(), pendingIntent);
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent);
         } else {
-            alarmManager.set(AlarmManager.RTC_WAKEUP, target.getTimeInMillis(), pendingIntent);
+            alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent);
         }
+    }
+
+    public static long computeNextTriggerMillis(int hour, int minute, long nowMillis) {
+        Calendar target = Calendar.getInstance(Locale.US);
+        target.setTimeInMillis(nowMillis);
+        target.set(Calendar.HOUR_OF_DAY, hour);
+        target.set(Calendar.MINUTE, minute);
+        target.set(Calendar.SECOND, 0);
+        target.set(Calendar.MILLISECOND, 0);
+
+        if (target.getTimeInMillis() <= nowMillis) {
+            target.add(Calendar.DAY_OF_YEAR, 1);
+        }
+        return target.getTimeInMillis();
     }
 
     public static void cancel(Context context) {
