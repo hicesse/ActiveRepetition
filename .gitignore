@@ -13,6 +13,7 @@
 build/
 app/build/
 **/build/
+dist/
 bin/
 .gradle/
 
@@ -35,6 +36,7 @@ app/google-services.json
 # Keystore and signing keys
 *.jks
 *.keystore
+keystore.properties
 
 # External native build caches
 .externalNativeBuild/
