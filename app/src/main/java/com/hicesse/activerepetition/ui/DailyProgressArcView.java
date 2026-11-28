@@ -93,16 +93,18 @@ public class DailyProgressArcView extends View {
     }
 
     public void setProgress(int done, int total) {
-        this.doneCount = Math.max(0, done);
-        this.totalCount = Math.max(0, total);
-        this.ratioText = totalCount > 0 ? (doneCount + "/" + totalCount) : String.valueOf(doneCount);
-        if (totalCount == 0 && doneCount == 0) {
-            setContentDescription("No cards scheduled today");
-        } else if (totalCount == 0) {
-            setContentDescription(doneCount + (doneCount == 1 ? " card done today" : " cards done today"));
-        } else {
-            setContentDescription(doneCount + " of " + totalCount + " cards done today");
-        }
+        int safeDone = Math.max(0, done);
+        int safeTotal = Math.max(0, total);
+        int remaining = Math.max(0, safeTotal - safeDone);
+        setProgress(HomeDailyProgress.compute(safeDone, remaining, 0));
+    }
+
+    public void setProgress(@Nullable HomeDailyProgress progress) {
+        HomeDailyProgress safe = progress != null ? progress : HomeDailyProgress.compute(0, 0, 0);
+        this.doneCount = safe.done;
+        this.totalCount = safe.total;
+        this.ratioText = safe.getRatioLabel();
+        setContentDescription(safe.getRingContentDescription());
         invalidate();
     }
 

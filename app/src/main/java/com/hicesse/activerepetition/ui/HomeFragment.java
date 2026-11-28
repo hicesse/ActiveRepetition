@@ -491,64 +491,40 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             return;
         }
 
-        int dueToday = 0;
-        int overdue = 0;
-        for (StudyTask t : allTasks) {
-            if (!t.isReviewableOn(todayStr) || t.getNextReview() == null) continue;
-            int cmp = t.getNextReview().compareTo(todayStr);
-            if (cmp == 0) dueToday++;
-            else if (cmp < 0) overdue++;
-        }
-
-        // Arc counts are derived in-memory from already-loaded tasks + existing daily log listener (no extra reads).
-        int doneToday = todayLogs.size();
-        int totalToday = doneToday + dueToday;
-        if (totalToday > 0) {
+        HomeDailyProgress progress = computeDailyProgress(allTasks);
+        if (progress.isRingVisible()) {
             progressArcView.setVisibility(View.VISIBLE);
-            progressArcView.setProgress(doneToday, totalToday);
+            progressArcView.setProgress(progress);
         } else {
             progressArcView.setVisibility(View.GONE);
         }
 
-        if (dueToday > 0) {
+        if (progress.hasHeroBigNumber()) {
             heroAction = HERO_ACTION_REVIEW;
-            primaryCtaMode = ReviewActivity.MODE_TODAY;
+            primaryCtaMode = progress.isOverdueOnly()
+                    ? ReviewActivity.MODE_OVERDUE
+                    : ReviewActivity.MODE_TODAY;
             txtDueBigNumber.setVisibility(View.VISIBLE);
             imgHeroCaughtUpGlyph.setVisibility(View.GONE);
-            txtDueBigNumber.setText(String.valueOf(dueToday));
-            txtDueBigNumber.setTextColor(ContextCompat.getColor(requireContext(), R.color.ar_text_primary));
-            txtDueHeadline.setText(dueToday == 1 ? "card due today" : "cards due today");
-            if (overdue > 0) {
-                txtOverdueSubline.setVisibility(View.VISIBLE);
-                txtOverdueSubline.setTextColor(ContextCompat.getColor(requireContext(), R.color.ar_accent));
-                txtOverdueSubline.setText("+ " + overdue + " overdue waiting");
-            } else {
-                txtOverdueSubline.setVisibility(View.GONE);
-            }
-            btnHeroStartReview.setVisibility(View.VISIBLE);
-            btnHeroStartReview.setText("Begin review");
-        } else if (overdue > 0) {
-            heroAction = HERO_ACTION_REVIEW;
-            primaryCtaMode = ReviewActivity.MODE_OVERDUE;
-            txtDueBigNumber.setVisibility(View.VISIBLE);
-            imgHeroCaughtUpGlyph.setVisibility(View.GONE);
-            txtDueBigNumber.setText(String.valueOf(overdue));
-            txtDueBigNumber.setTextColor(ContextCompat.getColor(requireContext(), R.color.ar_accent));
-            txtDueHeadline.setText(overdue == 1 ? "overdue card waiting" : "overdue cards waiting");
+            txtDueBigNumber.setText(progress.getHeroBigNumber());
+            txtDueBigNumber.setTextColor(ContextCompat.getColor(
+                    requireContext(),
+                    progress.isOverdueOnly() ? R.color.ar_accent : R.color.ar_text_primary));
+            txtDueHeadline.setText(progress.getHeroHeadline());
             txtOverdueSubline.setVisibility(View.GONE);
             btnHeroStartReview.setVisibility(View.VISIBLE);
-            btnHeroStartReview.setText("Catch up overdue");
+            btnHeroStartReview.setText(progress.getHeroCtaLabel());
         } else {
             heroAction = HERO_ACTION_REVIEW;
             txtDueBigNumber.setVisibility(View.GONE);
             imgHeroCaughtUpGlyph.setVisibility(View.VISIBLE);
             imgHeroCaughtUpGlyph.setImageResource(R.drawable.ic_caught_up);
             imgHeroCaughtUpGlyph.setContentDescription("All caught up");
-            txtDueHeadline.setText("All caught up.");
-            if (doneToday > 0) {
+            txtDueHeadline.setText(progress.getHeroHeadline());
+            if (progress.done > 0) {
                 txtOverdueSubline.setVisibility(View.VISIBLE);
                 txtOverdueSubline.setTextColor(ContextCompat.getColor(requireContext(), R.color.ar_text_secondary));
-                txtOverdueSubline.setText(doneToday + (doneToday == 1 ? " card reviewed today" : " cards reviewed today"));
+                txtOverdueSubline.setText(progress.done + (progress.done == 1 ? " card reviewed today" : " cards reviewed today"));
             } else {
                 StreakCalculator.NextUpcoming next = StreakCalculator.findNextUpcoming(allTasks, todayStr);
                 if (next != null) {
@@ -561,6 +537,18 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             }
             btnHeroStartReview.setVisibility(View.GONE);
         }
+    }
+
+    private HomeDailyProgress computeDailyProgress(List<StudyTask> allTasks) {
+        int dueToday = 0;
+        int overdue = 0;
+        for (StudyTask t : allTasks) {
+            if (!t.isReviewableOn(todayStr) || t.getNextReview() == null) continue;
+            int cmp = t.getNextReview().compareTo(todayStr);
+            if (cmp == 0) dueToday++;
+            else if (cmp < 0) overdue++;
+        }
+        return HomeDailyProgress.compute(todayLogs.size(), dueToday, overdue);
     }
 
     private void renderWeekStrip() {
@@ -716,11 +704,15 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         dueAdapter.submitList(dueRows);
         doneAdapter.submitList(doneRows);
 
-        boolean noDueAndNoDone = dueRows.isEmpty() && doneRows.isEmpty();
-        if (noDueAndNoDone) {
+        if (dueRows.isEmpty()) {
             txtAgendaEmpty.setVisibility(View.VISIBLE);
             if (host.getSubjects().isEmpty() && host.getAllTasks().isEmpty()) {
                 txtAgendaEmpty.setText("Once you create a subject and add cards, your daily schedule appears here.");
+            } else if (isTodaySelected) {
+                HomeDailyProgress progress = computeDailyProgress(host.getAllTasks());
+                txtAgendaEmpty.setText(progress.getEmptyDueTodayMessage());
+            } else if (!doneRows.isEmpty()) {
+                txtAgendaEmpty.setText("Nothing else scheduled for this day.");
             } else {
                 txtAgendaEmpty.setText("No cards scheduled for this day.");
             }

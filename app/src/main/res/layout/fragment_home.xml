@@ -333,9 +333,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
                 android:background="@drawable/bg_soft_container"
-                android:padding="@dimen/space_lg"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_lg"
+                android:paddingTop="@dimen/space_md"
+                android:paddingBottom="@dimen/space_md"
                 android:textAppearance="@style/TextAppearance.AR.Body"
-                android:text="No cards scheduled for this day."
+                android:text="Nothing due today."
                 android:visibility="gone" />
 
             <androidx.recyclerview.widget.RecyclerView
