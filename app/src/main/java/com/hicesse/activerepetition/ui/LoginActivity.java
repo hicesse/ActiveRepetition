@@ -2,217 +2,262 @@ package com.hicesse.activerepetition.ui;
 
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Rect;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
-import android.util.Patterns;
-import android.view.KeyEvent;
+import android.os.CancellationSignal;
 import android.view.View;
-import android.view.WindowManager;
-import android.view.inputmethod.EditorInfo;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.ProgressBar;
+import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
-import com.google.android.material.textfield.TextInputLayout;
-import com.google.firebase.FirebaseNetworkException;
-import com.google.firebase.FirebaseTooManyRequestsException;
+import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
-import com.google.firebase.auth.FirebaseAuthInvalidUserException;
+import com.google.firebase.auth.FirebaseUser;
 import com.hicesse.activerepetition.R;
+import com.hicesse.activerepetition.data.FirestoreRepository;
+import com.hicesse.activerepetition.ui.auth.GoogleSignInHelper;
 
+/**
+ * Google-only (@gmail.com) sign-in screen in The Card Catalog style.
+ */
 public class LoginActivity extends AppCompatActivity {
 
-    private FirebaseAuth auth;
     private ScrollView rootScroll;
-    private TextInputLayout tilEmail;
-    private TextInputLayout tilPassword;
-    private EditText edtEmail;
-    private EditText edtPassword;
+    private LinearLayout bannerOffline;
     private TextView txtError;
-    private Button btnLogin;
-    private Button btnGoRegister;
-    private ProgressBar progress;
+    private MaterialButton btnContinueGoogle;
+    private LinearLayout layoutLoading;
+
     private boolean isLoading = false;
+    private boolean isOffline = false;
+    @Nullable
+    private CancellationSignal activeCancellationSignal;
+
+    @Nullable
+    private ConnectivityManager connectivityManager;
+    @Nullable
+    private ConnectivityManager.NetworkCallback networkCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        auth = FirebaseAuth.getInstance();
-        if (auth.getCurrentUser() != null) {
+        if (FirebaseAuth.getInstance().getCurrentUser() != null) {
             goToDashboard();
             return;
         }
-
-        getWindow().setSoftInputMode(
-                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-                        | WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN);
 
         setContentView(R.layout.activity_login);
 
         rootScroll = findViewById(R.id.rootLogin);
         WindowInsetsHelper.applyTopBottomInsets(rootScroll);
         WindowInsetsHelper.setStatusBarColor(this, R.color.ar_bg);
-        applySystemBarsAndImeInsets(rootScroll);
 
         ViewCompat.setAccessibilityHeading(findViewById(R.id.txtLoginHeadline), true);
 
-        tilEmail = findViewById(R.id.tilLoginEmail);
-        tilPassword = findViewById(R.id.tilLoginPassword);
-        edtEmail = findViewById(R.id.edtEmail);
-        edtPassword = findViewById(R.id.edtPassword);
+        bannerOffline = findViewById(R.id.bannerAuthOffline);
         txtError = findViewById(R.id.txtLoginError);
-        btnLogin = findViewById(R.id.btnLogin);
-        btnGoRegister = findViewById(R.id.btnGoRegister);
-        progress = findViewById(R.id.progressLogin);
+        btnContinueGoogle = findViewById(R.id.btnContinueWithGoogle);
+        layoutLoading = findViewById(R.id.layoutAuthLoading);
 
-        attachClearErrorWatcher(edtEmail, tilEmail);
-        attachClearErrorWatcher(edtPassword, tilPassword);
+        connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
 
-        edtPassword.setOnEditorActionListener((v, actionId, event) -> {
-            boolean isEnter = event != null
-                    && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
-                    && event.getAction() == KeyEvent.ACTION_DOWN;
-            if (actionId == EditorInfo.IME_ACTION_DONE || isEnter) {
-                attemptLogin();
-                return true;
-            }
-            return false;
-        });
-
-        btnLogin.setOnClickListener(v -> attemptLogin());
-        btnGoRegister.setOnClickListener(v -> {
-            if (isLoading) return;
-            startActivity(new Intent(this, RegisterActivity.class));
-        });
+        btnContinueGoogle.setOnClickListener(v -> startGoogleSignIn());
+        updateConnectivityUi(isOnline());
     }
 
-    private void applySystemBarsAndImeInsets(View view) {
-        final int baseLeft = view.getPaddingLeft();
-        final int baseTop = view.getPaddingTop();
-        final int baseRight = view.getPaddingRight();
-        final int baseBottom = view.getPaddingBottom();
-
-        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
-            Insets combined = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-            v.setPadding(
-                    baseLeft + combined.left,
-                    baseTop + combined.top,
-                    baseRight + combined.right,
-                    baseBottom + combined.bottom);
-            return insets;
-        });
-        ViewCompat.requestApplyInsets(view);
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (FirebaseAuth.getInstance().getCurrentUser() != null) {
+            goToDashboard();
+            return;
+        }
+        updateConnectivityUi(isOnline());
+        registerNetworkObserver();
     }
 
-    private void attachClearErrorWatcher(EditText editText, TextInputLayout til) {
-        editText.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+    @Override
+    protected void onStop() {
+        super.onStop();
+        unregisterNetworkObserver();
+    }
 
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (activeCancellationSignal != null && !activeCancellationSignal.isCanceled()) {
+            activeCancellationSignal.cancel();
+        }
+        activeCancellationSignal = null;
+    }
+
+    private void registerNetworkObserver() {
+        if (connectivityManager == null || networkCallback != null) return;
+        networkCallback = new ConnectivityManager.NetworkCallback() {
             @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (til.getError() != null) {
-                    til.setError(null);
-                    til.setErrorEnabled(false);
-                }
-                if (txtError.getVisibility() == View.VISIBLE) {
-                    txtError.setVisibility(View.GONE);
-                }
+            public void onAvailable(@NonNull Network network) {
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        updateConnectivityUi(true);
+                    }
+                });
             }
 
             @Override
-            public void afterTextChanged(Editable s) {}
-        });
+            public void onLost(@NonNull Network network) {
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        updateConnectivityUi(isOnline());
+                    }
+                });
+            }
+
+            @Override
+            public void onCapabilitiesChanged(
+                    @NonNull Network network,
+                    @NonNull NetworkCapabilities capabilities
+            ) {
+                boolean hasInternet = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        updateConnectivityUi(hasInternet);
+                    }
+                });
+            }
+        };
+        try {
+            connectivityManager.registerDefaultNetworkCallback(networkCallback);
+        } catch (Exception ignored) {
+            networkCallback = null;
+        }
     }
 
-    private void attemptLogin() {
+    private void unregisterNetworkObserver() {
+        if (connectivityManager != null && networkCallback != null) {
+            try {
+                connectivityManager.unregisterNetworkCallback(networkCallback);
+            } catch (Exception ignored) {
+                // Already unregistered
+            }
+            networkCallback = null;
+        }
+    }
+
+    private boolean isOnline() {
+        if (connectivityManager == null) return true;
+        Network active = connectivityManager.getActiveNetwork();
+        if (active == null) return false;
+        NetworkCapabilities caps = connectivityManager.getNetworkCapabilities(active);
+        return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+    }
+
+    private void updateConnectivityUi(boolean online) {
+        isOffline = !online;
+        if (bannerOffline != null) {
+            bannerOffline.setVisibility(isOffline ? View.VISIBLE : View.GONE);
+        }
+        if (isOffline && !isLoading && txtError != null) {
+            txtError.setVisibility(View.GONE);
+        }
+        syncButtonState();
+    }
+
+    private void startGoogleSignIn() {
         if (isLoading) return;
-
-        String email = edtEmail.getText() != null ? edtEmail.getText().toString().trim() : "";
-        String password = edtPassword.getText() != null ? edtPassword.getText().toString() : "";
-
-        txtError.setVisibility(View.GONE);
-        clearFieldError(tilEmail);
-        clearFieldError(tilPassword);
-
-        View firstInvalid = null;
-        View firstInvalidContainer = null;
-
-        if (email.isEmpty()) {
-            tilEmail.setError("Email address is required.");
-            firstInvalid = edtEmail;
-            firstInvalidContainer = tilEmail;
-        } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            tilEmail.setError("Please enter a valid email address.");
-            firstInvalid = edtEmail;
-            firstInvalidContainer = tilEmail;
-        }
-
-        if (password.isEmpty()) {
-            tilPassword.setError("Password is required.");
-            if (firstInvalid == null) {
-                firstInvalid = edtPassword;
-                firstInvalidContainer = tilPassword;
-            }
-        }
-
-        if (firstInvalid != null) {
-            firstInvalid.requestFocus();
-            scrollViewIntoView(firstInvalidContainer);
+        if (!isOnline()) {
+            updateConnectivityUi(false);
             return;
         }
 
-        hideKeyboard();
+        txtError.setVisibility(View.GONE);
         setLoading(true);
-        auth.signInWithEmailAndPassword(email, password)
-                .addOnSuccessListener(result -> {
-                    if (isFinishing() || isDestroyed()) return;
+
+        activeCancellationSignal = new CancellationSignal();
+        String serverClientId = getString(R.string.default_web_client_id);
+
+        GoogleSignInHelper.signIn(this, serverClientId, activeCancellationSignal, new GoogleSignInHelper.Callback() {
+            @Override
+            public void onSuccess(@NonNull FirebaseUser user, boolean isNewUser) {
+                if (isFinishing() || isDestroyed()) return;
+                if (isNewUser) {
+                    String email = user.getEmail() != null ? user.getEmail() : "";
+                    new FirestoreRepository().createUserProfile(
+                            user.getUid(),
+                            email,
+                            user.getDisplayName(),
+                            new FirestoreRepository.Callback<Void>() {
+                                @Override
+                                public void onSuccess(Void data) {
+                                    if (isFinishing() || isDestroyed()) return;
+                                    setLoading(false);
+                                    goToDashboard();
+                                }
+
+                                @Override
+                                public void onError(String errorMessage) {
+                                    if (isFinishing() || isDestroyed()) return;
+                                    setLoading(false);
+                                    goToDashboard();
+                                }
+                            }
+                    );
+                } else {
                     setLoading(false);
                     goToDashboard();
-                })
-                .addOnFailureListener(e -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    setLoading(false);
-                    showError(mapAuthError(e));
-                });
-    }
+                }
+            }
 
-    private void clearFieldError(TextInputLayout til) {
-        til.setError(null);
-        til.setErrorEnabled(false);
-    }
+            @Override
+            public void onRejectedNonGmail(@Nullable String email) {
+                if (isFinishing() || isDestroyed()) return;
+                setLoading(false);
+                showError(getString(R.string.auth_error_gmail_only));
+            }
 
-    private void hideKeyboard() {
-        View focus = getCurrentFocus();
-        if (focus == null) {
-            focus = rootScroll;
-        }
-        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-        if (imm != null && focus != null) {
-            imm.hideSoftInputFromWindow(focus.getWindowToken(), 0);
-        }
-    }
+            @Override
+            public void onCancelled() {
+                if (isFinishing() || isDestroyed()) return;
+                setLoading(false);
+            }
 
-    private void scrollViewIntoView(View target) {
-        if (rootScroll == null || target == null) return;
-        rootScroll.post(() -> {
-            Rect rect = new Rect(0, 0, target.getWidth(), target.getHeight());
-            rootScroll.offsetDescendantRectToMyCoords(target, rect);
-            rootScroll.smoothScrollTo(0, Math.max(0, rect.top - 48));
+            @Override
+            public void onError(@NonNull String message) {
+                if (isFinishing() || isDestroyed()) return;
+                setLoading(false);
+                if (!isOnline()) {
+                    updateConnectivityUi(false);
+                } else {
+                    showError(message);
+                }
+            }
         });
+    }
+
+    private void setLoading(boolean loading) {
+        isLoading = loading;
+        layoutLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
+        btnContinueGoogle.setText(loading ? R.string.auth_signing_in : R.string.auth_continue_google);
+        syncButtonState();
+    }
+
+    private void syncButtonState() {
+        if (btnContinueGoogle == null) return;
+        boolean enabled = !isLoading && !isOffline;
+        btnContinueGoogle.setEnabled(enabled);
+        btnContinueGoogle.setAlpha(isLoading ? 0.82f : (isOffline ? 0.55f : 1.0f));
+    }
+
+    private void showError(@NonNull String msg) {
+        txtError.setVisibility(View.VISIBLE);
+        txtError.setText(msg);
     }
 
     private void goToDashboard() {
@@ -220,39 +265,5 @@ public class LoginActivity extends AppCompatActivity {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
-    }
-
-    private void setLoading(boolean loading) {
-        isLoading = loading;
-        tilEmail.setEnabled(!loading);
-        tilPassword.setEnabled(!loading);
-        edtEmail.setEnabled(!loading);
-        edtPassword.setEnabled(!loading);
-        btnLogin.setEnabled(!loading);
-        btnGoRegister.setEnabled(!loading);
-        btnLogin.setText(loading ? "Signing in..." : "Sign in");
-        btnLogin.setAlpha(loading ? 0.82f : 1.0f);
-        btnGoRegister.setAlpha(loading ? 0.5f : 1.0f);
-        progress.setVisibility(loading ? View.VISIBLE : View.GONE);
-    }
-
-    private void showError(String msg) {
-        txtError.setVisibility(View.VISIBLE);
-        txtError.setText(msg);
-        scrollViewIntoView(findViewById(R.id.cardLoginForm));
-    }
-
-    public static String mapAuthError(Exception e) {
-        if (e instanceof FirebaseNetworkException) {
-            return "You appear to be offline. Check your connection and try again.";
-        }
-        if (e instanceof FirebaseTooManyRequestsException) {
-            return "Too many sign-in attempts. Please wait a moment and try again.";
-        }
-        if (e instanceof FirebaseAuthInvalidUserException
-                || e instanceof FirebaseAuthInvalidCredentialsException) {
-            return "Invalid email or password.";
-        }
-        return e != null && e.getMessage() != null ? e.getMessage() : "Authentication failed.";
     }
 }

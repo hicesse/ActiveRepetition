@@ -1,4 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Active Repetition</string>
+
+    <!-- Google-only Auth Screen -->
+    <string name="auth_brand_label">ACTIVE REPETITION</string>
+    <string name="auth_headline">Sign in to your card box.</string>
+    <string name="auth_subtitle">Your spaced repetition schedule syncs automatically across devices.</string>
+    <string name="auth_card_strip">GOOGLE SIGN IN</string>
+    <string name="auth_card_description">Continue with your personal @gmail.com account to sync your subjects, cards, and daily streaks.</string>
+    <string name="auth_continue_google">Continue with Google</string>
+    <string name="auth_signing_in">Signing in…</string>
+    <string name="auth_loading_status">Connecting to your Google account…</string>
+    <string name="auth_offline_title">You\'re offline</string>
+    <string name="auth_offline_message">Connect to the internet to sign in with Google.</string>
+    <string name="auth_error_gmail_only">Only @gmail.com accounts are supported. Choose a personal Gmail address to continue.</string>
+    <string name="auth_footer_note">Personal @gmail.com accounts only.</string>
+
+    <!-- Google-only Delete Account Flow -->
+    <string name="delete_account_dialog_title">Delete account</string>
+    <string name="delete_account_dialog_message">This permanently deletes your subjects, cards, review history, and account. Next, confirm with your signed-in Google account.</string>
+    <string name="delete_account_cancel">Cancel</string>
+    <string name="delete_account_continue">Continue</string>
+    <string name="delete_account_offline_title">You\'re offline</string>
+    <string name="delete_account_offline_message">Connect to the internet to delete your account.</string>
+    <string name="delete_account_mismatch_title">Wrong Google account</string>
+    <string name="delete_account_cancelled">Account deletion cancelled.</string>
+    <string name="delete_account_error_title">Could not delete account</string>
+    <string name="delete_account_data_failed_prefix">Your account was not deleted because we could not remove all data:</string>
+    <string name="delete_account_progress_title">Deleting account…</string>
+    <string name="delete_account_progress_message">Removing your study data and account…</string>
 </resources>

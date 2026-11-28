@@ -247,59 +247,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- SECURITY -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xl"
-                android:layout_marginBottom="@dimen/space_xs"
-                android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="SECURITY" />
-
-            <LinearLayout
-                android:id="@+id/rowChangePassword"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="64dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="@drawable/bg_soft_container"
-                android:foreground="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:paddingStart="@dimen/space_lg"
-                android:paddingEnd="@dimen/space_md"
-                android:paddingTop="@dimen/space_md"
-                android:paddingBottom="@dimen/space_md">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.AR.Title"
-                        android:text="Change password" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textAppearance="@style/TextAppearance.AR.Body"
-                        android:textSize="13sp"
-                        android:text="Update your account password" />
-                </LinearLayout>
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_chevron_right"
-                    android:contentDescription="@null" />
-            </LinearLayout>
-
             <!-- ACCOUNT: Ordinary action clearly separated from destructive action -->
             <TextView
                 android:layout_width="wrap_content"
