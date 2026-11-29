@@ -15,6 +15,7 @@ public final class DialogueNode {
     public enum Type {
         TEXT,
         CHOICE,
+        DEMO_CARD,
         FINISH
     }
 
@@ -35,6 +36,7 @@ public final class DialogueNode {
     @StringRes public final int speakerRes;
     @StringRes public final int bodyRes;
     public final boolean formatWithFirstName;
+    public final boolean showDemoStage;
     @Nullable public final String nextNodeId;
     @NonNull public final List<Choice> choices;
 
@@ -44,6 +46,7 @@ public final class DialogueNode {
             @StringRes int speakerRes,
             @StringRes int bodyRes,
             boolean formatWithFirstName,
+            boolean showDemoStage,
             @Nullable String nextNodeId,
             @NonNull List<Choice> choices
     ) {
@@ -52,6 +55,7 @@ public final class DialogueNode {
         this.speakerRes = speakerRes;
         this.bodyRes = bodyRes;
         this.formatWithFirstName = formatWithFirstName;
+        this.showDemoStage = showDemoStage;
         this.nextNodeId = nextNodeId;
         this.choices = Collections.unmodifiableList(choices);
     }
@@ -70,6 +74,26 @@ public final class DialogueNode {
                 speakerRes,
                 bodyRes,
                 formatWithFirstName,
+                false,
+                nextNodeId,
+                Collections.emptyList()
+        );
+    }
+
+    @NonNull
+    public static DialogueNode textWithDemoStage(
+            @NonNull String id,
+            @StringRes int speakerRes,
+            @StringRes int bodyRes,
+            @NonNull String nextNodeId
+    ) {
+        return new DialogueNode(
+                id,
+                Type.TEXT,
+                speakerRes,
+                bodyRes,
+                false,
+                true,
                 nextNodeId,
                 Collections.emptyList()
         );
@@ -88,8 +112,27 @@ public final class DialogueNode {
                 speakerRes,
                 bodyRes,
                 false,
+                false,
                 null,
                 choices
+        );
+    }
+
+    @NonNull
+    public static DialogueNode demoCard(
+            @NonNull String id,
+            @StringRes int speakerRes,
+            @StringRes int bodyRes
+    ) {
+        return new DialogueNode(
+                id,
+                Type.DEMO_CARD,
+                speakerRes,
+                bodyRes,
+                false,
+                true,
+                null,
+                Collections.emptyList()
         );
     }
 
@@ -100,6 +143,7 @@ public final class DialogueNode {
                 Type.FINISH,
                 0,
                 0,
+                false,
                 false,
                 null,
                 Collections.emptyList()

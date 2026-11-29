@@ -12,7 +12,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Declarative Phase-1 script (Act 1: welcome + goal choice + reaction + closing) for Card #00.
+ * Declarative onboarding script for Card #00:
+ * n1 (welcome) -> n2 (goal choice) -> n3 (goal reaction) -> n3b (DEMO_CARD)
+ * -> n3c (rating band reaction) -> n4 (first-run / replay closing) -> FINISH.
  */
 public final class OnboardingScript {
 
@@ -22,6 +24,10 @@ public final class OnboardingScript {
     public static final String NODE_N3_LANGUAGE = "n3_language";
     public static final String NODE_N3_CODE = "n3_code";
     public static final String NODE_N3_EXPLORING = "n3_exploring";
+    public static final String NODE_N3B_DEMO = "n3b_demo";
+    public static final String NODE_N3C_MISS = "n3c_miss";
+    public static final String NODE_N3C_HARD = "n3c_hard";
+    public static final String NODE_N3C_SOLID = "n3c_solid";
     public static final String NODE_N4_FIRST_RUN = "n4_first_run";
     public static final String NODE_N4_REPLAY = "n4_replay";
     public static final String NODE_FINISH = "finish";
@@ -34,7 +40,7 @@ public final class OnboardingScript {
     private OnboardingScript() {}
 
     @NonNull
-    public static Map<String, DialogueNode> buildPhaseOne(boolean isReplay) {
+    public static Map<String, DialogueNode> buildScript(boolean isReplay) {
         Map<String, DialogueNode> nodes = new LinkedHashMap<>();
         int speaker = R.string.onboarding_speaker_card_00;
         String closingId = isReplay ? NODE_N4_REPLAY : NODE_N4_FIRST_RUN;
@@ -61,13 +67,23 @@ public final class OnboardingScript {
         ));
 
         nodes.put(NODE_N3_EXAMS, DialogueNode.text(
-                NODE_N3_EXAMS, speaker, R.string.onboarding_n3_exams, false, closingId));
+                NODE_N3_EXAMS, speaker, R.string.onboarding_n3_exams, false, NODE_N3B_DEMO));
         nodes.put(NODE_N3_LANGUAGE, DialogueNode.text(
-                NODE_N3_LANGUAGE, speaker, R.string.onboarding_n3_language, false, closingId));
+                NODE_N3_LANGUAGE, speaker, R.string.onboarding_n3_language, false, NODE_N3B_DEMO));
         nodes.put(NODE_N3_CODE, DialogueNode.text(
-                NODE_N3_CODE, speaker, R.string.onboarding_n3_code, false, closingId));
+                NODE_N3_CODE, speaker, R.string.onboarding_n3_code, false, NODE_N3B_DEMO));
         nodes.put(NODE_N3_EXPLORING, DialogueNode.text(
-                NODE_N3_EXPLORING, speaker, R.string.onboarding_n3_exploring, false, closingId));
+                NODE_N3_EXPLORING, speaker, R.string.onboarding_n3_exploring, false, NODE_N3B_DEMO));
+
+        nodes.put(NODE_N3B_DEMO, DialogueNode.demoCard(
+                NODE_N3B_DEMO, speaker, R.string.onboarding_demo_n3b));
+
+        nodes.put(NODE_N3C_MISS, DialogueNode.textWithDemoStage(
+                NODE_N3C_MISS, speaker, R.string.onboarding_demo_n3c_miss, closingId));
+        nodes.put(NODE_N3C_HARD, DialogueNode.textWithDemoStage(
+                NODE_N3C_HARD, speaker, R.string.onboarding_demo_n3c_hard, closingId));
+        nodes.put(NODE_N3C_SOLID, DialogueNode.textWithDemoStage(
+                NODE_N3C_SOLID, speaker, R.string.onboarding_demo_n3c_solid, closingId));
 
         nodes.put(NODE_N4_FIRST_RUN, DialogueNode.text(
                 NODE_N4_FIRST_RUN, speaker, R.string.onboarding_n4_first_run, false, NODE_FINISH));
@@ -77,6 +93,17 @@ public final class OnboardingScript {
         nodes.put(NODE_FINISH, DialogueNode.finish(NODE_FINISH));
 
         return Collections.unmodifiableMap(nodes);
+    }
+
+    @NonNull
+    public static String reactionNodeForRating(int rating) {
+        if (rating <= 2) {
+            return NODE_N3C_MISS;
+        }
+        if (rating == 3) {
+            return NODE_N3C_HARD;
+        }
+        return NODE_N3C_SOLID;
     }
 
     /**

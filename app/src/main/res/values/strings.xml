@@ -49,6 +49,26 @@
     <string name="onboarding_n4_first_run">Your card box is empty for now. Tap \'Create first subject\' to cut your first tab. You can replay me from Settings.</string>
     <string name="onboarding_n4_replay">That\'s the tour. You can replay me anytime from Settings.</string>
 
+    <!-- Onboarding Phase 2: Playable Sample Card (DEMO_CARD) -->
+    <string name="onboarding_demo_n3b">Here\'s a sample card. Read the front, answer in your head, then tap to check.</string>
+    <string name="onboarding_demo_card_tag">SAMPLE CARD</string>
+    <string name="onboarding_demo_front">What does spaced repetition optimize for?</string>
+    <string name="onboarding_demo_back">Reviewing right before you\'d forget.</string>
+    <string name="onboarding_demo_hint_before">TAP CARD TO REVEAL</string>
+    <string name="onboarding_demo_hint_after">RATE YOUR RECALL</string>
+    <string name="onboarding_demo_rate_0">Blank</string>
+    <string name="onboarding_demo_rate_1">Wrong</string>
+    <string name="onboarding_demo_rate_2">Familiar</string>
+    <string name="onboarding_demo_rate_3">Hard</string>
+    <string name="onboarding_demo_rate_4">Good</string>
+    <string name="onboarding_demo_rate_5">Perfect</string>
+    <string name="onboarding_demo_n3c_miss">A miss is fine. Cards you miss come back sooner.</string>
+    <string name="onboarding_demo_n3c_hard">Remembered, but it was hard. I\'ll bring it back fairly soon.</string>
+    <string name="onboarding_demo_n3c_solid">Solid recall. I\'ll wait longer before showing it again.</string>
+    <string name="onboarding_demo_card_front_cd">Sample card front: %1$s. Double-tap to reveal answer.</string>
+    <string name="onboarding_demo_card_back_cd">Sample card revealed. Front: %1$s. Back: %2$s.</string>
+    <string name="onboarding_demo_rate_cd">Rate %1$d, %2$s</string>
+
     <!-- Settings: Replay Intro Guide -->
     <string name="settings_replay_guide_section">GUIDE</string>
     <string name="settings_replay_guide_title">Replay intro guide</string>
