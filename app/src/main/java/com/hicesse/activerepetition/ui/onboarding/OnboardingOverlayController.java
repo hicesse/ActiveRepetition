@@ -523,29 +523,29 @@ public final class OnboardingOverlayController {
     private void styleRatingButtons(boolean enabled, int selectedRating) {
         float d = context.getResources().getDisplayMetrics().density;
         int highlightStrokeColor = ContextCompat.getColor(context, R.color.ar_text_primary);
+        Typeface dmMedium = ResourcesCompat.getFont(context, R.font.dm_sans_medium);
+        Typeface baseTypeface = dmMedium != null ? dmMedium : Typeface.DEFAULT;
+        Typeface boldTypeface = Typeface.create(baseTypeface, Typeface.BOLD);
 
         for (int q = 0; q < demoRateButtons.length; q++) {
             TextView btn = demoRateButtons[q];
             btn.setEnabled(enabled);
             btn.setClickable(enabled);
             btn.setFocusable(enabled);
+            btn.setAlpha(1.0f);
 
             int baseColor = ContextCompat.getColor(context, RATE_COLOR_RES[q]);
-            if (selectedRating >= 0) {
-                if (q == selectedRating) {
-                    GradientDrawable selectedBg = new GradientDrawable();
-                    selectedBg.setShape(GradientDrawable.RECTANGLE);
-                    selectedBg.setColor(baseColor);
-                    selectedBg.setStroke((int) (2.5f * d), highlightStrokeColor);
-                    btn.setBackground(selectedBg);
-                    btn.setAlpha(1.0f);
-                } else {
-                    btn.setBackgroundColor(baseColor);
-                    btn.setAlpha(0.42f);
-                }
+            boolean isSelected = (selectedRating >= 0 && q == selectedRating);
+            if (isSelected) {
+                GradientDrawable selectedBg = new GradientDrawable();
+                selectedBg.setShape(GradientDrawable.RECTANGLE);
+                selectedBg.setColor(baseColor);
+                selectedBg.setStroke((int) (2.5f * d), highlightStrokeColor);
+                btn.setBackground(selectedBg);
+                btn.setTypeface(boldTypeface, Typeface.BOLD);
             } else {
                 btn.setBackgroundColor(baseColor);
-                btn.setAlpha(1.0f);
+                btn.setTypeface(baseTypeface, Typeface.NORMAL);
             }
         }
     }
@@ -615,7 +615,7 @@ public final class OnboardingOverlayController {
         ColorStateList bgTint = ColorStateList.valueOf(
                 ContextCompat.getColor(context, R.color.ar_container_soft));
         ColorStateList strokeColor = ColorStateList.valueOf(
-                ContextCompat.getColor(context, R.color.ar_divider_strong));
+                ContextCompat.getColor(context, R.color.ar_card_rim));
         ColorStateList rippleColor = ColorStateList.valueOf(
                 ContextCompat.getColor(context, R.color.ar_primary_tint));
         int textColor = ContextCompat.getColor(context, R.color.ar_text_primary);
