@@ -9,20 +9,28 @@
   <img src="https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" alt="Firebase Auth and Firestore" />
 </p>
 
-**Active Repetition** is a native Android spaced-repetition study app built with Java 17, XML layouts, Material Components, and Firebase. It schedules flashcard reviews with the **SM-2** algorithm so you review cards right before you would forget them.
+**Active Repetition** is a native Android spaced-repetition study app built with Java 17, XML layouts, Material Components, and Firebase. It schedules flashcard reviews using the **SM-2** algorithm so you review cards right before you would forget them.
 
 ---
 
-## What's Inside
+## Download (`v2.2.0`)
+
+- **GitHub Release:** [Active Repetition v2.2.0](https://github.com/hicesse/ActiveRepetition/releases/tag/v2.2.0)
+- **APK:** `ActiveRepetition-v2.2.0.apk` (8.60 MiB / 9,013,939 bytes)
+- **Checksums:** See the **Verification** section of the [v2.2.0 release notes](https://github.com/hicesse/ActiveRepetition/releases/tag/v2.2.0) for the APK SHA-256 and signer certificate SHA-256.
+
+---
+
+## Features
 
 - **SM-2 Spaced Repetition (`domain/Sm2Algorithm.java`)**
-  - 0–5 recall quality ratings (`Blank`, `Wrong`, `Familiar`, `Hard`, `Good`, `Perfect`) with dynamic Ease Factor (`2.5` initial, `1.3` floor).
-  - Adaptive intervals (`1 day` → `6 days` → `round(interval × EF)`), automatic reset on missed recall (`q < 3`), and per-review history logging.
-- **Subjects, Cards, Review, and Calendar**
+  - 0–5 recall ratings (`Blank`, `Wrong`, `Familiar`, `Hard`, `Good`, `Perfect`) with dynamic Ease Factor (`2.5` initial, `1.3` floor).
+  - Adaptive review intervals (`1 day` → `6 days` → `round(interval × EF)`), automatic reset on missed recall (`q < 3`), and per-review history logging.
+- **Subjects, Cards, Review & Calendar**
   - Four-tab navigation (**Today**, **Review**, **Subjects**, **Settings**) plus a monthly **Calendar** view.
-  - Organize flashcards under subjects, track daily progress and streaks (`domain/StreakCalculator.java`), and review due cards in a flashcard deck.
+  - Organize flashcards by subject, track daily completion progress and streaks (`domain/StreakCalculator.java`), and review due cards in a flashcard deck.
 - **First-Run Guided Tour (`Card #00`)**
-  - New accounts get a short interactive walkthrough with a self-contained playable sample card.
+  - New accounts are welcomed with a short interactive walkthrough featuring a self-contained playable sample card.
   - Replay anytime from **Settings → Replay intro guide**.
 - **Daily Reminders & Themes**
   - Optional daily local notification reminder (`AlarmManager` + `BootReceiver`, with Android 13+ notification permission support).
@@ -35,39 +43,39 @@
 
 - **Android 7.0 (API 24) or newer**
 - **Internet connection** required to sign in and sync your cards
-- **Google-only sign-in** using Android Credential Manager (**Continue with Google**)
+- **Google-only sign-in** via Android Credential Manager (**Continue with Google**)
 - **Personal `@gmail.com` account only** — non-`@gmail.com` domains (including custom Google Workspace domains and `@googlemail.com`) are rejected
 
 ---
 
 ## Install (Sideload)
 
-1. Open the [GitHub Releases](https://github.com/hicesse/ActiveRepetition/releases) page and download the latest APK (`ActiveRepetition-v2.2.0.apk` for `v2.2.0`).
-2. *(Optional)* Verify the downloaded APK against the SHA-256 checksum published in that release's notes (see [Verification](#verification) below).
-3. In Android Settings, enable **Install unknown apps** for the browser or file manager you used to download the APK.
+1. Download `ActiveRepetition-v2.2.0.apk` from the [GitHub Releases](https://github.com/hicesse/ActiveRepetition/releases) page.
+2. *(Optional)* Verify the APK checksum against the SHA-256 listed in that release's notes (see [Verification](#verification)).
+3. In Android Settings, allow **Install unknown apps** for the browser or file manager you used to download the APK.
 4. Open the downloaded `.apk` file to install it.
-5. **Google Play Protect warning:** Because this app is distributed via GitHub Releases rather than the Play Store, Google Play Protect may warn that the app is from an unknown developer. Do **not** disable Play Protect globally; if you downloaded the APK from the official GitHub Releases page and verified its checksum, expand **More details** and choose **Install anyway**.
+5. **Google Play Protect:** Because this app is distributed via GitHub Releases rather than the Play Store, Google Play Protect may warn that the app is from an unknown developer. Do **not** disable Play Protect globally; after verifying the download source and checksum, tap **More details → Install anyway**.
 6. Sideloaded APKs do not auto-update — check [GitHub Releases](https://github.com/hicesse/ActiveRepetition/releases) for newer versions.
 
 ---
 
 ## Verification
 
-Each release on the [GitHub Releases](https://github.com/hicesse/ActiveRepetition/releases) page publishes both the **APK SHA-256** checksum and the **signer certificate SHA-256** digest in its release notes.
+Each release on [GitHub Releases](https://github.com/hicesse/ActiveRepetition/releases) publishes both the **APK SHA-256** checksum and the **signer certificate SHA-256** digest in its release notes.
 
-Before installing, you can verify a downloaded APK locally with:
+Verify a downloaded APK locally with:
 
 ```bash
 sha256sum ActiveRepetition-v2.2.0.apk
 ```
 
-and compare the output against the SHA-256 listed in the corresponding GitHub Release notes.
+and confirm it matches the APK SHA-256 in the corresponding release notes.
 
 ---
 
 ## Data & Privacy
 
-- **What is stored:** Your Google account email and display name, subjects, flashcards, and review history are stored in **Firebase Authentication** and **Cloud Firestore** under your own user ID (`uid`). Local device preferences store your selected theme, daily reminder setting, and whether the intro guide has been completed.
+- **What is stored:** Your Google account email and display name, subjects, flashcards, and review history are stored in **Firebase Authentication** and **Cloud Firestore** under your own user ID (`uid`). Local device preferences store your theme choice, daily reminder setting, and intro guide completion state.
 - **Sign out:** **Settings → Sign out** signs you out, clears Credential Manager state, and cancels local daily reminders.
 - **Delete account:** **Settings → Delete account** permanently removes your account. After confirmation and fresh Google re-authentication with the same account, the app deletes your Firestore data (`review_log`, `tasks`, `subjects`, and `users/{uid}`) and removes your Firebase Authentication user.
 
@@ -78,29 +86,22 @@ and compare the output against the SHA-256 listed in the corresponding GitHub Re
 ### Prerequisites
 
 - **JDK 17**
-- **Android SDK** with platform **API 34** and build-tools installed (`ANDROID_HOME` configured, or `sdk.dir` set in `local.properties`)
+- **Android SDK** with platform **API 34** and build-tools installed (`ANDROID_HOME` set, or `sdk.dir` in `local.properties`)
 - Your own **Firebase project** with **Authentication (Google provider)** and **Cloud Firestore** enabled
 
-> **Important:** `app/google-services.json` is **not** included in this repository (it is gitignored). A fresh clone or fork will not build or sign in with Google until you supply your own `app/google-services.json` from your Firebase project and register your signing keystore's SHA-1 fingerprint in Firebase Authentication.
+> **Note for forks / clones:** `app/google-services.json` is **not** included in this repository (it is gitignored). Google sign-in and Firebase sync will not work in a fork until you add your own `app/google-services.json` and register your signing keystore's SHA-1 fingerprint in your Firebase project.
 
 ### Gradle Commands
 
-Build a debug APK (`app/build/outputs/apk/debug/app-debug.apk`):
-
 ```bash
-./gradlew assembleDebug --no-daemon -Dorg.gradle.workers.max=2
-```
+# Build debug APK (app/build/outputs/apk/debug/app-debug.apk)
+./gradlew assembleDebug
 
-Run unit tests (38 tests across 6 JUnit 4 suites):
+# Run unit tests (38 tests across 6 JUnit 4 suites)
+./gradlew testDebugUnitTest
 
-```bash
-./gradlew testDebugUnitTest --no-daemon -Dorg.gradle.workers.max=2
-```
-
-Build a release APK (`app/build/outputs/apk/release/app-release.apk`, signed with your local Android debug keystore):
-
-```bash
-./gradlew assembleRelease --no-daemon -Dorg.gradle.workers.max=2
+# Build release APK (app/build/outputs/apk/release/app-release.apk, signed with local debug keystore)
+./gradlew assembleRelease
 ```
 
 ---
