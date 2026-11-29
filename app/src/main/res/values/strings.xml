@@ -29,4 +29,29 @@
     <string name="delete_account_data_failed_prefix">Your account was not deleted because we could not remove all data:</string>
     <string name="delete_account_progress_title">Deleting account…</string>
     <string name="delete_account_progress_message">Removing your study data and account…</string>
+
+    <!-- Onboarding Dialogue (Card #00 — Phase 1) -->
+    <string name="onboarding_speaker_card_00">CARD #00 · ARCHIVIST</string>
+    <string name="onboarding_skip">SKIP</string>
+    <string name="onboarding_skip_cd">Skip intro guide</string>
+    <string name="onboarding_fallback_name">there</string>
+    <string name="onboarding_continue_cd">Tap to continue</string>
+    <string name="onboarding_n1_welcome">Welcome to your desk, %1$s. I\'m Card #00. I keep the memory catalog running.</string>
+    <string name="onboarding_n2_goal">Before we file anything, what are you studying right now?</string>
+    <string name="onboarding_choice_exams">University / Exams</string>
+    <string name="onboarding_choice_language">A New Language</string>
+    <string name="onboarding_choice_code">Code &amp; Concepts</string>
+    <string name="onboarding_choice_exploring">Just Exploring</string>
+    <string name="onboarding_n3_exams">Exams reward recall, not re-reading. Good place to start.</string>
+    <string name="onboarding_n3_language">Words fade fast unless you pull them from memory.</string>
+    <string name="onboarding_n3_code">Syntax fades fast unless you pull it from memory, not just re-read it.</string>
+    <string name="onboarding_n3_exploring">Fair. Poke around. Nothing here can break.</string>
+    <string name="onboarding_n4_first_run">Your card box is empty for now. Tap \'Create first subject\' to cut your first tab. You can replay me from Settings.</string>
+    <string name="onboarding_n4_replay">That\'s the tour. You can replay me anytime from Settings.</string>
+
+    <!-- Settings: Replay Intro Guide -->
+    <string name="settings_replay_guide_section">GUIDE</string>
+    <string name="settings_replay_guide_title">Replay intro guide</string>
+    <string name="settings_replay_guide_subtitle">Walk through Card #00 again</string>
+    <string name="settings_replay_guide_badge">Card #00</string>
 </resources>

@@ -34,6 +34,7 @@ import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.notification.ReminderPreferences;
 import com.hicesse.activerepetition.notification.ReminderScheduler;
 import com.hicesse.activerepetition.ui.auth.GoogleSignInHelper;
+import com.hicesse.activerepetition.ui.onboarding.OnboardingPreferences;
 
 import java.util.Locale;
 
@@ -98,7 +99,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         // Clip rounded ripple masks cleanly on interactive cards and pills
         int[] roundedClickableIds = new int[] {
                 R.id.btnEditDisplayName, R.id.rowAppearance,
-                R.id.btnLogout, R.id.btnDeleteAccount
+                R.id.rowReplayGuide, R.id.btnLogout, R.id.btnDeleteAccount
         };
         for (int id : roundedClickableIds) {
             View v = view.findViewById(id);
@@ -116,6 +117,13 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         view.findViewById(R.id.rowAppearance).setOnClickListener(v -> showAppearanceSheet());
 
         setupReminderControls();
+
+        view.findViewById(R.id.rowReplayGuide).setOnClickListener(v -> {
+            MainActivity h = host();
+            if (h != null && !isDeletingAccount) {
+                h.replayOnboardingGuide();
+            }
+        });
 
         view.findViewById(R.id.btnEditDisplayName).setOnClickListener(v -> showEditDisplayNameSheet());
 
@@ -455,6 +463,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                             Log.i(TAG_ACCOUNT_DELETION, "Firebase Auth user deleted for uid=" + uid);
                             ReminderPreferences.clearTaskSchedule(host);
                             ReminderScheduler.cancel(host);
+                            OnboardingPreferences.clearForUid(host, uid);
                             // 3f. ClearCredentialStateRequest, then return to LoginActivity
                             GoogleSignInHelper.clearCredentialState(host, () -> {
                                 dismissDeleteProgressDialog();

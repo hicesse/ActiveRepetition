@@ -226,4 +226,7 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Card #00 Onboarding Dialogue Overlay (full-screen dim + bottom-anchored card, above dock) -->
+    <include layout="@layout/view_onboarding_overlay" />
+
 </FrameLayout>
