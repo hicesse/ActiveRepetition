@@ -3,11 +3,14 @@ package com.hicesse.activerepetition.ui;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -15,6 +18,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
 import androidx.fragment.app.Fragment;
 
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.data.FirestoreRepository;
@@ -22,6 +26,8 @@ import com.hicesse.activerepetition.domain.DateUtils;
 import com.hicesse.activerepetition.model.StudyTask;
 import com.hicesse.activerepetition.model.Subject;
 import com.hicesse.activerepetition.notification.ReminderPreferences;
+import com.hicesse.activerepetition.ui.onboarding.OnboardingOverlayController;
+import com.hicesse.activerepetition.ui.onboarding.OnboardingPreferences;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -72,7 +78,22 @@ public class MainActivity extends AppCompatActivity {
     private String tasksSyncError = null;
 
     private static final String STATE_ACTIVE_NAV_ID = "state_active_nav_id";
+    private static final long ONBOARDING_FALLBACK_DELAY_MS = 3000L;
     private int activeNavId = R.id.nav_home;
+
+    private View fragmentContainerView;
+    private View floatingNavDockView;
+    private OnboardingOverlayController onboardingController;
+    private OnBackPressedCallback onboardingBackCallback;
+    private final Handler onboardingFallbackHandler = new Handler(Looper.getMainLooper());
+    private int prevFragmentA11y = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO;
+    private int prevDockA11y = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO;
+    private boolean backgroundA11ySaved = false;
+
+    private final Runnable onboardingFallbackRunnable = () -> {
+        if (isFinishing() || isDestroyed()) return;
+        maybeTriggerPendingOnboarding(true);
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -85,10 +106,13 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_main);
+        fragmentContainerView = findViewById(R.id.fragmentContainer);
+        floatingNavDockView = findViewById(R.id.floatingNavDock);
+
         WindowInsetsHelper.setStatusBarColor(this, R.color.ar_bg);
-        WindowInsetsHelper.applyTopInset(findViewById(R.id.fragmentContainer));
+        WindowInsetsHelper.applyTopInset(fragmentContainerView);
         WindowInsetsHelper.applyBottomMarginInset(
-                findViewById(R.id.floatingNavDock),
+                floatingNavDockView,
                 findViewById(R.id.viewDockBottomScrim));
 
         tabNavHome = findViewById(R.id.tabNavHome);
@@ -118,12 +142,26 @@ public class MainActivity extends AppCompatActivity {
             updateFloatingDockState();
             showFragmentForTab(R.id.nav_home);
         }
+
+        setupOnboardingOverlay(savedInstanceState);
     }
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_ACTIVE_NAV_ID, activeNavId);
+        if (onboardingController != null) {
+            onboardingController.saveInstanceState(outState);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        onboardingFallbackHandler.removeCallbacksAndMessages(null);
+        if (onboardingController != null) {
+            onboardingController.destroy();
+        }
     }
 
     @Override
@@ -298,6 +336,9 @@ public class MainActivity extends AppCompatActivity {
             public void onSuccess(String name) {
                 if (isFinishing() || isDestroyed()) return;
                 displayName = name != null ? name.trim() : "";
+                if (onboardingController != null) {
+                    onboardingController.updateDisplayNameIfVisible(displayName);
+                }
                 notifyActiveFragment();
             }
 
@@ -377,6 +418,91 @@ public class MainActivity extends AppCompatActivity {
                 ((TabRefreshable) f).onDataUpdated();
             }
         }
+        maybeTriggerPendingOnboarding(false);
+    }
+
+    private void setupOnboardingOverlay(@Nullable Bundle savedInstanceState) {
+        onboardingBackCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                if (onboardingController != null) {
+                    onboardingController.handleBackPressed();
+                }
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, onboardingBackCallback);
+
+        onboardingController = new OnboardingOverlayController(
+                findViewById(R.id.rootMain),
+                new OnboardingOverlayController.Listener() {
+                    @Override
+                    public void onOverlayShown() {
+                        onboardingBackCallback.setEnabled(true);
+                        if (!backgroundA11ySaved) {
+                            prevFragmentA11y = fragmentContainerView.getImportantForAccessibility();
+                            prevDockA11y = floatingNavDockView.getImportantForAccessibility();
+                            backgroundA11ySaved = true;
+                        }
+                        fragmentContainerView.setImportantForAccessibility(
+                                View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+                        floatingNavDockView.setImportantForAccessibility(
+                                View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+                    }
+
+                    @Override
+                    public void onOverlayDismissed(boolean finishedNormally, boolean skipped, boolean isReplay) {
+                        onboardingBackCallback.setEnabled(false);
+                        if (backgroundA11ySaved) {
+                            fragmentContainerView.setImportantForAccessibility(prevFragmentA11y);
+                            floatingNavDockView.setImportantForAccessibility(prevDockA11y);
+                            backgroundA11ySaved = false;
+                        }
+                        String uid = repo != null ? repo.getCurrentUid() : null;
+                        OnboardingPreferences.markCompleted(MainActivity.this, uid);
+                    }
+                }
+        );
+
+        boolean restored = onboardingController.restoreInstanceState(
+                savedInstanceState,
+                resolveOnboardingDisplayName()
+        );
+        if (!restored && isOnboardingAutoTriggerEligible()) {
+            onboardingFallbackHandler.postDelayed(onboardingFallbackRunnable, ONBOARDING_FALLBACK_DELAY_MS);
+        }
+    }
+
+    private boolean isOnboardingAutoTriggerEligible() {
+        String uid = repo != null ? repo.getCurrentUid() : null;
+        return OnboardingPreferences.isPending(this, uid)
+                && !OnboardingPreferences.isCompleted(this, uid);
+    }
+
+    private void maybeTriggerPendingOnboarding(boolean forceFallback) {
+        if (onboardingController == null || onboardingController.isVisible()) return;
+        if (!isOnboardingAutoTriggerEligible()) {
+            onboardingFallbackHandler.removeCallbacks(onboardingFallbackRunnable);
+            return;
+        }
+        if (forceFallback || isInitialSyncComplete()) {
+            onboardingFallbackHandler.removeCallbacks(onboardingFallbackRunnable);
+            onboardingController.start(resolveOnboardingDisplayName(), false);
+        }
+    }
+
+    @Nullable
+    private String resolveOnboardingDisplayName() {
+        if (displayName != null && !displayName.trim().isEmpty()) {
+            return displayName.trim();
+        }
+        FirebaseUser user = repo != null ? repo.getCurrentUser() : null;
+        return user != null ? user.getDisplayName() : null;
+    }
+
+    public void replayOnboardingGuide() {
+        if (onboardingController == null) return;
+        onboardingFallbackHandler.removeCallbacks(onboardingFallbackRunnable);
+        onboardingController.start(resolveOnboardingDisplayName(), true);
     }
 
     public FirestoreRepository getRepo() { return repo; }

@@ -1,0 +1,518 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/onboardingOverlayRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ar_scrim"
+    android:clickable="true"
+    android:focusable="true"
+    android:elevation="16dp"
+    android:visibility="gone">
+
+    <!-- Inner inset-padded container constraining demo stage strictly above Card #00 -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/onboardingOverlayContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingStart="@dimen/space_lg"
+        android:paddingEnd="@dimen/space_lg"
+        android:paddingTop="@dimen/space_md"
+        android:paddingBottom="@dimen/space_md">
+
+        <!-- Playable Sample Card Stage (visible only on DEMO_CARD and reaction n3c nodes) -->
+        <ScrollView
+            android:id="@+id/scrollOnboardingDemoStage"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginBottom="@dimen/space_md"
+            android:fillViewport="true"
+            android:importantForAccessibility="auto"
+            android:overScrollMode="ifContentScrolls"
+            android:scrollbars="vertical"
+            android:visibility="gone"
+            app:layout_constraintBottom_toTopOf="@id/cardOnboardingDialogue"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <LinearLayout
+                android:id="@+id/layoutOnboardingDemoStageInner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:importantForAccessibility="auto"
+                android:orientation="vertical"
+                android:paddingTop="@dimen/space_xs"
+                android:paddingBottom="@dimen/space_sm">
+
+                <!-- Compact Sample Index Card (no minHeight 410dp; zero Firestore / SM-2 calls) -->
+                <LinearLayout
+                    android:id="@+id/cardOnboardingDemo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_index_card"
+                    android:clickable="true"
+                    android:elevation="@dimen/card_elevation"
+                    android:focusable="true"
+                    android:orientation="vertical">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/subject_band_height"
+                        android:background="@color/ar_primary"
+                        android:importantForAccessibility="no" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:minHeight="40dp"
+                        android:orientation="horizontal"
+                        android:paddingStart="@dimen/space_lg"
+                        android:paddingEnd="@dimen/space_lg"
+                        android:paddingTop="@dimen/space_xs"
+                        android:paddingBottom="@dimen/space_xs">
+
+                        <TextView
+                            android:id="@+id/txtDemoCardTag"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/onboarding_demo_card_tag"
+                            android:textAllCaps="false"
+                            android:textAppearance="@style/TextAppearance.AR.Label"
+                            android:textColor="@color/ar_text_secondary" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/divider_thickness"
+                        android:background="@color/ar_card_rule"
+                        android:importantForAccessibility="no" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="@dimen/space_xl"
+                        android:paddingEnd="@dimen/space_xl"
+                        android:paddingTop="@dimen/space_lg"
+                        android:paddingBottom="@dimen/space_lg">
+
+                        <TextView
+                            android:id="@+id/txtDemoFront"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/onboarding_demo_front"
+                            android:textAppearance="@style/TextAppearance.AR.CardTitle"
+                            android:textSize="22sp" />
+
+                        <LinearLayout
+                            android:id="@+id/layoutDemoBack"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_md"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/txtDemoBack"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_note_well"
+                                android:padding="@dimen/space_md"
+                                android:text="@string/onboarding_demo_back"
+                                android:textAppearance="@style/TextAppearance.AR.Body"
+                                android:textColor="@color/ar_text_primary"
+                                android:textSize="15sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/txtDemoRevealCue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="start"
+                            android:layout_marginTop="@dimen/space_md"
+                            android:background="@drawable/bg_reveal_prompt"
+                            android:gravity="center"
+                            android:minHeight="36dp"
+                            android:paddingStart="@dimen/space_lg"
+                            android:paddingEnd="@dimen/space_lg"
+                            android:paddingTop="@dimen/space_xs"
+                            android:paddingBottom="@dimen/space_xs"
+                            android:text="@string/onboarding_demo_hint_before"
+                            android:textAllCaps="false"
+                            android:textAppearance="@style/TextAppearance.AR.Label"
+                            android:textColor="@color/ar_primary_text" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Standalone 6-Segment Rating Tray (2 rows x 3 columns, font-scale 2.0 safe) -->
+                <LinearLayout
+                    android:id="@+id/layoutDemoRatingSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:background="@drawable/bg_soft_container"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/space_md"
+                    android:paddingEnd="@dimen/space_md"
+                    android:paddingTop="@dimen/space_sm"
+                    android:paddingBottom="@dimen/space_md">
+
+                    <TextView
+                        android:id="@+id/txtDemoRatingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/space_sm"
+                        android:gravity="center_horizontal"
+                        android:text="@string/onboarding_demo_hint_before"
+                        android:textAllCaps="false"
+                        android:textAppearance="@style/TextAppearance.AR.Label"
+                        android:textColor="@color/ar_text_secondary" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutDemoRatingBar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_rating_dock_frame"
+                        android:orientation="vertical"
+                        android:padding="1dp">
+
+                        <!-- Row 1: 0 Blank | 1 Wrong | 2 Familiar -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:weightSum="3">
+
+                            <TextView
+                                android:id="@+id/btnDemoRate0"
+                                android:layout_width="0dp"
+                                android:layout_height="52dp"
+                                android:layout_weight="1"
+                                android:background="@color/ar_rate_0"
+                                android:clickable="false"
+                                android:enabled="false"
+                                android:focusable="false"
+                                android:fontFamily="@font/dm_sans_medium"
+                                android:foreground="?attr/selectableItemBackground"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:paddingStart="6dp"
+                                android:paddingEnd="6dp"
+                                android:text="@string/onboarding_demo_rate_0"
+                                android:textColor="@color/ar_text_primary"
+                                app:autoSizeMaxTextSize="13sp"
+                                app:autoSizeMinTextSize="8sp"
+                                app:autoSizeTextType="uniform"
+                                app:fontFamily="@font/dm_sans_medium" />
+
+                            <View
+                                android:layout_width="1dp"
+                                android:layout_height="match_parent"
+                                android:background="@color/ar_bg"
+                                android:importantForAccessibility="no" />
+
+                            <TextView
+                                android:id="@+id/btnDemoRate1"
+                                android:layout_width="0dp"
+                                android:layout_height="52dp"
+                                android:layout_weight="1"
+                                android:background="@color/ar_rate_1"
+                                android:clickable="false"
+                                android:enabled="false"
+                                android:focusable="false"
+                                android:fontFamily="@font/dm_sans_medium"
+                                android:foreground="?attr/selectableItemBackground"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:paddingStart="6dp"
+                                android:paddingEnd="6dp"
+                                android:text="@string/onboarding_demo_rate_1"
+                                android:textColor="@color/ar_text_primary"
+                                app:autoSizeMaxTextSize="13sp"
+                                app:autoSizeMinTextSize="8sp"
+                                app:autoSizeTextType="uniform"
+                                app:fontFamily="@font/dm_sans_medium" />
+
+                            <View
+                                android:layout_width="1dp"
+                                android:layout_height="match_parent"
+                                android:background="@color/ar_bg"
+                                android:importantForAccessibility="no" />
+
+                            <TextView
+                                android:id="@+id/btnDemoRate2"
+                                android:layout_width="0dp"
+                                android:layout_height="52dp"
+                                android:layout_weight="1"
+                                android:background="@color/ar_rate_2"
+                                android:clickable="false"
+                                android:enabled="false"
+                                android:focusable="false"
+                                android:fontFamily="@font/dm_sans_medium"
+                                android:foreground="?attr/selectableItemBackground"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:paddingStart="6dp"
+                                android:paddingEnd="6dp"
+                                android:text="@string/onboarding_demo_rate_2"
+                                android:textColor="@color/ar_text_primary"
+                                app:autoSizeMaxTextSize="13sp"
+                                app:autoSizeMinTextSize="8sp"
+                                app:autoSizeTextType="uniform"
+                                app:fontFamily="@font/dm_sans_medium" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:background="@color/ar_bg"
+                            android:importantForAccessibility="no" />
+
+                        <!-- Row 2: 3 Hard | 4 Good | 5 Perfect -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:weightSum="3">
+
+                            <TextView
+                                android:id="@+id/btnDemoRate3"
+                                android:layout_width="0dp"
+                                android:layout_height="52dp"
+                                android:layout_weight="1"
+                                android:background="@color/ar_rate_3"
+                                android:clickable="false"
+                                android:enabled="false"
+                                android:focusable="false"
+                                android:fontFamily="@font/dm_sans_medium"
+                                android:foreground="?attr/selectableItemBackground"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:paddingStart="6dp"
+                                android:paddingEnd="6dp"
+                                android:text="@string/onboarding_demo_rate_3"
+                                android:textColor="@color/ar_text_primary"
+                                app:autoSizeMaxTextSize="13sp"
+                                app:autoSizeMinTextSize="8sp"
+                                app:autoSizeTextType="uniform"
+                                app:fontFamily="@font/dm_sans_medium" />
+
+                            <View
+                                android:layout_width="1dp"
+                                android:layout_height="match_parent"
+                                android:background="@color/ar_bg"
+                                android:importantForAccessibility="no" />
+
+                            <TextView
+                                android:id="@+id/btnDemoRate4"
+                                android:layout_width="0dp"
+                                android:layout_height="52dp"
+                                android:layout_weight="1"
+                                android:background="@color/ar_rate_4"
+                                android:clickable="false"
+                                android:enabled="false"
+                                android:focusable="false"
+                                android:fontFamily="@font/dm_sans_medium"
+                                android:foreground="?attr/selectableItemBackground"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:paddingStart="6dp"
+                                android:paddingEnd="6dp"
+                                android:text="@string/onboarding_demo_rate_4"
+                                android:textColor="@color/ar_text_primary"
+                                app:autoSizeMaxTextSize="13sp"
+                                app:autoSizeMinTextSize="8sp"
+                                app:autoSizeTextType="uniform"
+                                app:fontFamily="@font/dm_sans_medium" />
+
+                            <View
+                                android:layout_width="1dp"
+                                android:layout_height="match_parent"
+                                android:background="@color/ar_bg"
+                                android:importantForAccessibility="no" />
+
+                            <TextView
+                                android:id="@+id/btnDemoRate5"
+                                android:layout_width="0dp"
+                                android:layout_height="52dp"
+                                android:layout_weight="1"
+                                android:background="@color/ar_rate_5"
+                                android:clickable="false"
+                                android:enabled="false"
+                                android:focusable="false"
+                                android:fontFamily="@font/dm_sans_medium"
+                                android:foreground="?attr/selectableItemBackground"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:paddingStart="6dp"
+                                android:paddingEnd="6dp"
+                                android:text="@string/onboarding_demo_rate_5"
+                                android:textColor="@color/ar_text_primary"
+                                app:autoSizeMaxTextSize="13sp"
+                                app:autoSizeMinTextSize="8sp"
+                                app:autoSizeTextType="uniform"
+                                app:fontFamily="@font/dm_sans_medium" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Bottom-anchored Card #00 dialogue box (wrap_content with capped internal body scroll) -->
+        <LinearLayout
+            android:id="@+id/cardOnboardingDialogue"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_index_card"
+            android:clickable="true"
+            android:elevation="@dimen/card_elevation"
+            android:focusable="true"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <!-- Top accent edge matching index cards -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/subject_band_height"
+                android:background="@color/ar_primary"
+                android:importantForAccessibility="no" />
+
+            <!-- Card #00 Header: Ember emblem + Speaker tag + Skip -->
+            <LinearLayout
+                android:id="@+id/layoutOnboardingHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target_min"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_xs"
+                android:paddingTop="@dimen/space_xs"
+                android:paddingBottom="@dimen/space_xs">
+
+                <FrameLayout
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_streak_tag"
+                    android:importantForAccessibility="no">
+
+                    <ImageView
+                        android:id="@+id/imgOnboardingEmber"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ember" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/txtOnboardingSpeaker"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:layout_marginEnd="@dimen/space_xs"
+                    android:textAppearance="@style/TextAppearance.AR.Label"
+                    android:textAllCaps="false"
+                    android:textColor="@color/ar_streak_fg"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:text="@string/onboarding_speaker_card_00" />
+
+                <TextView
+                    android:id="@+id/btnOnboardingSkip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="@dimen/touch_target_min"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:gravity="center"
+                    android:paddingStart="@dimen/space_md"
+                    android:paddingEnd="@dimen/space_md"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:textAppearance="@style/TextAppearance.AR.Label"
+                    android:textAllCaps="false"
+                    android:textColor="@color/ar_text_muted"
+                    android:contentDescription="@string/onboarding_skip_cd"
+                    android:text="@string/onboarding_skip" />
+            </LinearLayout>
+
+            <!-- Index card top rule -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/divider_thickness"
+                android:background="@color/ar_card_rule"
+                android:importantForAccessibility="no" />
+
+            <!-- Internal scrollable dialogue body (height capped <= ~45% of screen height) -->
+            <ScrollView
+                android:id="@+id/scrollOnboardingDialogueBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:overScrollMode="ifContentScrolls"
+                android:scrollbars="vertical">
+
+                <LinearLayout
+                    android:id="@+id/layoutOnboardingBodyTapTarget"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/space_xl"
+                    android:paddingEnd="@dimen/space_xl"
+                    android:paddingTop="@dimen/space_md"
+                    android:paddingBottom="@dimen/space_md">
+
+                    <TextView
+                        android:id="@+id/txtOnboardingBody"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:textSize="15sp"
+                        android:textColor="@color/ar_text_primary" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupOnboardingChoices"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:visibility="gone"
+                        app:chipSpacingHorizontal="@dimen/space_sm"
+                        app:chipSpacingVertical="@dimen/space_xs"
+                        app:singleLine="false" />
+
+                    <LinearLayout
+                        android:id="@+id/layoutOnboardingFooter"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:gravity="end|center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/txtOnboardingAdvanceIndicator"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:importantForAccessibility="no"
+                            android:text="▼"
+                            android:textAppearance="@style/TextAppearance.AR.Supporting"
+                            android:textColor="@color/ar_primary_text"
+                            android:textSize="12sp"
+                            android:visibility="invisible" />
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

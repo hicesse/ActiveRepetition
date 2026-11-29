@@ -23,6 +23,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.ui.auth.GoogleSignInHelper;
+import com.hicesse.activerepetition.ui.onboarding.OnboardingPreferences;
 
 /**
  * Google-only (@gmail.com) sign-in screen in The Card Catalog style.
@@ -76,7 +77,7 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        if (FirebaseAuth.getInstance().getCurrentUser() != null) {
+        if (!isLoading && FirebaseAuth.getInstance().getCurrentUser() != null) {
             goToDashboard();
             return;
         }
@@ -188,6 +189,7 @@ public class LoginActivity extends AppCompatActivity {
             public void onSuccess(@NonNull FirebaseUser user, boolean isNewUser) {
                 if (isFinishing() || isDestroyed()) return;
                 if (isNewUser) {
+                    OnboardingPreferences.markPending(LoginActivity.this, user.getUid());
                     String email = user.getEmail() != null ? user.getEmail() : "";
                     new FirestoreRepository().createUserProfile(
                             user.getUid(),

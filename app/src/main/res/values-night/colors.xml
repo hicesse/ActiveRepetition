@@ -65,4 +65,7 @@
     <color name="ar_rate_3">#683E0B</color>
     <color name="ar_rate_4">#804B0A</color>
     <color name="ar_rate_5">#9D5A0B</color>
+
+    <!-- Onboarding Dialogue Scrim (~80% deep espresso) -->
+    <color name="ar_scrim">#CC140C01</color>
 </resources>
