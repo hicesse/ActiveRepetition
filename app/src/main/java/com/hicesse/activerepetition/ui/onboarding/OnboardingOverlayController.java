@@ -3,6 +3,7 @@ package com.hicesse.activerepetition.ui.onboarding;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
@@ -663,13 +664,22 @@ public final class OnboardingOverlayController {
         int referenceH = availableH > 0 ? Math.min(screenH, availableH) : screenH;
         if (referenceH <= 0) return;
 
-        float ratio = (scrollDemoStage.getVisibility() == View.VISIBLE) ? 0.42f : 0.65f;
+        boolean isLandscape = context.getResources().getConfiguration().orientation
+                == Configuration.ORIENTATION_LANDSCAPE;
+        boolean demoVisible = scrollDemoStage.getVisibility() == View.VISIBLE;
+        float ratio;
+        if (demoVisible) {
+            ratio = isLandscape ? 0.35f : 0.42f;
+        } else {
+            ratio = 0.65f;
+        }
         int maxCardH = (int) (referenceH * ratio);
         int headerH = layoutDialogueHeader.getHeight();
         if (headerH <= 0) {
             headerH = (int) (56f * context.getResources().getDisplayMetrics().density);
         }
-        int minBodyH = (int) (72f * context.getResources().getDisplayMetrics().density);
+        float minBodyDp = (isLandscape && demoVisible) ? 44f : 72f;
+        int minBodyH = (int) (minBodyDp * context.getResources().getDisplayMetrics().density);
         int maxBodyH = Math.max(minBodyH, maxCardH - headerH);
 
         int measuredWidth = scrollDialogueBody.getWidth();
