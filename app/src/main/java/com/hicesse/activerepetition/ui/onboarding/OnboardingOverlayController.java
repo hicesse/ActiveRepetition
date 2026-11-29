@@ -402,12 +402,16 @@ public final class OnboardingOverlayController {
     }
 
     private void syncDemoStage(@NonNull DialogueNode node) {
+        boolean wasVisible = scrollDemoStage.getVisibility() == View.VISIBLE;
         if (!node.showDemoStage) {
             scrollDemoStage.setVisibility(View.GONE);
+            scrollDemoStage.scrollTo(0, 0);
             return;
         }
         scrollDemoStage.setVisibility(View.VISIBLE);
-        scrollDemoStage.scrollTo(0, 0);
+        if (!wasVisible) {
+            scrollDemoStage.scrollTo(0, 0);
+        }
 
         boolean isInteractiveDemo = (node.type == DialogueNode.Type.DEMO_CARD);
         boolean revealed = demoRevealed || !isInteractiveDemo;
@@ -716,6 +720,7 @@ public final class OnboardingOverlayController {
         demoRevealed = false;
         chosenRating = -1;
         scrollDemoStage.setVisibility(View.GONE);
+        scrollDemoStage.scrollTo(0, 0);
         overlayRoot.setVisibility(View.GONE);
         listener.onOverlayDismissed(finishedNormally, skipped, isReplay);
     }
