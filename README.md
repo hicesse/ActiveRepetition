@@ -16,7 +16,7 @@
 ## Download (`v2.2.0`)
 
 - **GitHub Release:** [Active Repetition v2.2.0](https://github.com/hicesse/ActiveRepetition/releases/tag/v2.2.0)
-- **APK:** `ActiveRepetition-v2.2.0.apk` (8.60 MiB / 9,013,939 bytes)
+- **APK:** `ActiveRepetition-v2.2.0.apk` (8.69 MiB / 9,107,465 bytes)
 - **Checksums:** See the **Verification** section of the [v2.2.0 release notes](https://github.com/hicesse/ActiveRepetition/releases/tag/v2.2.0) for the APK SHA-256 and signer certificate SHA-256.
 
 ---

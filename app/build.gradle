@@ -15,6 +15,14 @@ android {
         versionName "2.2.0"
     }
 
+    signingConfigs {
+        debug {
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
