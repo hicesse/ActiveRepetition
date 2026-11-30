@@ -74,4 +74,16 @@
     <string name="settings_replay_guide_title">Replay intro guide</string>
     <string name="settings_replay_guide_subtitle">Walk through Card #00 again</string>
     <string name="settings_replay_guide_badge">Card #00</string>
+
+    <!-- App Version Gate (Force & Optional Update) -->
+    <string name="update_required_title">Update required</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_required_message">A newer version of Active Repetition (%1$s) is required to continue. Please download and install the latest release from GitHub.</string>
+    <string name="update_required_message_generic">A newer version of Active Repetition is required to continue. Please download and install the latest release from GitHub.</string>
+    <string name="update_available_message">Active Repetition %1$s is now available (you\'re on v%2$s). Update to get the latest improvements and security fixes.</string>
+    <string name="update_available_message_generic">A newer version of Active Repetition is available (you\'re on v%1$s). Update to get the latest improvements and security fixes.</string>
+    <string name="update_action_now">Update now</string>
+    <string name="update_action_later">Later</string>
+    <string name="update_action_close">Close app</string>
+    <string name="update_open_browser_error">Could not open browser. Visit github.com/hicesse/ActiveRepetition/releases/latest to update.</string>
 </resources>

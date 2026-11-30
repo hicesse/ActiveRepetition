@@ -29,6 +29,7 @@ import com.hicesse.activerepetition.domain.StreakCalculator;
 import com.hicesse.activerepetition.model.StudyTask;
 import com.hicesse.activerepetition.model.Subject;
 import com.hicesse.activerepetition.notification.ReminderPreferences;
+import com.hicesse.activerepetition.update.AppUpdateChecker;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -65,6 +66,7 @@ public class ReviewActivity extends AppCompatActivity {
     }
 
     private FirestoreRepository repo;
+    private final AppUpdateChecker appUpdateChecker = new AppUpdateChecker();
     private String todayStr;
     private String mode;
     private String targetDate;
@@ -266,6 +268,7 @@ public class ReviewActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        appUpdateChecker.checkForUpdates(this);
         if (layoutError.getVisibility() == View.VISIBLE) {
             return;
         }
@@ -347,6 +350,12 @@ public class ReviewActivity extends AppCompatActivity {
         super.onStop();
         if (subjectsReg != null) { subjectsReg.remove(); subjectsReg = null; }
         if (tasksReg != null) { tasksReg.remove(); tasksReg = null; }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        appUpdateChecker.dismiss();
     }
 
     private boolean areAnimationsEnabled() {

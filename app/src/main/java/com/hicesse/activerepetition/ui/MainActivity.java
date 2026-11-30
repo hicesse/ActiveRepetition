@@ -28,6 +28,7 @@ import com.hicesse.activerepetition.model.Subject;
 import com.hicesse.activerepetition.notification.ReminderPreferences;
 import com.hicesse.activerepetition.ui.onboarding.OnboardingOverlayController;
 import com.hicesse.activerepetition.ui.onboarding.OnboardingPreferences;
+import com.hicesse.activerepetition.update.AppUpdateChecker;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,6 +46,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private FirestoreRepository repo;
+    private final AppUpdateChecker appUpdateChecker = new AppUpdateChecker();
 
     private View tabNavHome;
     private View tabNavReview;
@@ -158,6 +160,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        appUpdateChecker.dismiss();
         onboardingFallbackHandler.removeCallbacksAndMessages(null);
         if (onboardingController != null) {
             onboardingController.destroy();
@@ -173,6 +176,7 @@ public class MainActivity extends AppCompatActivity {
         }
         detachListeners();
         attachListeners();
+        appUpdateChecker.checkForUpdates(this);
     }
 
     @Override

@@ -24,6 +24,7 @@ import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.ui.auth.GoogleSignInHelper;
 import com.hicesse.activerepetition.ui.onboarding.OnboardingPreferences;
+import com.hicesse.activerepetition.update.AppUpdateChecker;
 
 /**
  * Google-only (@gmail.com) sign-in screen in The Card Catalog style.
@@ -45,6 +46,7 @@ public class LoginActivity extends AppCompatActivity {
     private ConnectivityManager connectivityManager;
     @Nullable
     private ConnectivityManager.NetworkCallback networkCallback;
+    private final AppUpdateChecker appUpdateChecker = new AppUpdateChecker();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -83,6 +85,7 @@ public class LoginActivity extends AppCompatActivity {
         }
         updateConnectivityUi(isOnline());
         registerNetworkObserver();
+        appUpdateChecker.checkForUpdates(this);
     }
 
     @Override
@@ -94,6 +97,7 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        appUpdateChecker.dismiss();
         if (activeCancellationSignal != null && !activeCancellationSignal.isCanceled()) {
             activeCancellationSignal.cancel();
         }
