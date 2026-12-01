@@ -86,4 +86,48 @@
     <string name="update_action_later">Later</string>
     <string name="update_action_close">Close app</string>
     <string name="update_open_browser_error">Could not open browser. Visit github.com/hicesse/ActiveRepetition/releases/latest to update.</string>
+
+    <!-- Study Lock (Optional Local Passcode) -->
+    <string name="settings_privacy_section">PRIVACY</string>
+    <string name="settings_study_lock_title">Study lock</string>
+    <string name="settings_study_lock_subtitle">Protect your card box on this device with a passcode</string>
+    <string name="settings_study_lock_on">On</string>
+    <string name="settings_study_lock_off">Off</string>
+
+    <string name="study_lock_sheet_title_enable">Set up study lock</string>
+    <string name="study_lock_sheet_title_manage">Study lock settings</string>
+    <string name="study_lock_sheet_subtitle">Stored locally on this device. Your Google account remains your primary sign-in.</string>
+    <string name="study_lock_current_passcode_hint">Current passcode</string>
+    <string name="study_lock_passcode_hint">Passcode (4–32 characters)</string>
+    <string name="study_lock_new_passcode_hint">New passcode (leave blank to keep current)</string>
+    <string name="study_lock_recovery_hint">Passcode hint (optional)</string>
+    <string name="study_lock_timeout_label">Auto-lock timeout</string>
+    <string name="study_lock_timeout_immediate">Immediately</string>
+    <string name="study_lock_timeout_1_min">After 1 minute</string>
+    <string name="study_lock_timeout_5_min">After 5 minutes</string>
+    <string name="study_lock_show_hint_checkbox">Show passcode hint on lock screen</string>
+    <string name="study_lock_action_enable">Enable Study Lock</string>
+    <string name="study_lock_action_save">Save Lock Settings</string>
+    <string name="study_lock_action_remove">Remove Study Lock</string>
+    <string name="study_lock_error_empty">Enter a passcode</string>
+    <string name="study_lock_error_too_short">Use at least 4 characters</string>
+    <string name="study_lock_error_too_long">Use 32 characters or fewer</string>
+    <string name="study_lock_error_current_required">Enter your current passcode to make changes</string>
+    <string name="study_lock_error_current_wrong">Current passcode is incorrect</string>
+    <string name="study_lock_feedback_enabled">Study lock enabled</string>
+    <string name="study_lock_feedback_updated">Study lock settings saved</string>
+    <string name="study_lock_feedback_removed">Study lock removed</string>
+
+    <!-- App Lock Unlock Screen -->
+    <string name="app_lock_headline">Unlock your card box.</string>
+    <string name="app_lock_subtitle">Enter your local study passcode to continue reviewing.</string>
+    <string name="app_lock_card_strip">STUDY LOCK</string>
+    <string name="app_lock_hint_prefix">Hint: %1$s</string>
+    <string name="app_lock_passcode_label">Passcode</string>
+    <string name="app_lock_unlock_button">Unlock</string>
+    <string name="app_lock_wrong_passcode">Incorrect passcode. Try again.</string>
+    <string name="app_lock_forgot_action">Forgot passcode? Sign out</string>
+    <string name="app_lock_forgot_title">Sign out to reset lock?</string>
+    <string name="app_lock_forgot_message">Signing out clears the local Study Lock on this device. Sign back in with your @gmail.com account to access your synced cards.</string>
+    <string name="app_lock_forgot_confirm">Sign out</string>
 </resources>

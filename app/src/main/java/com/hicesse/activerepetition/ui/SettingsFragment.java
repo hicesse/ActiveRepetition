@@ -31,6 +31,8 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseUser;
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.data.FirestoreRepository;
+import com.hicesse.activerepetition.lock.AppLockSessionTracker;
+import com.hicesse.activerepetition.lock.StudyLockPreferences;
 import com.hicesse.activerepetition.notification.ReminderPreferences;
 import com.hicesse.activerepetition.notification.ReminderScheduler;
 import com.hicesse.activerepetition.ui.auth.GoogleSignInHelper;
@@ -49,6 +51,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
     private TextView txtDisplayName;
     private TextView txtEmail;
     private TextView txtAppearanceValue;
+    private TextView txtStudyLockValue;
     private SwitchCompat switchDailyReminder;
     private LinearLayout layoutReminderTimeRow;
     private TextView txtReminderTime;
@@ -91,6 +94,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         txtDisplayName = view.findViewById(R.id.txtSettingsDisplayName);
         txtEmail = view.findViewById(R.id.txtSettingsEmail);
         txtAppearanceValue = view.findViewById(R.id.txtAppearanceValue);
+        txtStudyLockValue = view.findViewById(R.id.txtStudyLockValue);
         switchDailyReminder = view.findViewById(R.id.switchDailyReminder);
         layoutReminderTimeRow = view.findViewById(R.id.layoutReminderTimeRow);
         txtReminderTime = view.findViewById(R.id.txtReminderTime);
@@ -98,7 +102,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
 
         // Clip rounded ripple masks cleanly on interactive cards and pills
         int[] roundedClickableIds = new int[] {
-                R.id.btnEditDisplayName, R.id.rowAppearance,
+                R.id.btnEditDisplayName, R.id.rowAppearance, R.id.rowStudyLock,
                 R.id.rowReplayGuide, R.id.btnLogout, R.id.btnDeleteAccount
         };
         for (int id : roundedClickableIds) {
@@ -118,6 +122,15 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
 
         setupReminderControls();
 
+        updateStudyLockBadge();
+        view.findViewById(R.id.rowStudyLock).setOnClickListener(v -> {
+            MainActivity h = host();
+            if (h == null || isDeletingAccount) return;
+            String uid = h.getRepo().getCurrentUid();
+            if (uid == null) return;
+            StudyLockDialogHelper.show(requireContext(), uid, enabled -> updateStudyLockBadge());
+        });
+
         view.findViewById(R.id.rowReplayGuide).setOnClickListener(v -> {
             MainActivity h = host();
             if (h != null && !isDeletingAccount) {
@@ -132,6 +145,8 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
             MainActivity h = host();
             if (h == null || isDeletingAccount) return;
             btnLogout.setEnabled(false);
+            StudyLockPreferences.clear(requireContext());
+            AppLockSessionTracker.resetSession();
             ReminderPreferences.clearTaskSchedule(requireContext());
             ReminderScheduler.cancel(requireContext());
             h.getRepo().signOut();
@@ -172,6 +187,15 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         String email = host.getRepo().getCurrentUser() != null ? host.getRepo().getCurrentUser().getEmail() : "";
         txtAvatar.setText(computeInitials(name, email));
         txtDisplayName.setText(name != null && !name.trim().isEmpty() ? name.trim() : "Learner");
+        updateStudyLockBadge();
+    }
+
+    private void updateStudyLockBadge() {
+        if (!isAdded() || txtStudyLockValue == null) return;
+        MainActivity host = host();
+        String uid = host != null ? host.getRepo().getCurrentUid() : null;
+        boolean enabled = StudyLockPreferences.isEnabled(requireContext(), uid);
+        txtStudyLockValue.setText(enabled ? R.string.settings_study_lock_on : R.string.settings_study_lock_off);
     }
 
     private String computeInitials(String name, String email) {
@@ -386,6 +410,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         }
 
         setDeletingState(true);
+        AppLockSessionTracker.suppressNextBackgroundLock();
         deleteCancellationSignal = new CancellationSignal();
         String serverClientId = getString(R.string.default_web_client_id);
 
@@ -461,6 +486,8 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                 user.delete()
                         .addOnSuccessListener(unused -> {
                             Log.i(TAG_ACCOUNT_DELETION, "Firebase Auth user deleted for uid=" + uid);
+                            StudyLockPreferences.clear(host);
+                            AppLockSessionTracker.resetSession();
                             ReminderPreferences.clearTaskSchedule(host);
                             ReminderScheduler.cancel(host);
                             OnboardingPreferences.clearForUid(host, uid);

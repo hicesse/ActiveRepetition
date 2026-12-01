@@ -40,6 +40,12 @@
             android:name=".ui.ReviewActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.AppLockActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize|stateVisible" />
+
         <receiver
             android:name=".notification.DailyReminderReceiver"
             android:exported="false" />

@@ -5,8 +5,6 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.firebase.auth.AuthCredential;
-import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
@@ -147,65 +145,6 @@ public class FirestoreRepository {
                             .addOnFailureListener(e -> cb.onError(readableError(e)));
                 })
                 .addOnFailureListener(e -> cb.onError(readableError(e)));
-    }
-
-    public void changePassword(
-            @NonNull String currentPassword,
-            @NonNull String newPassword,
-            @NonNull Callback<Void> cb
-    ) {
-        FirebaseUser user = getCurrentUser();
-        if (user == null || user.getEmail() == null) {
-            cb.onError("Not signed in");
-            return;
-        }
-        AuthCredential cred = EmailAuthProvider.getCredential(user.getEmail(), currentPassword);
-        user.reauthenticate(cred)
-                .addOnSuccessListener(v -> user.updatePassword(newPassword)
-                        .addOnSuccessListener(v2 -> cb.onSuccess(null))
-                        .addOnFailureListener(e -> cb.onError(readableError(e))))
-                .addOnFailureListener(e -> cb.onError("Current password is incorrect."));
-    }
-
-    /**
-     * Re-authenticates with password, deletes user's subjects/tasks/profile, and deletes Auth account.
-     * Note: review_log is immutable by security rule (cannot be deleted from client).
-     */
-    public void deleteAccount(@NonNull String password, @NonNull Callback<Void> cb) {
-        FirebaseUser user = getCurrentUser();
-        if (user == null || user.getEmail() == null) {
-            cb.onError("Not signed in");
-            return;
-        }
-        if (password.isEmpty()) {
-            cb.onError("Password confirmation is required.");
-            return;
-        }
-        String uid = user.getUid();
-        AuthCredential cred = EmailAuthProvider.getCredential(user.getEmail(), password);
-        user.reauthenticate(cred)
-                .addOnSuccessListener(v -> deleteUserCollectionsAndAuth(user, uid, cb))
-                .addOnFailureListener(e -> cb.onError("Incorrect password. Account deletion cancelled."));
-    }
-
-    private void deleteUserCollectionsAndAuth(FirebaseUser user, String uid, Callback<Void> cb) {
-        tasksCol(uid).get().addOnSuccessListener(taskSnap ->
-                subjectsCol(uid).get().addOnSuccessListener(subSnap -> {
-                    WriteBatch batch = db.batch();
-                    for (DocumentSnapshot d : taskSnap.getDocuments()) {
-                        batch.delete(d.getReference());
-                    }
-                    for (DocumentSnapshot d : subSnap.getDocuments()) {
-                        batch.delete(d.getReference());
-                    }
-                    batch.delete(userDoc(uid));
-                    batch.commit()
-                            .addOnSuccessListener(v -> user.delete()
-                                    .addOnSuccessListener(v2 -> cb.onSuccess(null))
-                                    .addOnFailureListener(e -> cb.onError(readableError(e))))
-                            .addOnFailureListener(e -> cb.onError(readableError(e)));
-                }).addOnFailureListener(e -> cb.onError(readableError(e)))
-        ).addOnFailureListener(e -> cb.onError(readableError(e)));
     }
 
     // -------------------------------------------------------------------------
