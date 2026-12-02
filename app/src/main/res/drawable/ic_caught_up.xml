@@ -6,13 +6,13 @@
     android:viewportHeight="46">
     <!-- Warm tactile caught-up check emblem -->
     <path
-        android:fillColor="@color/ar_completed_bg"
-        android:strokeColor="@color/ar_divider_strong"
+        android:fillColor="?attr/arCompletedBg"
+        android:strokeColor="?attr/arDividerStrong"
         android:strokeWidth="1.2"
         android:pathData="M23,2 A21,21 0 1,0 23,44 A21,21 0 1,0 23,2 Z" />
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="@color/ar_completed_fg"
+        android:strokeColor="?attr/arCompletedFg"
         android:strokeWidth="2.6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"

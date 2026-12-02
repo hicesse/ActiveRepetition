@@ -61,7 +61,7 @@ public class LoginActivity extends AppCompatActivity {
 
         rootScroll = findViewById(R.id.rootLogin);
         WindowInsetsHelper.applyTopBottomInsets(rootScroll);
-        WindowInsetsHelper.setStatusBarColor(this, R.color.ar_bg);
+        WindowInsetsHelper.setStatusBarColorAttr(this, R.attr.arBg);
 
         ViewCompat.setAccessibilityHeading(findViewById(R.id.txtLoginHeadline), true);
 

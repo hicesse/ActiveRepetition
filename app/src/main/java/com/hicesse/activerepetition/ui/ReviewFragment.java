@@ -223,12 +223,12 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
         layoutStatusBanner.setVisibility(View.VISIBLE);
         layoutStatusBanner.setBackgroundResource(
                 isError ? R.drawable.bg_error_banner : R.drawable.bg_soft_container);
-        int accentTint = ContextCompat.getColor(
-                requireContext(), isError ? R.color.ar_error : R.color.ar_primary_text);
+        int accentTint = ThemeColors.resolve(
+                requireContext(), isError ? R.attr.arError : R.attr.arPrimaryText);
         ImageViewCompat.setImageTintList(imgStatusIcon, ColorStateList.valueOf(accentTint));
         txtStatusTitle.setText(title);
-        txtStatusTitle.setTextColor(ContextCompat.getColor(
-                requireContext(), isError ? R.color.ar_error : R.color.ar_text_primary));
+        txtStatusTitle.setTextColor(ThemeColors.resolve(
+                requireContext(), isError ? R.attr.arError : R.attr.arTextPrimary));
         txtStatusMessage.setText(message);
         btnStatusRetry.setText(buttonLabel);
     }
@@ -349,9 +349,9 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
         tabOverdue.setText("Overdue · " + overdueList.size());
 
         boolean isToday = ReviewActivity.MODE_TODAY.equals(selectedTab);
-        int activeInk = ContextCompat.getColor(requireContext(), R.color.ar_text_primary);
-        int accentInk = ContextCompat.getColor(requireContext(), R.color.ar_accent);
-        int mutedInk = ContextCompat.getColor(requireContext(), R.color.ar_text_muted);
+        int activeInk = ThemeColors.resolve(requireContext(), R.attr.arTextPrimary);
+        int accentInk = ThemeColors.resolve(requireContext(), R.attr.arAccent);
+        int mutedInk = ThemeColors.resolve(requireContext(), R.attr.arTextMuted);
 
         tabTodayWrap.setBackgroundResource(isToday ? R.drawable.bg_index_card : 0);
         tabToday.setTextColor(isToday ? activeInk : mutedInk);
@@ -400,7 +400,7 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
                     sub != null ? sub.getTitle() : "SUBJECT",
                     sub != null ? sub.getColor() : "#C07F5A",
                     isToday ? "DUE" : "OVERDUE",
-                    isToday ? R.color.ar_primary_text : R.color.ar_accent,
+                    isToday ? R.attr.arPrimaryText : R.attr.arAccent,
                     task.getTitle(),
                     null,
                     contextLine,

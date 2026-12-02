@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ar_bg"
+    android:background="?attr/arBg"
     android:clipChildren="false"
     android:clipToPadding="false"
     android:fillViewport="true">
@@ -34,7 +34,7 @@
             <ProgressBar
                 android:layout_width="20dp"
                 android:layout_height="20dp"
-                android:indeterminateTint="@color/ar_primary" />
+                android:indeterminateTint="?attr/arPrimary" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -161,7 +161,7 @@
                 android:paddingTop="@dimen/space_xs"
                 android:paddingBottom="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.AR.Label"
-                android:textColor="@color/ar_completed_fg"
+                android:textColor="?attr/arCompletedFg"
                 android:text="BOX COMPLETE" />
 
             <TextView
@@ -184,14 +184,14 @@
                 android:layout_height="@dimen/divider_thickness"
                 android:layout_marginTop="@dimen/space_lg"
                 android:layout_marginBottom="@dimen/space_md"
-                android:background="@color/ar_card_rule" />
+                android:background="?attr/arCardRule" />
 
             <TextView
                 android:id="@+id/txtHubNextUpcoming"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.AR.Body"
-                android:textColor="@color/ar_text_primary"
+                android:textColor="?attr/arTextPrimary"
                 android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
@@ -254,7 +254,7 @@
                         android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"
                         android:textSize="13sp"
-                        android:textColor="@color/ar_text_primary"
+                        android:textColor="?attr/arTextPrimary"
                         android:text="Today · 0" />
                 </LinearLayout>
 
@@ -276,7 +276,7 @@
                         android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"
                         android:textSize="13sp"
-                        android:textColor="@color/ar_text_muted"
+                        android:textColor="?attr/arTextMuted"
                         android:text="Overdue · 0" />
                 </LinearLayout>
             </LinearLayout>
@@ -334,7 +334,7 @@
                         android:id="@+id/viewPreviewSubjectBand"
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/subject_band_height"
-                        android:background="@color/ar_primary" />
+                        android:background="?attr/arPrimary" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -368,14 +368,14 @@
                             android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"
                             android:textSize="12sp"
-                            android:textColor="@color/ar_completed_fg"
+                            android:textColor="?attr/arCompletedFg"
                             android:text="3 cards · ~5 min" />
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/divider_thickness"
-                        android:background="@color/ar_card_rule" />
+                        android:background="?attr/arCardRule" />
 
                     <LinearLayout
                         android:layout_width="match_parent"

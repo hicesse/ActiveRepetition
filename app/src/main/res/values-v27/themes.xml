@@ -1,37 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ActiveRepetition" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/ar_primary</item>
-        <item name="colorPrimaryVariant">@color/ar_primary_pressed</item>
-        <item name="colorOnPrimary">@color/ar_on_primary</item>
-        <item name="colorSecondary">@color/ar_accent</item>
-        <item name="colorOnSecondary">@color/ar_on_accent</item>
-        <item name="colorSurface">@color/ar_surface</item>
-        <item name="colorOnSurface">@color/ar_text_primary</item>
-        <item name="colorControlActivated">@color/ar_primary</item>
-        <item name="colorError">@color/ar_error</item>
-        <item name="textAppearanceHeadline5">@style/TextAppearance.AR.Headline</item>
-        <item name="textAppearanceHeadline6">@style/TextAppearance.AR.Title</item>
-        <item name="textAppearanceSubtitle1">@style/TextAppearance.AR.Title</item>
-        <item name="textAppearanceBody1">@style/TextAppearance.AR.Body</item>
-        <item name="textAppearanceBody2">@style/TextAppearance.AR.Body</item>
-        <item name="textAppearanceCaption">@style/TextAppearance.AR.NavLabel</item>
-        <item name="textAppearanceButton">@style/TextAppearance.AR.Button</item>
-        <item name="editTextStyle">@style/Widget.AR.EditText</item>
-        <item name="alertDialogTheme">@style/ThemeOverlay.AR.AlertDialog</item>
-        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AR.AlertDialog</item>
-        <item name="popupMenuStyle">@style/Widget.AR.PopupMenu</item>
-        <item name="android:popupMenuStyle">@style/Widget.AR.PopupMenu</item>
-        <item name="textAppearanceLargePopupMenu">@style/TextAppearance.AR.PopupMenuItem</item>
-        <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.AR.PopupMenuItem</item>
-        <item name="android:itemTextAppearance">@style/TextAppearance.AR.PopupMenuItem</item>
-        <item name="android:textColorPrimary">@color/ar_text_primary</item>
-        <item name="android:textColorSecondary">@color/ar_text_secondary</item>
-        <item name="android:windowBackground">@color/ar_bg</item>
-        <item name="android:statusBarColor">@color/ar_bg</item>
-        <item name="android:navigationBarColor">@color/ar_bg</item>
+    <style name="Theme.ActiveRepetition" parent="Base.Theme.ActiveRepetition">
+        <item name="android:navigationBarColor">?attr/arBg</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.AR.BottomSheet</item>
     </style>
 </resources>

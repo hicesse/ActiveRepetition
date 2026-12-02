@@ -28,7 +28,7 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
         public final String subjectName;
         public final String subjectColor;
         public final String statusLabel;
-        public final int statusColorRes;
+        public final int statusColorAttr;
         public final String title;
         @Nullable public final String notes;
         public final String meta;
@@ -39,20 +39,20 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
                 String subjectName,
                 String subjectColor,
                 String statusLabel,
-                int statusColorRes,
+                int statusColorAttr,
                 String title,
                 @Nullable String notes,
                 String meta,
                 @Nullable StudyTask editableTask
         ) {
-            this(subjectName, subjectColor, statusLabel, statusColorRes, title, notes, meta, editableTask, false);
+            this(subjectName, subjectColor, statusLabel, statusColorAttr, title, notes, meta, editableTask, false);
         }
 
         public RowItem(
                 String subjectName,
                 String subjectColor,
                 String statusLabel,
-                int statusColorRes,
+                int statusColorAttr,
                 String title,
                 @Nullable String notes,
                 String meta,
@@ -62,7 +62,7 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
             this.subjectName = subjectName;
             this.subjectColor = subjectColor;
             this.statusLabel = statusLabel;
-            this.statusColorRes = statusColorRes;
+            this.statusColorAttr = statusColorAttr;
             this.title = title;
             this.notes = notes;
             this.meta = meta;
@@ -112,7 +112,7 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
         ColorUtils.styleSubjectBar(holder.viewSubjectBar, item.subjectColor);
         holder.txtSubject.setText(item.subjectName != null ? item.subjectName : "SUBJECT");
         holder.txtStatus.setText(item.statusLabel);
-        holder.txtStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), item.statusColorRes));
+        holder.txtStatus.setTextColor(ThemeColors.resolve(holder.itemView.getContext(), item.statusColorAttr));
 
         if (item.completedCue) {
             holder.txtStatus.setBackgroundResource(R.drawable.bg_pill_chip);

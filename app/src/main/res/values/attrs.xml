@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ========================================================================
+         LAYER 2 — SEMANTIC THEME TOKENS (?attr/ar*)
+         ========================================================================
+         Every layout, drawable, selector, style, and Java custom view references
+         these semantic attributes instead of hardcoded hex or Layer 1 palette colors.
+         Adding a new theme (e.g., Peach, Sage) only overrides these attributes
+         in a child <style> inside themes.xml — zero layout rewrites required.
+         ======================================================================== -->
+
+    <!-- Surfaces -->
+    <attr name="arBg" format="color|reference" />
+    <attr name="arBgTransparent" format="color|reference" />
+    <attr name="arSurface" format="color|reference" />
+    <attr name="arSurfaceSecondary" format="color|reference" />
+    <attr name="arContainerSoft" format="color|reference" />
+
+    <!-- Index Card Stack & Rim -->
+    <attr name="arCardBack1" format="color|reference" />
+    <attr name="arCardBack2" format="color|reference" />
+    <attr name="arCardRim" format="color|reference" />
+    <attr name="arCardRule" format="color|reference" />
+
+    <!-- Brand & Accents -->
+    <attr name="arPrimary" format="color|reference" />
+    <attr name="arPrimaryText" format="color|reference" />
+    <attr name="arPrimaryPressed" format="color|reference" />
+    <attr name="arPrimaryTint" format="color|reference" />
+    <attr name="arOnPrimary" format="color|reference" />
+
+    <attr name="arAccent" format="color|reference" />
+    <attr name="arAccentTint" format="color|reference" />
+    <attr name="arOnAccent" format="color|reference" />
+
+    <!-- Ink / Typography Hierarchy -->
+    <attr name="arTextPrimary" format="color|reference" />
+    <attr name="arTextSecondary" format="color|reference" />
+    <attr name="arTextMuted" format="color|reference" />
+    <attr name="arOnInk" format="color|reference" />
+    <attr name="arOnInkMuted" format="color|reference" />
+
+    <!-- Hairlines & Borders -->
+    <attr name="arDivider" format="color|reference" />
+    <attr name="arDividerStrong" format="color|reference" />
+    <attr name="arInputStroke" format="color|reference" />
+
+    <!-- Semantic & Card Catalog Cues -->
+    <attr name="arSuccess" format="color|reference" />
+    <attr name="arSuccessTint" format="color|reference" />
+    <attr name="arCompletedBg" format="color|reference" />
+    <attr name="arCompletedFg" format="color|reference" />
+    <attr name="arStreakBg" format="color|reference" />
+    <attr name="arStreakFg" format="color|reference" />
+    <attr name="arPipActive" format="color|reference" />
+    <attr name="arPipInactive" format="color|reference" />
+    <attr name="arDockBg" format="color|reference" />
+    <attr name="arDockRim" format="color|reference" />
+    <attr name="arDockPill" format="color|reference" />
+
+    <!-- 4-Stage Subject Distribution Bar -->
+    <attr name="arStageNew" format="color|reference" />
+    <attr name="arStageLearning" format="color|reference" />
+    <attr name="arStageMaturing" format="color|reference" />
+    <attr name="arStageMastered" format="color|reference" />
+
+    <!-- Error / Destructive -->
+    <attr name="arError" format="color|reference" />
+    <attr name="arErrorSurface" format="color|reference" />
+
+    <!-- SM-2 Rating Ramp (0..5) -->
+    <attr name="arRate0" format="color|reference" />
+    <attr name="arRate1" format="color|reference" />
+    <attr name="arRate2" format="color|reference" />
+    <attr name="arRate3" format="color|reference" />
+    <attr name="arRate4" format="color|reference" />
+    <attr name="arRate5" format="color|reference" />
+
+    <!-- Overlay Scrim -->
+    <attr name="arScrim" format="color|reference" />
+</resources>

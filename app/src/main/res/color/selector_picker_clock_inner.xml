@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_activated="true" android:color="@color/ar_on_primary" />
-    <item android:state_selected="true" android:color="@color/ar_on_primary" />
-    <item android:color="@color/ar_text_secondary" />
+    <item android:state_activated="true" android:color="?attr/arOnPrimary" />
+    <item android:state_selected="true" android:color="?attr/arOnPrimary" />
+    <item android:color="?attr/arTextSecondary" />
 </selector>

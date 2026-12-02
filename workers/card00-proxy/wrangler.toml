@@ -1,0 +1,15 @@
+name = "active-repetition-card00"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[vars]
+FIREBASE_PROJECT_ID = "active-repetition"
+GEMINI_MODEL = "auto"
+GEMINI_FALLBACK_MODEL = ""
+MAX_OUTPUT_TOKENS = "700"
+MAX_USER_MESSAGE_CHARS = "1200"
+MAX_HISTORY_TURNS = "8"
+RATE_LIMIT_PER_MINUTE = "6"
+RATE_LIMIT_PER_DAY = "40"
+AI_ENABLED = "true"

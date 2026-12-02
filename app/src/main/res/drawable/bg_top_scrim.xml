@@ -3,6 +3,6 @@
     android:shape="rectangle">
     <gradient
         android:angle="270"
-        android:startColor="@color/ar_bg"
-        android:endColor="@color/ar_bg_transparent" />
+        android:startColor="?attr/arBg"
+        android:endColor="?attr/arBgTransparent" />
 </shape>

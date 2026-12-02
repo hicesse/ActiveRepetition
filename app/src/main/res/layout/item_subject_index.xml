@@ -22,7 +22,7 @@
             android:id="@+id/viewIndexColorBar"
             android:layout_width="@dimen/subject_tab_edge_width"
             android:layout_height="match_parent"
-            android:background="@color/ar_primary" />
+            android:background="?attr/arPrimary" />
 
         <!-- Tab Interior -->
         <LinearLayout
@@ -67,7 +67,7 @@
                     android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"
                     android:textSize="11sp"
-                    android:textColor="@color/ar_accent"
+                    android:textColor="?attr/arAccent"
                     android:text="2 due"
                     android:visibility="gone" />
 
@@ -108,7 +108,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:textAppearance="@style/TextAppearance.AR.Meta"
-                    android:textColor="@color/ar_text_secondary"
+                    android:textColor="?attr/arTextSecondary"
                     android:text="0 cards" />
 
                 <TextView
@@ -116,7 +116,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.AR.Meta"
-                    android:textColor="@color/ar_text_muted"
+                    android:textColor="?attr/arTextMuted"
                     android:text="0% mastered" />
             </LinearLayout>
 

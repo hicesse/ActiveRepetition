@@ -6,11 +6,11 @@
     android:viewportHeight="24">
     <path
         android:fillColor="@android:color/transparent"
-        android:strokeColor="@color/ar_text_muted"
+        android:strokeColor="?attr/arTextMuted"
         android:strokeWidth="1.65"
         android:strokeLineCap="round"
         android:pathData="M12,3.25 A8.75,8.75 0 1,0 12,20.75 A8.75,8.75 0 1,0 12,3.25 Z M12,11 L12,16" />
     <path
-        android:fillColor="@color/ar_text_muted"
+        android:fillColor="?attr/arTextMuted"
         android:pathData="M12,7.2 A1.05,1.05 0 1,0 12,9.3 A1.05,1.05 0 1,0 12,7.2 Z" />
 </vector>

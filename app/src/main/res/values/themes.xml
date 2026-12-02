@@ -1,15 +1,84 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ActiveRepetition" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/ar_primary</item>
-        <item name="colorPrimaryVariant">@color/ar_primary_pressed</item>
-        <item name="colorOnPrimary">@color/ar_on_primary</item>
-        <item name="colorSecondary">@color/ar_accent</item>
-        <item name="colorOnSecondary">@color/ar_on_accent</item>
-        <item name="colorSurface">@color/ar_surface</item>
-        <item name="colorOnSurface">@color/ar_text_primary</item>
-        <item name="colorControlActivated">@color/ar_primary</item>
-        <item name="colorError">@color/ar_error</item>
+    <!-- Base Theme: binds all Layer 2 semantic color tokens (?attr/ar*) and wires Material/Android
+         attributes to them. Future palettes (e.g., Peach, Sage) only need a tiny child theme:
+         <style name="Theme.ActiveRepetition.Peach" parent="Theme.ActiveRepetition">
+             <item name="arBg">@color/palette_peach_100</item>
+             <item name="arPrimary">@color/palette_peach_500</item>
+             ...
+         </style> -->
+    <style name="Base.Theme.ActiveRepetition" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Default Card Catalog semantic token bindings (Layer 2 -> Default Light/Dark aliases) -->
+        <item name="arBg">@color/ar_bg</item>
+        <item name="arBgTransparent">@color/ar_bg_transparent</item>
+        <item name="arSurface">@color/ar_surface</item>
+        <item name="arSurfaceSecondary">@color/ar_surface_secondary</item>
+        <item name="arContainerSoft">@color/ar_container_soft</item>
+
+        <item name="arCardBack1">@color/ar_card_back_1</item>
+        <item name="arCardBack2">@color/ar_card_back_2</item>
+        <item name="arCardRim">@color/ar_card_rim</item>
+        <item name="arCardRule">@color/ar_card_rule</item>
+
+        <item name="arPrimary">@color/ar_primary</item>
+        <item name="arPrimaryText">@color/ar_primary_text</item>
+        <item name="arPrimaryPressed">@color/ar_primary_pressed</item>
+        <item name="arPrimaryTint">@color/ar_primary_tint</item>
+        <item name="arOnPrimary">@color/ar_on_primary</item>
+
+        <item name="arAccent">@color/ar_accent</item>
+        <item name="arAccentTint">@color/ar_accent_tint</item>
+        <item name="arOnAccent">@color/ar_on_accent</item>
+
+        <item name="arTextPrimary">@color/ar_text_primary</item>
+        <item name="arTextSecondary">@color/ar_text_secondary</item>
+        <item name="arTextMuted">@color/ar_text_muted</item>
+        <item name="arOnInk">@color/ar_on_ink</item>
+        <item name="arOnInkMuted">@color/ar_on_ink_muted</item>
+
+        <item name="arDivider">@color/ar_divider</item>
+        <item name="arDividerStrong">@color/ar_divider_strong</item>
+        <item name="arInputStroke">@color/ar_input_stroke</item>
+
+        <item name="arSuccess">@color/ar_success</item>
+        <item name="arSuccessTint">@color/ar_success_tint</item>
+        <item name="arCompletedBg">@color/ar_completed_bg</item>
+        <item name="arCompletedFg">@color/ar_completed_fg</item>
+        <item name="arStreakBg">@color/ar_streak_bg</item>
+        <item name="arStreakFg">@color/ar_streak_fg</item>
+        <item name="arPipActive">@color/ar_pip_active</item>
+        <item name="arPipInactive">@color/ar_pip_inactive</item>
+        <item name="arDockBg">@color/ar_dock_bg</item>
+        <item name="arDockRim">@color/ar_dock_rim</item>
+        <item name="arDockPill">@color/ar_dock_pill</item>
+
+        <item name="arStageNew">@color/ar_stage_new</item>
+        <item name="arStageLearning">@color/ar_stage_learning</item>
+        <item name="arStageMaturing">@color/ar_stage_maturing</item>
+        <item name="arStageMastered">@color/ar_stage_mastered</item>
+
+        <item name="arError">@color/ar_error</item>
+        <item name="arErrorSurface">@color/ar_error_surface</item>
+
+        <item name="arRate0">@color/ar_rate_0</item>
+        <item name="arRate1">@color/ar_rate_1</item>
+        <item name="arRate2">@color/ar_rate_2</item>
+        <item name="arRate3">@color/ar_rate_3</item>
+        <item name="arRate4">@color/ar_rate_4</item>
+        <item name="arRate5">@color/ar_rate_5</item>
+
+        <item name="arScrim">@color/ar_scrim</item>
+
+        <!-- Material & Framework Attributes (automatically follow child theme overrides!) -->
+        <item name="colorPrimary">?attr/arPrimary</item>
+        <item name="colorPrimaryVariant">?attr/arPrimaryPressed</item>
+        <item name="colorOnPrimary">?attr/arOnPrimary</item>
+        <item name="colorSecondary">?attr/arAccent</item>
+        <item name="colorOnSecondary">?attr/arOnAccent</item>
+        <item name="colorSurface">?attr/arSurface</item>
+        <item name="colorOnSurface">?attr/arTextPrimary</item>
+        <item name="colorControlActivated">?attr/arPrimary</item>
+        <item name="colorError">?attr/arError</item>
         <item name="textAppearanceHeadline5">@style/TextAppearance.AR.Headline</item>
         <item name="textAppearanceHeadline6">@style/TextAppearance.AR.Title</item>
         <item name="textAppearanceSubtitle1">@style/TextAppearance.AR.Title</item>
@@ -25,14 +94,17 @@
         <item name="textAppearanceLargePopupMenu">@style/TextAppearance.AR.PopupMenuItem</item>
         <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.AR.PopupMenuItem</item>
         <item name="android:itemTextAppearance">@style/TextAppearance.AR.PopupMenuItem</item>
-        <item name="android:textColorPrimary">@color/ar_text_primary</item>
-        <item name="android:textColorSecondary">@color/ar_text_secondary</item>
-        <item name="android:textColorLink">@color/ar_primary_text</item>
-        <item name="android:windowBackground">@color/ar_bg</item>
-        <item name="android:statusBarColor">@color/ar_bg</item>
-        <item name="android:navigationBarColor">@color/ar_text_primary</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:textColorPrimary">?attr/arTextPrimary</item>
+        <item name="android:textColorSecondary">?attr/arTextSecondary</item>
+        <item name="android:textColorLink">?attr/arPrimaryText</item>
+        <item name="android:windowBackground">?attr/arBg</item>
+        <item name="android:statusBarColor">?attr/arBg</item>
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.AR.BottomSheet</item>
+    </style>
+
+    <style name="Theme.ActiveRepetition" parent="Base.Theme.ActiveRepetition">
+        <item name="android:navigationBarColor">?attr/arTextPrimary</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
     <style name="ThemeOverlay.AR.BottomSheet" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
@@ -54,13 +126,13 @@
     </style>
 
     <style name="ThemeOverlay.AR.AlertDialog" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
-        <item name="colorSurface">@color/ar_surface</item>
-        <item name="colorOnSurface">@color/ar_text_primary</item>
-        <item name="colorPrimary">@color/ar_primary_text</item>
-        <item name="android:background">@color/ar_surface</item>
-        <item name="android:textColorPrimary">@color/ar_text_primary</item>
-        <item name="android:textColorSecondary">@color/ar_text_secondary</item>
-        <item name="android:textColorLink">@color/ar_primary_text</item>
+        <item name="colorSurface">?attr/arSurface</item>
+        <item name="colorOnSurface">?attr/arTextPrimary</item>
+        <item name="colorPrimary">?attr/arPrimaryText</item>
+        <item name="android:background">?attr/arSurface</item>
+        <item name="android:textColorPrimary">?attr/arTextPrimary</item>
+        <item name="android:textColorSecondary">?attr/arTextSecondary</item>
+        <item name="android:textColorLink">?attr/arPrimaryText</item>
         <item name="android:windowTitleStyle">@style/TextAppearance.AR.DialogTitle</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.AR.DialogButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.AR.DialogButton</item>
@@ -71,30 +143,30 @@
         <item name="fontFamily">@font/fraunces_semibold</item>
         <item name="android:textSize">20sp</item>
         <item name="android:textStyle">normal</item>
-        <item name="android:textColor">@color/ar_text_primary</item>
+        <item name="android:textColor">?attr/arTextPrimary</item>
     </style>
 
     <style name="Widget.AR.DialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
         <item name="android:fontFamily">@font/dm_sans_medium</item>
         <item name="fontFamily">@font/dm_sans_medium</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:textColor">@color/ar_primary_text</item>
+        <item name="android:textColor">?attr/arPrimaryText</item>
     </style>
 
     <style name="ThemeOverlay.AR.PickerDialog" parent="ThemeOverlay.MaterialComponents.Dialog">
-        <item name="colorPrimary">@color/ar_primary</item>
-        <item name="colorOnPrimary">@color/ar_on_primary</item>
-        <item name="colorAccent">@color/ar_primary</item>
-        <item name="colorControlActivated">@color/ar_primary</item>
-        <item name="colorSurface">@color/ar_surface</item>
-        <item name="colorOnSurface">@color/ar_text_primary</item>
-        <item name="android:colorAccent">@color/ar_primary</item>
-        <item name="android:colorControlActivated">@color/ar_primary</item>
-        <item name="android:colorControlNormal">@color/ar_text_secondary</item>
+        <item name="colorPrimary">?attr/arPrimary</item>
+        <item name="colorOnPrimary">?attr/arOnPrimary</item>
+        <item name="colorAccent">?attr/arPrimary</item>
+        <item name="colorControlActivated">?attr/arPrimary</item>
+        <item name="colorSurface">?attr/arSurface</item>
+        <item name="colorOnSurface">?attr/arTextPrimary</item>
+        <item name="android:colorAccent">?attr/arPrimary</item>
+        <item name="android:colorControlActivated">?attr/arPrimary</item>
+        <item name="android:colorControlNormal">?attr/arTextSecondary</item>
         <item name="android:windowBackground">@drawable/bg_popup_menu</item>
-        <item name="android:textColorPrimary">@color/ar_text_primary</item>
-        <item name="android:textColorPrimaryInverse">@color/ar_on_primary</item>
-        <item name="android:textColorSecondary">@color/ar_text_secondary</item>
+        <item name="android:textColorPrimary">?attr/arTextPrimary</item>
+        <item name="android:textColorPrimaryInverse">?attr/arOnPrimary</item>
+        <item name="android:textColorSecondary">?attr/arTextSecondary</item>
         <item name="android:datePickerStyle">@style/Widget.AR.DatePicker</item>
         <item name="android:timePickerStyle">@style/Widget.AR.TimePicker</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.AR.DialogButton</item>
@@ -104,43 +176,43 @@
     </style>
 
     <style name="Widget.AR.DatePicker" parent="android:Widget.Material.DatePicker">
-        <item name="android:headerBackground">@color/ar_primary</item>
+        <item name="android:headerBackground">?attr/arPrimary</item>
         <item name="android:headerYearTextAppearance">@style/TextAppearance.AR.PickerHeaderSub</item>
         <item name="android:headerDayOfMonthTextAppearance">@style/TextAppearance.AR.PickerHeader</item>
         <item name="android:calendarTextColor">@color/selector_picker_calendar_day</item>
-        <item name="android:dayOfWeekBackground">@color/ar_surface</item>
-        <item name="android:yearListSelectorColor">@color/ar_primary</item>
+        <item name="android:dayOfWeekBackground">?attr/arSurface</item>
+        <item name="android:yearListSelectorColor">?attr/arPrimary</item>
     </style>
 
     <style name="Widget.AR.TimePicker" parent="android:Widget.Material.TimePicker">
-        <item name="android:headerBackground">@color/ar_primary</item>
+        <item name="android:headerBackground">?attr/arPrimary</item>
         <item name="android:headerTimeTextAppearance">@style/TextAppearance.AR.PickerHeaderTime</item>
         <item name="android:headerAmPmTextAppearance">@style/TextAppearance.AR.PickerHeaderSub</item>
-        <item name="android:numbersBackgroundColor">@color/ar_container_soft</item>
+        <item name="android:numbersBackgroundColor">?attr/arContainerSoft</item>
         <item name="android:numbersTextColor">@color/selector_picker_clock_outer</item>
         <item name="android:numbersInnerTextColor">@color/selector_picker_clock_inner</item>
-        <item name="android:numbersSelectorColor">@color/ar_primary</item>
+        <item name="android:numbersSelectorColor">?attr/arPrimary</item>
     </style>
 
     <style name="TextAppearance.AR.PickerHeader" parent="TextAppearance.AppCompat">
         <item name="android:fontFamily">@font/fraunces_semibold</item>
         <item name="fontFamily">@font/fraunces_semibold</item>
         <item name="android:textSize">32sp</item>
-        <item name="android:textColor">@color/ar_on_primary</item>
+        <item name="android:textColor">?attr/arOnPrimary</item>
     </style>
 
     <style name="TextAppearance.AR.PickerHeaderTime" parent="TextAppearance.AppCompat">
         <item name="android:fontFamily">@font/jetbrains_mono_semibold</item>
         <item name="fontFamily">@font/jetbrains_mono_semibold</item>
         <item name="android:textSize">48sp</item>
-        <item name="android:textColor">@color/ar_on_primary</item>
+        <item name="android:textColor">?attr/arOnPrimary</item>
     </style>
 
     <style name="TextAppearance.AR.PickerHeaderSub" parent="TextAppearance.AppCompat">
         <item name="android:fontFamily">@font/dm_sans_medium</item>
         <item name="fontFamily">@font/dm_sans_medium</item>
         <item name="android:textSize">16sp</item>
-        <item name="android:textColor">@color/ar_on_primary</item>
+        <item name="android:textColor">?attr/arOnPrimary</item>
     </style>
 
     <style name="Widget.AR.PopupMenu" parent="Widget.AppCompat.PopupMenu">
@@ -151,14 +223,14 @@
         <item name="android:fontFamily">@font/dm_sans_medium</item>
         <item name="fontFamily">@font/dm_sans_medium</item>
         <item name="android:textSize">15sp</item>
-        <item name="android:textColor">@color/ar_text_primary</item>
+        <item name="android:textColor">?attr/arTextPrimary</item>
     </style>
 
     <style name="Widget.AR.EditText" parent="Widget.AppCompat.EditText">
         <item name="android:fontFamily">@font/dm_sans_regular</item>
         <item name="fontFamily">@font/dm_sans_regular</item>
-        <item name="android:textColor">@color/ar_text_primary</item>
-        <item name="android:textColorHint">@color/ar_text_muted</item>
+        <item name="android:textColor">?attr/arTextPrimary</item>
+        <item name="android:textColorHint">?attr/arTextMuted</item>
     </style>
 
     <style name="TextAppearance.AR.Button" parent="TextAppearance.AppCompat.Button">
@@ -183,7 +255,7 @@
         <item name="fontFamily">@font/fraunces_semibold</item>
         <item name="android:textSize">34sp</item>
         <item name="android:textStyle">normal</item>
-        <item name="android:textColor">@color/ar_text_primary</item>
+        <item name="android:textColor">?attr/arTextPrimary</item>
         <item name="android:letterSpacing">-0.02</item>
     </style>
 
@@ -192,7 +264,7 @@
         <item name="fontFamily">@font/fraunces_semibold</item>
         <item name="android:textSize">24sp</item>
         <item name="android:textStyle">normal</item>
-        <item name="android:textColor">@color/ar_text_primary</item>
+        <item name="android:textColor">?attr/arTextPrimary</item>
         <item name="android:letterSpacing">-0.01</item>
     </style>
 
@@ -201,7 +273,7 @@
         <item name="fontFamily">@font/fraunces_regular</item>
         <item name="android:textSize">30sp</item>
         <item name="android:textStyle">normal</item>
-        <item name="android:textColor">@color/ar_text_primary</item>
+        <item name="android:textColor">?attr/arTextPrimary</item>
         <item name="android:lineSpacingMultiplier">1.18</item>
     </style>
 
@@ -210,7 +282,7 @@
         <item name="fontFamily">@font/dm_sans_regular</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">normal</item>
-        <item name="android:textColor">@color/ar_text_muted</item>
+        <item name="android:textColor">?attr/arTextMuted</item>
     </style>
 
     <style name="TextAppearance.AR.Title" parent="TextAppearance.AppCompat">
@@ -218,7 +290,7 @@
         <item name="fontFamily">@font/dm_sans_medium</item>
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">normal</item>
-        <item name="android:textColor">@color/ar_text_primary</item>
+        <item name="android:textColor">?attr/arTextPrimary</item>
     </style>
 
     <style name="TextAppearance.AR.Body" parent="TextAppearance.AppCompat">
@@ -226,7 +298,7 @@
         <item name="fontFamily">@font/dm_sans_regular</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textStyle">normal</item>
-        <item name="android:textColor">@color/ar_text_secondary</item>
+        <item name="android:textColor">?attr/arTextSecondary</item>
         <item name="android:lineSpacingMultiplier">1.4</item>
     </style>
 
@@ -236,7 +308,7 @@
         <item name="fontFamily">@font/jetbrains_mono_regular</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">normal</item>
-        <item name="android:textColor">@color/ar_text_muted</item>
+        <item name="android:textColor">?attr/arTextMuted</item>
     </style>
 
     <style name="TextAppearance.AR.NumeralHero" parent="TextAppearance.AppCompat">
@@ -244,7 +316,7 @@
         <item name="fontFamily">@font/jetbrains_mono_semibold</item>
         <item name="android:textSize">56sp</item>
         <item name="android:textStyle">normal</item>
-        <item name="android:textColor">@color/ar_text_primary</item>
+        <item name="android:textColor">?attr/arTextPrimary</item>
         <item name="android:letterSpacing">-0.03</item>
     </style>
 
@@ -255,7 +327,7 @@
         <item name="android:textStyle">normal</item>
         <item name="android:textAllCaps">true</item>
         <item name="android:letterSpacing">0.08</item>
-        <item name="android:textColor">@color/ar_text_secondary</item>
+        <item name="android:textColor">?attr/arTextSecondary</item>
     </style>
 
     <!-- Reusable Pill Buttons & Tactile Inputs -->
@@ -266,8 +338,8 @@
         <item name="android:textSize">15sp</item>
         <item name="android:letterSpacing">0.0</item>
         <item name="cornerRadius">@dimen/radius_pill</item>
-        <item name="backgroundTint">@color/ar_primary</item>
-        <item name="android:textColor">@color/ar_on_primary</item>
+        <item name="backgroundTint">?attr/arPrimary</item>
+        <item name="android:textColor">?attr/arOnPrimary</item>
         <item name="android:minHeight">@dimen/button_primary_height</item>
         <item name="android:paddingStart">@dimen/space_xl</item>
         <item name="android:paddingEnd">@dimen/space_xl</item>
@@ -282,9 +354,9 @@
         <item name="android:textSize">14sp</item>
         <item name="android:letterSpacing">0.0</item>
         <item name="cornerRadius">@dimen/radius_pill</item>
-        <item name="strokeColor">@color/ar_input_stroke</item>
+        <item name="strokeColor">?attr/arInputStroke</item>
         <item name="strokeWidth">1dp</item>
-        <item name="android:textColor">@color/ar_text_primary</item>
+        <item name="android:textColor">?attr/arTextPrimary</item>
         <item name="android:minHeight">@dimen/touch_target_min</item>
         <item name="android:paddingStart">@dimen/space_lg</item>
         <item name="android:paddingEnd">@dimen/space_lg</item>
@@ -297,10 +369,10 @@
         <item name="android:textSize">14sp</item>
         <item name="android:letterSpacing">0.0</item>
         <item name="cornerRadius">@dimen/radius_pill</item>
-        <item name="backgroundTint">@color/ar_container_soft</item>
-        <item name="strokeColor">@color/ar_divider_strong</item>
+        <item name="backgroundTint">?attr/arContainerSoft</item>
+        <item name="strokeColor">?attr/arDividerStrong</item>
         <item name="strokeWidth">1dp</item>
-        <item name="android:textColor">@color/ar_text_primary</item>
+        <item name="android:textColor">?attr/arTextPrimary</item>
         <item name="android:minHeight">@dimen/button_pill_sm_height</item>
         <item name="android:paddingStart">@dimen/space_lg</item>
         <item name="android:paddingEnd">@dimen/space_lg</item>
@@ -309,19 +381,19 @@
     </style>
 
     <style name="Widget.AR.TextInput" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
-        <item name="boxBackgroundColor">@color/ar_surface</item>
+        <item name="boxBackgroundColor">?attr/arSurface</item>
         <item name="boxStrokeColor">@color/selector_input_stroke</item>
-        <item name="boxStrokeErrorColor">@color/ar_error</item>
+        <item name="boxStrokeErrorColor">?attr/arError</item>
         <item name="boxStrokeWidth">1dp</item>
         <item name="boxStrokeWidthFocused">1.5dp</item>
-        <item name="hintTextColor">@color/ar_primary_text</item>
+        <item name="hintTextColor">?attr/arPrimaryText</item>
         <item name="hintTextAppearance">@style/TextAppearance.AR.Meta</item>
-        <item name="errorTextColor">@color/ar_error</item>
+        <item name="errorTextColor">?attr/arError</item>
         <item name="errorTextAppearance">@style/TextAppearance.AR.Meta</item>
-        <item name="helperTextTextColor">@color/ar_text_muted</item>
+        <item name="helperTextTextColor">?attr/arTextMuted</item>
         <item name="helperTextTextAppearance">@style/TextAppearance.AR.Meta</item>
-        <item name="endIconTint">@color/ar_text_secondary</item>
-        <item name="android:textColorHint">@color/ar_text_muted</item>
+        <item name="endIconTint">?attr/arTextSecondary</item>
+        <item name="android:textColorHint">?attr/arTextMuted</item>
         <item name="boxCornerRadiusTopStart">@dimen/radius_input</item>
         <item name="boxCornerRadiusTopEnd">@dimen/radius_input</item>
         <item name="boxCornerRadiusBottomStart">@dimen/radius_input</item>

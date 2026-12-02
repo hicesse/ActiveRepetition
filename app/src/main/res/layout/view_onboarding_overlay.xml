@@ -4,7 +4,7 @@
     android:id="@+id/onboardingOverlayRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ar_scrim"
+    android:background="?attr/arScrim"
     android:clickable="true"
     android:focusable="true"
     android:elevation="16dp"
@@ -60,7 +60,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/subject_band_height"
-                        android:background="@color/ar_primary"
+                        android:background="?attr/arPrimary"
                         android:importantForAccessibility="no" />
 
                     <LinearLayout
@@ -84,13 +84,13 @@
                             android:text="@string/onboarding_demo_card_tag"
                             android:textAllCaps="false"
                             android:textAppearance="@style/TextAppearance.AR.Label"
-                            android:textColor="@color/ar_text_secondary" />
+                            android:textColor="?attr/arTextSecondary" />
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="@dimen/divider_thickness"
-                        android:background="@color/ar_card_rule"
+                        android:background="?attr/arCardRule"
                         android:importantForAccessibility="no" />
 
                     <LinearLayout
@@ -126,7 +126,7 @@
                                 android:padding="@dimen/space_md"
                                 android:text="@string/onboarding_demo_back"
                                 android:textAppearance="@style/TextAppearance.AR.Body"
-                                android:textColor="@color/ar_text_primary"
+                                android:textColor="?attr/arTextPrimary"
                                 android:textSize="15sp" />
                         </LinearLayout>
 
@@ -146,7 +146,7 @@
                             android:text="@string/onboarding_demo_hint_before"
                             android:textAllCaps="false"
                             android:textAppearance="@style/TextAppearance.AR.Label"
-                            android:textColor="@color/ar_primary_text" />
+                            android:textColor="?attr/arPrimaryText" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -172,7 +172,7 @@
                         android:text="@string/onboarding_demo_hint_before"
                         android:textAllCaps="false"
                         android:textAppearance="@style/TextAppearance.AR.Label"
-                        android:textColor="@color/ar_text_secondary" />
+                        android:textColor="?attr/arTextSecondary" />
 
                     <LinearLayout
                         android:id="@+id/layoutDemoRatingBar"
@@ -194,7 +194,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="52dp"
                                 android:layout_weight="1"
-                                android:background="@color/ar_rate_0"
+                                android:background="?attr/arRate0"
                                 android:clickable="false"
                                 android:enabled="false"
                                 android:focusable="false"
@@ -205,7 +205,7 @@
                                 android:paddingStart="6dp"
                                 android:paddingEnd="6dp"
                                 android:text="@string/onboarding_demo_rate_0"
-                                android:textColor="@color/ar_text_primary"
+                                android:textColor="?attr/arTextPrimary"
                                 app:autoSizeMaxTextSize="13sp"
                                 app:autoSizeMinTextSize="8sp"
                                 app:autoSizeTextType="uniform"
@@ -214,7 +214,7 @@
                             <View
                                 android:layout_width="1dp"
                                 android:layout_height="match_parent"
-                                android:background="@color/ar_bg"
+                                android:background="?attr/arBg"
                                 android:importantForAccessibility="no" />
 
                             <TextView
@@ -222,7 +222,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="52dp"
                                 android:layout_weight="1"
-                                android:background="@color/ar_rate_1"
+                                android:background="?attr/arRate1"
                                 android:clickable="false"
                                 android:enabled="false"
                                 android:focusable="false"
@@ -233,7 +233,7 @@
                                 android:paddingStart="6dp"
                                 android:paddingEnd="6dp"
                                 android:text="@string/onboarding_demo_rate_1"
-                                android:textColor="@color/ar_text_primary"
+                                android:textColor="?attr/arTextPrimary"
                                 app:autoSizeMaxTextSize="13sp"
                                 app:autoSizeMinTextSize="8sp"
                                 app:autoSizeTextType="uniform"
@@ -242,7 +242,7 @@
                             <View
                                 android:layout_width="1dp"
                                 android:layout_height="match_parent"
-                                android:background="@color/ar_bg"
+                                android:background="?attr/arBg"
                                 android:importantForAccessibility="no" />
 
                             <TextView
@@ -250,7 +250,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="52dp"
                                 android:layout_weight="1"
-                                android:background="@color/ar_rate_2"
+                                android:background="?attr/arRate2"
                                 android:clickable="false"
                                 android:enabled="false"
                                 android:focusable="false"
@@ -261,7 +261,7 @@
                                 android:paddingStart="6dp"
                                 android:paddingEnd="6dp"
                                 android:text="@string/onboarding_demo_rate_2"
-                                android:textColor="@color/ar_text_primary"
+                                android:textColor="?attr/arTextPrimary"
                                 app:autoSizeMaxTextSize="13sp"
                                 app:autoSizeMinTextSize="8sp"
                                 app:autoSizeTextType="uniform"
@@ -271,7 +271,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:background="@color/ar_bg"
+                            android:background="?attr/arBg"
                             android:importantForAccessibility="no" />
 
                         <!-- Row 2: 3 Hard | 4 Good | 5 Perfect -->
@@ -286,7 +286,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="52dp"
                                 android:layout_weight="1"
-                                android:background="@color/ar_rate_3"
+                                android:background="?attr/arRate3"
                                 android:clickable="false"
                                 android:enabled="false"
                                 android:focusable="false"
@@ -297,7 +297,7 @@
                                 android:paddingStart="6dp"
                                 android:paddingEnd="6dp"
                                 android:text="@string/onboarding_demo_rate_3"
-                                android:textColor="@color/ar_text_primary"
+                                android:textColor="?attr/arTextPrimary"
                                 app:autoSizeMaxTextSize="13sp"
                                 app:autoSizeMinTextSize="8sp"
                                 app:autoSizeTextType="uniform"
@@ -306,7 +306,7 @@
                             <View
                                 android:layout_width="1dp"
                                 android:layout_height="match_parent"
-                                android:background="@color/ar_bg"
+                                android:background="?attr/arBg"
                                 android:importantForAccessibility="no" />
 
                             <TextView
@@ -314,7 +314,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="52dp"
                                 android:layout_weight="1"
-                                android:background="@color/ar_rate_4"
+                                android:background="?attr/arRate4"
                                 android:clickable="false"
                                 android:enabled="false"
                                 android:focusable="false"
@@ -325,7 +325,7 @@
                                 android:paddingStart="6dp"
                                 android:paddingEnd="6dp"
                                 android:text="@string/onboarding_demo_rate_4"
-                                android:textColor="@color/ar_text_primary"
+                                android:textColor="?attr/arTextPrimary"
                                 app:autoSizeMaxTextSize="13sp"
                                 app:autoSizeMinTextSize="8sp"
                                 app:autoSizeTextType="uniform"
@@ -334,7 +334,7 @@
                             <View
                                 android:layout_width="1dp"
                                 android:layout_height="match_parent"
-                                android:background="@color/ar_bg"
+                                android:background="?attr/arBg"
                                 android:importantForAccessibility="no" />
 
                             <TextView
@@ -342,7 +342,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="52dp"
                                 android:layout_weight="1"
-                                android:background="@color/ar_rate_5"
+                                android:background="?attr/arRate5"
                                 android:clickable="false"
                                 android:enabled="false"
                                 android:focusable="false"
@@ -353,7 +353,7 @@
                                 android:paddingStart="6dp"
                                 android:paddingEnd="6dp"
                                 android:text="@string/onboarding_demo_rate_5"
-                                android:textColor="@color/ar_text_primary"
+                                android:textColor="?attr/arTextPrimary"
                                 app:autoSizeMaxTextSize="13sp"
                                 app:autoSizeMinTextSize="8sp"
                                 app:autoSizeTextType="uniform"
@@ -382,7 +382,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/subject_band_height"
-                android:background="@color/ar_primary"
+                android:background="?attr/arPrimary"
                 android:importantForAccessibility="no" />
 
             <!-- Card #00 Header: Ember emblem + Speaker tag + Skip -->
@@ -422,7 +422,7 @@
                     android:layout_marginEnd="@dimen/space_xs"
                     android:textAppearance="@style/TextAppearance.AR.Label"
                     android:textAllCaps="false"
-                    android:textColor="@color/ar_streak_fg"
+                    android:textColor="?attr/arStreakFg"
                     android:maxLines="2"
                     android:ellipsize="end"
                     android:text="@string/onboarding_speaker_card_00" />
@@ -441,7 +441,7 @@
                     android:focusable="true"
                     android:textAppearance="@style/TextAppearance.AR.Label"
                     android:textAllCaps="false"
-                    android:textColor="@color/ar_text_muted"
+                    android:textColor="?attr/arTextMuted"
                     android:contentDescription="@string/onboarding_skip_cd"
                     android:text="@string/onboarding_skip" />
             </LinearLayout>
@@ -450,7 +450,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/divider_thickness"
-                android:background="@color/ar_card_rule"
+                android:background="?attr/arCardRule"
                 android:importantForAccessibility="no" />
 
             <!-- Internal scrollable dialogue body (height capped <= ~45% of screen height) -->
@@ -479,7 +479,7 @@
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.AR.Body"
                         android:textSize="15sp"
-                        android:textColor="@color/ar_text_primary" />
+                        android:textColor="?attr/arTextPrimary" />
 
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/chipGroupOnboardingChoices"
@@ -507,7 +507,7 @@
                             android:importantForAccessibility="no"
                             android:text="▼"
                             android:textAppearance="@style/TextAppearance.AR.Supporting"
-                            android:textColor="@color/ar_primary_text"
+                            android:textColor="?attr/arPrimaryText"
                             android:textSize="12sp"
                             android:visibility="invisible" />
                     </LinearLayout>

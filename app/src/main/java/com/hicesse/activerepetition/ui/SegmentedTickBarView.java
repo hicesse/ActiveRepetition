@@ -44,13 +44,13 @@ public class SegmentedTickBarView extends View {
     private void init(Context context) {
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
         completedPaint.setStyle(Paint.Style.FILL);
-        completedPaint.setColor(ContextCompat.getColor(context, R.color.ar_primary));
+        completedPaint.setColor(ThemeColors.resolve(context, R.attr.arPrimary));
 
         activePaint.setStyle(Paint.Style.FILL);
-        activePaint.setColor(ContextCompat.getColor(context, R.color.ar_text_primary));
+        activePaint.setColor(ThemeColors.resolve(context, R.attr.arTextPrimary));
 
         remainingPaint.setStyle(Paint.Style.FILL);
-        remainingPaint.setColor(ContextCompat.getColor(context, R.color.ar_pip_inactive));
+        remainingPaint.setColor(ThemeColors.resolve(context, R.attr.arPipInactive));
 
         setContentDescription("Card 1 of 1");
     }

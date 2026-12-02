@@ -17,6 +17,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Source;
 import com.hicesse.activerepetition.BuildConfig;
 import com.hicesse.activerepetition.R;
+import com.hicesse.activerepetition.ai.ArchivistConfigPreferences;
 import com.hicesse.activerepetition.ui.TaskDialogHelper;
 
 /**
@@ -34,6 +35,8 @@ public final class AppUpdateChecker {
     public static final String FIELD_LATEST_VERSION_NAME = "latest_version_name";
     public static final String FIELD_UPDATE_URL = "update_url";
     public static final String FIELD_UPDATE_MESSAGE = "update_message";
+    public static final String FIELD_AI_ENABLED = "ai_enabled";
+    public static final String FIELD_AI_PROXY_URL = "ai_proxy_url";
 
     @Nullable
     private AlertDialog activeDialog;
@@ -88,6 +91,11 @@ public final class AppUpdateChecker {
         String latestName = snapshot.getString(FIELD_LATEST_VERSION_NAME);
         String updateUrl = snapshot.getString(FIELD_UPDATE_URL);
         String updateMessage = snapshot.getString(FIELD_UPDATE_MESSAGE);
+
+        Boolean aiEnabledField = snapshot.getBoolean(FIELD_AI_ENABLED);
+        boolean aiEnabled = aiEnabledField == null || aiEnabledField;
+        String aiProxyUrl = snapshot.getString(FIELD_AI_PROXY_URL);
+        ArchivistConfigPreferences.saveRemoteConfig(activity, aiEnabled, aiProxyUrl);
 
         UpdatePolicy.Config config = new UpdatePolicy.Config(
                 minCode,

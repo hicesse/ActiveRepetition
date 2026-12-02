@@ -21,6 +21,8 @@ import androidx.fragment.app.Fragment;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.hicesse.activerepetition.R;
+import com.hicesse.activerepetition.ai.ArchivistConfigPreferences;
+import com.hicesse.activerepetition.ai.StudyContextSnapshot;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.domain.DateUtils;
 import com.hicesse.activerepetition.model.StudyTask;
@@ -85,6 +87,8 @@ public class MainActivity extends AppCompatActivity {
 
     private View fragmentContainerView;
     private View floatingNavDockView;
+    private View containerCard00Fab;
+    private View btnMainCard00Fab;
     private OnboardingOverlayController onboardingController;
     private OnBackPressedCallback onboardingBackCallback;
     private final Handler onboardingFallbackHandler = new Handler(Looper.getMainLooper());
@@ -110,12 +114,21 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         fragmentContainerView = findViewById(R.id.fragmentContainer);
         floatingNavDockView = findViewById(R.id.floatingNavDock);
+        containerCard00Fab = findViewById(R.id.containerCard00Fab);
+        btnMainCard00Fab = findViewById(R.id.btnMainCard00Fab);
 
-        WindowInsetsHelper.setStatusBarColor(this, R.color.ar_bg);
+        WindowInsetsHelper.setStatusBarColorAttr(this, R.attr.arBg);
         WindowInsetsHelper.applyTopInset(fragmentContainerView);
         WindowInsetsHelper.applyBottomMarginInset(
                 floatingNavDockView,
                 findViewById(R.id.viewDockBottomScrim));
+        if (containerCard00Fab != null) {
+            WindowInsetsHelper.applyBottomMarginInset(containerCard00Fab);
+        }
+        if (btnMainCard00Fab != null) {
+            btnMainCard00Fab.setClipToOutline(true);
+            btnMainCard00Fab.setOnClickListener(v -> openArchivistChat());
+        }
 
         tabNavHome = findViewById(R.id.tabNavHome);
         tabNavReview = findViewById(R.id.tabNavReview);
@@ -270,8 +283,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateFloatingDockState() {
-        int activeTint = ContextCompat.getColor(this, R.color.ar_on_primary);
-        int mutedTint = ContextCompat.getColor(this, R.color.ar_text_muted);
+        int activeTint = ThemeColors.resolve(this, R.attr.arOnPrimary);
+        int mutedTint = ThemeColors.resolve(this, R.attr.arTextMuted);
 
         styleNavItem(tabNavHome, iconNavHome, labelNavHome,
                 activeNavId == R.id.nav_home,
@@ -292,6 +305,28 @@ public class MainActivity extends AppCompatActivity {
                 activeNavId == R.id.nav_settings,
                 R.drawable.ic_nav_settings_filled, R.drawable.ic_nav_settings,
                 activeTint, mutedTint);
+
+        updateCard00FabVisibility();
+    }
+
+    private void updateCard00FabVisibility() {
+        if (btnMainCard00Fab == null) return;
+        boolean onAllowedTab = (activeNavId == R.id.nav_home || activeNavId == R.id.nav_subjects);
+        boolean aiEnabled = ArchivistConfigPreferences.isAiEnabled(this);
+        btnMainCard00Fab.setVisibility(onAllowedTab && aiEnabled ? View.VISIBLE : View.GONE);
+    }
+
+    private void openArchivistChat() {
+        String screen = activeNavId == R.id.nav_subjects ? "subjects" : "home";
+        StudyContextSnapshot snapshot = StudyContextSnapshot.fromAppData(
+                screen,
+                null,
+                null,
+                subjects,
+                allTasks,
+                allReviewDates
+        );
+        startActivity(ArchivistChatActivity.createIntent(this, snapshot));
     }
 
     private void styleNavItem(

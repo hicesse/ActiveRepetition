@@ -21,6 +21,7 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import androidx.annotation.AttrRes;
 import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -32,6 +33,7 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.shape.ShapeAppearanceModel;
 import com.hicesse.activerepetition.R;
+import com.hicesse.activerepetition.ui.ThemeColors;
 import com.hicesse.activerepetition.ui.WindowInsetsHelper;
 
 import java.util.List;
@@ -68,14 +70,14 @@ public final class OnboardingOverlayController {
     private static final String STATE_DEMO_REVEALED = "onboarding_state_demo_revealed";
     private static final String STATE_CHOSEN_RATING = "onboarding_state_chosen_rating";
 
-    @ColorRes
-    private static final int[] RATE_COLOR_RES = new int[] {
-            R.color.ar_rate_0,
-            R.color.ar_rate_1,
-            R.color.ar_rate_2,
-            R.color.ar_rate_3,
-            R.color.ar_rate_4,
-            R.color.ar_rate_5
+    @AttrRes
+    private static final int[] RATE_COLOR_ATTRS = new int[] {
+            R.attr.arRate0,
+            R.attr.arRate1,
+            R.attr.arRate2,
+            R.attr.arRate3,
+            R.attr.arRate4,
+            R.attr.arRate5
     };
 
     @StringRes
@@ -522,7 +524,7 @@ public final class OnboardingOverlayController {
 
     private void styleRatingButtons(boolean enabled, int selectedRating) {
         float d = context.getResources().getDisplayMetrics().density;
-        int highlightStrokeColor = ContextCompat.getColor(context, R.color.ar_text_primary);
+        int highlightStrokeColor = ThemeColors.resolve(context, R.attr.arTextPrimary);
         Typeface dmMedium = ResourcesCompat.getFont(context, R.font.dm_sans_medium);
         Typeface baseTypeface = dmMedium != null ? dmMedium : Typeface.DEFAULT;
         Typeface boldTypeface = Typeface.create(baseTypeface, Typeface.BOLD);
@@ -534,7 +536,7 @@ public final class OnboardingOverlayController {
             btn.setFocusable(enabled);
             btn.setAlpha(1.0f);
 
-            int baseColor = ContextCompat.getColor(context, RATE_COLOR_RES[q]);
+            int baseColor = ThemeColors.resolve(context, RATE_COLOR_ATTRS[q]);
             boolean isSelected = (selectedRating >= 0 && q == selectedRating);
             if (isSelected) {
                 GradientDrawable selectedBg = new GradientDrawable();
@@ -612,13 +614,10 @@ public final class OnboardingOverlayController {
         float d = context.getResources().getDisplayMetrics().density;
         Typeface dmMedium = ResourcesCompat.getFont(context, R.font.dm_sans_medium);
 
-        ColorStateList bgTint = ColorStateList.valueOf(
-                ContextCompat.getColor(context, R.color.ar_container_soft));
-        ColorStateList strokeColor = ColorStateList.valueOf(
-                ContextCompat.getColor(context, R.color.ar_card_rim));
-        ColorStateList rippleColor = ColorStateList.valueOf(
-                ContextCompat.getColor(context, R.color.ar_primary_tint));
-        int textColor = ContextCompat.getColor(context, R.color.ar_text_primary);
+        ColorStateList bgTint = ThemeColors.resolveStateList(context, R.attr.arContainerSoft);
+        ColorStateList strokeColor = ThemeColors.resolveStateList(context, R.attr.arCardRim);
+        ColorStateList rippleColor = ThemeColors.resolveStateList(context, R.attr.arPrimaryTint);
+        int textColor = ThemeColors.resolve(context, R.attr.arTextPrimary);
         float pillRadius = context.getResources().getDimension(R.dimen.radius_pill);
         ShapeAppearanceModel pillShape = ShapeAppearanceModel.builder()
                 .setAllCornerSizes(pillRadius)

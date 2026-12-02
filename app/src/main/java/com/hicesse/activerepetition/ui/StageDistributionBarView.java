@@ -47,18 +47,18 @@ public class StageDistributionBarView extends View {
     private void init(Context context) {
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
         trackPaint.setStyle(Paint.Style.FILL);
-        trackPaint.setColor(ContextCompat.getColor(context, R.color.ar_container_soft));
+        trackPaint.setColor(ThemeColors.resolve(context, R.attr.arContainerSoft));
 
-        int[] colorRes = new int[] {
-                R.color.ar_stage_new,
-                R.color.ar_stage_learning,
-                R.color.ar_stage_maturing,
-                R.color.ar_stage_mastered
+        int[] colorAttrs = new int[] {
+                R.attr.arStageNew,
+                R.attr.arStageLearning,
+                R.attr.arStageMaturing,
+                R.attr.arStageMastered
         };
         for (int i = 0; i < 4; i++) {
             stagePaints[i] = new Paint(Paint.ANTI_ALIAS_FLAG);
             stagePaints[i].setStyle(Paint.Style.FILL);
-            stagePaints[i].setColor(ContextCompat.getColor(context, colorRes[i]));
+            stagePaints[i].setColor(ThemeColors.resolve(context, colorAttrs[i]));
         }
         setContentDescription("No cards yet");
     }

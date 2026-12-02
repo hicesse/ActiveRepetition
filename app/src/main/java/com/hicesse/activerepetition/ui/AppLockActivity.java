@@ -58,7 +58,7 @@ public class AppLockActivity extends AppCompatActivity {
 
         ScrollView root = findViewById(R.id.rootAppLock);
         WindowInsetsHelper.applyTopBottomInsets(root);
-        WindowInsetsHelper.setStatusBarColor(this, R.color.ar_bg);
+        WindowInsetsHelper.setStatusBarColorAttr(this, R.attr.arBg);
         ViewCompat.setAccessibilityHeading(findViewById(R.id.txtAppLockHeadline), true);
 
         txtHint = findViewById(R.id.txtAppLockHint);

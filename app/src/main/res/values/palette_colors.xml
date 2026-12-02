@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ========================================================================
+         LAYER 1 — PRIMITIVE COLOR WAREHOUSE (Tailwind-style scales)
+         ========================================================================
+         RULES:
+         1. Layouts, drawables, and Java code MUST NEVER reference @color/palette_*
+            directly. Always reference Layer 2 semantic theme tokens (?attr/ar*).
+         2. To add a new theme later (e.g., Peach, Sage, Ocean):
+            a) Add its primitive color scale here (e.g., palette_peach_50..950).
+            b) Add a child theme in values/themes.xml & values-night/themes.xml
+               overriding the ?attr/ar* semantic tokens (no layout edits needed!).
+            c) Register the theme key in ThemePreferences.
+         ======================================================================== -->
+
+    <!-- Warm Parchment Neutrals (Card Catalog Light Base) -->
+    <color name="palette_parchment_50">#FFFBF5</color>
+    <color name="palette_parchment_100">#FDF4EA</color>
+    <color name="palette_parchment_100_00">#00FDF4EA</color>
+    <color name="palette_parchment_150">#F6E7D5</color>
+    <color name="palette_parchment_200">#F5E4D0</color>
+    <color name="palette_parchment_250">#F2DDC7</color>
+    <color name="palette_parchment_300">#E8CEB2</color>
+    <color name="palette_parchment_350">#E6CEB6</color>
+    <color name="palette_parchment_400">#E5CEB6</color>
+    <color name="palette_parchment_450">#D2B08C</color>
+    <color name="palette_parchment_500">#B08D68</color>
+    <color name="palette_parchment_550">#A88565</color>
+    <color name="palette_parchment_600">#A37D57</color>
+    <color name="palette_parchment_650">#946E49</color>
+    <color name="palette_parchment_700">#8C6B5A</color>
+    <color name="palette_parchment_750">#7D6050</color>
+    <color name="palette_parchment_800">#6E5040</color>
+    <color name="palette_parchment_950">#1F1301</color>
+    <color name="palette_parchment_950_70">#B31F1301</color>
+
+    <!-- Deep Espresso Neutrals (Card Catalog Dark Base) -->
+    <color name="palette_espresso_50">#FFF2D8</color>
+    <color name="palette_espresso_500">#9E6D28</color>
+    <color name="palette_espresso_550">#8E6324</color>
+    <color name="palette_espresso_600">#885C1C</color>
+    <color name="palette_espresso_650">#6B440B</color>
+    <color name="palette_espresso_700">#5A3908</color>
+    <color name="palette_espresso_750">#3E2707</color>
+    <color name="palette_espresso_800">#382408</color>
+    <color name="palette_espresso_825">#2D1C04</color>
+    <color name="palette_espresso_850">#2B1B05</color>
+    <color name="palette_espresso_860">#2B1B04</color>
+    <color name="palette_espresso_875">#281803</color>
+    <color name="palette_espresso_900">#1F1301</color>
+    <color name="palette_espresso_900_00">#001F1301</color>
+    <color name="palette_espresso_950">#140C01</color>
+    <color name="palette_espresso_950_80">#CC140C01</color>
+
+    <!-- Terracotta / Warm Clay Scale (Brand Primary & Light SM-2 Ramp) -->
+    <color name="palette_terracotta_100">#F6E6D6</color>
+    <color name="palette_terracotta_200">#EED5BC</color>
+    <color name="palette_terracotta_300">#E5C09E</color>
+    <color name="palette_terracotta_350">#DBA97E</color>
+    <color name="palette_terracotta_400">#D5A87E</color>
+    <color name="palette_terracotta_450">#CE9263</color>
+    <color name="palette_terracotta_500">#C07F5A</color>
+    <color name="palette_terracotta_550">#BE7D52</color>
+    <color name="palette_terracotta_600">#BE7B4E</color>
+    <color name="palette_terracotta_700">#8F4E26</color>
+    <color name="palette_terracotta_750">#7E441F</color>
+    <color name="palette_terracotta_800">#7E411C</color>
+
+    <!-- Amber & Ochre Scale (Accents, Streak, Dark Primary & Dark SM-2 Ramp) -->
+    <color name="palette_amber_100">#F4DEC2</color>
+    <color name="palette_amber_150">#EFE1CF</color>
+    <color name="palette_amber_200">#EFE0CA</color>
+    <color name="palette_amber_350">#FFB833</color>
+    <color name="palette_amber_400">#FFA800</color>
+    <color name="palette_amber_450">#FF8C24</color>
+    <color name="palette_amber_500">#B8710C</color>
+    <color name="palette_amber_550">#A87122</color>
+    <color name="palette_amber_600">#9D5A0B</color>
+    <color name="palette_amber_650">#8E4B06</color>
+    <color name="palette_amber_700">#804B0A</color>
+    <color name="palette_amber_725">#7D4F12</color>
+    <color name="palette_amber_750">#7C4D0E</color>
+    <color name="palette_amber_775">#7A4C10</color>
+    <color name="palette_amber_800">#683E0B</color>
+    <color name="palette_amber_825">#56300C</color>
+    <color name="palette_amber_850">#4B310C</color>
+    <color name="palette_amber_875">#48250D</color>
+    <color name="palette_amber_900">#3B2405</color>
+    <color name="palette_amber_915">#3A2305</color>
+    <color name="palette_amber_925">#3A1C0E</color>
+    <color name="palette_amber_950">#382006</color>
+    <color name="palette_amber_975">#332005</color>
+
+    <!-- Vermilion Scale (Semantic Error / Destructive States) -->
+    <color name="palette_vermilion_100">#F8E5DC</color>
+    <color name="palette_vermilion_400">#F47C5B</color>
+    <color name="palette_vermilion_700">#A63D2A</color>
+    <color name="palette_vermilion_950">#35170B</color>
+
+    <!-- Future Theme Palettes go below (e.g., palette_peach_50..950, palette_sage_50..950) -->
+</resources>
