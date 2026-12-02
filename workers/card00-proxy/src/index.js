@@ -3,6 +3,11 @@ import { createRateLimiter } from "./rateLimit.js";
 import { parseChatRequest, ValidationError } from "./prompt.js";
 import { UpstreamAiError } from "./gemini.js";
 import { generateWithFailover, resolveProviderConfigs } from "./aiProvider.js";
+import {
+  evaluateInputGuardrail,
+  sanitizeHistoryTurns,
+  enforceOutputGuardrail,
+} from "./guardrail.js";
 
 function jsonResponse(payload, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(payload), {
@@ -147,15 +152,37 @@ export function createWorkerHandler({
       return errorResponse("invalid_request", "Invalid chat payload", 400);
     }
 
+    // Pre-LLM Guardrail Gate: block jailbreaks & direct coding requests locally (0 tokens, 0 AI calls)
+    const inputGuard = evaluateInputGuardrail(chatInput.message);
+    if (!inputGuard.allowed) {
+      return jsonResponse({
+        reply: inputGuard.reply,
+        cards: [],
+        meta: {
+          provider: "guardrail",
+          model: "local-gate",
+          blocked: true,
+          blockReason: inputGuard.reason,
+          usedFallback: false,
+          remainingMinute: quota.remainingMinute,
+          remainingDay: quota.remainingDay,
+        },
+      });
+    }
+
+    const safeHistory = sanitizeHistoryTurns(chatInput.history);
+
     try {
-      const result = await generateWithFailover({
+      const rawResult = await generateWithFailover({
         env,
         message: chatInput.message,
-        history: chatInput.history,
+        history: safeHistory,
         context: chatInput.context,
         maxOutputTokens: parseIntEnv(env.MAX_OUTPUT_TOKENS, 700),
         fetchFn,
       });
+
+      const result = enforceOutputGuardrail(rawResult);
 
       return jsonResponse({
         reply: result.reply,
@@ -163,6 +190,7 @@ export function createWorkerHandler({
         meta: {
           provider: result.provider,
           model: result.model,
+          blocked: Boolean(result.outputFiltered),
           usedFallback: Boolean(result.usedFallback),
           remainingMinute: quota.remainingMinute,
           remainingDay: quota.remainingDay,

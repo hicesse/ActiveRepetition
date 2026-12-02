@@ -148,7 +148,12 @@ public class SubjectTasksActivity extends AppCompatActivity {
                         tasks,
                         null
                 );
-                startActivity(ArchivistChatActivity.createIntent(this, snapshot));
+                int[] loc = new int[2];
+                v.getLocationOnScreen(loc);
+                int cx = loc[0] + (v.getWidth() / 2);
+                int cy = loc[1] + (v.getHeight() / 2);
+                startActivity(ArchivistChatActivity.createIntent(this, snapshot, cx, cy));
+                overridePendingTransition(0, 0);
             });
         }
 

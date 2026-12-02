@@ -107,6 +107,13 @@
         <item name="android:windowLightStatusBar">true</item>
     </style>
 
+    <!-- Translucent window theme for circular-reveal ("wrap out of #00") chat transition -->
+    <style name="Theme.ActiveRepetition.Reveal" parent="Theme.ActiveRepetition">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <style name="ThemeOverlay.AR.BottomSheet" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/Widget.AR.BottomSheet</item>
     </style>

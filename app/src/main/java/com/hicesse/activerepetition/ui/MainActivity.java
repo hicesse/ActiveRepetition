@@ -21,7 +21,9 @@ import androidx.fragment.app.Fragment;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.hicesse.activerepetition.R;
-import com.hicesse.activerepetition.ai.ArchivistConfigPreferences;
+import com.hicesse.activerepetition.ai.ArchivistBubbleCatalog;
+import com.hicesse.activerepetition.ai.ArchivistBubbleEvent;
+import com.hicesse.activerepetition.ai.ArchivistBubbleMessage;
 import com.hicesse.activerepetition.ai.StudyContextSnapshot;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.domain.DateUtils;
@@ -88,7 +90,7 @@ public class MainActivity extends AppCompatActivity {
     private View fragmentContainerView;
     private View floatingNavDockView;
     private View containerCard00Fab;
-    private View btnMainCard00Fab;
+    private ArchivistPresenceController archivistPresenceController;
     private OnboardingOverlayController onboardingController;
     private OnBackPressedCallback onboardingBackCallback;
     private final Handler onboardingFallbackHandler = new Handler(Looper.getMainLooper());
@@ -115,7 +117,9 @@ public class MainActivity extends AppCompatActivity {
         fragmentContainerView = findViewById(R.id.fragmentContainer);
         floatingNavDockView = findViewById(R.id.floatingNavDock);
         containerCard00Fab = findViewById(R.id.containerCard00Fab);
-        btnMainCard00Fab = findViewById(R.id.btnMainCard00Fab);
+        View btnMainCard00Fab = findViewById(R.id.btnMainCard00Fab);
+        View cardArchivistBubble = findViewById(R.id.cardArchivistBubble);
+        TextView txtArchivistBubbleText = findViewById(R.id.txtArchivistBubbleText);
 
         WindowInsetsHelper.setStatusBarColorAttr(this, R.attr.arBg);
         WindowInsetsHelper.applyTopInset(fragmentContainerView);
@@ -125,9 +129,30 @@ public class MainActivity extends AppCompatActivity {
         if (containerCard00Fab != null) {
             WindowInsetsHelper.applyBottomMarginInset(containerCard00Fab);
         }
-        if (btnMainCard00Fab != null) {
-            btnMainCard00Fab.setClipToOutline(true);
-            btnMainCard00Fab.setOnClickListener(v -> openArchivistChat());
+        if (btnMainCard00Fab != null && cardArchivistBubble != null && txtArchivistBubbleText != null) {
+            archivistPresenceController = new ArchivistPresenceController(
+                    this,
+                    btnMainCard00Fab,
+                    cardArchivistBubble,
+                    txtArchivistBubbleText,
+                    new ArchivistPresenceController.Listener() {
+                        @Override
+                        public void onOpenChat(int revealCenterX, int revealCenterY) {
+                            openArchivistChat(revealCenterX, revealCenterY);
+                        }
+
+                        @Override
+                        public void onBubbleAction(@NonNull ArchivistBubbleMessage.TapAction action) {
+                            if (action == ArchivistBubbleMessage.TapAction.OPEN_CHAT) {
+                                openArchivistChat(-1, -1);
+                            } else if (action == ArchivistBubbleMessage.TapAction.OPEN_OVERDUE_REVIEW) {
+                                Intent i = new Intent(MainActivity.this, ReviewActivity.class);
+                                i.putExtra(ReviewActivity.EXTRA_MODE, ReviewActivity.MODE_OVERDUE);
+                                startActivity(i);
+                            }
+                        }
+                    }
+            );
         }
 
         tabNavHome = findViewById(R.id.tabNavHome);
@@ -171,10 +196,29 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (archivistPresenceController != null) {
+            archivistPresenceController.onResume();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (archivistPresenceController != null) {
+            archivistPresenceController.onPause();
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
         appUpdateChecker.dismiss();
         onboardingFallbackHandler.removeCallbacksAndMessages(null);
+        if (archivistPresenceController != null) {
+            archivistPresenceController.onDestroy();
+        }
         if (onboardingController != null) {
             onboardingController.destroy();
         }
@@ -238,6 +282,7 @@ public class MainActivity extends AppCompatActivity {
                 ReminderPreferences.cacheTaskSchedule(MainActivity.this, items);
                 updateReviewBadge();
                 notifyActiveFragment();
+                maybeTriggerOverdueBubble();
             }
 
             @Override
@@ -310,13 +355,34 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateCard00FabVisibility() {
-        if (btnMainCard00Fab == null) return;
+        if (archivistPresenceController == null) return;
         boolean onAllowedTab = (activeNavId == R.id.nav_home || activeNavId == R.id.nav_subjects);
-        boolean aiEnabled = ArchivistConfigPreferences.isAiEnabled(this);
-        btnMainCard00Fab.setVisibility(onAllowedTab && aiEnabled ? View.VISIBLE : View.GONE);
+        archivistPresenceController.setAllowedTab(onAllowedTab);
     }
 
-    private void openArchivistChat() {
+    private void maybeTriggerOverdueBubble() {
+        if (archivistPresenceController == null) return;
+        if (onboardingController != null && onboardingController.isVisible()) return;
+        String today = DateUtils.todayStr();
+        int overdueCount = 0;
+        for (StudyTask t : allTasks) {
+            if (t == null) continue;
+            if (t.isReviewableOn(today)
+                    && t.getNextReview() != null
+                    && t.getNextReview().compareTo(today) < 0) {
+                overdueCount++;
+            }
+        }
+        if (overdueCount > 0) {
+            archivistPresenceController.trigger(
+                    ArchivistBubbleEvent.OVERDUE_ON_LAUNCH,
+                    ArchivistBubbleCatalog.Payload.forOverdue(overdueCount),
+                    true
+            );
+        }
+    }
+
+    private void openArchivistChat(int revealCenterX, int revealCenterY) {
         String screen = activeNavId == R.id.nav_subjects ? "subjects" : "home";
         StudyContextSnapshot snapshot = StudyContextSnapshot.fromAppData(
                 screen,
@@ -326,7 +392,10 @@ public class MainActivity extends AppCompatActivity {
                 allTasks,
                 allReviewDates
         );
-        startActivity(ArchivistChatActivity.createIntent(this, snapshot));
+        startActivity(ArchivistChatActivity.createIntent(this, snapshot, revealCenterX, revealCenterY));
+        if (revealCenterX >= 0 && revealCenterY >= 0) {
+            overridePendingTransition(0, 0);
+        }
     }
 
     private void styleNavItem(
@@ -477,6 +546,9 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onOverlayShown() {
                         onboardingBackCallback.setEnabled(true);
+                        if (archivistPresenceController != null) {
+                            archivistPresenceController.setSuppressed(true);
+                        }
                         if (!backgroundA11ySaved) {
                             prevFragmentA11y = fragmentContainerView.getImportantForAccessibility();
                             prevDockA11y = floatingNavDockView.getImportantForAccessibility();
@@ -491,6 +563,9 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onOverlayDismissed(boolean finishedNormally, boolean skipped, boolean isReplay) {
                         onboardingBackCallback.setEnabled(false);
+                        if (archivistPresenceController != null) {
+                            archivistPresenceController.setSuppressed(false);
+                        }
                         if (backgroundA11ySaved) {
                             fragmentContainerView.setImportantForAccessibility(prevFragmentA11y);
                             floatingNavDockView.setImportantForAccessibility(prevDockA11y);

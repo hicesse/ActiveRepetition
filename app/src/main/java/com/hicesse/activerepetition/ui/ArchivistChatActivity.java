@@ -1,19 +1,26 @@
 package com.hicesse.activerepetition.ui;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.View;
+import android.view.ViewAnimationUtils;
+import android.view.ViewTreeObserver;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -45,6 +52,11 @@ import java.util.UUID;
  */
 public class ArchivistChatActivity extends AppCompatActivity {
 
+    public static final String EXTRA_REVEAL_CENTER_X = "card00_reveal_cx";
+    public static final String EXTRA_REVEAL_CENTER_Y = "card00_reveal_cy";
+    private static final long REVEAL_ENTER_MS = 300L;
+    private static final long REVEAL_EXIT_MS = 230L;
+
     private static final String[] NEW_SUBJECT_COLORS = new String[] {
             "#C07F5A", "#4A90E2", "#2F7D6D", "#A0653B", "#7B5EA7", "#B85C4F"
     };
@@ -60,6 +72,7 @@ public class ArchivistChatActivity extends AppCompatActivity {
     @Nullable
     private ListenerRegistration subjectsReg;
 
+    private View rootView;
     private View scrollEmpty;
     private RecyclerView recyclerMessages;
     private ArchivistChatAdapter adapter;
@@ -70,14 +83,32 @@ public class ArchivistChatActivity extends AppCompatActivity {
     private MaterialButton btnSend;
 
     private boolean isSending = false;
+    private boolean hasRevealOrigin = false;
+    private int revealScreenX = -1;
+    private int revealScreenY = -1;
+    private boolean isClosing = false;
 
     @NonNull
     public static Intent createIntent(
             @NonNull Context context,
             @NonNull StudyContextSnapshot snapshot
     ) {
+        return createIntent(context, snapshot, -1, -1);
+    }
+
+    @NonNull
+    public static Intent createIntent(
+            @NonNull Context context,
+            @NonNull StudyContextSnapshot snapshot,
+            int revealCenterX,
+            int revealCenterY
+    ) {
         Intent intent = new Intent(context, ArchivistChatActivity.class);
         snapshot.writeToIntent(intent);
+        if (revealCenterX >= 0 && revealCenterY >= 0) {
+            intent.putExtra(EXTRA_REVEAL_CENTER_X, revealCenterX);
+            intent.putExtra(EXTRA_REVEAL_CENTER_Y, revealCenterY);
+        }
         return intent;
     }
 
@@ -85,8 +116,24 @@ public class ArchivistChatActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_archivist_chat);
-        WindowInsetsHelper.applyTopBottomInsets(findViewById(R.id.rootArchivistChat));
+        rootView = findViewById(R.id.rootArchivistChat);
+        WindowInsetsHelper.applyTopBottomInsets(rootView);
         WindowInsetsHelper.setStatusBarColorAttr(this, R.attr.arBg);
+
+        revealScreenX = getIntent().getIntExtra(EXTRA_REVEAL_CENTER_X, -1);
+        revealScreenY = getIntent().getIntExtra(EXTRA_REVEAL_CENTER_Y, -1);
+        hasRevealOrigin = revealScreenX >= 0 && revealScreenY >= 0;
+
+        if (savedInstanceState == null && hasRevealOrigin && !areAnimationsDisabled()) {
+            scheduleEnterCircularReveal();
+        }
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                finishWithReveal();
+            }
+        });
 
         repo = new FirestoreRepository();
         apiClient = new ArchivistApiClient();
@@ -98,7 +145,7 @@ public class ArchivistChatActivity extends AppCompatActivity {
             return;
         }
 
-        findViewById(R.id.btnArchivistBack).setOnClickListener(v -> finish());
+        findViewById(R.id.btnArchivistBack).setOnClickListener(v -> finishWithReveal());
         findViewById(R.id.btnArchivistMenu).setOnClickListener(this::showOverflowMenu);
 
         TextView txtSubtitle = findViewById(R.id.txtArchivistSubtitle);
@@ -156,6 +203,92 @@ public class ArchivistChatActivity extends AppCompatActivity {
         }
         if (apiClient != null) {
             apiClient.shutdown();
+        }
+    }
+
+    private void scheduleEnterCircularReveal() {
+        rootView.setVisibility(View.INVISIBLE);
+        rootView.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                rootView.getViewTreeObserver().removeOnPreDrawListener(this);
+                if (!rootView.isAttachedToWindow()) {
+                    rootView.setVisibility(View.VISIBLE);
+                    return true;
+                }
+                int[] loc = new int[2];
+                rootView.getLocationOnScreen(loc);
+                int cx = clamp(revealScreenX - loc[0], 0, rootView.getWidth());
+                int cy = clamp(revealScreenY - loc[1], 0, rootView.getHeight());
+                float startRadius = 24f * getResources().getDisplayMetrics().density;
+                float endRadius = computeMaxRadius(cx, cy, rootView.getWidth(), rootView.getHeight());
+
+                rootView.setVisibility(View.VISIBLE);
+                Animator reveal = ViewAnimationUtils.createCircularReveal(
+                        rootView, cx, cy, startRadius, endRadius);
+                reveal.setDuration(REVEAL_ENTER_MS);
+                reveal.setInterpolator(new FastOutSlowInInterpolator());
+                reveal.start();
+                return true;
+            }
+        });
+    }
+
+    private void finishWithReveal() {
+        if (isClosing) return;
+        isClosing = true;
+
+        if (!hasRevealOrigin || areAnimationsDisabled() || rootView == null || !rootView.isAttachedToWindow()) {
+            finish();
+            if (hasRevealOrigin) {
+                overridePendingTransition(0, 0);
+            }
+            return;
+        }
+
+        int[] loc = new int[2];
+        rootView.getLocationOnScreen(loc);
+        int cx = clamp(revealScreenX - loc[0], 0, rootView.getWidth());
+        int cy = clamp(revealScreenY - loc[1], 0, rootView.getHeight());
+        float startRadius = computeMaxRadius(cx, cy, rootView.getWidth(), rootView.getHeight());
+        float endRadius = 20f * getResources().getDisplayMetrics().density;
+
+        Animator collapse = ViewAnimationUtils.createCircularReveal(
+                rootView, cx, cy, startRadius, endRadius);
+        collapse.setDuration(REVEAL_EXIT_MS);
+        collapse.setInterpolator(new FastOutSlowInInterpolator());
+        collapse.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                rootView.setVisibility(View.INVISIBLE);
+                finish();
+                overridePendingTransition(0, 0);
+            }
+        });
+        collapse.start();
+    }
+
+    private static float computeMaxRadius(int cx, int cy, int width, int height) {
+        int dx = Math.max(cx, width - cx);
+        int dy = Math.max(cy, height - cy);
+        return (float) Math.hypot(dx, dy);
+    }
+
+    private static int clamp(int value, int min, int max) {
+        if (max < min) return min;
+        return Math.max(min, Math.min(value, max));
+    }
+
+    private boolean areAnimationsDisabled() {
+        try {
+            float scale = Settings.Global.getFloat(
+                    getContentResolver(),
+                    Settings.Global.ANIMATOR_DURATION_SCALE,
+                    1.0f
+            );
+            return scale == 0f;
+        } catch (Exception ignored) {
+            return false;
         }
     }
 
