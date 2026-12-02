@@ -32,6 +32,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textAppearance="@style/TextAppearance.AR.Label"
+                android:textSize="13sp"
                 android:text="FRI, NOV 27" />
 
             <LinearLayout
@@ -83,6 +84,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:textAppearance="@style/TextAppearance.AR.Body"
+            android:textSize="18sp"
             android:text="Good afternoon, Learner" />
 
         <!-- Initial Sync Loading Card -->
@@ -162,16 +164,70 @@
                 android:text="Try again" />
         </LinearLayout>
 
-        <!-- Two-Block Card Catalog Hero: Due Count + Daily Progress Arc + Review/Onboarding Pill -->
+        <!-- 7-Day Week Strip Header — card overlaps ON TOP of this -->
+        <LinearLayout
+            android:id="@+id/layoutHomeWeekStrip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:elevation="2dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_soft_container"
+            android:paddingStart="@dimen/space_lg"
+            android:paddingEnd="@dimen/space_xs"
+            android:paddingTop="@dimen/space_sm"
+            android:paddingBottom="40dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textAppearance="@style/TextAppearance.AR.Label"
+                    android:text="THIS WEEK" />
+
+                <TextView
+                    android:id="@+id/btnOpenFullCalendar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:gravity="center"
+                    android:paddingStart="@dimen/space_md"
+                    android:paddingEnd="@dimen/space_md"
+                    android:background="?attr/selectableItemBackground"
+                    android:fontFamily="@font/dm_sans_medium"
+                    app:fontFamily="@font/dm_sans_medium"
+                    android:textSize="13sp"
+                    android:textColor="@color/ar_primary_text"
+                    android:text="Open calendar" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/containerWeekStrip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/space_md"
+                android:orientation="horizontal"
+                android:weightSum="7" />
+        </LinearLayout>
+
+        <!-- Two-Block Card Catalog Hero — overlaps ON TOP of the mint week strip -->
         <LinearLayout
             android:id="@+id/cardHomeHero"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
+            android:layout_marginTop="-28dp"
             android:orientation="vertical"
             android:background="@drawable/bg_index_card"
-            android:elevation="@dimen/card_elevation"
-            android:padding="@dimen/space_xl">
+            android:elevation="12dp"
+            android:paddingStart="@dimen/space_xl"
+            android:paddingEnd="@dimen/space_xl"
+            android:paddingTop="52dp"
+            android:paddingBottom="@dimen/space_xl">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -238,56 +294,6 @@
                 android:layout_marginTop="@dimen/space_lg"
                 android:text="Begin review"
                 android:visibility="gone" />
-        </LinearLayout>
-
-        <!-- Soft Tonal 7-Day Week Strip Container -->
-        <LinearLayout
-            android:id="@+id/layoutHomeWeekStrip"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:orientation="vertical"
-            android:background="@drawable/bg_soft_container"
-            android:paddingStart="@dimen/space_lg"
-            android:paddingEnd="@dimen/space_xs"
-            android:paddingTop="@dimen/space_xs"
-            android:paddingBottom="@dimen/space_md">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textAppearance="@style/TextAppearance.AR.Label"
-                    android:text="THIS WEEK" />
-
-                <TextView
-                    android:id="@+id/btnOpenFullCalendar"
-                    android:layout_width="wrap_content"
-                    android:layout_height="@dimen/touch_target_min"
-                    android:gravity="center"
-                    android:paddingStart="@dimen/space_md"
-                    android:paddingEnd="@dimen/space_md"
-                    android:background="?attr/selectableItemBackground"
-                    android:fontFamily="@font/dm_sans_medium"
-        app:fontFamily="@font/dm_sans_medium"
-                    android:textSize="13sp"
-                    android:textColor="@color/ar_primary_text"
-                    android:text="Open calendar" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/containerWeekStrip"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/space_md"
-                android:orientation="horizontal"
-                android:weightSum="7" />
         </LinearLayout>
 
         <!-- Agenda Header & Lists -->

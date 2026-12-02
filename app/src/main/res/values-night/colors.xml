@@ -7,6 +7,17 @@
     <color name="ar_surface_secondary">#140C01</color>
     <color name="ar_container_soft">#281803</color>
 
+    <!-- Neubrutalism Ink & Hard Shadows (dark mode) -->
+    <color name="ar_ink">#FFF2D8</color>
+    <color name="ar_shadow">#000000</color>
+
+    <!-- Supporting Colors -->
+    <color name="ar_mint">#A9D9BE</color>
+    <color name="ar_mint_press">#7FBFA0</color>
+    <color name="ar_sun">#F5C85B</color>
+    <color name="ar_sun_press">#D9A62E</color>
+    <color name="ar_primary_press_nb">#9D5A0B</color>
+
     <!-- Index Card Stack & Amber Rim-Glow (clearly visible peeking stack on dark desk) -->
     <color name="ar_card_back_1">#382408</color>
     <color name="ar_card_back_2">#2B1B05</color>

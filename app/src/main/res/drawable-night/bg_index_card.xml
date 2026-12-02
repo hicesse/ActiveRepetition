@@ -1,7 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/ar_surface" />
-    <corners android:radius="@dimen/radius_card" />
-    <stroke android:width="@dimen/border_card_dark" android:color="@color/ar_card_rim" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Hard offset shadow (no blur) -->
+    <item
+        android:left="@dimen/shadow_offset_sm"
+        android:top="@dimen/shadow_offset">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ar_shadow" />
+            <corners android:radius="@dimen/radius_card" />
+        </shape>
+    </item>
+    <!-- Main surface with thick light-ink border -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ar_surface" />
+            <corners android:radius="@dimen/radius_card" />
+            <stroke
+                android:width="@dimen/border_neubrut"
+                android:color="@color/ar_ink" />
+        </shape>
+    </item>
+</layer-list>

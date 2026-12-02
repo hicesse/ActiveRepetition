@@ -7,11 +7,22 @@
     <color name="ar_surface_secondary">#F2DDC7</color>
     <color name="ar_container_soft">#F6E7D5</color>
 
+    <!-- Neubrutalism Ink & Hard Shadows -->
+    <color name="ar_ink">#1F1301</color>
+    <color name="ar_shadow">#1F1301</color>
+
+    <!-- Supporting Colors (interactive accents) -->
+    <color name="ar_mint">#A9D9BE</color>
+    <color name="ar_mint_press">#7FBFA0</color>
+    <color name="ar_sun">#F5C85B</color>
+    <color name="ar_sun_press">#D9A62E</color>
+    <color name="ar_primary_press_nb">#A5643F</color>
+
     <!-- Index Card Stack & Rim -->
     <color name="ar_card_back_1">#F5E4D0</color>
     <color name="ar_card_back_2">#E8CEB2</color>
-    <color name="ar_card_rim">#946E49</color>
-    <color name="ar_card_rule">#D2B08C</color>
+    <color name="ar_card_rim">#1F1301</color>
+    <color name="ar_card_rule">#1F1301</color>
 
     <!-- Brand & Accents -->
     <color name="ar_primary">#C07F5A</color>
@@ -46,7 +57,7 @@
     <color name="ar_pip_active">#8F4E26</color>
     <color name="ar_pip_inactive">#A88565</color>
     <color name="ar_dock_bg">#FFFBF5</color>
-    <color name="ar_dock_rim">#A37D57</color>
+    <color name="ar_dock_rim">#1F1301</color>
     <color name="ar_dock_pill">#F2DDC7</color>
 
     <!-- 4-Stage Subject Distribution Bar Tones (New / Learning / Maturing / Mastered) -->

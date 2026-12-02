@@ -428,7 +428,7 @@
                 android:id="@+id/btnDeleteAccount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="64dp"
+                android:minHeight="@dimen/touch_target_min"
                 android:layout_marginTop="@dimen/space_md"
                 android:orientation="vertical"
                 android:gravity="center_vertical"
@@ -438,22 +438,25 @@
                 android:focusable="true"
                 android:paddingStart="@dimen/space_lg"
                 android:paddingEnd="@dimen/space_lg"
-                android:paddingTop="@dimen/space_md"
-                android:paddingBottom="@dimen/space_md">
+                android:paddingTop="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_sm">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.AR.Title"
+                    android:textSize="15sp"
                     android:textColor="@color/ar_error"
                     android:text="Delete account" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
+                    android:layout_marginTop="1dp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     android:textAppearance="@style/TextAppearance.AR.Body"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:text="Permanently remove your account and study cards" />
             </LinearLayout>
 
