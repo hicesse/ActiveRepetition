@@ -5,8 +5,23 @@ workers_dev = true
 
 [vars]
 FIREBASE_PROJECT_ID = "active-repetition"
-GEMINI_MODEL = "auto"
-GEMINI_FALLBACK_MODEL = ""
+
+# Primary AI Provider ("gemini" or "openai-compatible")
+# Secret: AI_API_KEY (automatically falls back to GEMINI_API_KEY when AI_PROVIDER = "gemini")
+AI_PROVIDER = "gemini"
+AI_BASE_URL = ""
+AI_MODEL = "auto"
+
+# Optional Secondary Fallback Provider (auto-failover when primary hits 429/503/errors)
+# Example (Groq / OpenRouter / OpenAI / DeepSeek / Upstage):
+#   FALLBACK_AI_PROVIDER = "openai-compatible"
+#   FALLBACK_AI_BASE_URL = "https://api.groq.com/openai/v1"
+#   FALLBACK_AI_MODEL = "llama-3.3-70b-versatile"
+#   Secret: npx wrangler secret put FALLBACK_AI_API_KEY
+FALLBACK_AI_PROVIDER = ""
+FALLBACK_AI_BASE_URL = ""
+FALLBACK_AI_MODEL = ""
+
 MAX_OUTPUT_TOKENS = "700"
 MAX_USER_MESSAGE_CHARS = "1200"
 MAX_HISTORY_TURNS = "8"

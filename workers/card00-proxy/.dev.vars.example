@@ -1,2 +1,7 @@
 # Copy to .dev.vars for local testing with `npm run dev` (never commit .dev.vars!)
+# Primary key (AI_API_KEY works for any provider; GEMINI_API_KEY is also accepted for gemini)
 GEMINI_API_KEY="paste-your-google-ai-studio-api-key-here"
+# AI_API_KEY="paste-primary-provider-api-key-here"
+
+# Optional secondary fallback provider key (auto-failover)
+# FALLBACK_AI_API_KEY="paste-fallback-provider-api-key-here"

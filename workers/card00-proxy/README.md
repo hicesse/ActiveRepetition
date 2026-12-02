@@ -1,56 +1,68 @@
 # Card #00 · Archivist Proxy (Cloudflare Worker)
 
-Secure, zero-cost proxy between the **Active Repetition** Android app and the **Gemini Developer API (Free Tier)**.
+Secure, zero-cost **multi-provider** proxy between the **Active Repetition** Android app and your AI provider(s) (**Gemini** and/or any **OpenAI-compatible** provider such as Groq, OpenRouter, OpenAI, DeepSeek, or Upstage).
 
 ## What this Worker protects
 
-- Keeps `GEMINI_API_KEY` out of the public GitHub repository and out of the Android APK (stored only as an encrypted Cloudflare Worker Secret).
+- Keeps all AI API keys out of the public GitHub repository and Android APK (stored only as encrypted Cloudflare Worker Secrets).
 - Verifies **Firebase ID Tokens** (`RS256` against Google's official JWKS) for project `active-repetition`, enforcing `google.com` Sign-In + `email_verified: true` + `@gmail.com` (matching `firestore.rules`).
-- Enforces per-UID sliding-minute (`6/min`) and daily (`40/day`) rate limits, input/history length caps, `maxOutputTokens: 700`, and `thinkingBudget: 0` to stay comfortably inside Gemini Free Tier limits (`gemini-2.5-flash-lite` with optional `gemini-2.5-flash` fallback).
-- Returns strict structured JSON (`{ reply, cards: [{ title, notes, suggestedSubject }], meta }`) ready for 1-tap flashcard saving in Android.
+- Enforces per-UID sliding-minute (`6/min`) and daily (`40/day`) rate limits, input/history length caps, `maxOutputTokens: 700`, strict English-only + anti-coding role guardrails (`src/prompt.js`), and automatic failover between Primary and optional Secondary providers.
+- Always returns one consistent structured JSON shape (`{ reply, cards: [{ title, notes, suggestedSubject }], meta }`) so switching providers NEVER requires rebuilding the Android APK.
 
 ## Endpoints
 
-- `GET /health` — Public health check (`{ ok, service, aiEnabled, model }`).
+- `GET /health` — Public health check (`{ ok, service, aiEnabled, provider, model, fallbackConfigured }`).
 - `POST /v1/chat` — Requires `Authorization: Bearer <firebase_id_token>`.
 
-## Local Development & Tests
+## Supported Multi-Provider Setups
+
+### Option A — Gemini Primary Only (Default)
+Already configured in `wrangler.toml`:
+```toml
+AI_PROVIDER = "gemini"
+AI_MODEL = "auto"
+```
+Upload your Gemini key once (supports either `AI_API_KEY` or `GEMINI_API_KEY`):
+```bash
+npx wrangler secret put GEMINI_API_KEY
+npm run deploy
+```
+
+### Option B — Two Keys Simultaneously (Primary Gemini + Automatic Fallback Provider)
+Keep Gemini as Primary and add any OpenAI-compatible provider (e.g. Groq, OpenRouter, OpenAI, DeepSeek, Upstage) as automatic failover whenever Gemini hits `429` / `503`:
+1. Edit `wrangler.toml`:
+   ```toml
+   AI_PROVIDER = "gemini"
+   AI_MODEL = "auto"
+
+   FALLBACK_AI_PROVIDER = "openai-compatible"
+   FALLBACK_AI_BASE_URL = "https://api.groq.com/openai/v1"
+   FALLBACK_AI_MODEL = "llama-3.3-70b-versatile"
+   ```
+2. Upload the second secret & deploy:
+   ```bash
+   npx wrangler secret put FALLBACK_AI_API_KEY
+   npm run deploy
+   ```
+
+### Option C — Switch Primary to Any OpenAI-Compatible Provider
+1. Edit `wrangler.toml`:
+   ```toml
+   AI_PROVIDER = "openai-compatible"
+   AI_BASE_URL = "https://openrouter.ai/api/v1"
+   AI_MODEL = "openai/gpt-4o-mini"
+   ```
+2. Upload `AI_API_KEY` & deploy:
+   ```bash
+   npx wrangler secret put AI_API_KEY
+   npm run deploy
+   ```
+
+## Local Tests & Deployment
 
 ```bash
 cd workers/card00-proxy
 npm install
 npm test
+npm run deploy
 ```
-
-To run locally with your Gemini API key:
-
-```bash
-cp .dev.vars.example .dev.vars
-# Paste your GEMINI_API_KEY into .dev.vars (gitignored)
-# Or generate it directly from your shell env:
-# printf 'GEMINI_API_KEY="%s"\n' "$GEMINI_API_KEY" > .dev.vars
-
-npm run dev
-# Health check:
-curl http://127.0.0.1:8787/health
-```
-
-## Deploy to Cloudflare Workers (Free Tier)
-
-1. Login once in your browser:
-   ```bash
-   npx wrangler login
-   ```
-2. Upload your `GEMINI_API_KEY` as an encrypted Worker secret (never stored in `wrangler.toml`):
-   ```bash
-   printf '%s' "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY
-   # Or run interactively: npx wrangler secret put GEMINI_API_KEY
-   ```
-3. Deploy:
-   ```bash
-   npm run deploy
-   ```
-4. Verify your live Worker URL:
-   ```bash
-   curl https://active-repetition-card00.<your-subdomain>.workers.dev/health
-   ```

@@ -497,6 +497,180 @@ test("Worker auto-discovers live model when GEMINI_MODEL is auto", async () => {
   const body = await res.json();
   assert.equal(body.reply, "Halo dari auto model!");
   assert.equal(body.meta.model, "gemini-3.5-flash-lite");
+  assert.equal(body.meta.provider, "gemini");
+  assert.equal(body.meta.usedFallback, false);
 });
+
+test("Worker supports OpenAI-compatible primary and retries without response_format on HTTP 400", async () => {
+  const nowSec = 1_800_000_000;
+  const key = await generateTestKeyPair("kid-oai");
+  const validToken = await signJwt(
+    key.privateKey,
+    { alg: "RS256", kid: "kid-oai" },
+    makeValidClaims(nowSec)
+  );
+
+  const calls = [];
+  const fakeFetch = async (url, init = {}) => {
+    const s = String(url);
+    if (s.includes("googleapis.com/service_accounts")) {
+      return jsonHttpResponse({ keys: [key.publicJwk] });
+    }
+    if (s === "https://api.groq.com/openai/v1/chat/completions") {
+      assert.equal(init.headers.Authorization, "Bearer gsk_test_123");
+      const reqBody = JSON.parse(init.body);
+      calls.push(reqBody);
+      if (reqBody.response_format) {
+        return jsonHttpResponse(
+          { error: { message: "response_format json_object not supported on this tier" } },
+          400
+        );
+      }
+      return jsonHttpResponse({
+        model: "llama-3.3-70b-versatile",
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                reply: "Here is 1 flashcard for your deck.",
+                cards: [
+                  {
+                    title: "What is active recall?",
+                    notes: "Retrieving information from memory rather than passively re-reading.",
+                    suggestedSubject: "Study Skills",
+                  },
+                ],
+              }),
+            },
+          },
+        ],
+      });
+    }
+    throw new Error(`Unexpected URL: ${s}`);
+  };
+
+  const worker = createWorkerHandler({
+    fetchFn: fakeFetch,
+    nowSecFn: () => nowSec,
+    nowMsFn: () => nowSec * 1000,
+  });
+
+  const env = {
+    FIREBASE_PROJECT_ID: "active-repetition",
+    AI_PROVIDER: "openai-compatible",
+    AI_BASE_URL: "https://api.groq.com/openai/v1/",
+    AI_MODEL: "llama-3.3-70b-versatile",
+    AI_API_KEY: "gsk_test_123",
+    AI_ENABLED: "true",
+  };
+
+  const health = await worker.fetch(new Request("https://worker.test/health"), env);
+  const healthBody = await health.json();
+  assert.equal(healthBody.provider, "openai-compatible");
+  assert.equal(healthBody.model, "llama-3.3-70b-versatile");
+  assert.equal(healthBody.fallbackConfigured, false);
+
+  const res = await worker.fetch(
+    new Request("https://worker.test/v1/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${validToken}`,
+      },
+      body: JSON.stringify({ message: "Draft 1 card about active recall" }),
+    }),
+    env
+  );
+
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.reply, "Here is 1 flashcard for your deck.");
+  assert.equal(body.cards.length, 1);
+  assert.equal(body.meta.provider, "openai-compatible");
+  assert.equal(body.meta.model, "llama-3.3-70b-versatile");
+  assert.equal(body.meta.usedFallback, false);
+  assert.equal(calls.length, 2);
+  assert.equal("response_format" in calls[0], true);
+  assert.equal("response_format" in calls[1], false);
+});
+
+test("Worker auto-fails over from Gemini primary (429) to OpenAI-compatible fallback", async () => {
+  clearDiscoveredModelCache();
+  const nowSec = 1_800_000_000;
+  const key = await generateTestKeyPair("kid-failover");
+  const validToken = await signJwt(
+    key.privateKey,
+    { alg: "RS256", kid: "kid-failover" },
+    makeValidClaims(nowSec)
+  );
+
+  const fakeFetch = async (url, init = {}) => {
+    const s = String(url);
+    if (s.includes("googleapis.com/service_accounts")) {
+      return jsonHttpResponse({ keys: [key.publicJwk] });
+    }
+    if (s.includes("generativelanguage.googleapis.com")) {
+      return jsonHttpResponse({ error: { message: "Quota exceeded" } }, 429);
+    }
+    if (s === "https://openrouter.ai/api/v1/chat/completions") {
+      assert.equal(init.headers.Authorization, "Bearer sk-or-fallback-999");
+      return jsonHttpResponse({
+        model: "meta-llama/llama-3.3-70b-instruct:free",
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                reply: "Recovered seamlessly via fallback provider.",
+                cards: [],
+              }),
+            },
+          },
+        ],
+      });
+    }
+    throw new Error(`Unexpected URL: ${s}`);
+  };
+
+  const worker = createWorkerHandler({
+    fetchFn: fakeFetch,
+    nowSecFn: () => nowSec,
+    nowMsFn: () => nowSec * 1000,
+  });
+
+  const env = {
+    FIREBASE_PROJECT_ID: "active-repetition",
+    AI_PROVIDER: "gemini",
+    AI_MODEL: "gemini-3.5-flash-lite",
+    GEMINI_API_KEY: "AIzaPrimaryKey",
+    FALLBACK_AI_PROVIDER: "openai-compatible",
+    FALLBACK_AI_BASE_URL: "https://openrouter.ai/api/v1",
+    FALLBACK_AI_MODEL: "meta-llama/llama-3.3-70b-instruct:free",
+    FALLBACK_AI_API_KEY: "sk-or-fallback-999",
+    AI_ENABLED: "true",
+  };
+
+  const health = await worker.fetch(new Request("https://worker.test/health"), env);
+  const healthBody = await health.json();
+  assert.equal(healthBody.fallbackConfigured, true);
+
+  const res = await worker.fetch(
+    new Request("https://worker.test/v1/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${validToken}`,
+      },
+      body: JSON.stringify({ message: "How does SM-2 work?" }),
+    }),
+    env
+  );
+
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.reply, "Recovered seamlessly via fallback provider.");
+  assert.equal(body.meta.provider, "openai-compatible");
+  assert.equal(body.meta.usedFallback, true);
+});
+
 
 

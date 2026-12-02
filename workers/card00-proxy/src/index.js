@@ -1,7 +1,8 @@
 import { AuthError, createFirebaseTokenVerifier } from "./firebaseAuth.js";
 import { createRateLimiter } from "./rateLimit.js";
 import { parseChatRequest, ValidationError } from "./prompt.js";
-import { generateArchivistReply, UpstreamAiError } from "./gemini.js";
+import { UpstreamAiError } from "./gemini.js";
+import { generateWithFailover, resolveProviderConfigs } from "./aiProvider.js";
 
 function jsonResponse(payload, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(payload), {
@@ -59,8 +60,7 @@ export function createWorkerHandler({
     const url = new URL(request.url);
     const pathname = url.pathname;
     const aiEnabled = String(env.AI_ENABLED ?? "true").toLowerCase() !== "false";
-    const primaryModel = env.GEMINI_MODEL || "auto";
-    const fallbackModel = env.GEMINI_FALLBACK_MODEL || "";
+    const { primary, fallback } = resolveProviderConfigs(env);
 
     if (pathname === "/health") {
       if (request.method !== "GET") {
@@ -70,7 +70,9 @@ export function createWorkerHandler({
         ok: true,
         service: "active-repetition-card00",
         aiEnabled,
-        model: primaryModel,
+        provider: primary.provider,
+        model: primary.model,
+        fallbackConfigured: Boolean(fallback),
       });
     }
 
@@ -90,7 +92,7 @@ export function createWorkerHandler({
       );
     }
 
-    if (!env.GEMINI_API_KEY) {
+    if (!primary.apiKey && !fallback) {
       return errorResponse(
         "server_misconfigured",
         "AI proxy key is not configured on the server.",
@@ -146,10 +148,8 @@ export function createWorkerHandler({
     }
 
     try {
-      const result = await generateArchivistReply({
-        apiKey: env.GEMINI_API_KEY,
-        primaryModel,
-        fallbackModel,
+      const result = await generateWithFailover({
+        env,
         message: chatInput.message,
         history: chatInput.history,
         context: chatInput.context,
@@ -161,7 +161,9 @@ export function createWorkerHandler({
         reply: result.reply,
         cards: result.cards,
         meta: {
+          provider: result.provider,
           model: result.model,
+          usedFallback: Boolean(result.usedFallback),
           remainingMinute: quota.remainingMinute,
           remainingDay: quota.remainingDay,
         },
@@ -172,21 +174,22 @@ export function createWorkerHandler({
           code: err.code,
           httpStatus: err.httpStatus,
           reason: err.upstreamReason,
+          model: err.model,
           message: err.message,
         });
 
         let publicMessage;
         if (err.code === "invalid_api_key") {
           publicMessage =
-            "Server Gemini API key is invalid. Please update GEMINI_API_KEY in Cloudflare Workers.";
+            "Server AI API key is invalid. Please update AI_API_KEY / GEMINI_API_KEY in Cloudflare Workers.";
         } else if (err.status === 429) {
           publicMessage =
-            "Card #00 is busy right now (free-tier quota reached). Please try again in a minute.";
+            "Card #00 is busy right now (provider quota reached). Please try again in a minute.";
         } else if (err.httpStatus === 403) {
           publicMessage =
-            "Gemini API access was denied (HTTP 403). Check API key restrictions or region.";
+            "AI API access was denied (HTTP 403). Check API key restrictions or region.";
         } else if (err.httpStatus === 404) {
-          publicMessage = `Selected Gemini model (${err.model || primaryModel}) is unavailable (HTTP 404).`;
+          publicMessage = `Selected AI model (${err.model || primary.model}) is unavailable (HTTP 404).`;
         } else if (err.httpStatus === 400) {
           const safeHint = String(err.message || "").slice(0, 120);
           publicMessage = safeHint
