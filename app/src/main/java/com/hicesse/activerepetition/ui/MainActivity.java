@@ -105,6 +105,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ThemePreferences.applySavedStyle(this);
         super.onCreate(savedInstanceState);
         repo = new FirestoreRepository();
 

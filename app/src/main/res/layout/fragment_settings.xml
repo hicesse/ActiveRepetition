@@ -178,6 +178,67 @@
                     android:contentDescription="@null" />
             </LinearLayout>
 
+            <!-- THEME STYLE (Card Catalog / Neubrutalism) -->
+            <LinearLayout
+                android:id="@+id/rowThemeStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_soft_container"
+                android:foreground="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_md"
+                android:paddingTop="@dimen/space_md"
+                android:paddingBottom="@dimen/space_md">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.AR.Title"
+                        android:text="Theme style" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:textSize="13sp"
+                        android:text="Card catalog or bold ink" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/txtThemeStyleValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_xs"
+                    android:background="@drawable/bg_pill_chip"
+                    android:paddingStart="@dimen/space_md"
+                    android:paddingEnd="@dimen/space_md"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:fontFamily="@font/dm_sans_medium"
+                    app:fontFamily="@font/dm_sans_medium"
+                    android:textSize="12sp"
+                    android:textColor="?attr/arTextPrimary"
+                    android:text="Card Catalog" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_chevron_right"
+                    android:contentDescription="@null" />
+            </LinearLayout>
+
             <!-- DAILY REMINDER -->
             <TextView
                 android:layout_width="wrap_content"

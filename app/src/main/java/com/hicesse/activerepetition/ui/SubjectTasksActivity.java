@@ -70,6 +70,7 @@ public class SubjectTasksActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ThemePreferences.applySavedStyle(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_subject_tasks);
         WindowInsetsHelper.applyTopBottomInsets(findViewById(R.id.rootSubjectTasks));

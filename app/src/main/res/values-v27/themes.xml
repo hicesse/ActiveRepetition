@@ -6,8 +6,8 @@
         <item name="android:windowLightNavigationBar">true</item>
     </style>
 
-    <!-- Optional Theme Pack: Neubrutalism. Keep dark ink on bright mint/sun fills; arTextPrimary
-         is deliberately omitted so the active configuration's own text token is inherited. -->
+    <!-- Optional Theme Pack: Neubrutalism (light v27). Same palette as the default values/ style;
+         kept here because resource qualifiers replace, rather than merge, style definitions. -->
     <style name="Theme.ActiveRepetition.Neubrutalism" parent="Theme.ActiveRepetition">
         <item name="arOutlineColor">@color/palette_nb_ink</item>
         <item name="arBorderWidthCard">@dimen/border_neubrut</item>
@@ -16,24 +16,25 @@
         <item name="arShadowOffsetX">@dimen/shadow_offset_sm</item>
         <item name="arShadowOffsetY">@dimen/shadow_offset</item>
         <item name="arNbInk">@color/palette_nb_ink</item>
-        <item name="arNbMint">@color/palette_nb_mint_night</item>
+        <item name="arNbMint">@color/palette_nb_mint</item>
         <item name="arNbMintPress">@color/palette_nb_mint_press</item>
-        <item name="arNbSun">@color/palette_nb_sun_night</item>
+        <item name="arNbSun">@color/palette_nb_sun</item>
         <item name="arNbSunPress">@color/palette_nb_sun_press</item>
         <item name="arNbOnColor">@color/palette_nb_ink</item>
         <item name="arControlOnFill">@color/palette_nb_ink</item>
-        <item name="arPrimary">@color/palette_nb_sun_night</item>
+        <item name="arPrimary">@color/palette_nb_sun</item>
         <item name="arPrimaryPressed">@color/palette_nb_sun_press</item>
         <item name="arOnPrimary">@color/palette_nb_ink</item>
         <item name="arAccent">@color/palette_nb_mint</item>
         <item name="arOnAccent">@color/palette_nb_ink</item>
+        <item name="arTextPrimary">@color/palette_nb_ink</item>
         <item name="arTextSecondary">@color/palette_nb_ink</item>
         <item name="arInputStroke">@color/palette_nb_ink</item>
         <item name="arDividerStrong">@color/palette_nb_ink</item>
-        <item name="arContainerSoft">@color/palette_nb_mint_night</item>
-        <item name="arCompletedBg">@color/palette_nb_mint_night</item>
+        <item name="arContainerSoft">@color/palette_nb_mint</item>
+        <item name="arCompletedBg">@color/palette_nb_mint</item>
         <item name="arCompletedFg">@color/palette_nb_ink</item>
-        <item name="arStreakBg">@color/palette_nb_sun_night</item>
+        <item name="arStreakBg">@color/palette_nb_sun</item>
         <item name="arStreakFg">@color/palette_nb_ink</item>
         <item name="arDockBg">@color/palette_parchment_50</item>
         <item name="arDockRim">@color/palette_nb_ink</item>

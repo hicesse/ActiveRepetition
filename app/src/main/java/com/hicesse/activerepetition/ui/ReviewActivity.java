@@ -132,6 +132,7 @@ public class ReviewActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ThemePreferences.applySavedStyle(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_review);
         WindowInsetsHelper.setStatusBarColorAttr(this, R.attr.arSurfaceSecondary);

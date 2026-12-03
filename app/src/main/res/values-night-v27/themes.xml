@@ -6,17 +6,15 @@
         <item name="android:windowLightNavigationBar">false</item>
     </style>
 
-    <!-- Optional Theme Pack: Neubrutalism (night-safe — keep dark ink on bright mint/sun fills).
-         arTextPrimary is intentionally not overridden: main's night value (cream) keeps text
-         readable on dark surfaces. -->
+    <!-- Optional Theme Pack: Neubrutalism (night v27). Same contrast rules as values-night/. -->
     <style name="Theme.ActiveRepetition.Neubrutalism" parent="Theme.ActiveRepetition">
-        <item name="arOutlineColor">@color/palette_nb_ink</item>
+        <item name="arOutlineColor">@color/palette_espresso_50</item>
         <item name="arBorderWidthCard">@dimen/border_neubrut</item>
         <item name="arBorderWidthSm">@dimen/border_neubrut_sm</item>
-        <item name="arShadowColor">@color/palette_nb_ink</item>
+        <item name="arShadowColor">@color/palette_espresso_50</item>
         <item name="arShadowOffsetX">@dimen/shadow_offset_sm</item>
         <item name="arShadowOffsetY">@dimen/shadow_offset</item>
-        <item name="arNbInk">@color/palette_nb_ink</item>
+        <item name="arNbInk">@color/palette_espresso_50</item>
         <item name="arNbMint">@color/palette_nb_mint_night</item>
         <item name="arNbMintPress">@color/palette_nb_mint_press</item>
         <item name="arNbSun">@color/palette_nb_sun_night</item>
@@ -26,19 +24,17 @@
         <item name="arPrimary">@color/palette_nb_sun_night</item>
         <item name="arPrimaryPressed">@color/palette_nb_sun_press</item>
         <item name="arOnPrimary">@color/palette_nb_ink</item>
-        <item name="arAccent">@color/palette_nb_mint</item>
+        <item name="arAccent">@color/palette_nb_mint_night</item>
         <item name="arOnAccent">@color/palette_nb_ink</item>
-        <item name="arTextSecondary">@color/palette_nb_ink</item>
-        <item name="arInputStroke">@color/palette_nb_ink</item>
-        <item name="arDividerStrong">@color/palette_nb_ink</item>
+        <item name="arInputStroke">@color/palette_espresso_50</item>
+        <item name="arDividerStrong">@color/palette_espresso_50</item>
         <item name="arContainerSoft">@color/palette_nb_mint_night</item>
         <item name="arCompletedBg">@color/palette_nb_mint_night</item>
         <item name="arCompletedFg">@color/palette_nb_ink</item>
         <item name="arStreakBg">@color/palette_nb_sun_night</item>
         <item name="arStreakFg">@color/palette_nb_ink</item>
-        <item name="arDockBg">@color/palette_parchment_50</item>
-        <item name="arDockRim">@color/palette_nb_ink</item>
-        <item name="arDockPill">@color/palette_nb_mint</item>
-        <item name="arErrorSurface">@color/palette_vermilion_100</item>
+        <item name="arDockBg">@color/palette_espresso_850</item>
+        <item name="arDockRim">@color/palette_espresso_50</item>
+        <item name="arDockPill">@color/palette_nb_mint_night</item>
     </style>
 </resources>

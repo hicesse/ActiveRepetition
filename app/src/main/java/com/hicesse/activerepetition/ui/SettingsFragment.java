@@ -54,6 +54,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
     private TextView txtDisplayName;
     private TextView txtEmail;
     private TextView txtAppearanceValue;
+    private TextView txtThemeStyleValue;
     private TextView txtStudyLockValue;
     private TextView txtChatCacheSummary;
     private TextView txtChatCacheRetentionValue;
@@ -101,6 +102,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         txtDisplayName = view.findViewById(R.id.txtSettingsDisplayName);
         txtEmail = view.findViewById(R.id.txtSettingsEmail);
         txtAppearanceValue = view.findViewById(R.id.txtAppearanceValue);
+        txtThemeStyleValue = view.findViewById(R.id.txtThemeStyleValue);
         txtStudyLockValue = view.findViewById(R.id.txtStudyLockValue);
         txtChatCacheSummary = view.findViewById(R.id.txtChatCacheSummary);
         txtChatCacheRetentionValue = view.findViewById(R.id.txtChatCacheRetentionValue);
@@ -113,7 +115,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
 
         // Clip rounded ripple masks cleanly on interactive cards and pills
         int[] roundedClickableIds = new int[] {
-                R.id.btnEditDisplayName, R.id.rowAppearance, R.id.rowStudyLock,
+                R.id.btnEditDisplayName, R.id.rowAppearance, R.id.rowThemeStyle, R.id.rowStudyLock,
                 R.id.rowReplayGuide, R.id.cardChatCacheContainer, R.id.btnLogout, R.id.btnDeleteAccount
         };
         for (int id : roundedClickableIds) {
@@ -130,6 +132,10 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         txtAppearanceValue.setText(ThemePreferences.getShortLabel(
                 ThemePreferences.getThemeMode(requireContext())));
         view.findViewById(R.id.rowAppearance).setOnClickListener(v -> showAppearanceSheet());
+
+        txtThemeStyleValue.setText(ThemePreferences.getStyleShortLabel(
+                ThemePreferences.getStyleMode(requireContext())));
+        view.findViewById(R.id.rowThemeStyle).setOnClickListener(v -> showThemeStyleSheet());
 
         setupReminderControls();
 
@@ -425,6 +431,43 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         optSystem.setOnClickListener(pick);
         optLight.setOnClickListener(pick);
         optDark.setOnClickListener(pick);
+
+        sheet.setContentView(sheetView);
+        TaskDialogHelper.expandBottomSheet(sheet);
+        sheet.show();
+    }
+
+    private void showThemeStyleSheet() {
+        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        View sheetView = LayoutInflater.from(requireContext()).inflate(R.layout.bottom_sheet_theme_style, null);
+
+        View optCatalog = sheetView.findViewById(R.id.optStyleCatalog);
+        View optNeubrut = sheetView.findViewById(R.id.optStyleNeubrut);
+        optCatalog.setClipToOutline(true);
+        optNeubrut.setClipToOutline(true);
+
+        int current = ThemePreferences.getStyleMode(requireContext());
+        sheetView.findViewById(R.id.chkStyleCatalog).setVisibility(
+                current == ThemePreferences.STYLE_CATALOG ? View.VISIBLE : View.INVISIBLE);
+        sheetView.findViewById(R.id.chkStyleNeubrut).setVisibility(
+                current == ThemePreferences.STYLE_NEUBRUTALISM ? View.VISIBLE : View.INVISIBLE);
+
+        View.OnClickListener pick = v -> {
+            int chosen = v.getId() == R.id.optStyleNeubrut
+                    ? ThemePreferences.STYLE_NEUBRUTALISM
+                    : ThemePreferences.STYLE_CATALOG;
+            sheet.dismiss();
+            if (chosen == current) return;
+            ThemePreferences.setStyleMode(requireContext(), chosen);
+            txtThemeStyleValue.setText(ThemePreferences.getStyleShortLabel(chosen));
+            MainActivity h = host();
+            if (h != null && !h.isFinishing() && !h.isDestroyed()) {
+                h.recreate();
+            }
+        };
+
+        optCatalog.setOnClickListener(pick);
+        optNeubrut.setOnClickListener(pick);
 
         sheet.setContentView(sheetView);
         TaskDialogHelper.expandBottomSheet(sheet);
