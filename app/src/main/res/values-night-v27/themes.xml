@@ -1,37 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ActiveRepetition" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/ar_primary</item>
-        <item name="colorPrimaryVariant">@color/ar_primary_pressed</item>
-        <item name="colorOnPrimary">@color/ar_on_primary</item>
-        <item name="colorSecondary">@color/ar_accent</item>
-        <item name="colorOnSecondary">@color/ar_on_accent</item>
-        <item name="colorSurface">@color/ar_surface</item>
-        <item name="colorOnSurface">@color/ar_text_primary</item>
-        <item name="colorControlActivated">@color/ar_primary</item>
-        <item name="colorError">@color/ar_error</item>
-        <item name="textAppearanceHeadline5">@style/TextAppearance.AR.Headline</item>
-        <item name="textAppearanceHeadline6">@style/TextAppearance.AR.Title</item>
-        <item name="textAppearanceSubtitle1">@style/TextAppearance.AR.Title</item>
-        <item name="textAppearanceBody1">@style/TextAppearance.AR.Body</item>
-        <item name="textAppearanceBody2">@style/TextAppearance.AR.Body</item>
-        <item name="textAppearanceCaption">@style/TextAppearance.AR.NavLabel</item>
-        <item name="textAppearanceButton">@style/TextAppearance.AR.Button</item>
-        <item name="editTextStyle">@style/Widget.AR.EditText</item>
-        <item name="alertDialogTheme">@style/ThemeOverlay.AR.AlertDialog</item>
-        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AR.AlertDialog</item>
-        <item name="popupMenuStyle">@style/Widget.AR.PopupMenu</item>
-        <item name="android:popupMenuStyle">@style/Widget.AR.PopupMenu</item>
-        <item name="textAppearanceLargePopupMenu">@style/TextAppearance.AR.PopupMenuItem</item>
-        <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.AR.PopupMenuItem</item>
-        <item name="android:itemTextAppearance">@style/TextAppearance.AR.PopupMenuItem</item>
-        <item name="android:textColorPrimary">@color/ar_text_primary</item>
-        <item name="android:textColorSecondary">@color/ar_text_secondary</item>
-        <item name="android:windowBackground">@color/ar_bg</item>
-        <item name="android:statusBarColor">@color/ar_bg</item>
-        <item name="android:navigationBarColor">@color/ar_bg</item>
+    <style name="Theme.ActiveRepetition" parent="Base.Theme.ActiveRepetition">
+        <item name="android:navigationBarColor">?attr/arBg</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
-        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.AR.BottomSheet</item>
+    </style>
+
+    <!-- Optional Theme Pack: Neubrutalism (night-safe — keep dark ink on bright mint/sun fills).
+         arTextPrimary is intentionally not overridden: main's night value (cream) keeps text
+         readable on dark surfaces. -->
+    <style name="Theme.ActiveRepetition.Neubrutalism" parent="Theme.ActiveRepetition">
+        <item name="arOutlineColor">@color/palette_nb_ink</item>
+        <item name="arBorderWidthCard">@dimen/border_neubrut</item>
+        <item name="arBorderWidthSm">@dimen/border_neubrut_sm</item>
+        <item name="arShadowColor">@color/palette_nb_ink</item>
+        <item name="arShadowOffsetX">@dimen/shadow_offset_sm</item>
+        <item name="arShadowOffsetY">@dimen/shadow_offset</item>
+        <item name="arNbInk">@color/palette_nb_ink</item>
+        <item name="arNbMint">@color/palette_nb_mint_night</item>
+        <item name="arNbMintPress">@color/palette_nb_mint_press</item>
+        <item name="arNbSun">@color/palette_nb_sun_night</item>
+        <item name="arNbSunPress">@color/palette_nb_sun_press</item>
+        <item name="arNbOnColor">@color/palette_nb_ink</item>
+        <item name="arControlOnFill">@color/palette_nb_ink</item>
+        <item name="arPrimary">@color/palette_nb_sun_night</item>
+        <item name="arPrimaryPressed">@color/palette_nb_sun_press</item>
+        <item name="arOnPrimary">@color/palette_nb_ink</item>
+        <item name="arAccent">@color/palette_nb_mint</item>
+        <item name="arOnAccent">@color/palette_nb_ink</item>
+        <item name="arTextSecondary">@color/palette_nb_ink</item>
+        <item name="arInputStroke">@color/palette_nb_ink</item>
+        <item name="arDividerStrong">@color/palette_nb_ink</item>
+        <item name="arContainerSoft">@color/palette_nb_mint_night</item>
+        <item name="arCompletedBg">@color/palette_nb_mint_night</item>
+        <item name="arCompletedFg">@color/palette_nb_ink</item>
+        <item name="arStreakBg">@color/palette_nb_sun_night</item>
+        <item name="arStreakFg">@color/palette_nb_ink</item>
+        <item name="arDockBg">@color/palette_parchment_50</item>
+        <item name="arDockRim">@color/palette_nb_ink</item>
+        <item name="arDockPill">@color/palette_nb_mint</item>
+        <item name="arErrorSurface">@color/palette_vermilion_100</item>
     </style>
 </resources>

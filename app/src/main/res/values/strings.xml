@@ -130,4 +130,59 @@
     <string name="app_lock_forgot_title">Sign out to reset lock?</string>
     <string name="app_lock_forgot_message">Signing out clears the local Study Lock on this device. Sign back in with your @gmail.com account to access your synced cards.</string>
     <string name="app_lock_forgot_confirm">Sign out</string>
+
+    <!-- Card #00 Local Chat Cache & Auto-Clean -->
+    <string name="settings_chat_cache_title">Auto-delete chat history</string>
+    <string name="settings_chat_cache_subtitle_format">Local cache · %1$d messages · %2$s</string>
+    <string name="settings_chat_cache_subtitle_single">Local cache · 1 message · %1$s</string>
+    <string name="settings_chat_cache_clear_title">Clear chat cache</string>
+    <string name="settings_chat_cache_clear_action">Clear</string>
+    <string name="settings_chat_cache_clear_empty">Empty</string>
+    <string name="chat_cache_sheet_title">Auto-delete chat history</string>
+    <string name="chat_cache_sheet_subtitle">Card #00 chats stay on this device only and never use cloud storage.</string>
+    <string name="chat_cache_opt_never_title">Never</string>
+    <string name="chat_cache_opt_never_desc">Keep chat history until you clear it manually</string>
+    <string name="chat_cache_opt_7_title">After 7 days</string>
+    <string name="chat_cache_opt_14_title">After 14 days</string>
+    <string name="chat_cache_opt_30_title">After 30 days</string>
+    <string name="chat_cache_opt_90_title">After 90 days</string>
+    <string name="chat_cache_selected_cd">Selected</string>
+    <string name="chat_cache_clear_dialog_title">Clear Card #00 chat cache?</string>
+    <string name="chat_cache_clear_dialog_message">This removes %1$d cached messages (%2$s) from this device. Your saved study cards are unaffected.</string>
+    <string name="chat_cache_clear_confirm">Clear</string>
+    <string name="chat_cache_cleared_feedback">Card #00 chat cache cleared</string>
+    <string name="chat_cache_already_empty_feedback">Chat cache is already empty</string>
+    <string name="chat_cache_retention_updated_feedback">Auto-delete set to %1$s</string>
+
+    <!-- Card #00 · Archivist AI Assistant Chat -->
+    <string name="archivist_pill_label">Card #00</string>
+    <string name="archivist_pill_cd">Open Card #00 Archivist assistant</string>
+    <string name="archivist_back_cd">Back</string>
+    <string name="archivist_menu_cd">Chat options</string>
+    <string name="archivist_screen_title">Card #00 · Archivist</string>
+    <string name="archivist_screen_subtitle_default">App guide &amp; flashcard drafter</string>
+    <string name="archivist_screen_subtitle_subject">Focused on %1$s</string>
+    <string name="archivist_welcome_headline">Ask me anything about your card box.</string>
+    <string name="archivist_welcome_body">I can draft flashcards from your study notes, explain how Active Repetition works, or suggest what to review next.</string>
+    <string name="archivist_local_cache_note">Chat history stays cached locally on this device only.</string>
+    <string name="archivist_try_asking_label">TRY ASKING</string>
+    <string name="archivist_starter_draft_generic">Draft 3 flashcards about spaced repetition</string>
+    <string name="archivist_starter_draft_subject">Draft 3 flashcards for %1$s</string>
+    <string name="archivist_starter_plan">What should I review first today?</string>
+    <string name="archivist_starter_guide">How does the 0–5 SM-2 rating scale work?</string>
+    <string name="archivist_typing_status">Card #00 is drafting…</string>
+    <string name="archivist_input_hint">Ask Card #00 or paste notes…</string>
+    <string name="archivist_send_cd">Send message</string>
+    <string name="archivist_dismiss">Dismiss</string>
+    <string name="archivist_draft_card_label">DRAFT CARD</string>
+    <string name="archivist_save_card_action">Save to subject</string>
+    <string name="archivist_save_card_saving">Saving…</string>
+    <string name="archivist_save_card_saved">Saved ✓</string>
+    <string name="archivist_saved_to_subject_feedback">Card saved to %1$s</string>
+    <string name="archivist_pick_subject_title">Save draft card to</string>
+    <string name="archivist_create_subject_option">+ Create \"%1$s\" &amp; save</string>
+    <string name="archivist_default_new_subject">General Study</string>
+    <string name="archivist_menu_auto_delete">Auto-delete chat history</string>
+    <string name="archivist_menu_clear_cache">Clear chat cache</string>
+    <string name="archivist_paused_notice">Card #00 AI assistant is temporarily paused.</string>
 </resources>

@@ -440,12 +440,12 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         layoutStatusBanner.setVisibility(View.VISIBLE);
         layoutStatusBanner.setBackgroundResource(
                 isError ? R.drawable.bg_error_banner : R.drawable.bg_soft_container);
-        int accentTint = ContextCompat.getColor(
-                requireContext(), isError ? R.color.ar_error : R.color.ar_primary_text);
+        int accentTint = ThemeColors.resolve(
+                requireContext(), isError ? R.attr.arError : R.attr.arPrimaryText);
         ImageViewCompat.setImageTintList(imgStatusIcon, ColorStateList.valueOf(accentTint));
         txtStatusTitle.setText(title);
-        txtStatusTitle.setTextColor(ContextCompat.getColor(
-                requireContext(), isError ? R.color.ar_error : R.color.ar_text_primary));
+        txtStatusTitle.setTextColor(ThemeColors.resolve(
+                requireContext(), isError ? R.attr.arError : R.attr.arTextPrimary));
         txtStatusMessage.setText(message);
         btnStatusRetry.setText(buttonLabel);
     }
@@ -467,7 +467,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             imgHeroCaughtUpGlyph.setContentDescription("Empty card box");
             txtDueHeadline.setText("Your card box is empty.");
             txtOverdueSubline.setVisibility(View.VISIBLE);
-            txtOverdueSubline.setTextColor(ContextCompat.getColor(requireContext(), R.color.ar_text_secondary));
+            txtOverdueSubline.setTextColor(ThemeColors.resolve(requireContext(), R.attr.arTextSecondary));
             txtOverdueSubline.setText("Create a subject divider to start filing study cards.");
             btnHeroStartReview.setVisibility(View.VISIBLE);
             btnHeroStartReview.setText("Create first subject");
@@ -484,7 +484,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             imgHeroCaughtUpGlyph.setContentDescription("No study cards yet");
             txtDueHeadline.setText("Ready for your first card.");
             txtOverdueSubline.setVisibility(View.VISIBLE);
-            txtOverdueSubline.setTextColor(ContextCompat.getColor(requireContext(), R.color.ar_text_secondary));
+            txtOverdueSubline.setTextColor(ThemeColors.resolve(requireContext(), R.attr.arTextSecondary));
             txtOverdueSubline.setText("File a concept under one of your subjects to begin spaced repetition.");
             btnHeroStartReview.setVisibility(View.VISIBLE);
             btnHeroStartReview.setText("Add your first card");
@@ -507,9 +507,9 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             txtDueBigNumber.setVisibility(View.VISIBLE);
             imgHeroCaughtUpGlyph.setVisibility(View.GONE);
             txtDueBigNumber.setText(progress.getHeroBigNumber());
-            txtDueBigNumber.setTextColor(ContextCompat.getColor(
+            txtDueBigNumber.setTextColor(ThemeColors.resolve(
                     requireContext(),
-                    progress.isOverdueOnly() ? R.color.ar_accent : R.color.ar_text_primary));
+                    progress.isOverdueOnly() ? R.attr.arAccent : R.attr.arTextPrimary));
             txtDueHeadline.setText(progress.getHeroHeadline());
             txtOverdueSubline.setVisibility(View.GONE);
             btnHeroStartReview.setVisibility(View.VISIBLE);
@@ -523,13 +523,13 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             txtDueHeadline.setText(progress.getHeroHeadline());
             if (progress.done > 0) {
                 txtOverdueSubline.setVisibility(View.VISIBLE);
-                txtOverdueSubline.setTextColor(ContextCompat.getColor(requireContext(), R.color.ar_text_secondary));
+                txtOverdueSubline.setTextColor(ThemeColors.resolve(requireContext(), R.attr.arTextSecondary));
                 txtOverdueSubline.setText(progress.done + (progress.done == 1 ? " card reviewed today" : " cards reviewed today"));
             } else {
                 StreakCalculator.NextUpcoming next = StreakCalculator.findNextUpcoming(allTasks, todayStr);
                 if (next != null) {
                     txtOverdueSubline.setVisibility(View.VISIBLE);
-                    txtOverdueSubline.setTextColor(ContextCompat.getColor(requireContext(), R.color.ar_text_secondary));
+                    txtOverdueSubline.setTextColor(ThemeColors.resolve(requireContext(), R.attr.arTextSecondary));
                     txtOverdueSubline.setText(HumanCopyFormatter.formatNextDueProse(next.date, next.count, todayStr));
                 } else {
                     txtOverdueSubline.setVisibility(View.GONE);
@@ -561,12 +561,12 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         Map<String, Subject> subjectMap = host.getSubjectMap();
         List<StudyTask> tasks = host.getAllTasks();
 
-        int ink = ContextCompat.getColor(requireContext(), R.color.ar_text_primary);
-        int onInk = ContextCompat.getColor(requireContext(), R.color.ar_on_ink);
-        int onInkMuted = ContextCompat.getColor(requireContext(), R.color.ar_on_ink_muted);
-        int surface = ContextCompat.getColor(requireContext(), R.color.ar_surface);
-        int secondary = ContextCompat.getColor(requireContext(), R.color.ar_text_secondary);
-        int primary = ContextCompat.getColor(requireContext(), R.color.ar_primary);
+        int ink = ThemeColors.resolve(requireContext(), R.attr.arTextPrimary);
+        int onInk = ThemeColors.resolve(requireContext(), R.attr.arOnInk);
+        int onInkMuted = ThemeColors.resolve(requireContext(), R.attr.arOnInkMuted);
+        int surface = ThemeColors.resolve(requireContext(), R.attr.arSurface);
+        int secondary = ThemeColors.resolve(requireContext(), R.attr.arTextSecondary);
+        int primary = ThemeColors.resolve(requireContext(), R.attr.arPrimary);
 
         Typeface sansMed = ResourcesCompat.getFont(requireContext(), R.font.dm_sans_medium);
         Typeface mono = ResourcesCompat.getFont(requireContext(), R.font.jetbrains_mono_regular);
@@ -669,8 +669,8 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             if (!selectedDate.equals(task.getNextReview())) continue;
             Subject sub = subjectMap.get(task.getSubjectId());
             String statusLabel = isFuture ? "UPCOMING" : (isTodaySelected ? "DUE" : "OVERDUE");
-            int statusColor = isFuture ? R.color.ar_text_muted
-                    : (isTodaySelected ? R.color.ar_primary_text : R.color.ar_accent);
+            int statusColor = isFuture ? R.attr.arTextMuted
+                    : (isTodaySelected ? R.attr.arPrimaryText : R.attr.arAccent);
             dueRows.add(new LedgerRowAdapter.RowItem(
                     sub != null ? sub.getTitle() : "SUBJECT",
                     sub != null ? sub.getColor() : "#C07F5A",
@@ -692,7 +692,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
                     sub != null ? sub.getTitle() : "REVIEWED",
                     sub != null ? sub.getColor() : "#8C6B5A",
                     Sm2Algorithm.qualityLabel(log.getQuality()),
-                    R.color.ar_completed_fg,
+                    R.attr.arCompletedFg,
                     log.getTaskTitle() != null ? log.getTaskTitle() : "Completed Card",
                     null,
                     HumanCopyFormatter.formatCompletedMeta(log, todayStr),

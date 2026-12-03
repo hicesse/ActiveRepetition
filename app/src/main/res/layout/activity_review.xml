@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/ar_surface_secondary">
+    android:background="?attr/arSurfaceSecondary">
 
     <!-- Card Catalog Study Desk Top Bar -->
     <LinearLayout
@@ -38,7 +38,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.AR.Supporting"
-            android:textColor="@color/ar_text_primary"
+            android:textColor="?attr/arTextPrimary"
             android:text="" />
     </LinearLayout>
 
@@ -86,7 +86,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.AR.Label"
-                        android:textColor="@color/ar_accent"
+                        android:textColor="?attr/arAccent"
                         android:text="SCHEDULE LOCKED" />
 
                     <TextView
@@ -133,7 +133,7 @@
                         android:paddingTop="@dimen/space_xs"
                         android:paddingBottom="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Label"
-                        android:textColor="@color/ar_completed_fg"
+                        android:textColor="?attr/arCompletedFg"
                         android:text="BOX COMPLETE" />
 
                     <TextView
@@ -155,14 +155,14 @@
                         android:layout_height="@dimen/divider_thickness"
                         android:layout_marginTop="@dimen/space_lg"
                         android:layout_marginBottom="@dimen/space_md"
-                        android:background="@color/ar_card_rule" />
+                        android:background="?attr/arCardRule" />
 
                     <TextView
                         android:id="@+id/txtNextUpcoming"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.AR.Body"
-                        android:textColor="@color/ar_text_primary"
+                        android:textColor="?attr/arTextPrimary"
                         android:visibility="gone" />
 
                     <com.google.android.material.button.MaterialButton
@@ -256,7 +256,7 @@
                             android:paddingTop="@dimen/space_xs"
                             android:paddingBottom="@dimen/space_xs"
                             android:textAppearance="@style/TextAppearance.AR.Label"
-                            android:textColor="@color/ar_completed_fg"
+                            android:textColor="?attr/arCompletedFg"
                             android:text="SESSION FILED" />
 
                         <TextView
@@ -273,7 +273,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_sm"
                             android:textAppearance="@style/TextAppearance.AR.Body"
-                            android:textColor="@color/ar_text_secondary" />
+                            android:textColor="?attr/arTextSecondary" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnSummaryDone"
@@ -385,7 +385,7 @@
                             android:id="@+id/viewCardSubjectBand"
                             android:layout_width="match_parent"
                             android:layout_height="@dimen/subject_band_height"
-                            android:background="@color/ar_primary" />
+                            android:background="?attr/arPrimary" />
 
                         <!-- Index Card Top Metadata Strip (Subject + Stage Pips + Info Toggle) -->
                         <LinearLayout
@@ -465,7 +465,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="@dimen/divider_thickness"
-                            android:background="@color/ar_card_rule" />
+                            android:background="?attr/arCardRule" />
 
                         <!-- Scrollable Card Interior -->
                         <ScrollView
@@ -518,9 +518,9 @@
                                         android:padding="@dimen/space_lg"
                                         android:autoLink="web"
                                         android:linksClickable="true"
-                                        android:textColorLink="@color/ar_primary_text"
+                                        android:textColorLink="?attr/arPrimaryText"
                                         android:textAppearance="@style/TextAppearance.AR.Body"
-                                        android:textColor="@color/ar_text_primary"
+                                        android:textColor="?attr/arTextPrimary"
                                         android:visibility="gone" />
 
                                     <TextView
@@ -530,7 +530,7 @@
                                         android:background="@drawable/bg_note_well"
                                         android:padding="@dimen/space_md"
                                         android:textAppearance="@style/TextAppearance.AR.Body"
-                                        android:textColor="@color/ar_text_muted"
+                                        android:textColor="?attr/arTextMuted"
                                         android:text="No notes attached. Rate how clearly you recalled it."
                                         android:visibility="gone" />
                                 </LinearLayout>
@@ -556,7 +556,7 @@
                                     android:paddingTop="@dimen/space_xs"
                                     android:paddingBottom="@dimen/space_xs"
                                     android:textAppearance="@style/TextAppearance.AR.Label"
-                                    android:textColor="@color/ar_primary_text"
+                                    android:textColor="?attr/arPrimaryText"
                                     android:text="Tap card to reveal" />
 
                                 <!-- Optional SM-2 Technical Info Drawer (hidden until Info icon tapped) -->
@@ -567,7 +567,7 @@
                                     android:layout_marginTop="@dimen/space_md"
                                     android:paddingTop="@dimen/space_sm"
                                     android:textAppearance="@style/TextAppearance.AR.Supporting"
-                                    android:textColor="@color/ar_text_muted"
+                                    android:textColor="?attr/arTextMuted"
                                     android:visibility="gone" />
                             </LinearLayout>
                         </ScrollView>
@@ -581,7 +581,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="@color/ar_bg"
+                android:background="?attr/arBg"
                 android:paddingStart="@dimen/space_screen_h"
                 android:paddingEnd="@dimen/space_screen_h"
                 android:paddingTop="@dimen/space_md"
@@ -594,7 +594,7 @@
                     android:layout_marginBottom="@dimen/space_sm"
                     android:gravity="center_horizontal"
                     android:textAppearance="@style/TextAppearance.AR.Label"
-                    android:textColor="@color/ar_text_secondary"
+                    android:textColor="?attr/arTextSecondary"
                     android:text="REVEAL TO RATE" />
 
                 <!-- One Unified Segmented 0–5 Scale (labels visible after reveal) -->
@@ -615,13 +615,13 @@
                         android:gravity="center"
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp"
-                        android:background="@color/ar_rate_0"
+                        android:background="?attr/arRate0"
                         android:foreground="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
                         android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"
-                        android:textColor="@color/ar_text_primary"
+                        android:textColor="?attr/arTextPrimary"
                         android:maxLines="1"
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
@@ -631,7 +631,7 @@
                     <View
                         android:layout_width="1dp"
                         android:layout_height="match_parent"
-                        android:background="@color/ar_bg" />
+                        android:background="?attr/arBg" />
 
                     <TextView
                         android:id="@+id/btnRate1"
@@ -641,13 +641,13 @@
                         android:gravity="center"
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp"
-                        android:background="@color/ar_rate_1"
+                        android:background="?attr/arRate1"
                         android:foreground="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
                         android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"
-                        android:textColor="@color/ar_text_primary"
+                        android:textColor="?attr/arTextPrimary"
                         android:maxLines="1"
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
@@ -657,7 +657,7 @@
                     <View
                         android:layout_width="1dp"
                         android:layout_height="match_parent"
-                        android:background="@color/ar_bg" />
+                        android:background="?attr/arBg" />
 
                     <TextView
                         android:id="@+id/btnRate2"
@@ -667,13 +667,13 @@
                         android:gravity="center"
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp"
-                        android:background="@color/ar_rate_2"
+                        android:background="?attr/arRate2"
                         android:foreground="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
                         android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"
-                        android:textColor="@color/ar_text_primary"
+                        android:textColor="?attr/arTextPrimary"
                         android:maxLines="1"
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
@@ -683,7 +683,7 @@
                     <View
                         android:layout_width="1dp"
                         android:layout_height="match_parent"
-                        android:background="@color/ar_bg" />
+                        android:background="?attr/arBg" />
 
                     <TextView
                         android:id="@+id/btnRate3"
@@ -693,13 +693,13 @@
                         android:gravity="center"
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp"
-                        android:background="@color/ar_rate_3"
+                        android:background="?attr/arRate3"
                         android:foreground="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
                         android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"
-                        android:textColor="@color/ar_text_primary"
+                        android:textColor="?attr/arTextPrimary"
                         android:maxLines="1"
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
@@ -709,7 +709,7 @@
                     <View
                         android:layout_width="1dp"
                         android:layout_height="match_parent"
-                        android:background="@color/ar_bg" />
+                        android:background="?attr/arBg" />
 
                     <TextView
                         android:id="@+id/btnRate4"
@@ -719,13 +719,13 @@
                         android:gravity="center"
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp"
-                        android:background="@color/ar_rate_4"
+                        android:background="?attr/arRate4"
                         android:foreground="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
                         android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"
-                        android:textColor="@color/ar_text_primary"
+                        android:textColor="?attr/arTextPrimary"
                         android:maxLines="1"
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
@@ -735,7 +735,7 @@
                     <View
                         android:layout_width="1dp"
                         android:layout_height="match_parent"
-                        android:background="@color/ar_bg" />
+                        android:background="?attr/arBg" />
 
                     <TextView
                         android:id="@+id/btnRate5"
@@ -745,13 +745,13 @@
                         android:gravity="center"
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp"
-                        android:background="@color/ar_rate_5"
+                        android:background="?attr/arRate5"
                         android:foreground="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
                         android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"
-                        android:textColor="@color/ar_text_primary"
+                        android:textColor="?attr/arTextPrimary"
                         android:maxLines="1"
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"

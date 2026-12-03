@@ -1,20 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Hard offset shadow driven by theme tokens (transparent/0dp in Card Catalog theme) -->
     <item
-        android:left="@dimen/shadow_offset_sm"
-        android:top="@dimen/shadow_offset_sm">
+        android:left="?attr/arShadowOffsetX"
+        android:top="?attr/arShadowOffsetY">
         <shape android:shape="rectangle">
-            <solid android:color="@color/ar_shadow" />
+            <solid android:color="?attr/arShadowColor" />
             <corners android:radius="@dimen/radius_card" />
         </shape>
     </item>
-    <item>
+    <!-- Surface inset by the same offsets so the shadow actually protrudes bottom-right -->
+    <item
+        android:right="?attr/arShadowOffsetX"
+        android:bottom="?attr/arShadowOffsetY">
         <shape android:shape="rectangle">
-            <solid android:color="@color/ar_container_soft" />
+            <solid android:color="?attr/arContainerSoft" />
             <corners android:radius="@dimen/radius_card" />
             <stroke
-                android:width="@dimen/border_neubrut_sm"
-                android:color="@color/ar_ink" />
+                android:width="?attr/arBorderWidthSm"
+                android:color="?attr/arOutlineColor" />
         </shape>
     </item>
 </layer-list>

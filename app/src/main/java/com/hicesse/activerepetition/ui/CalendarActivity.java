@@ -100,7 +100,7 @@ public class CalendarActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_calendar);
         WindowInsetsHelper.applyTopBottomInsets(findViewById(R.id.rootCalendar));
-        WindowInsetsHelper.setStatusBarColor(this, R.color.ar_bg);
+        WindowInsetsHelper.setStatusBarColorAttr(this, R.attr.arBg);
 
         repo = new FirestoreRepository();
         todayStr = DateUtils.todayStr();
@@ -341,12 +341,12 @@ public class CalendarActivity extends AppCompatActivity {
         layoutStatusBanner.setVisibility(View.VISIBLE);
         layoutStatusBanner.setBackgroundResource(
                 isError ? R.drawable.bg_error_banner : R.drawable.bg_soft_container);
-        int accentTint = ContextCompat.getColor(
-                this, isError ? R.color.ar_error : R.color.ar_primary_text);
+        int accentTint = ThemeColors.resolve(
+                this, isError ? R.attr.arError : R.attr.arPrimaryText);
         ImageViewCompat.setImageTintList(imgStatusIcon, ColorStateList.valueOf(accentTint));
         txtStatusTitle.setText(title);
-        txtStatusTitle.setTextColor(ContextCompat.getColor(
-                this, isError ? R.color.ar_error : R.color.ar_text_primary));
+        txtStatusTitle.setTextColor(ThemeColors.resolve(
+                this, isError ? R.attr.arError : R.attr.arTextPrimary));
         txtStatusMessage.setText(message);
         btnStatusRetry.setText(buttonLabel);
     }
@@ -402,12 +402,12 @@ public class CalendarActivity extends AppCompatActivity {
         int daysCount = DateUtils.daysInMonth(displayYear, displayMonthZero);
         int totalCells = ((offset + daysCount + 6) / 7) * 7;
 
-        int ink = ContextCompat.getColor(this, R.color.ar_text_primary);
-        int onInk = ContextCompat.getColor(this, R.color.ar_on_ink);
-        int surface = ContextCompat.getColor(this, R.color.ar_surface);
-        int primary = ContextCompat.getColor(this, R.color.ar_primary);
-        int accentTint = ContextCompat.getColor(this, R.color.ar_accent_tint);
-        int completedColor = ContextCompat.getColor(this, R.color.ar_completed_fg);
+        int ink = ThemeColors.resolve(this, R.attr.arTextPrimary);
+        int onInk = ThemeColors.resolve(this, R.attr.arOnInk);
+        int surface = ThemeColors.resolve(this, R.attr.arSurface);
+        int primary = ThemeColors.resolve(this, R.attr.arPrimary);
+        int accentTint = ThemeColors.resolve(this, R.attr.arAccentTint);
+        int completedColor = ThemeColors.resolve(this, R.attr.arCompletedFg);
 
         LinearLayout currentRow = null;
         for (int i = 0; i < totalCells; i++) {
@@ -530,8 +530,8 @@ public class CalendarActivity extends AppCompatActivity {
             if (!selectedDate.equals(task.getNextReview())) continue;
             Subject sub = subjectMap.get(task.getSubjectId());
             String statusLabel = isFuture ? "SCHEDULED" : (isToday ? "DUE" : "OVERDUE");
-            int statusColor = isFuture ? R.color.ar_text_muted
-                    : (isToday ? R.color.ar_primary_text : R.color.ar_accent);
+            int statusColor = isFuture ? R.attr.arTextMuted
+                    : (isToday ? R.attr.arPrimaryText : R.attr.arAccent);
             String meta = isFuture || isToday
                     ? HumanCopyFormatter.formatTaskMeta(task)
                     : HumanCopyFormatter.formatOverdueMeta(task, todayStr) + " · " + HumanCopyFormatter.formatTaskMeta(task);
@@ -590,7 +590,7 @@ public class CalendarActivity extends AppCompatActivity {
                     sub != null ? sub.getTitle() : "REVIEWED",
                     sub != null ? sub.getColor() : ColorUtils.SUBJECT_COLORS[0],
                     qualityLabel,
-                    R.color.ar_completed_fg,
+                    R.attr.arCompletedFg,
                     log.getTaskTitle() != null ? log.getTaskTitle() : "Reviewed card",
                     null,
                     meta,

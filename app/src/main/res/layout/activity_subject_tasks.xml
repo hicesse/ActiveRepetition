@@ -4,14 +4,14 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/ar_bg">
+    android:background="?attr/arBg">
 
     <!-- Subject Divider Tab Accent Strip -->
     <View
         android:id="@+id/viewSubjectTopBand"
         android:layout_width="match_parent"
         android:layout_height="@dimen/subject_band_height"
-        android:background="@color/ar_primary" />
+        android:background="?attr/arPrimary" />
 
     <!-- Header with Back, Title (max 2 lines), and + New Pill -->
     <LinearLayout
@@ -20,7 +20,7 @@
         android:minHeight="@dimen/topbar_height"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:background="@color/ar_bg"
+        android:background="?attr/arBg"
         android:paddingStart="@dimen/space_xs"
         android:paddingEnd="@dimen/space_screen_h"
         android:paddingTop="@dimen/space_xs"
@@ -61,6 +61,26 @@
                 android:text="Loading…" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/btnSubjectTasksCard00"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_xs"
+            android:minHeight="40dp"
+            android:minWidth="48dp"
+            android:gravity="center"
+            android:background="@drawable/bg_pill_chip"
+            android:foreground="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="@string/archivist_pill_cd"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:fontFamily="@font/jetbrains_mono_semibold"
+            android:textSize="12sp"
+            android:textColor="?attr/arPrimaryText"
+            android:text="#00" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAddSubjectTask"
             style="@style/Widget.AR.TonalPillButton"
@@ -73,7 +93,7 @@
         android:id="@+id/txtSubjectHeaderDesc"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/ar_bg"
+        android:background="?attr/arBg"
         android:paddingStart="56dp"
         android:paddingEnd="@dimen/space_screen_h"
         android:paddingBottom="@dimen/space_md"
@@ -109,7 +129,7 @@
                 <ProgressBar
                     android:layout_width="20dp"
                     android:layout_height="20dp"
-                    android:indeterminateTint="@color/ar_primary" />
+                    android:indeterminateTint="?attr/arPrimary" />
 
                 <TextView
                     android:layout_width="wrap_content"

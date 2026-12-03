@@ -134,7 +134,7 @@ public class ReviewActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_review);
-        WindowInsetsHelper.setStatusBarColor(this, R.color.ar_surface_secondary);
+        WindowInsetsHelper.setStatusBarColorAttr(this, R.attr.arSurfaceSecondary);
         WindowInsetsHelper.applyTopBottomInsets(findViewById(R.id.rootReview));
 
         findViewById(R.id.btnReviewBack).setOnClickListener(v -> finish());
@@ -440,7 +440,7 @@ public class ReviewActivity extends AppCompatActivity {
                     sub != null ? sub.getTitle() : "SUBJECT",
                     sub != null ? sub.getColor() : "#C07F5A",
                     isTodayTab ? "DUE" : "OVERDUE",
-                    isTodayTab ? R.color.ar_primary_text : R.color.ar_accent,
+                    isTodayTab ? R.attr.arPrimaryText : R.attr.arAccent,
                     task.getTitle(),
                     null,
                     formatHumanTaskMeta(task),
@@ -681,7 +681,7 @@ public class ReviewActivity extends AppCompatActivity {
                     sub != null ? sub.getTitle() : "SUBJECT",
                     sub != null ? sub.getColor() : "#C07F5A",
                     Sm2Algorithm.qualityLabel(h.quality),
-                    h.quality >= 3 ? R.color.ar_completed_fg : R.color.ar_accent,
+                    h.quality >= 3 ? R.attr.arCompletedFg : R.attr.arAccent,
                     h.task.getTitle(),
                     null,
                     nextLabel,

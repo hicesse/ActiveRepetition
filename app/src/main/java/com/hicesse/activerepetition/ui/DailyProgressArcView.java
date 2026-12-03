@@ -58,23 +58,23 @@ public class DailyProgressArcView extends View {
         trackPaint.setStyle(Paint.Style.STROKE);
         trackPaint.setStrokeCap(Paint.Cap.ROUND);
         trackPaint.setStrokeWidth(7f * d);
-        trackPaint.setColor(ContextCompat.getColor(context, R.color.ar_divider_strong));
+        trackPaint.setColor(ThemeColors.resolve(context, R.attr.arDividerStrong));
         trackPaint.setAlpha(110);
 
         fillPaint.setStyle(Paint.Style.STROKE);
         fillPaint.setStrokeCap(Paint.Cap.ROUND);
         fillPaint.setStrokeWidth(7f * d);
-        fillPaint.setColor(ContextCompat.getColor(context, R.color.ar_primary));
+        fillPaint.setColor(ThemeColors.resolve(context, R.attr.arPrimary));
 
         baseNumeralSizePx = Math.min(18f * d, numSp);
         numeralPaint.setTextAlign(Paint.Align.CENTER);
         numeralPaint.setTextSize(baseNumeralSizePx);
-        numeralPaint.setColor(ContextCompat.getColor(context, R.color.ar_text_primary));
+        numeralPaint.setColor(ThemeColors.resolve(context, R.attr.arTextPrimary));
         numeralPaint.setTypeface(loadFontSafe(context, R.font.jetbrains_mono_semibold, Typeface.MONOSPACE));
 
         captionPaint.setTextAlign(Paint.Align.CENTER);
         captionPaint.setTextSize(Math.min(12f * d, capSp));
-        captionPaint.setColor(ContextCompat.getColor(context, R.color.ar_text_muted));
+        captionPaint.setColor(ThemeColors.resolve(context, R.attr.arTextMuted));
         captionPaint.setTypeface(loadFontSafe(context, R.font.dm_sans_regular, Typeface.SANS_SERIF));
 
         setContentDescription("No cards scheduled today");

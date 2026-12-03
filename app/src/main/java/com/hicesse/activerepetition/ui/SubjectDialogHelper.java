@@ -64,7 +64,7 @@ public final class SubjectDialogHelper {
         }
 
         float d = context.getResources().getDisplayMetrics().density;
-        int inkBorder = ContextCompat.getColor(context, R.color.ar_text_primary);
+        int inkBorder = ThemeColors.resolve(context, R.attr.arTextPrimary);
         android.graphics.Typeface dmMedium = ResourcesCompat.getFont(context, R.font.dm_sans_medium);
         final TextView[] swatchViews = new TextView[ColorUtils.SUBJECT_COLORS.length];
 

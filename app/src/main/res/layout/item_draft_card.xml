@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_sm"
+    android:orientation="vertical"
+    android:background="@drawable/bg_soft_container"
+    android:padding="@dimen/space_md">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/jetbrains_mono_semibold"
+            app:fontFamily="@font/jetbrains_mono_semibold"
+            android:textSize="10sp"
+            android:letterSpacing="0.06"
+            android:textColor="?attr/arTextMuted"
+            android:text="@string/archivist_draft_card_label" />
+
+        <TextView
+            android:id="@+id/txtDraftSubjectPill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_xs"
+            android:background="@drawable/bg_pill_chip"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
+            android:fontFamily="@font/dm_sans_medium"
+            app:fontFamily="@font/dm_sans_medium"
+            android:textSize="11sp"
+            android:textColor="?attr/arTextSecondary"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/txtDraftTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textAppearance="@style/TextAppearance.AR.Title"
+        android:textSize="15sp"
+        android:textColor="?attr/arTextPrimary" />
+
+    <View
+        android:id="@+id/dividerDraftNotes"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/divider_thickness"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:background="?attr/arDivider" />
+
+    <TextView
+        android:id="@+id/txtDraftNotes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.AR.Body"
+        android:textSize="13sp"
+        android:textColor="?attr/arTextSecondary" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSaveDraftCard"
+        style="@style/Widget.AR.TonalPillButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:minHeight="40dp"
+        android:textSize="13sp"
+        android:text="@string/archivist_save_card_action" />
+</LinearLayout>

@@ -5,7 +5,7 @@
     android:id="@+id/rootMain"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ar_bg"
+    android:background="?attr/arBg"
     android:clipChildren="false"
     android:clipToPadding="false">
 
@@ -35,8 +35,8 @@
         android:layout_marginBottom="@dimen/space_lg"
         android:background="@drawable/bg_floating_dock"
         android:elevation="4dp"
-        android:outlineSpotShadowColor="@color/ar_card_rim"
-        android:outlineAmbientShadowColor="@color/ar_card_rim"
+        android:outlineSpotShadowColor="?attr/arCardRim"
+        android:outlineAmbientShadowColor="?attr/arCardRim"
         tools:targetApi="p"
         android:orientation="horizontal"
         android:baselineAligned="false"
@@ -136,7 +136,7 @@
                     app:fontFamily="@font/jetbrains_mono_semibold"
                     android:textSize="9sp"
                     android:includeFontPadding="false"
-                    android:textColor="@color/ar_on_accent"
+                    android:textColor="?attr/arOnAccent"
                     android:text="0"
                     android:visibility="gone" />
             </FrameLayout>
@@ -224,6 +224,84 @@
                 android:ellipsize="end"
                 android:text="Settings" />
         </LinearLayout>
+    </LinearLayout>
+
+    <!-- Floating Card #00 Presence: Compact #00 FAB + Optional Speech Bubble above dock -->
+    <LinearLayout
+        android:id="@+id/containerCard00Fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="@dimen/space_lg"
+        android:layout_marginBottom="96dp"
+        android:gravity="end"
+        android:orientation="vertical"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <!-- Speech Bubble from Card #00 (tappable pop-dismiss; independent of #00 FAB below) -->
+        <LinearLayout
+            android:id="@+id/cardArchivistBubble"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_archivist_bubble"
+            android:elevation="4dp"
+            android:outlineSpotShadowColor="?attr/arCardRim"
+            android:outlineAmbientShadowColor="?attr/arCardRim"
+            tools:targetApi="p"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/jetbrains_mono_semibold"
+                app:fontFamily="@font/jetbrains_mono_semibold"
+                android:textSize="9sp"
+                android:letterSpacing="0.08"
+                android:textColor="?attr/arPrimaryText"
+                android:text="@string/onboarding_speaker_card_00" />
+
+            <TextView
+                android:id="@+id/txtArchivistBubbleText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxWidth="228dp"
+                android:maxLines="3"
+                android:ellipsize="end"
+                android:textAppearance="@style/TextAppearance.AR.Body"
+                android:textSize="13sp"
+                android:textColor="?attr/arTextPrimary" />
+        </LinearLayout>
+
+        <!-- Minimalist 48dp #00 Floating Trigger -->
+        <TextView
+            android:id="@+id/btnMainCard00Fab"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:background="@drawable/bg_floating_dock"
+            android:foreground="?attr/selectableItemBackground"
+            android:elevation="5dp"
+            android:outlineSpotShadowColor="?attr/arCardRim"
+            android:outlineAmbientShadowColor="?attr/arCardRim"
+            tools:targetApi="p"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="@string/archivist_pill_cd"
+            android:fontFamily="@font/jetbrains_mono_semibold"
+            app:fontFamily="@font/jetbrains_mono_semibold"
+            android:textSize="13sp"
+            android:textColor="?attr/arPrimaryText"
+            android:text="#00" />
     </LinearLayout>
 
     <!-- Card #00 Onboarding Dialogue Overlay (full-screen dim + bottom-anchored card, above dock) -->

@@ -4,7 +4,7 @@
     android:id="@+id/rootLogin"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ar_bg"
+    android:background="?attr/arBg"
     android:clipChildren="false"
     android:clipToPadding="false"
     android:fillViewport="true"
@@ -83,14 +83,14 @@
                 android:paddingTop="@dimen/space_md"
                 android:paddingBottom="@dimen/space_md"
                 android:textAppearance="@style/TextAppearance.AR.Label"
-                android:textColor="@color/ar_text_muted"
+                android:textColor="?attr/arTextMuted"
                 android:text="@string/auth_card_strip" />
 
             <!-- Classic Index Card Top Archival Rule -->
             <View
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/divider_thickness"
-                android:background="@color/ar_card_rule" />
+                android:background="?attr/arCardRule" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -153,7 +153,7 @@
                     android:background="@drawable/bg_error_banner"
                     android:padding="@dimen/space_md"
                     android:textAppearance="@style/TextAppearance.AR.Body"
-                    android:textColor="@color/ar_error"
+                    android:textColor="?attr/arError"
                     android:accessibilityLiveRegion="polite"
                     android:visibility="gone" />
 
@@ -174,7 +174,7 @@
                     app:iconGravity="textStart"
                     app:iconPadding="12dp"
                     app:iconSize="18dp"
-                    app:iconTint="@color/ar_on_primary" />
+                    app:iconTint="?attr/arOnPrimary" />
 
                 <!-- Loading Row -->
                 <LinearLayout
@@ -192,7 +192,7 @@
                         android:id="@+id/progressLogin"
                         android:layout_width="18dp"
                         android:layout_height="18dp"
-                        android:indeterminateTint="@color/ar_primary_text"
+                        android:indeterminateTint="?attr/arPrimaryText"
                         android:importantForAccessibility="no" />
 
                     <TextView
@@ -201,7 +201,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/space_sm"
                         android:textAppearance="@style/TextAppearance.AR.Meta"
-                        android:textColor="@color/ar_text_secondary"
+                        android:textColor="?attr/arTextSecondary"
                         android:text="@string/auth_loading_status" />
                 </LinearLayout>
             </LinearLayout>

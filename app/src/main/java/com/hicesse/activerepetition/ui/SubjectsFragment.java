@@ -174,12 +174,12 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
         layoutStatusBanner.setVisibility(View.VISIBLE);
         layoutStatusBanner.setBackgroundResource(
                 isError ? R.drawable.bg_error_banner : R.drawable.bg_soft_container);
-        int accentTint = ContextCompat.getColor(
-                requireContext(), isError ? R.color.ar_error : R.color.ar_primary_text);
+        int accentTint = ThemeColors.resolve(
+                requireContext(), isError ? R.attr.arError : R.attr.arPrimaryText);
         ImageViewCompat.setImageTintList(imgStatusIcon, ColorStateList.valueOf(accentTint));
         txtStatusTitle.setText(title);
-        txtStatusTitle.setTextColor(ContextCompat.getColor(
-                requireContext(), isError ? R.color.ar_error : R.color.ar_text_primary));
+        txtStatusTitle.setTextColor(ThemeColors.resolve(
+                requireContext(), isError ? R.attr.arError : R.attr.arTextPrimary));
         txtStatusMessage.setText(message);
         btnStatusRetry.setText(buttonLabel);
     }

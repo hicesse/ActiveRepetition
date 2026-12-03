@@ -41,6 +41,12 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.ArchivistChatActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ActiveRepetition.Reveal"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+
+        <activity
             android:name=".ui.AppLockActivity"
             android:exported="false"
             android:launchMode="singleTop"

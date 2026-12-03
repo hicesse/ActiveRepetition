@@ -23,7 +23,7 @@
             android:layout_height="match_parent"
             android:minHeight="40dp"
             android:layout_marginEnd="@dimen/space_md"
-            android:background="@color/ar_primary" />
+            android:background="?attr/arPrimary" />
 
         <!-- Primary text column -->
         <LinearLayout
@@ -72,7 +72,7 @@
                 android:textAppearance="@style/TextAppearance.AR.Body"
                 android:autoLink="web"
                 android:linksClickable="true"
-                android:textColorLink="@color/ar_primary_text"
+                android:textColorLink="?attr/arPrimaryText"
                 android:maxLines="2"
                 android:ellipsize="end"
                 android:visibility="gone" />
@@ -102,6 +102,6 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/divider_thickness"
         android:layout_marginStart="@dimen/space_screen_h"
-        android:background="@color/ar_divider" />
+        android:background="?attr/arDivider" />
 
 </LinearLayout>

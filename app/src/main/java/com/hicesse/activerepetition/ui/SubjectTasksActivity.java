@@ -22,6 +22,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.hicesse.activerepetition.R;
+import com.hicesse.activerepetition.ai.ArchivistConfigPreferences;
+import com.hicesse.activerepetition.ai.StudyContextSnapshot;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.domain.DateUtils;
 import com.hicesse.activerepetition.model.StudyTask;
@@ -71,7 +73,7 @@ public class SubjectTasksActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_subject_tasks);
         WindowInsetsHelper.applyTopBottomInsets(findViewById(R.id.rootSubjectTasks));
-        WindowInsetsHelper.setStatusBarColor(this, R.color.ar_bg);
+        WindowInsetsHelper.setStatusBarColorAttr(this, R.attr.arBg);
 
         subjectId = getIntent().getStringExtra(EXTRA_SUBJECT_ID);
         subjectTitle = getIntent().getStringExtra(EXTRA_SUBJECT_TITLE);
@@ -87,7 +89,7 @@ public class SubjectTasksActivity extends AppCompatActivity {
 
         View topBand = findViewById(R.id.viewSubjectTopBand);
         topBand.setBackgroundColor(ColorUtils.resolveAccentColor(
-                this, subjectColor, ContextCompat.getColor(this, R.color.ar_primary)));
+                this, subjectColor, ThemeColors.resolve(this, R.attr.arPrimary)));
 
         findViewById(R.id.btnSubjectTasksBack).setOnClickListener(v -> finish());
         TextView txtTitle = findViewById(R.id.txtSubjectTasksTitle);
@@ -130,6 +132,30 @@ public class SubjectTasksActivity extends AppCompatActivity {
         };
         findViewById(R.id.btnAddSubjectTask).setOnClickListener(openAddCard);
         findViewById(R.id.btnEmptyAddFirstCard).setOnClickListener(openAddCard);
+
+        View btnSubjectTasksCard00 = findViewById(R.id.btnSubjectTasksCard00);
+        if (btnSubjectTasksCard00 != null) {
+            btnSubjectTasksCard00.setClipToOutline(true);
+            btnSubjectTasksCard00.setVisibility(
+                    ArchivistConfigPreferences.isAiEnabled(this) ? View.VISIBLE : View.GONE);
+            btnSubjectTasksCard00.setOnClickListener(v -> {
+                List<Subject> subjectList = !allSubjects.isEmpty() ? allSubjects : buildFallbackSubjectList();
+                StudyContextSnapshot snapshot = StudyContextSnapshot.fromAppData(
+                        "subject_tasks",
+                        subjectId,
+                        subjectTitle,
+                        subjectList,
+                        tasks,
+                        null
+                );
+                int[] loc = new int[2];
+                v.getLocationOnScreen(loc);
+                int cx = loc[0] + (v.getWidth() / 2);
+                int cy = loc[1] + (v.getHeight() / 2);
+                startActivity(ArchivistChatActivity.createIntent(this, snapshot, cx, cy));
+                overridePendingTransition(0, 0);
+            });
+        }
 
         btnStatusRetry.setOnClickListener(v -> {
             if (isDeviceOffline(this)) {
@@ -214,12 +240,12 @@ public class SubjectTasksActivity extends AppCompatActivity {
         layoutStatusBanner.setVisibility(View.VISIBLE);
         layoutStatusBanner.setBackgroundResource(
                 isError ? R.drawable.bg_error_banner : R.drawable.bg_soft_container);
-        int accentTint = ContextCompat.getColor(
-                this, isError ? R.color.ar_error : R.color.ar_primary_text);
+        int accentTint = ThemeColors.resolve(
+                this, isError ? R.attr.arError : R.attr.arPrimaryText);
         ImageViewCompat.setImageTintList(imgStatusIcon, ColorStateList.valueOf(accentTint));
         txtStatusTitle.setText(title);
-        txtStatusTitle.setTextColor(ContextCompat.getColor(
-                this, isError ? R.color.ar_error : R.color.ar_text_primary));
+        txtStatusTitle.setTextColor(ThemeColors.resolve(
+                this, isError ? R.attr.arError : R.attr.arTextPrimary));
         txtStatusMessage.setText(message);
         btnStatusRetry.setText(buttonLabel);
     }
@@ -298,15 +324,15 @@ public class SubjectTasksActivity extends AppCompatActivity {
             String meta;
             if (next.compareTo(today) < 0) {
                 statusLabel = "OVERDUE";
-                statusColor = R.color.ar_accent;
+                statusColor = R.attr.arAccent;
                 meta = HumanCopyFormatter.formatOverdueMeta(task, today) + " · " + HumanCopyFormatter.formatTaskMeta(task);
             } else if (next.equals(today)) {
                 statusLabel = "DUE TODAY";
-                statusColor = R.color.ar_primary_text;
+                statusColor = R.attr.arPrimaryText;
                 meta = HumanCopyFormatter.formatTaskMeta(task);
             } else {
                 statusLabel = HumanCopyFormatter.formatShortDate(next, today).toUpperCase(Locale.US);
-                statusColor = R.color.ar_text_muted;
+                statusColor = R.attr.arTextMuted;
                 meta = HumanCopyFormatter.formatTaskMeta(task);
             }
             rows.add(new LedgerRowAdapter.RowItem(

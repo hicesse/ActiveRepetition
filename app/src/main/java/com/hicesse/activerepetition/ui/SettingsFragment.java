@@ -30,6 +30,9 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseUser;
 import com.hicesse.activerepetition.R;
+import com.hicesse.activerepetition.ai.ChatCachePreferences;
+import com.hicesse.activerepetition.ai.ChatCacheStore;
+import com.hicesse.activerepetition.ai.ChatRetentionPolicy;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.lock.AppLockSessionTracker;
 import com.hicesse.activerepetition.lock.StudyLockPreferences;
@@ -52,6 +55,10 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
     private TextView txtEmail;
     private TextView txtAppearanceValue;
     private TextView txtStudyLockValue;
+    private TextView txtChatCacheSummary;
+    private TextView txtChatCacheRetentionValue;
+    private TextView txtClearChatCacheTitle;
+    private TextView txtClearChatCacheAction;
     private SwitchCompat switchDailyReminder;
     private LinearLayout layoutReminderTimeRow;
     private TextView txtReminderTime;
@@ -95,6 +102,10 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         txtEmail = view.findViewById(R.id.txtSettingsEmail);
         txtAppearanceValue = view.findViewById(R.id.txtAppearanceValue);
         txtStudyLockValue = view.findViewById(R.id.txtStudyLockValue);
+        txtChatCacheSummary = view.findViewById(R.id.txtChatCacheSummary);
+        txtChatCacheRetentionValue = view.findViewById(R.id.txtChatCacheRetentionValue);
+        txtClearChatCacheTitle = view.findViewById(R.id.txtClearChatCacheTitle);
+        txtClearChatCacheAction = view.findViewById(R.id.txtClearChatCacheAction);
         switchDailyReminder = view.findViewById(R.id.switchDailyReminder);
         layoutReminderTimeRow = view.findViewById(R.id.layoutReminderTimeRow);
         txtReminderTime = view.findViewById(R.id.txtReminderTime);
@@ -103,7 +114,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         // Clip rounded ripple masks cleanly on interactive cards and pills
         int[] roundedClickableIds = new int[] {
                 R.id.btnEditDisplayName, R.id.rowAppearance, R.id.rowStudyLock,
-                R.id.rowReplayGuide, R.id.btnLogout, R.id.btnDeleteAccount
+                R.id.rowReplayGuide, R.id.cardChatCacheContainer, R.id.btnLogout, R.id.btnDeleteAccount
         };
         for (int id : roundedClickableIds) {
             View v = view.findViewById(id);
@@ -138,6 +149,23 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
             }
         });
 
+        view.findViewById(R.id.rowChatCacheRetention).setOnClickListener(v -> {
+            MainActivity h = host();
+            if (h == null || isDeletingAccount) return;
+            String uid = h.getRepo().getCurrentUid();
+            ChatCacheSheetHelper.showRetentionSheet(requireContext(), uid, retentionDays -> {
+                if (!isAdded()) return;
+                updateChatCacheSection();
+                String label = ChatRetentionPolicy.formatShortLabel(retentionDays);
+                TaskDialogHelper.showStyledFeedback(
+                        requireContext(),
+                        getString(R.string.chat_cache_retention_updated_feedback, label)
+                );
+            });
+        });
+
+        view.findViewById(R.id.rowClearChatCache).setOnClickListener(v -> confirmClearChatCache());
+
         view.findViewById(R.id.btnEditDisplayName).setOnClickListener(v -> showEditDisplayNameSheet());
 
         View btnLogout = view.findViewById(R.id.btnLogout);
@@ -160,6 +188,12 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         btnDeleteAccount.setOnClickListener(v -> confirmDeleteAccount());
 
         onDataUpdated();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateChatCacheSection();
     }
 
     @Override
@@ -188,6 +222,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         txtAvatar.setText(computeInitials(name, email));
         txtDisplayName.setText(name != null && !name.trim().isEmpty() ? name.trim() : "Learner");
         updateStudyLockBadge();
+        updateChatCacheSection();
     }
 
     private void updateStudyLockBadge() {
@@ -196,6 +231,72 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         String uid = host != null ? host.getRepo().getCurrentUid() : null;
         boolean enabled = StudyLockPreferences.isEnabled(requireContext(), uid);
         txtStudyLockValue.setText(enabled ? R.string.settings_study_lock_on : R.string.settings_study_lock_off);
+    }
+
+    private void updateChatCacheSection() {
+        if (!isAdded() || txtChatCacheSummary == null || txtChatCacheRetentionValue == null) return;
+        MainActivity host = host();
+        String uid = host != null ? host.getRepo().getCurrentUid() : null;
+        int retentionDays = ChatCachePreferences.getRetentionDays(requireContext(), uid);
+        ChatCacheStore.CacheStats stats = ChatCacheStore.getStats(requireContext(), uid, retentionDays);
+
+        String formattedSize = ChatRetentionPolicy.formatByteSize(stats.getSizeBytes());
+        if (stats.getMessageCount() == 1) {
+            txtChatCacheSummary.setText(
+                    getString(R.string.settings_chat_cache_subtitle_single, formattedSize));
+        } else {
+            txtChatCacheSummary.setText(
+                    getString(R.string.settings_chat_cache_subtitle_format, stats.getMessageCount(), formattedSize));
+        }
+        txtChatCacheRetentionValue.setText(ChatRetentionPolicy.formatShortLabel(retentionDays));
+
+        boolean hasCache = stats.getMessageCount() > 0 || stats.getSizeBytes() > 0;
+        if (txtClearChatCacheTitle != null) {
+            txtClearChatCacheTitle.setTextColor(ThemeColors.resolve(
+                    requireContext(),
+                    hasCache ? R.attr.arTextPrimary : R.attr.arTextSecondary
+            ));
+        }
+        if (txtClearChatCacheAction != null) {
+            txtClearChatCacheAction.setText(hasCache
+                    ? R.string.settings_chat_cache_clear_action
+                    : R.string.settings_chat_cache_clear_empty);
+            txtClearChatCacheAction.setTextColor(ThemeColors.resolve(
+                    requireContext(),
+                    hasCache ? R.attr.arError : R.attr.arTextSecondary
+            ));
+        }
+    }
+
+    private void confirmClearChatCache() {
+        MainActivity host = host();
+        if (host == null || isDeletingAccount) return;
+        String uid = host.getRepo().getCurrentUid();
+        int retentionDays = ChatCachePreferences.getRetentionDays(requireContext(), uid);
+        ChatCacheStore.CacheStats stats = ChatCacheStore.getStats(requireContext(), uid, retentionDays);
+        if (stats.getMessageCount() == 0 && stats.getSizeBytes() == 0) {
+            TaskDialogHelper.showStyledFeedback(
+                    requireContext(),
+                    getString(R.string.chat_cache_already_empty_feedback));
+            return;
+        }
+
+        String formattedSize = ChatRetentionPolicy.formatByteSize(stats.getSizeBytes());
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.chat_cache_clear_dialog_title)
+                .setMessage(getString(
+                        R.string.chat_cache_clear_dialog_message,
+                        stats.getMessageCount(),
+                        formattedSize))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.chat_cache_clear_confirm, (dialog, which) -> {
+                    ChatCacheStore.clear(requireContext(), uid);
+                    updateChatCacheSection();
+                    TaskDialogHelper.showStyledFeedback(
+                            requireContext(),
+                            getString(R.string.chat_cache_cleared_feedback));
+                })
+                .show();
     }
 
     private String computeInitials(String name, String email) {
@@ -261,9 +362,9 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         layoutReminderTimeRow.setEnabled(enabled);
         layoutReminderTimeRow.setClickable(enabled);
         layoutReminderTimeRow.setAlpha(enabled ? 1.0f : 0.45f);
-        txtReminderTime.setTextColor(ContextCompat.getColor(
+        txtReminderTime.setTextColor(ThemeColors.resolve(
                 requireContext(),
-                enabled ? R.color.ar_streak_fg : R.color.ar_text_muted
+                enabled ? R.attr.arStreakFg : R.attr.arTextMuted
         ));
     }
 
@@ -491,6 +592,8 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                             ReminderPreferences.clearTaskSchedule(host);
                             ReminderScheduler.cancel(host);
                             OnboardingPreferences.clearForUid(host, uid);
+                            ChatCacheStore.clear(host, uid);
+                            ChatCachePreferences.clearForUid(host, uid);
                             // 3f. ClearCredentialStateRequest, then return to LoginActivity
                             GoogleSignInHelper.clearCredentialState(host, () -> {
                                 dismissDeleteProgressDialog();

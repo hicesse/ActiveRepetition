@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootArchivistChat"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="?attr/arBg">
+
+    <!-- Top Card Catalog Accent Strip -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/subject_band_height"
+        android:background="?attr/arPrimary" />
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/topbar_height"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="?attr/arBg"
+        android:paddingStart="@dimen/space_xs"
+        android:paddingEnd="@dimen/space_xs"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingBottom="@dimen/space_xs">
+
+        <ImageButton
+            android:id="@+id/btnArchivistBack"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_back"
+            android:contentDescription="@string/archivist_back_cd" />
+
+        <TextView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:background="@drawable/bg_streak_tag"
+            android:gravity="center"
+            android:fontFamily="@font/jetbrains_mono_semibold"
+            app:fontFamily="@font/jetbrains_mono_semibold"
+            android:textSize="12sp"
+            android:textColor="?attr/arStreakFg"
+            android:text="#00" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/space_sm"
+            android:layout_marginEnd="@dimen/space_xs"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.AR.Title"
+                android:textSize="17sp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:text="@string/archivist_screen_title" />
+
+            <TextView
+                android:id="@+id/txtArchivistSubtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.AR.Meta"
+                android:textColor="?attr/arTextSecondary"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:text="@string/archivist_screen_subtitle_default" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnArchivistMenu"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_more_vert"
+            android:contentDescription="@string/archivist_menu_cd" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/divider_thickness"
+        android:background="?attr/arDivider" />
+
+    <!-- Main Conversation Stage -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- Empty Welcome Card + Starter Chips -->
+        <ScrollView
+            android:id="@+id/scrollArchivistEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:paddingStart="@dimen/space_screen_h"
+                android:paddingEnd="@dimen/space_screen_h"
+                android:paddingTop="@dimen/space_xl"
+                android:paddingBottom="@dimen/space_xl">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_index_card"
+                    android:elevation="@dimen/card_elevation"
+                    android:padding="@dimen/space_lg">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/jetbrains_mono_semibold"
+                        app:fontFamily="@font/jetbrains_mono_semibold"
+                        android:textSize="11sp"
+                        android:letterSpacing="0.08"
+                        android:textColor="?attr/arPrimaryText"
+                        android:text="@string/onboarding_speaker_card_00" />
+
+                    <TextView
+                        android:id="@+id/txtArchivistWelcomeHeadline"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:textAppearance="@style/TextAppearance.AR.Headline"
+                        android:textSize="22sp"
+                        android:text="@string/archivist_welcome_headline" />
+
+                    <TextView
+                        android:id="@+id/txtArchivistWelcomeBody"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:text="@string/archivist_welcome_body" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:textAppearance="@style/TextAppearance.AR.Meta"
+                        android:textColor="?attr/arTextMuted"
+                        android:text="@string/archivist_local_cache_note" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:layout_marginBottom="@dimen/space_xs"
+                    android:textAppearance="@style/TextAppearance.AR.Label"
+                    android:text="@string/archivist_try_asking_label" />
+
+                <TextView
+                    android:id="@+id/chipArchivistStarter1"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_soft_container"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingStart="@dimen/space_lg"
+                    android:paddingEnd="@dimen/space_lg"
+                    android:paddingTop="@dimen/space_sm"
+                    android:paddingBottom="@dimen/space_sm"
+                    android:textAppearance="@style/TextAppearance.AR.Body"
+                    android:textColor="?attr/arTextPrimary" />
+
+                <TextView
+                    android:id="@+id/chipArchivistStarter2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:minHeight="48dp"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_soft_container"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingStart="@dimen/space_lg"
+                    android:paddingEnd="@dimen/space_lg"
+                    android:paddingTop="@dimen/space_sm"
+                    android:paddingBottom="@dimen/space_sm"
+                    android:textAppearance="@style/TextAppearance.AR.Body"
+                    android:textColor="?attr/arTextPrimary" />
+
+                <TextView
+                    android:id="@+id/chipArchivistStarter3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:minHeight="48dp"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_soft_container"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingStart="@dimen/space_lg"
+                    android:paddingEnd="@dimen/space_lg"
+                    android:paddingTop="@dimen/space_sm"
+                    android:paddingBottom="@dimen/space_sm"
+                    android:textAppearance="@style/TextAppearance.AR.Body"
+                    android:textColor="?attr/arTextPrimary" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Chat Messages List -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerArchivistMessages"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/space_md"
+            android:paddingEnd="@dimen/space_md"
+            android:paddingTop="@dimen/space_md"
+            android:paddingBottom="@dimen/space_md" />
+    </FrameLayout>
+
+    <!-- Typing Indicator -->
+    <LinearLayout
+        android:id="@+id/layoutArchivistTyping"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/space_screen_h"
+        android:paddingEnd="@dimen/space_screen_h"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingBottom="@dimen/space_xs"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:indeterminateTint="?attr/arPrimary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_sm"
+            android:textAppearance="@style/TextAppearance.AR.Meta"
+            android:textColor="?attr/arTextSecondary"
+            android:text="@string/archivist_typing_status" />
+    </LinearLayout>
+
+    <!-- Inline Error Banner -->
+    <LinearLayout
+        android:id="@+id/layoutArchivistError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_md"
+        android:layout_marginEnd="@dimen/space_md"
+        android:layout_marginBottom="@dimen/space_xs"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_error_banner"
+        android:paddingStart="@dimen/space_md"
+        android:paddingEnd="@dimen/space_sm"
+        android:paddingTop="@dimen/space_sm"
+        android:paddingBottom="@dimen/space_sm"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/txtArchivistError"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textAppearance="@style/TextAppearance.AR.Body"
+            android:textSize="13sp"
+            android:textColor="?attr/arError" />
+
+        <TextView
+            android:id="@+id/btnArchivistDismissError"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="40dp"
+            android:minHeight="36dp"
+            android:gravity="center"
+            android:paddingStart="@dimen/space_sm"
+            android:paddingEnd="@dimen/space_sm"
+            android:fontFamily="@font/dm_sans_medium"
+            app:fontFamily="@font/dm_sans_medium"
+            android:textSize="12sp"
+            android:textColor="?attr/arError"
+            android:text="@string/archivist_dismiss" />
+    </LinearLayout>
+
+    <!-- Bottom Composer -->
+    <LinearLayout
+        android:id="@+id/layoutArchivistComposer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="bottom"
+        android:background="?attr/arSurface"
+        android:elevation="4dp"
+        android:paddingStart="@dimen/space_md"
+        android:paddingEnd="@dimen/space_md"
+        android:paddingTop="@dimen/space_sm"
+        android:paddingBottom="@dimen/space_sm">
+
+        <EditText
+            android:id="@+id/edtArchivistPrompt"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="48dp"
+            android:maxLines="4"
+            android:maxLength="1200"
+            android:background="@drawable/bg_soft_container"
+            android:paddingStart="@dimen/space_md"
+            android:paddingEnd="@dimen/space_md"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:gravity="center_vertical"
+            android:inputType="textCapSentences|textMultiLine"
+            android:imeOptions="actionSend|flagNoEnterAction"
+            android:textAppearance="@style/TextAppearance.AR.Body"
+            android:textColor="?attr/arTextPrimary"
+            android:textColorHint="?attr/arTextMuted"
+            android:hint="@string/archivist_input_hint" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArchivistSend"
+            style="@style/Widget.AR.PrimaryButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="@dimen/space_xs"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:insetLeft="0dp"
+            android:insetTop="0dp"
+            android:insetRight="0dp"
+            android:insetBottom="0dp"
+            android:padding="0dp"
+            android:contentDescription="@string/archivist_send_cd"
+            app:icon="@drawable/ic_send"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="20dp"
+            app:iconTint="?attr/arOnPrimary" />
+    </LinearLayout>
+
+</LinearLayout>

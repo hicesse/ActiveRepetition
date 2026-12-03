@@ -10,6 +10,6 @@
     android:fontFamily="@font/dm_sans_regular"
     app:fontFamily="@font/dm_sans_regular"
     android:textSize="15sp"
-    android:textColor="@color/ar_text_primary"
+    android:textColor="?attr/arTextPrimary"
     android:singleLine="true"
     android:ellipsize="end" />

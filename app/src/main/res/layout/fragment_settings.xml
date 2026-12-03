@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ar_bg">
+    android:background="?attr/arBg">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -54,9 +54,9 @@
                     android:background="@drawable/bg_streak_tag"
                     android:gravity="center"
                     android:fontFamily="@font/fraunces_semibold"
-        app:fontFamily="@font/fraunces_semibold"
+                    app:fontFamily="@font/fraunces_semibold"
                     android:textSize="17sp"
-                    android:textColor="@color/ar_streak_fg"
+                    android:textColor="?attr/arStreakFg"
                     android:text="AR" />
 
                 <LinearLayout
@@ -83,7 +83,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:textAppearance="@style/TextAppearance.AR.Meta"
-                        android:textColor="@color/ar_text_secondary"
+                        android:textColor="?attr/arTextSecondary"
                         android:singleLine="true"
                         android:ellipsize="end"
                         android:text="user@example.com" />
@@ -103,9 +103,9 @@
                     android:paddingStart="@dimen/space_md"
                     android:paddingEnd="@dimen/space_md"
                     android:fontFamily="@font/dm_sans_medium"
-        app:fontFamily="@font/dm_sans_medium"
+                    app:fontFamily="@font/dm_sans_medium"
                     android:textSize="13sp"
-                    android:textColor="@color/ar_text_primary"
+                    android:textColor="?attr/arTextPrimary"
                     android:text="Edit" />
             </LinearLayout>
 
@@ -166,9 +166,9 @@
                     android:paddingTop="4dp"
                     android:paddingBottom="4dp"
                     android:fontFamily="@font/dm_sans_medium"
-        app:fontFamily="@font/dm_sans_medium"
+                    app:fontFamily="@font/dm_sans_medium"
                     android:textSize="12sp"
-                    android:textColor="@color/ar_text_primary"
+                    android:textColor="?attr/arTextPrimary"
                     android:text="System" />
 
                 <ImageView
@@ -211,7 +211,7 @@
                     android:layout_height="@dimen/divider_thickness"
                     android:layout_marginTop="@dimen/space_xs"
                     android:layout_marginBottom="@dimen/space_xs"
-                    android:background="@color/ar_divider" />
+                    android:background="?attr/arDivider" />
 
                 <LinearLayout
                     android:id="@+id/layoutReminderTimeRow"
@@ -227,7 +227,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:textAppearance="@style/TextAppearance.AR.Body"
-                        android:textColor="@color/ar_text_secondary"
+                        android:textColor="?attr/arTextSecondary"
                         android:text="Reminder time" />
 
                     <TextView
@@ -240,9 +240,9 @@
                         android:paddingTop="5dp"
                         android:paddingBottom="5dp"
                         android:fontFamily="@font/jetbrains_mono_semibold"
-        app:fontFamily="@font/jetbrains_mono_semibold"
+                        app:fontFamily="@font/jetbrains_mono_semibold"
                         android:textSize="13sp"
-                        android:textColor="@color/ar_streak_fg"
+                        android:textColor="?attr/arStreakFg"
                         android:text="09:00" />
                 </LinearLayout>
             </LinearLayout>
@@ -306,7 +306,7 @@
                     android:fontFamily="@font/dm_sans_medium"
                     app:fontFamily="@font/dm_sans_medium"
                     android:textSize="12sp"
-                    android:textColor="@color/ar_text_primary"
+                    android:textColor="?attr/arTextPrimary"
                     android:text="@string/settings_study_lock_off" />
 
                 <ImageView
@@ -375,7 +375,7 @@
                     android:fontFamily="@font/dm_sans_medium"
                     app:fontFamily="@font/dm_sans_medium"
                     android:textSize="12sp"
-                    android:textColor="@color/ar_text_primary"
+                    android:textColor="?attr/arTextPrimary"
                     android:text="@string/settings_replay_guide_badge" />
 
                 <ImageView
@@ -383,6 +383,124 @@
                     android:layout_height="20dp"
                     android:src="@drawable/ic_chevron_right"
                     android:contentDescription="@null" />
+            </LinearLayout>
+
+            <!-- Card #00 Local Chat Cache & Auto-Clean -->
+            <LinearLayout
+                android:id="@+id/cardChatCacheContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:orientation="vertical"
+                android:background="@drawable/bg_soft_container"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_md"
+                android:paddingTop="@dimen/space_xs"
+                android:paddingBottom="@dimen/space_xs">
+
+                <LinearLayout
+                    android:id="@+id/rowChatCacheRetention"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="62dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingTop="@dimen/space_sm"
+                    android:paddingBottom="@dimen/space_sm">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.AR.Title"
+                            android:text="@string/settings_chat_cache_title" />
+
+                        <TextView
+                            android:id="@+id/txtChatCacheSummary"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/TextAppearance.AR.Body"
+                            android:textSize="13sp"
+                            android:text="Local cache · 0 messages · 0 B" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtChatCacheRetentionValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_xs"
+                        android:background="@drawable/bg_pill_chip"
+                        android:paddingStart="@dimen/space_md"
+                        android:paddingEnd="@dimen/space_md"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:fontFamily="@font/dm_sans_medium"
+                        app:fontFamily="@font/dm_sans_medium"
+                        android:textSize="12sp"
+                        android:textColor="?attr/arTextPrimary"
+                        android:text="@string/chat_cache_opt_never_title" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_chevron_right"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/divider_thickness"
+                    android:layout_marginEnd="@dimen/space_xs"
+                    android:background="?attr/arDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowClearChatCache"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingEnd="@dimen/space_xs"
+                    android:paddingTop="@dimen/space_xs"
+                    android:paddingBottom="@dimen/space_xs">
+
+                    <TextView
+                        android:id="@+id/txtClearChatCacheTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:textColor="?attr/arTextSecondary"
+                        android:text="@string/settings_chat_cache_clear_title" />
+
+                    <TextView
+                        android:id="@+id/txtClearChatCacheAction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_pill_chip"
+                        android:paddingStart="@dimen/space_md"
+                        android:paddingEnd="@dimen/space_md"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:fontFamily="@font/dm_sans_medium"
+                        app:fontFamily="@font/dm_sans_medium"
+                        android:textSize="12sp"
+                        android:textColor="?attr/arTextSecondary"
+                        android:text="@string/settings_chat_cache_clear_empty" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- ACCOUNT: Ordinary action clearly separated from destructive action -->
@@ -446,15 +564,13 @@
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.AR.Title"
                     android:textSize="15sp"
-                    android:textColor="@color/ar_error"
+                    android:textColor="?attr/arError"
                     android:text="Delete account" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
-                    android:maxLines="1"
-                    android:ellipsize="end"
                     android:textAppearance="@style/TextAppearance.AR.Body"
                     android:textSize="12sp"
                     android:text="Permanently remove your account and study cards" />

@@ -242,8 +242,8 @@ public final class TaskDialogHelper {
             applyEnglishDefaultLocale();
             enforceLtrDirection(dialog);
 
-            int btnColor = ContextCompat.getColor(context, R.color.ar_primary_text);
-            int onPrimary = ContextCompat.getColor(context, R.color.ar_on_primary);
+            int btnColor = ThemeColors.resolve(context, R.attr.arPrimaryText);
+            int onPrimary = ThemeColors.resolve(context, R.attr.arOnPrimary);
             Typeface dmMedium = ResourcesCompat.getFont(context, R.font.dm_sans_medium);
             Button pos = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
             Button neg = dialog.getButton(DialogInterface.BUTTON_NEGATIVE);
@@ -500,8 +500,8 @@ public final class TaskDialogHelper {
             return;
         }
         Snackbar bar = Snackbar.make(root, message, Snackbar.LENGTH_SHORT);
-        bar.setBackgroundTint(ContextCompat.getColor(activity, R.color.ar_text_primary));
-        bar.setTextColor(ContextCompat.getColor(activity, R.color.ar_on_ink));
+        bar.setBackgroundTint(ThemeColors.resolve(activity, R.attr.arTextPrimary));
+        bar.setTextColor(ThemeColors.resolve(activity, R.attr.arOnInk));
         TextView snackText = bar.getView().findViewById(com.google.android.material.R.id.snackbar_text);
         if (snackText != null) {
             try {

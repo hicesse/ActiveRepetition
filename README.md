@@ -1,7 +1,7 @@
 # Active Repetition
 
 <p align="left">
-  <img src="https://img.shields.io/badge/Version-2.3.5-C07F5A?style=for-the-badge" alt="Version 2.3.5" />
+  <img src="https://img.shields.io/badge/Version-2.4.0-C07F5A?style=for-the-badge" alt="Version 2.4.0" />
   <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android" />
   <img src="https://img.shields.io/badge/Language-Java%2017-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Language Java 17" />
   <img src="https://img.shields.io/badge/Min%20SDK-24-007EC6?style=for-the-badge" alt="Min SDK 24" />
@@ -13,12 +13,12 @@
 
 ---
 
-## Download (`v2.3.5`)
+## Download (`v2.4.0`)
 
-- **GitHub Release:** [Active Repetition v2.3.5](https://github.com/hicesse/ActiveRepetition/releases/tag/v2.3.5)
-- **APK:** `ActiveRepetition-v2.3.5.apk` (8.72 MiB / 9,145,426 bytes)
-- **Checksums:** See the **Verification** section of the [v2.3.5 release notes](https://github.com/hicesse/ActiveRepetition/releases/tag/v2.3.5) for the APK SHA-256 and signer certificate SHA-256.
-- **Note:** Older APK binaries (`v2.1.0`, `v2.2.0`) have been removed from GitHub Releases for security; please install `v2.3.5` or newer.
+- **GitHub Release:** [Active Repetition v2.4.0](https://github.com/hicesse/ActiveRepetition/releases/tag/v2.4.0)
+- **APK:** `ActiveRepetition-v2.4.0.apk` (8.79 MiB / 9,214,170 bytes)
+- **Checksums:** See the **Verification** section of the [v2.4.0 release notes](https://github.com/hicesse/ActiveRepetition/releases/tag/v2.4.0) for the APK SHA-256 and signer certificate SHA-256.
+- **Note:** Older APK binaries (`v2.1.0`, `v2.2.0`) have been removed from GitHub Releases for security; please install `v2.4.0` or newer.
 
 ---
 
@@ -30,12 +30,14 @@
 - **Subjects, Cards, Review & Calendar**
   - Four-tab navigation (**Today**, **Review**, **Subjects**, **Settings**) plus a monthly **Calendar** view.
   - Organize flashcards by subject, track daily completion progress and streaks (`domain/StreakCalculator.java`), and review due cards in a flashcard deck.
-- **First-Run Guided Tour (`Card #00`)**
-  - New accounts are welcomed with a short interactive walkthrough featuring a self-contained playable sample card.
-  - Replay anytime from **Settings → Replay intro guide**.
-- **Daily Reminders & Themes**
+- **First-Run Guided Tour & AI Assistant (`Card #00 · Archivist`)**
+  - New accounts are welcomed with a short interactive walkthrough featuring a self-contained playable sample card (replay anytime from **Settings → Replay intro guide**).
+  - Compact floating **`#00`** trigger (with 15-second idle fade, circular reveal transition, and non-intrusive overdue reminder speech bubbles) opens **Card #00 · Archivist** to explain app features, give spaced-repetition advice, and draft structured flashcards with **1-tap Save to subject**.
+  - Chat history stays **100% local per-UID on device** (0 Firestore reads/writes) with configurable auto-delete retention (`Never` default, `7/14/30/90` days) and manual **Clear chat cache** in Settings.
+  - Backed by a Firebase-ID-Token-authenticated Cloudflare Worker proxy (`workers/card00-proxy/`) with multi-provider failover, Pre-LLM/Post-LLM guardrails, and remote `ai_enabled` / `ai_proxy_url` config on `app_config/android`.
+- **Daily Reminders & 2-Layer Design Token Themes**
   - Optional daily local notification reminder (`AlarmManager` + `BootReceiver`, with Android 13+ notification permission support).
-  - Light, Dark, and System theme modes (*The Card Catalog* visual style).
+  - Light, Dark, and System theme modes (*The Card Catalog* visual style) powered by a 2-Layer Design Token system (`palette_colors.xml` → semantic `?attr/ar*` theme attributes) ready for additional color themes.
   - Locale-independent Gregorian calendar date handling (`Locale.US`).
 
 - **Optional Study Lock (`lock/` & `ui/AppLockActivity.java`)**
@@ -58,7 +60,7 @@
 
 ## Install (Sideload)
 
-1. Download `ActiveRepetition-v2.3.5.apk` from the [GitHub Releases](https://github.com/hicesse/ActiveRepetition/releases) page.
+1. Download `ActiveRepetition-v2.4.0.apk` from the [GitHub Releases](https://github.com/hicesse/ActiveRepetition/releases) page.
 2. *(Optional)* Verify the APK checksum against the SHA-256 listed in that release's notes (see [Verification](#verification)).
 3. In Android Settings, allow **Install unknown apps** for the browser or file manager you used to download the APK.
 4. Open the downloaded `.apk` file to install it.
@@ -74,7 +76,7 @@ Each release on [GitHub Releases](https://github.com/hicesse/ActiveRepetition/re
 Verify a downloaded APK locally with:
 
 ```bash
-sha256sum ActiveRepetition-v2.3.5.apk
+sha256sum ActiveRepetition-v2.4.0.apk
 ```
 
 and confirm it matches the APK SHA-256 in the corresponding release notes.
@@ -105,7 +107,7 @@ and confirm it matches the APK SHA-256 in the corresponding release notes.
 # Build debug APK (app/build/outputs/apk/debug/app-debug.apk)
 ./gradlew assembleDebug
 
-# Run unit tests (53 tests across 8 JUnit 4 suites)
+# Run unit tests (68 tests across 11 JUnit 4 suites)
 ./gradlew testDebugUnitTest
 
 # Build release APK (app/build/outputs/apk/release/app-release.apk, signed with local debug keystore)

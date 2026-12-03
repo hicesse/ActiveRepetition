@@ -9,6 +9,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 
+import androidx.annotation.AttrRes;
 import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -39,6 +40,17 @@ public final class WindowInsetsHelper {
         Window window = activity.getWindow();
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         window.setStatusBarColor(ContextCompat.getColor(activity, colorRes));
+        syncSystemBarAppearance(activity, window.getDecorView());
+    }
+
+    /**
+     * Theme-aware overload resolving a Layer 2 semantic color attribute (e.g., {@code R.attr.arBg}).
+     */
+    public static void setStatusBarColorAttr(@Nullable Activity activity, @AttrRes int colorAttr) {
+        if (activity == null || activity.getWindow() == null) return;
+        Window window = activity.getWindow();
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        window.setStatusBarColor(ThemeColors.resolve(activity, colorAttr));
         syncSystemBarAppearance(activity, window.getDecorView());
     }
 
@@ -158,11 +170,11 @@ public final class WindowInsetsHelper {
 
         boolean lightBars = !ColorUtils.isNightMode(activity);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            window.setNavigationBarColor(ContextCompat.getColor(activity, R.color.ar_bg));
+            window.setNavigationBarColor(ThemeColors.resolve(activity, R.attr.arBg));
         } else {
-            // API 24–25 always renders white 3-button nav icons; keep dark Espresso nav bar in Light mode.
-            int navColorRes = lightBars ? R.color.ar_text_primary : R.color.ar_bg;
-            window.setNavigationBarColor(ContextCompat.getColor(activity, navColorRes));
+            // API 24–25 always renders white 3-button nav icons; keep dark ink nav bar in Light mode.
+            int navColorAttr = lightBars ? R.attr.arTextPrimary : R.attr.arBg;
+            window.setNavigationBarColor(ThemeColors.resolve(activity, navColorAttr));
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.setNavigationBarContrastEnforced(false);

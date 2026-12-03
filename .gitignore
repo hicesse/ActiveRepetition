@@ -50,3 +50,9 @@ captures/
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+
+# Cloudflare Worker local secrets and dependencies
+workers/**/node_modules/
+workers/**/.wrangler/
+workers/**/.dev.vars
+workers/**/.env*
