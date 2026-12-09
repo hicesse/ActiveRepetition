@@ -185,4 +185,15 @@
     <string name="archivist_menu_auto_delete">Auto-delete chat history</string>
     <string name="archivist_menu_clear_cache">Clear chat cache</string>
     <string name="archivist_paused_notice">Card #00 AI assistant is temporarily paused.</string>
+
+    <!-- Card Attributes (F1) -->
+    <string name="card_difficulty_label">Difficulty</string>
+    <string name="card_difficulty_easy">Easy</string>
+    <string name="card_difficulty_normal">Normal</string>
+    <string name="card_difficulty_hard">Hard</string>
+    <string name="card_difficulty_hint">Sets initial spacing ease: Easy 2.7 · Normal 2.5 · Hard 2.1</string>
+    <string name="card_star_checkbox">Star this card</string>
+    <string name="card_starred_cd">Starred card</string>
+    <string name="card_difficulty_easy_badge">EASY</string>
+    <string name="card_difficulty_hard_badge">HARD</string>
 </resources>

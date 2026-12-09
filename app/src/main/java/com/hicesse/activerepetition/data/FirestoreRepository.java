@@ -18,6 +18,7 @@ import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.WriteBatch;
+import com.hicesse.activerepetition.domain.CardDifficulty;
 import com.hicesse.activerepetition.domain.DateUtils;
 import com.hicesse.activerepetition.domain.Sm2Algorithm;
 import com.hicesse.activerepetition.model.ReviewLog;
@@ -323,6 +324,18 @@ public class FirestoreRepository {
             @Nullable String scheduledDate,
             @NonNull Callback<StudyTask> cb
     ) {
+        createTask(subjectId, title, notes, scheduledDate, CardDifficulty.NORMAL, false, cb);
+    }
+
+    public void createTask(
+            @NonNull String subjectId,
+            @NonNull String title,
+            @Nullable String notes,
+            @Nullable String scheduledDate,
+            @Nullable String difficulty,
+            boolean starred,
+            @NonNull Callback<StudyTask> cb
+    ) {
         String uid = getCurrentUid();
         if (uid == null) {
             cb.onError("Not signed in");
@@ -336,6 +349,7 @@ public class FirestoreRepository {
         String nextReview = DateUtils.isValidDate(scheduledDate)
                 ? scheduledDate
                 : DateUtils.tomorrowStr(DateUtils.todayStr());
+        String normDifficulty = CardDifficulty.normalize(difficulty);
 
         DocumentReference ref = tasksCol(uid).document();
         StudyTask task = new StudyTask();
@@ -344,7 +358,9 @@ public class FirestoreRepository {
         task.setTitle(trimmedTitle);
         task.setNotes(notes != null && !notes.trim().isEmpty() ? notes.trim() : null);
         task.setNextReview(nextReview);
-        task.setEaseFactor(Sm2Algorithm.INITIAL_EASE_FACTOR);
+        task.setDifficulty(normDifficulty);
+        task.setStarred(starred);
+        task.setEaseFactor(CardDifficulty.initialEaseFactor(normDifficulty));
         task.setIntervalDays(Sm2Algorithm.INITIAL_INTERVAL_DAYS);
         task.setRepetitions(Sm2Algorithm.INITIAL_REPETITIONS);
         task.setLastReviewedDate(null);
@@ -363,6 +379,44 @@ public class FirestoreRepository {
             @Nullable String scheduledDate,
             @NonNull Callback<Void> cb
     ) {
+        updateTaskInternal(taskId, subjectId, title, notes, scheduledDate, null, null, false, cb);
+    }
+
+    public void updateTask(
+            @NonNull String taskId,
+            @NonNull String subjectId,
+            @NonNull String title,
+            @Nullable String notes,
+            @Nullable String scheduledDate,
+            @Nullable String difficulty,
+            boolean starred,
+            boolean recalculateInitialEf,
+            @NonNull Callback<Void> cb
+    ) {
+        updateTaskInternal(
+                taskId,
+                subjectId,
+                title,
+                notes,
+                scheduledDate,
+                CardDifficulty.normalize(difficulty),
+                Boolean.valueOf(starred),
+                recalculateInitialEf,
+                cb
+        );
+    }
+
+    private void updateTaskInternal(
+            @NonNull String taskId,
+            @NonNull String subjectId,
+            @NonNull String title,
+            @Nullable String notes,
+            @Nullable String scheduledDate,
+            @Nullable String normalizedDifficulty,
+            @Nullable Boolean starred,
+            boolean recalculateInitialEf,
+            @NonNull Callback<Void> cb
+    ) {
         String uid = getCurrentUid();
         if (uid == null) {
             cb.onError("Not signed in");
@@ -379,6 +433,15 @@ public class FirestoreRepository {
         updates.put("notes", notes != null && !notes.trim().isEmpty() ? notes.trim() : null);
         if (DateUtils.isValidDate(scheduledDate)) {
             updates.put("nextReview", scheduledDate);
+        }
+        if (normalizedDifficulty != null) {
+            updates.put("difficulty", normalizedDifficulty);
+            if (recalculateInitialEf) {
+                updates.put("easeFactor", CardDifficulty.initialEaseFactor(normalizedDifficulty));
+            }
+        }
+        if (starred != null) {
+            updates.put("starred", starred);
         }
         tasksCol(uid).document(taskId).update(updates)
                 .addOnSuccessListener(v -> cb.onSuccess(null))

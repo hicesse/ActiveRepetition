@@ -21,6 +21,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.DatePicker;
 import android.widget.LinearLayout;
+import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -33,11 +34,13 @@ import androidx.core.content.res.ResourcesCompat;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.data.FirestoreRepository;
+import com.hicesse.activerepetition.domain.CardDifficulty;
 import com.hicesse.activerepetition.domain.DateUtils;
 import com.hicesse.activerepetition.model.StudyTask;
 import com.hicesse.activerepetition.model.Subject;
@@ -82,6 +85,8 @@ public final class TaskDialogHelper {
         TextInputLayout tilTitle = view.findViewById(R.id.tilSheetTaskTitle);
         TextInputEditText edtTitle = view.findViewById(R.id.edtSheetTaskTitle);
         TextInputEditText edtNotes = view.findViewById(R.id.edtSheetTaskNotes);
+        RadioGroup rgDifficulty = view.findViewById(R.id.rgSheetDifficulty);
+        MaterialCheckBox cbStarred = view.findViewById(R.id.cbSheetStarred);
         MaterialButton btnPickDate = view.findViewById(R.id.btnSheetPickDate);
         MaterialButton btnToday = view.findViewById(R.id.btnSheetToday);
         MaterialButton btnSave = view.findViewById(R.id.btnSheetSaveTask);
@@ -103,12 +108,24 @@ public final class TaskDialogHelper {
                 }
             }
         }
-        layoutSubjectPicker.setVisibility(
-                (fixedSubjectId == null || editingTask != null) ? View.VISIBLE : View.GONE);
+        // Always show Subject Spinner alongside text inputs, radio buttons, checkbox, and buttons
+        layoutSubjectPicker.setVisibility(View.VISIBLE);
 
         if (editingTask != null) {
             if (editingTask.getTitle() != null) edtTitle.setText(editingTask.getTitle());
             if (editingTask.getNotes() != null) edtNotes.setText(editingTask.getNotes());
+            String diff = editingTask.getDifficulty();
+            if (CardDifficulty.EASY.equals(diff)) {
+                rgDifficulty.check(R.id.rbDifficultyEasy);
+            } else if (CardDifficulty.HARD.equals(diff)) {
+                rgDifficulty.check(R.id.rbDifficultyHard);
+            } else {
+                rgDifficulty.check(R.id.rbDifficultyNormal);
+            }
+            cbStarred.setChecked(editingTask.isStarred());
+        } else {
+            rgDifficulty.check(R.id.rbDifficultyNormal);
+            cbStarred.setChecked(false);
         }
 
         final String[] selectedDate = new String[] {
@@ -152,17 +169,16 @@ public final class TaskDialogHelper {
             }
             tilTitle.setError(null);
 
-            String chosenSubjectId;
-            if (fixedSubjectId != null && editingTask == null) {
-                chosenSubjectId = fixedSubjectId;
-            } else {
-                Subject selected = (Subject) subjectSpinner.getSelectedItem();
-                chosenSubjectId = selected != null ? selected.getId() : subjects.get(0).getId();
-            }
+            Subject selected = (Subject) subjectSpinner.getSelectedItem();
+            String chosenSubjectId = selected != null
+                    ? selected.getId()
+                    : (fixedSubjectId != null ? fixedSubjectId : subjects.get(0).getId());
+            String difficulty = readSelectedDifficulty(rgDifficulty);
+            boolean starred = cbStarred.isChecked();
 
             btnSave.setEnabled(false);
             if (editingTask == null) {
-                repo.createTask(chosenSubjectId, title, notes, selectedDate[0],
+                repo.createTask(chosenSubjectId, title, notes, selectedDate[0], difficulty, starred,
                         new FirestoreRepository.Callback<StudyTask>() {
                             @Override
                             public void onSuccess(StudyTask data) {
@@ -177,7 +193,16 @@ public final class TaskDialogHelper {
                             }
                         });
             } else {
-                repo.updateTask(editingTask.getId(), chosenSubjectId, title, notes, selectedDate[0],
+                boolean recalcEf = CardDifficulty.shouldRecalculateInitialEaseFactor(editingTask);
+                repo.updateTask(
+                        editingTask.getId(),
+                        chosenSubjectId,
+                        title,
+                        notes,
+                        selectedDate[0],
+                        difficulty,
+                        starred,
+                        recalcEf,
                         new FirestoreRepository.Callback<Void>() {
                             @Override
                             public void onSuccess(Void data) {
@@ -197,6 +222,18 @@ public final class TaskDialogHelper {
         sheet.setContentView(view);
         expandBottomSheet(sheet);
         sheet.show();
+    }
+
+    @NonNull
+    private static String readSelectedDifficulty(@NonNull RadioGroup rgDifficulty) {
+        int checkedId = rgDifficulty.getCheckedRadioButtonId();
+        if (checkedId == R.id.rbDifficultyEasy) {
+            return CardDifficulty.EASY;
+        }
+        if (checkedId == R.id.rbDifficultyHard) {
+            return CardDifficulty.HARD;
+        }
+        return CardDifficulty.NORMAL;
     }
 
     /** Ensures bottom sheets expand fully on compact 16:9 screens and at 1.35x font scale. */

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -47,6 +48,24 @@
                     android:singleLine="true"
                     android:ellipsize="end"
                     android:text="SUBJECT" />
+
+                <ImageView
+                    android:id="@+id/imgRowStar"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="@dimen/space_xs"
+                    android:src="@drawable/ic_star"
+                    android:contentDescription="@string/card_starred_cd"
+                    android:visibility="gone"
+                    app:tint="?attr/arPrimary" />
+
+                <TextView
+                    android:id="@+id/txtRowDifficulty"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_xs"
+                    android:textAppearance="@style/TextAppearance.AR.Meta"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/txtRowStatus"

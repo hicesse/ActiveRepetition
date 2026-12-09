@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_bottom_sheet"
@@ -38,6 +39,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:labelFor="@id/spinnerSheetSubject"
             android:textAppearance="@style/TextAppearance.AR.Label"
             android:text="Subject" />
 
@@ -91,6 +93,74 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_lg"
+        android:textAppearance="@style/TextAppearance.AR.Label"
+        android:text="@string/card_difficulty_label" />
+
+    <RadioGroup
+        android:id="@+id/rgSheetDifficulty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:orientation="horizontal">
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/rbDifficultyEasy"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/card_difficulty_easy"
+            android:textAppearance="@style/TextAppearance.AR.Body"
+            android:textColor="?attr/arTextPrimary"
+            app:buttonTint="?attr/arPrimary" />
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/rbDifficultyNormal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="@dimen/touch_target_min"
+            android:checked="true"
+            android:text="@string/card_difficulty_normal"
+            android:textAppearance="@style/TextAppearance.AR.Body"
+            android:textColor="?attr/arTextPrimary"
+            app:buttonTint="?attr/arPrimary" />
+
+        <com.google.android.material.radiobutton.MaterialRadioButton
+            android:id="@+id/rbDifficultyHard"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/card_difficulty_hard"
+            android:textAppearance="@style/TextAppearance.AR.Body"
+            android:textColor="?attr/arTextPrimary"
+            app:buttonTint="?attr/arPrimary" />
+    </RadioGroup>
+
+    <TextView
+        android:id="@+id/txtSheetDifficultyHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.AR.Meta"
+        android:text="@string/card_difficulty_hint" />
+
+    <com.google.android.material.checkbox.MaterialCheckBox
+        android:id="@+id/cbSheetStarred"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:minHeight="@dimen/touch_target_min"
+        android:checked="false"
+        android:text="@string/card_star_checkbox"
+        android:textAppearance="@style/TextAppearance.AR.Body"
+        android:textColor="?attr/arTextPrimary"
+        app:buttonTint="?attr/arPrimary" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
         android:textAppearance="@style/TextAppearance.AR.Label"
         android:text="Schedule Date" />
 
