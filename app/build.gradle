@@ -14,7 +14,7 @@ android {
         versionCode 8
         versionName "2.5.0"
         testInstrumentationRunner "android.test.InstrumentationTestRunner"
-        buildConfigField "String", "CARD00_PROXY_URL", "\"https://active-repetition-card00.fhutka3180.workers.dev\""
+        buildConfigField "String", "CARD00_PROXY_URL", "\"https://active-repetition-card00.activerepetition.workers.dev\""
     }
 
     useLibrary 'android.test.runner'
@@ -51,9 +51,10 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
 
-    implementation platform('com.google.firebase:firebase-bom:33.16.0')
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-firestore'
+    implementation("com.google.firebase:firebase-analytics")
 
     implementation 'androidx.credentials:credentials:1.5.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
