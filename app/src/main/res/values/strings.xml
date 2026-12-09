@@ -702,4 +702,18 @@
     <string name="sync_error_permission">We couldn\'t verify access to this subject. Try again shortly.</string>
     <string name="sync_error_unreachable">Couldn\'t reach the server. Check your connection and try again.</string>
     <string name="sync_error_generic_cards">Couldn\'t load cards right now. Check your connection and try again.</string>
+
+    <!-- Secure Document Import (S1) -->
+    <string name="doc_upload_lecture_cta">Upload File (.pdf, .pptx, .docx, .md, .txt)</string>
+    <string name="doc_upload_card_notes_cta">Import from file (.pdf, .pptx, .docx, .md, .txt)</string>
+    <string name="doc_reading_status">Reading document securely…</string>
+    <string name="doc_loaded_badge">Loaded: %1$s (%2$d chars)</string>
+    <string name="doc_loaded_truncated">Loaded %1$s (trimmed to %2$d chars).</string>
+    <string name="doc_err_unsupported">Unsupported file type. Choose .pdf, .pptx, .docx, .md, or .txt.</string>
+    <string name="doc_err_too_large">File exceeds the 10 MiB safety limit.</string>
+    <string name="doc_err_invalid_signature">File content does not match its declared document format.</string>
+    <string name="doc_err_unsafe_archive">Document rejected because it exceeds archive decompression safety limits.</string>
+    <string name="doc_err_encrypted_pdf">Password-protected PDFs are not supported.</string>
+    <string name="doc_err_no_text">No selectable text was found in this file (scanned images need OCR/text first).</string>
+    <string name="doc_err_parse_failed">Couldn\'t read this document. Try another file or paste the text directly.</string>
 </resources>

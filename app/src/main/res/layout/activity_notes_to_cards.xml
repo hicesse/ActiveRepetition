@@ -189,6 +189,25 @@
                         android:buttonTint="?attr/arPrimary" />
                 </RadioGroup>
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnNotesUploadFile"
+                    style="@style/Widget.AR.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:text="@string/doc_upload_lecture_cta" />
+
+                <TextView
+                    android:id="@+id/txtNotesFileStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:textAppearance="@style/TextAppearance.AR.Meta"
+                    android:textColor="?attr/arPrimaryText"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:visibility="gone" />
+
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilStudyNotes"
                     android:layout_width="match_parent"

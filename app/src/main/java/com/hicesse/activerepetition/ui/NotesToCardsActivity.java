@@ -3,6 +3,7 @@ package com.hicesse.activerepetition.ui;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -10,6 +11,8 @@ import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -29,7 +32,9 @@ import com.hicesse.activerepetition.ai.EditableDraftCard;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.domain.CardDifficulty;
 import com.hicesse.activerepetition.domain.DateUtils;
+import com.hicesse.activerepetition.domain.DocumentTextExtractor;
 import com.hicesse.activerepetition.domain.NotesGenerationPolicy;
+import com.hicesse.activerepetition.lock.AppLockSessionTracker;
 import com.hicesse.activerepetition.model.Subject;
 
 import java.util.ArrayList;
@@ -86,6 +91,8 @@ public class NotesToCardsActivity extends AppCompatActivity {
     private TextView txtCardCount;
     private Slider sliderCardCount;
     private RadioGroup rgDifficulty;
+    private MaterialButton btnUploadFile;
+    private TextView txtFileStatus;
     private TextInputLayout tilStudyNotes;
     private TextInputEditText edtStudyNotes;
     private MaterialButton btnGenerate;
@@ -105,6 +112,65 @@ public class NotesToCardsActivity extends AppCompatActivity {
     private int desiredCardCount = NotesGenerationPolicy.DEFAULT_CARD_COUNT;
     private boolean isGenerating = false;
     private boolean isSaving = false;
+
+    private final ActivityResultLauncher<Intent> uploadDocLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
+                    return;
+                }
+                Uri uri = result.getData().getData();
+                if (uri == null || isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (btnUploadFile != null) btnUploadFile.setEnabled(false);
+                if (txtFileStatus != null) {
+                    txtFileStatus.setVisibility(View.VISIBLE);
+                    txtFileStatus.setText(R.string.doc_reading_status);
+                }
+                DocumentImportHelper.extractDocumentAsync(
+                        this,
+                        uri,
+                        NotesGenerationPolicy.MAX_NOTES_CHARS,
+                        new DocumentImportHelper.Callback() {
+                            @Override
+                            public void onSuccess(
+                                    @NonNull String fileName,
+                                    @NonNull DocumentTextExtractor.ExtractionResult res
+                            ) {
+                                if (isFinishing() || isDestroyed()) return;
+                                if (btnUploadFile != null) btnUploadFile.setEnabled(true);
+                                edtStudyNotes.setText(res.getText());
+                                tilStudyNotes.setError(null);
+                                if (txtFileStatus != null) {
+                                    txtFileStatus.setVisibility(View.VISIBLE);
+                                    txtFileStatus.setText(getString(
+                                            R.string.doc_loaded_badge,
+                                            fileName,
+                                            res.getText().length()));
+                                }
+                                TactileFeedback.playSuccess(btnUploadFile);
+                                if (res.isTruncated()) {
+                                    TaskDialogHelper.showStyledFeedback(
+                                            NotesToCardsActivity.this,
+                                            getString(
+                                                    R.string.doc_loaded_truncated,
+                                                    fileName,
+                                                    res.getText().length()));
+                                }
+                            }
+
+                            @Override
+                            public void onError(@NonNull String localizedMessage) {
+                                if (isFinishing() || isDestroyed()) return;
+                                if (btnUploadFile != null) btnUploadFile.setEnabled(true);
+                                if (txtFileStatus != null) {
+                                    txtFileStatus.setVisibility(View.GONE);
+                                }
+                                TaskDialogHelper.showStyledFeedback(
+                                        NotesToCardsActivity.this, localizedMessage);
+                            }
+                        });
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -139,6 +205,8 @@ public class NotesToCardsActivity extends AppCompatActivity {
         txtCardCount = findViewById(R.id.txtNotesCardCount);
         sliderCardCount = findViewById(R.id.sliderNotesCardCount);
         rgDifficulty = findViewById(R.id.rgNotesDifficulty);
+        btnUploadFile = findViewById(R.id.btnNotesUploadFile);
+        txtFileStatus = findViewById(R.id.txtNotesFileStatus);
         tilStudyNotes = findViewById(R.id.tilStudyNotes);
         edtStudyNotes = findViewById(R.id.edtStudyNotes);
         btnGenerate = findViewById(R.id.btnGenerateFromNotes);
@@ -163,8 +231,17 @@ public class NotesToCardsActivity extends AppCompatActivity {
 
         adapter = new EditableDraftAdapter(this::updateDraftSummaryUi);
         recyclerDrafts.setLayoutManager(new LinearLayoutManager(this));
-        TactileFeedback.attachPressSpring(btnGenerate, btnSaveSelected, btnRetry, btnAddManually);
+        TactileFeedback.attachPressSpring(btnGenerate, btnSaveSelected, btnRetry, btnAddManually, btnUploadFile);
         recyclerDrafts.setAdapter(adapter);
+
+        if (btnUploadFile != null) {
+            btnUploadFile.setOnClickListener(v -> {
+                if (isGenerating || isSaving) return;
+                TactileFeedback.playTap(v);
+                AppLockSessionTracker.suppressNextBackgroundLock();
+                uploadDocLauncher.launch(DocumentImportHelper.createOpenDocumentIntent());
+            });
+        }
 
         btnGenerate.setOnClickListener(v -> submitNotesGeneration());
         btnRetry.setOnClickListener(v -> submitNotesGeneration());
