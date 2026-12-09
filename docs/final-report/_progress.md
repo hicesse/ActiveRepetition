@@ -1,9 +1,9 @@
 # Project Progress Checkpoint
 
-- **Current Phase:** Phase 2 (Implementation) — **IN PROGRESS (`F1`–`F5` merged; planning `F7` & `F6` next)**
+- **Current Phase:** Phase 2 (Implementation) — **IN PROGRESS (`F1`–`F5`, `F7` merged; planning `F6` next)**
 - **Active Planner Guideline:** Neon *(consider Carbon review for F4/F5/F7 security boundaries)*
 - **Repository:** `https://github.com/hicesse/ActiveRepetition`
-- **Branch:** `release/2.5.0` (`HEAD` after F5 merge `6f7400f`; `main` untouched at `a3f9e2b`)
+- **Branch:** `release/2.5.0` (`HEAD` after F7 merge `436fd44`; `main` untouched at `a3f9e2b`)
 - **Date Updated:** `2026-12-09`
 
 ## Artifacts Produced / Updated in Phase 1
@@ -26,8 +26,8 @@
 3. **DONE (`1d1a8f0`) — `feat/f3-summary-and-statistics` (F3):** `StatsCalculator` pure domain engine, enriched end-of-review summary (`RatingDistributionBarView`, streak, next due), and `StatisticsActivity` reachable from `HomeFragment` (`DueForecastBarChartView`, 12-week `ReviewHeatmapView`, reused `StageDistributionBarView`, bounded 12-week `review_log` read + session cache). Verified: `83/83` Android unit tests (`14` suites), `assembleDebug` OK, `lint` 0 errors (`349` warnings).
 4. **DONE (`f170e27`) — `feat/f4-ai-notes-cards` (F4):** `NotesGenerationPolicy` pure validator (`30..4,000` chars, `3–15` cards), `EditableDraftCard` + `EditableDraftAdapter`, `NotesToCardsActivity` with explicit pre-send privacy notice (`null` deck snapshot), draft edit/deselect + atomic `createTasksBatch`, manual fallback, dual entry points (`ArchivistChatActivity` & `TaskDialogHelper`), and backward-compatible EN/ID `generate_notes` Worker mode (not deployed). Verified: `89/89` Android unit tests (`15` suites), `assembleDebug` OK, `lint` 0 errors (`356` warnings), `15/15` Worker tests passing.
 5. **DONE (`6f7400f`) — `feat/f5-csv-import-export` (F5):** Pure RFC-4180 `CsvCardCodec` with formula-injection escaping (`=`, `+`, `-`, `@` -> leading `'`), `1 MiB` / `1,000`-row limits, SAF `ACTION_CREATE_DOCUMENT` & `ACTION_OPEN_DOCUMENT` implicit Intents (`CsvTransferHelper` in `SettingsFragment` & `SubjectTasksActivity`, zero storage permissions), preview-gated `importCsvCardsBatch`, `<= 450`-op chunked `deleteSubjectCascade` fix, and `docs/CSV_FORMAT.md`. Verified: `94/94` Android unit tests (`16` suites), `assembleDebug` OK, `lint` 0 errors (`364` warnings), `15/15` Worker tests passing.
-6. **NEXT — `feat/f7-signin-policy` (F7):** Verified Google account validator (`Locale.US`) with 29-domain disposable/spam denylist across Android sign-in, account-deletion re-auth, and Worker `firebaseAuth.js` (paired with `RULES_CHANGES_NEEDED.md`; implemented before F6 so its new error strings are localized in F6).
-7. **PENDING — `feat/f6-indonesian-localization` (F6):** Externalize all hardcoded XML (`177`) & Java (`315`) UI strings + F1–F5/F7 strings to `values/strings.xml`, full Indonesian `values-in/strings.xml` + `LocalizationParityTest`, Settings language picker via `AppCompatDelegate.setApplicationLocales`, `Locale.US` date math preserved, `1.3x` font-scale layout verification.
+6. **DONE (`436fd44`) — `feat/f7-signin-policy` (F7):** Verified Google account validator (`Locale.US`) with canonical 29-domain disposable/spam denylist + subdomain blocking across Android (`GmailValidator`, `AccountDeletionGuard`, `GoogleSignInHelper`, `ArchivistApiClient`, `strings.xml`), Cloudflare Worker (`firebaseAuth.js`, not deployed), and Firestore rules regex (`RULES_CHANGES_NEEDED.md`). Verified: `94/94` Android unit tests (`16` suites), `assembleDebug` OK, `lint` 0 errors (`364` warnings), `16/16` Worker tests passing.
+7. **NEXT — `feat/f6-indonesian-localization` (F6):** Externalize all hardcoded XML & Java UI strings + F1–F5/F7 strings to `values/strings.xml`, full Indonesian `values-in/strings.xml` + `LocalizationParityTest`, Settings language picker via `AppCompatDelegate.setApplicationLocales`, `Locale.US` date math preserved, `1.3x` font-scale layout verification.
 
 ## Gate B Status: APPROVED (`2026-12-09`)
 
