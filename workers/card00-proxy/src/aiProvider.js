@@ -58,7 +58,10 @@ export function resolveProviderConfigs(env = {}) {
   return { primary, fallback };
 }
 
-async function invokeSlot(slot, { message, history, context, maxOutputTokens, fetchFn }) {
+async function invokeSlot(
+  slot,
+  { message, history, context, mode, targetCardCount, targetSubject, maxCards, maxOutputTokens, fetchFn }
+) {
   if (slot.provider === "gemini") {
     const result = await generateGeminiReply({
       apiKey: slot.apiKey,
@@ -67,6 +70,10 @@ async function invokeSlot(slot, { message, history, context, maxOutputTokens, fe
       message,
       history,
       context,
+      mode,
+      targetCardCount,
+      targetSubject,
+      maxCards,
       maxOutputTokens,
       fetchFn,
     });
@@ -81,6 +88,10 @@ async function invokeSlot(slot, { message, history, context, maxOutputTokens, fe
       message,
       history,
       context,
+      mode,
+      targetCardCount,
+      targetSubject,
+      maxCards,
       maxOutputTokens,
       fetchFn,
     });
@@ -103,6 +114,10 @@ export async function generateWithFailover({
   message,
   history,
   context,
+  mode = "chat",
+  targetCardCount = null,
+  targetSubject = null,
+  maxCards = 6,
   maxOutputTokens = 700,
   fetchFn = globalThis.fetch.bind(globalThis),
 }) {
@@ -114,6 +129,10 @@ export async function generateWithFailover({
         message,
         history,
         context,
+        mode,
+        targetCardCount,
+        targetSubject,
+        maxCards,
         maxOutputTokens,
         fetchFn,
       });
@@ -131,6 +150,10 @@ export async function generateWithFailover({
       message,
       history,
       context,
+      mode,
+      targetCardCount,
+      targetSubject,
+      maxCards,
       maxOutputTokens,
       fetchFn,
     });
@@ -150,6 +173,10 @@ export async function generateWithFailover({
       message,
       history,
       context,
+      mode,
+      targetCardCount,
+      targetSubject,
+      maxCards,
       maxOutputTokens,
       fetchFn,
     });

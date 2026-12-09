@@ -353,8 +353,123 @@ public class FirestoreRepository {
         String normDifficulty = CardDifficulty.normalize(difficulty);
 
         DocumentReference ref = tasksCol(uid).document();
+        StudyTask task = buildNewTask(
+                ref.getId(),
+                subjectId,
+                trimmedTitle,
+                notes,
+                nextReview,
+                normDifficulty,
+                starred,
+                System.currentTimeMillis()
+        );
+
+        ref.set(task)
+                .addOnSuccessListener(v -> cb.onSuccess(task))
+                .addOnFailureListener(e -> cb.onError(readableError(e)));
+    }
+
+    /**
+     * Specification for a batch-created flashcard (used by F4 AI notes generation and F5 CSV import).
+     */
+    public static final class NewCardDraft {
+        public final String title;
+        @Nullable
+        public final String notes;
+        @Nullable
+        public final String scheduledDate;
+        @Nullable
+        public final String difficulty;
+        public final boolean starred;
+
+        public NewCardDraft(
+                @NonNull String title,
+                @Nullable String notes,
+                @Nullable String scheduledDate,
+                @Nullable String difficulty,
+                boolean starred
+        ) {
+            this.title = title;
+            this.notes = notes;
+            this.scheduledDate = scheduledDate;
+            this.difficulty = difficulty;
+            this.starred = starred;
+        }
+    }
+
+    public void createTasksBatch(
+            @NonNull String subjectId,
+            @NonNull List<NewCardDraft> drafts,
+            @NonNull Callback<Integer> cb
+    ) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        if (drafts.isEmpty()) {
+            cb.onSuccess(0);
+            return;
+        }
+
+        String defaultNextReview = DateUtils.tomorrowStr(DateUtils.todayStr());
+        long baseCreatedAt = System.currentTimeMillis();
+        List<BatchOp> ops = new ArrayList<>();
+        for (int i = 0; i < drafts.size(); i++) {
+            NewCardDraft draft = drafts.get(i);
+            if (draft == null || draft.title == null || draft.title.trim().isEmpty()) {
+                continue;
+            }
+            String nextReview = DateUtils.isValidDate(draft.scheduledDate)
+                    ? draft.scheduledDate
+                    : defaultNextReview;
+            String normDifficulty = CardDifficulty.normalize(draft.difficulty);
+            DocumentReference ref = tasksCol(uid).document();
+            StudyTask task = buildNewTask(
+                    ref.getId(),
+                    subjectId,
+                    draft.title.trim(),
+                    draft.notes,
+                    nextReview,
+                    normDifficulty,
+                    draft.starred,
+                    baseCreatedAt + i
+            );
+            ops.add(batch -> batch.set(ref, task));
+        }
+
+        if (ops.isEmpty()) {
+            cb.onSuccess(0);
+            return;
+        }
+
+        final int createdCount = ops.size();
+        commitBatchOpsSequentially(ops, 0, new Callback<Void>() {
+            @Override
+            public void onSuccess(Void data) {
+                cb.onSuccess(createdCount);
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                cb.onError(errorMessage);
+            }
+        });
+    }
+
+    @NonNull
+    private static StudyTask buildNewTask(
+            @NonNull String taskId,
+            @NonNull String subjectId,
+            @NonNull String trimmedTitle,
+            @Nullable String notes,
+            @NonNull String nextReview,
+            @NonNull String normDifficulty,
+            boolean starred,
+            long createdAt
+    ) {
         StudyTask task = new StudyTask();
-        task.setId(ref.getId());
+        task.setId(taskId);
         task.setSubjectId(subjectId);
         task.setTitle(trimmedTitle);
         task.setNotes(notes != null && !notes.trim().isEmpty() ? notes.trim() : null);
@@ -365,11 +480,8 @@ public class FirestoreRepository {
         task.setIntervalDays(Sm2Algorithm.INITIAL_INTERVAL_DAYS);
         task.setRepetitions(Sm2Algorithm.INITIAL_REPETITIONS);
         task.setLastReviewedDate(null);
-        task.setCreatedAt(System.currentTimeMillis());
-
-        ref.set(task)
-                .addOnSuccessListener(v -> cb.onSuccess(task))
-                .addOnFailureListener(e -> cb.onError(readableError(e)));
+        task.setCreatedAt(createdAt);
+        return task;
     }
 
     public void updateTask(

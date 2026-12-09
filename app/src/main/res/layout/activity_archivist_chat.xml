@@ -88,6 +88,28 @@
         android:layout_height="@dimen/divider_thickness"
         android:background="?attr/arDivider" />
 
+    <!-- F4 Entry Strip: Draft batch flashcards from pasted study notes -->
+    <LinearLayout
+        android:id="@+id/layoutArchivistNotesEntry"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="?attr/arSurface"
+        android:paddingStart="@dimen/space_screen_h"
+        android:paddingEnd="@dimen/space_screen_h"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingBottom="@dimen/space_xs">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArchivistFromNotes"
+            style="@style/Widget.AR.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/notes_entry_from_chat" />
+    </LinearLayout>
+
     <!-- Main Conversation Stage -->
     <FrameLayout
         android:layout_width="match_parent"

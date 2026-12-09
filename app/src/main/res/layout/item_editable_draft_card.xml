@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/space_sm"
+    android:orientation="vertical"
+    android:background="@drawable/bg_index_card"
+    android:elevation="@dimen/card_elevation"
+    android:padding="@dimen/space_md">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/cbDraftSelected"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="@dimen/touch_target_min"
+            android:minHeight="@dimen/touch_target_min"
+            android:contentDescription="@string/notes_draft_select_cd"
+            android:buttonTint="?attr/arPrimary"
+            app:buttonTint="?attr/arPrimary" />
+
+        <TextView
+            android:id="@+id/txtDraftIndex"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/jetbrains_mono_semibold"
+            app:fontFamily="@font/jetbrains_mono_semibold"
+            android:textSize="11sp"
+            android:letterSpacing="0.06"
+            android:textColor="?attr/arPrimaryText" />
+
+        <TextView
+            android:id="@+id/txtDraftSuggestedSubject"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/space_sm"
+            android:gravity="end"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:textAppearance="@style/TextAppearance.AR.Meta"
+            android:textColor="?attr/arTextMuted"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        style="@style/Widget.AR.TextInput"
+        android:hint="@string/notes_draft_prompt_hint">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edtDraftTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLines="3"
+            android:maxLength="140"
+            android:textAppearance="@style/TextAppearance.AR.Body" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        style="@style/Widget.AR.TextInput"
+        android:hint="@string/notes_draft_answer_hint">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edtDraftNotes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLines="5"
+            android:maxLength="600"
+            android:textAppearance="@style/TextAppearance.AR.Body" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+</LinearLayout>

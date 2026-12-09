@@ -163,7 +163,7 @@ function extractTextFromGeminiResponse(payload) {
     .trim();
 }
 
-async function invokeModel({ apiKey, model, requestBody, fetchFn }) {
+async function invokeModel({ apiKey, model, requestBody, maxCards, fetchFn }) {
   const url = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`;
   const response = await fetchFn(url, {
     method: "POST",
@@ -223,7 +223,7 @@ async function invokeModel({ apiKey, model, requestBody, fetchFn }) {
     );
   }
 
-  const normalized = normalizeArchivistOutput(rawText);
+  const normalized = normalizeArchivistOutput(rawText, { maxCards });
   return {
     ...normalized,
     model,
@@ -241,6 +241,10 @@ export async function generateArchivistReply({
   message,
   history,
   context,
+  mode = "chat",
+  targetCardCount = null,
+  targetSubject = null,
+  maxCards = 6,
   maxOutputTokens = 700,
   fetchFn = globalThis.fetch.bind(globalThis),
 }) {
@@ -253,6 +257,9 @@ export async function generateArchivistReply({
     message,
     history,
     context,
+    mode,
+    targetCardCount,
+    targetSubject,
     maxOutputTokens,
     includeThinkingConfig: false,
   });
@@ -280,6 +287,7 @@ export async function generateArchivistReply({
         apiKey: cleanKey,
         model,
         requestBody,
+        maxCards,
         fetchFn,
       });
     } catch (err) {

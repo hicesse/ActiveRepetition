@@ -35,8 +35,11 @@ import java.util.concurrent.Executors;
 public final class ArchivistApiClient {
 
     public static final int MAX_HISTORY_TURNS = 8;
+    public static final String MODE_CHAT = "chat";
+    public static final String MODE_GENERATE_NOTES = "generate_notes";
     private static final int CONNECT_TIMEOUT_MS = 12_000;
     private static final int READ_TIMEOUT_MS = 28_000;
+    private static final int READ_TIMEOUT_MS_NOTES = 38_000;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -99,13 +102,33 @@ public final class ArchivistApiClient {
 
         String baseUrl = ArchivistConfigPreferences.getProxyBaseUrl(context);
         String requestPayload = buildRequestJson(userMessage, history, snapshot);
-        requestWithToken(user, baseUrl, requestPayload, false, callback);
+        requestWithToken(user, baseUrl, requestPayload, READ_TIMEOUT_MS, false, callback);
+    }
+
+    public void generateCardsFromNotes(
+            @NonNull Context context,
+            @NonNull String notes,
+            int targetCardCount,
+            @Nullable String targetSubject,
+            @Nullable StudyContextSnapshot snapshot,
+            @NonNull Callback callback
+    ) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            postError(callback, "Please sign in with your @gmail.com account to chat with Card #00.");
+            return;
+        }
+
+        String baseUrl = ArchivistConfigPreferences.getProxyBaseUrl(context);
+        String requestPayload = buildNotesRequestJson(notes, targetCardCount, targetSubject, snapshot);
+        requestWithToken(user, baseUrl, requestPayload, READ_TIMEOUT_MS_NOTES, false, callback);
     }
 
     private void requestWithToken(
             @NonNull FirebaseUser user,
             @NonNull String baseUrl,
             @NonNull String requestPayload,
+            int readTimeoutMs,
             boolean forceRefreshToken,
             @NonNull Callback callback
     ) {
@@ -117,7 +140,7 @@ public final class ArchivistApiClient {
                         return;
                     }
                     executor.execute(() -> executeHttpCall(
-                            user, baseUrl, token, requestPayload, forceRefreshToken, callback));
+                            user, baseUrl, token, requestPayload, readTimeoutMs, forceRefreshToken, callback));
                 })
                 .addOnFailureListener(e -> postError(
                         callback,
@@ -130,6 +153,7 @@ public final class ArchivistApiClient {
             @NonNull String baseUrl,
             @NonNull String idToken,
             @NonNull String requestPayload,
+            int readTimeoutMs,
             boolean alreadyRefreshedToken,
             @NonNull Callback callback
     ) {
@@ -139,7 +163,7 @@ public final class ArchivistApiClient {
             conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-            conn.setReadTimeout(READ_TIMEOUT_MS);
+            conn.setReadTimeout(readTimeoutMs);
             conn.setDoOutput(true);
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             conn.setRequestProperty("Accept", "application/json");
@@ -158,7 +182,8 @@ public final class ArchivistApiClient {
             String responseBody = readStream(stream);
 
             if (status == 401 && !alreadyRefreshedToken) {
-                mainHandler.post(() -> requestWithToken(user, baseUrl, requestPayload, true, callback));
+                mainHandler.post(() -> requestWithToken(
+                        user, baseUrl, requestPayload, readTimeoutMs, true, callback));
                 return;
             }
 
@@ -222,6 +247,33 @@ public final class ArchivistApiClient {
             }
         } catch (JSONException ignored) {
             return "{\"message\":\"\"}";
+        }
+        return root.toString();
+    }
+
+    @NonNull
+    public static String buildNotesRequestJson(
+            @NonNull String notes,
+            int targetCardCount,
+            @Nullable String targetSubject,
+            @Nullable StudyContextSnapshot snapshot
+    ) {
+        int clampedCount = com.hicesse.activerepetition.domain.NotesGenerationPolicy
+                .clampCardCount(targetCardCount);
+        JSONObject root = new JSONObject();
+        try {
+            root.put("mode", MODE_GENERATE_NOTES);
+            root.put("message", notes.trim());
+            root.put("targetCardCount", clampedCount);
+            if (targetSubject != null && !targetSubject.trim().isEmpty()) {
+                root.put("targetSubject", targetSubject.trim());
+            }
+            root.put("history", new JSONArray());
+            if (snapshot != null) {
+                root.put("context", snapshot.toJson());
+            }
+        } catch (JSONException ignored) {
+            return "{\"mode\":\"generate_notes\",\"message\":\"\"}";
         }
         return root.toString();
     }

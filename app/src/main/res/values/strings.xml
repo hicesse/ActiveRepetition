@@ -268,4 +268,43 @@
     <string name="stats_subject_meta_format">%1$s · %2$s</string>
     <string name="home_statistics_title">Study Statistics</string>
     <string name="home_statistics_subtitle">30-day retention, 7-day due forecast &amp; 12-week heatmap</string>
+
+    <!-- AI Notes to Flashcards (F4) -->
+    <string name="archivist_badge_code" translatable="false">#00</string>
+    <string name="notes_to_cards_title">Notes to Cards</string>
+    <string name="notes_to_cards_subtitle">Card #00 · Paste study notes to draft atomic cards</string>
+    <string name="notes_back_cd">Back</string>
+    <string name="notes_entry_from_chat">Generate flashcards from pasted notes</string>
+    <string name="notes_entry_from_sheet">Or generate cards from notes (#00)</string>
+    <string name="archivist_menu_generate_notes">Generate cards from notes</string>
+    <string name="notes_subject_label">TARGET SUBJECT</string>
+    <string name="notes_card_count_label">CARDS TO DRAFT</string>
+    <string name="notes_card_count_format">%1$d cards</string>
+    <string name="notes_card_count_slider_cd">Target number of cards to draft, 3 to 15</string>
+    <string name="notes_to_cards_input_hint">Paste lecture notes, definitions, or reading summary (max 4,000 chars)…</string>
+    <string name="notes_too_short_error">Paste at least 30 characters of study material to draft meaningful cards.</string>
+    <string name="notes_too_long_error">Notes exceed the 4,000-character limit. Please shorten your excerpt.</string>
+    <string name="notes_privacy_title">Privacy notice before sending</string>
+    <string name="notes_privacy_body">Only the text you paste here, selected subject name, and card count are sent to the Card #00 AI proxy (Gemini). Your existing cards stay on your device, and pasted notes are never stored server-side.</string>
+    <string name="notes_generate_cta">Draft Cards with Card #00</string>
+    <string name="notes_generating_label">Drafting active-recall flashcards…</string>
+    <string name="notes_ai_unavailable_title">AI unavailable right now</string>
+    <string name="notes_ai_unavailable_body">You can retry in a moment or add cards manually instead.</string>
+    <string name="notes_retry_cta">Retry</string>
+    <string name="notes_add_manually_cta">Add card manually</string>
+    <string name="notes_drafts_header_format">%1$d of %2$d selected</string>
+    <string name="notes_select_all">Select all</string>
+    <string name="notes_deselect_all">Deselect all</string>
+    <string name="notes_draft_index_format">DRAFT #%1$d</string>
+    <string name="notes_draft_select_cd">Include this drafted card</string>
+    <string name="notes_draft_prompt_hint">Card front (prompt / question)</string>
+    <string name="notes_draft_answer_hint">Card back (notes / answer)</string>
+    <string name="notes_draft_title_required_notice">Cards with a blank front prompt cannot be saved.</string>
+    <string name="notes_save_selected_format">Save %1$d selected cards</string>
+    <string name="notes_save_one_card">Save 1 selected card</string>
+    <string name="notes_save_none_cta">Select at least 1 valid card</string>
+    <string name="notes_no_valid_cards_returned">Card #00 did not find enough distinct facts to draft cards. Try pasting clearer notes or add cards manually.</string>
+    <string name="notes_saved_batch_feedback">Saved %1$d cards to %2$s</string>
+    <string name="notes_need_subject_first">Create a subject first before generating flashcards.</string>
+    <string name="notes_ai_paused_error">Card #00 AI assistant is currently paused in Settings. You can still add cards manually.</string>
 </resources>
