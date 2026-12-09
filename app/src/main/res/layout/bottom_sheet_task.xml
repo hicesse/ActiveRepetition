@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_bottom_sheet"
@@ -27,7 +28,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textAppearance="@style/TextAppearance.AR.Headline"
-        android:text="New card" />
+        android:text="@string/sheet_new_card_title" />
 
     <LinearLayout
         android:id="@+id/layoutSubjectPicker"
@@ -41,7 +42,7 @@
             android:layout_height="wrap_content"
             android:labelFor="@id/spinnerSheetSubject"
             android:textAppearance="@style/TextAppearance.AR.Label"
-            android:text="Subject" />
+            android:text="@string/sheet_card_subject_label" />
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -65,7 +66,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_md"
-        android:hint="Topic or concept to recall">
+        android:hint="@string/sheet_card_title_hint">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/edtSheetTaskTitle"
@@ -79,7 +80,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_md"
-        android:hint="Notes or reference URL (optional)">
+        android:hint="@string/sheet_card_notes_hint">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/edtSheetTaskNotes"
@@ -162,7 +163,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_md"
         android:textAppearance="@style/TextAppearance.AR.Label"
-        android:text="Schedule Date" />
+        android:text="@string/sheet_card_schedule_label" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -178,14 +179,14 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginEnd="@dimen/space_sm"
-            android:text="Nov 27, 2026" />
+            tools:text="Nov 27, 2026" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSheetToday"
             style="@style/Widget.AR.TonalPillButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Today" />
+            android:text="@string/common_today" />
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
@@ -194,7 +195,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_xl"
-        android:text="Add Card" />
+        android:text="@string/sheet_card_add_cta" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSheetGenerateFromNotes"

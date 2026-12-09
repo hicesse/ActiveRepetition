@@ -73,7 +73,7 @@ public final class TaskDialogHelper {
             @Nullable String defaultDateStr
     ) {
         if (subjects.isEmpty()) {
-            showStyledFeedback(context, "Create a subject first before adding cards.");
+            showStyledFeedback(context, context.getString(R.string.sheet_card_need_subject));
             return;
         }
 
@@ -93,8 +93,10 @@ public final class TaskDialogHelper {
         MaterialButton btnSave = view.findViewById(R.id.btnSheetSaveTask);
         MaterialButton btnGenerateFromNotes = view.findViewById(R.id.btnSheetGenerateFromNotes);
 
-        txtTitle.setText(editingTask == null ? "New card" : "Edit card");
-        btnSave.setText(editingTask == null ? "Add Card" : "Save Changes");
+        txtTitle.setText(context.getString(
+                editingTask == null ? R.string.sheet_new_card_title : R.string.sheet_edit_card_title));
+        btnSave.setText(context.getString(
+                editingTask == null ? R.string.sheet_card_add_cta : R.string.sheet_card_save_cta));
 
         if (editingTask == null && ArchivistConfigPreferences.isAiEnabled(context)) {
             btnGenerateFromNotes.setVisibility(View.VISIBLE);
@@ -156,7 +158,7 @@ public final class TaskDialogHelper {
                                 : DateUtils.tomorrowStr(DateUtils.todayStr()))
         };
 
-        btnPickDate.setText(DateUtils.formatDisplayDate(selectedDate[0]));
+        btnPickDate.setText(HumanCopyFormatter.formatDisplayDate(context, selectedDate[0]));
         btnPickDate.setOnClickListener(v -> {
             int[] ymd = DateUtils.parseYmd(selectedDate[0]);
             Context pickerCtx = createEnglishPickerContext(context);
@@ -165,7 +167,7 @@ public final class TaskDialogHelper {
                     R.style.ThemeOverlay_AR_PickerDialog,
                     (p, year, month, dayOfMonth) -> {
                         selectedDate[0] = DateUtils.formatFromYmd(year, month, dayOfMonth);
-                        btnPickDate.setText(DateUtils.formatDisplayDate(selectedDate[0]));
+                        btnPickDate.setText(HumanCopyFormatter.formatDisplayDate(context, selectedDate[0]));
                     },
                     ymd[0],
                     ymd[1],
@@ -177,14 +179,14 @@ public final class TaskDialogHelper {
 
         btnToday.setOnClickListener(v -> {
             selectedDate[0] = DateUtils.todayStr();
-            btnPickDate.setText(DateUtils.formatDisplayDate(selectedDate[0]));
+            btnPickDate.setText(HumanCopyFormatter.formatDisplayDate(context, selectedDate[0]));
         });
 
         btnSave.setOnClickListener(v -> {
             String title = edtTitle.getText() != null ? edtTitle.getText().toString().trim() : "";
             String notes = edtNotes.getText() != null ? edtNotes.getText().toString().trim() : "";
             if (title.isEmpty()) {
-                tilTitle.setError("Card title is required");
+                tilTitle.setError(context.getString(R.string.sheet_card_title_required));
                 return;
             }
             tilTitle.setError(null);
@@ -203,7 +205,7 @@ public final class TaskDialogHelper {
                             @Override
                             public void onSuccess(StudyTask data) {
                                 sheet.dismiss();
-                                showStyledFeedback(context, "Card added");
+                                showStyledFeedback(context, context.getString(R.string.sheet_card_added_feedback));
                             }
 
                             @Override
@@ -227,7 +229,7 @@ public final class TaskDialogHelper {
                             @Override
                             public void onSuccess(Void data) {
                                 sheet.dismiss();
-                                showStyledFeedback(context, "Card updated");
+                                showStyledFeedback(context, context.getString(R.string.sheet_card_updated_feedback));
                             }
 
                             @Override
@@ -276,11 +278,12 @@ public final class TaskDialogHelper {
      */
     @NonNull
     public static Context createEnglishPickerContext(@NonNull Context context) {
-        acquireEnglishPickerLocale();
+        Locale pickerLocale = HumanCopyFormatter.activeDisplayLocale(context);
+        acquirePickerLocale(pickerLocale);
         ContextThemeWrapper wrapped = new ContextThemeWrapper(context, R.style.Theme_ActiveRepetition);
         Configuration config = new Configuration(context.getResources().getConfiguration());
-        config.setLocales(new LocaleList(Locale.US));
-        config.setLocale(Locale.US);
+        config.setLocales(new LocaleList(pickerLocale));
+        config.setLocale(pickerLocale);
         config.setLayoutDirection(Locale.US);
         wrapped.applyOverrideConfiguration(config);
         return wrapped;
@@ -288,15 +291,15 @@ public final class TaskDialogHelper {
 
     /**
      * Reinforces Card Catalog button contrast (ar_primary_text), header text contrast
-     * (ar_on_primary on ar_primary), DM Sans typography, LTR layout direction, and 100% English
-     * header formatting on platform Date/TimePickerDialogs across Android 7–16 and OEM skins
-     * (including HyperOS under Indonesian and Arabic system locales).
+     * (ar_on_primary on ar_primary), DM Sans typography, LTR layout direction, and Gregorian
+     * header formatting on platform Date/TimePickerDialogs across Android 7–16 and OEM skins.
      */
     public static void stylePickerDialog(@NonNull Context context, @NonNull AlertDialog dialog) {
+        final Locale pickerLocale = HumanCopyFormatter.activeDisplayLocale(context);
         final boolean[] watchersAttached = new boolean[] { false };
         dialog.setOnDismissListener(d -> releaseEnglishPickerLocale());
         dialog.setOnShowListener(d -> {
-            applyEnglishDefaultLocale();
+            applyPickerDefaultLocale(pickerLocale);
             enforceLtrDirection(dialog);
 
             int btnColor = ThemeColors.resolve(context, R.attr.arPrimaryText);
@@ -305,13 +308,13 @@ public final class TaskDialogHelper {
             Button pos = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
             Button neg = dialog.getButton(DialogInterface.BUTTON_NEGATIVE);
             if (pos != null) {
-                pos.setText("OK");
+                pos.setText(context.getString(android.R.string.ok));
                 pos.setAllCaps(false);
                 pos.setTextColor(btnColor);
                 if (dmMedium != null) pos.setTypeface(dmMedium);
             }
             if (neg != null) {
-                neg.setText("Cancel");
+                neg.setText(context.getString(android.R.string.cancel));
                 neg.setAllCaps(false);
                 neg.setTextColor(btnColor);
                 if (dmMedium != null) neg.setTypeface(dmMedium);
@@ -337,14 +340,15 @@ public final class TaskDialogHelper {
             watchersAttached[0] = true;
 
             if (dialog instanceof DatePickerDialog) {
-                enforceEnglishDatePickerHeader((DatePickerDialog) dialog, sysRes, attachWatchers);
+                enforceGregorianDatePickerHeader(
+                        (DatePickerDialog) dialog, pickerLocale, sysRes, attachWatchers);
             } else if (dialog instanceof TimePickerDialog) {
                 enforceEnglishTimePickerHeader(dialog, sysRes, attachWatchers);
             }
         });
     }
 
-    private static void acquireEnglishPickerLocale() {
+    private static void acquirePickerLocale(@NonNull Locale locale) {
         synchronized (LOCALE_LOCK) {
             if (sPickerLocaleDepth == 0) {
                 sSavedLocaleList = LocaleList.getDefault();
@@ -352,16 +356,16 @@ public final class TaskDialogHelper {
                 sSavedFormatLocale = Locale.getDefault(Locale.Category.FORMAT);
             }
             sPickerLocaleDepth++;
-            applyEnglishDefaultLocale();
+            applyPickerDefaultLocale(locale);
         }
     }
 
-    private static void applyEnglishDefaultLocale() {
+    private static void applyPickerDefaultLocale(@NonNull Locale locale) {
         synchronized (LOCALE_LOCK) {
-            LocaleList.setDefault(new LocaleList(Locale.US));
-            Locale.setDefault(Locale.US);
-            Locale.setDefault(Locale.Category.DISPLAY, Locale.US);
-            Locale.setDefault(Locale.Category.FORMAT, Locale.US);
+            LocaleList.setDefault(new LocaleList(locale));
+            Locale.setDefault(locale);
+            Locale.setDefault(Locale.Category.DISPLAY, locale);
+            Locale.setDefault(Locale.Category.FORMAT, locale);
         }
     }
 
@@ -400,8 +404,9 @@ public final class TaskDialogHelper {
      * TextViews synchronously on show and via TextWatcher keeps the header 100% English with zero
      * flicker on every date or year selection.
      */
-    private static void enforceEnglishDatePickerHeader(
+    private static void enforceGregorianDatePickerHeader(
             @NonNull DatePickerDialog dateDialog,
+            @NonNull Locale pickerLocale,
             @NonNull Resources sysRes,
             boolean attachWatchers
     ) {
@@ -422,7 +427,8 @@ public final class TaskDialogHelper {
         if (dateId != 0) {
             enforceNormalizedText(
                     dateDialog.findViewById(dateId),
-                    cur -> formatPickerHeaderDate(dp.getYear(), dp.getMonth(), dp.getDayOfMonth()),
+                    cur -> formatPickerHeaderDate(
+                            dp.getYear(), dp.getMonth(), dp.getDayOfMonth(), pickerLocale),
                     attachWatchers
             );
         }
@@ -521,10 +527,20 @@ public final class TaskDialogHelper {
 
     @NonNull
     public static String formatPickerHeaderDate(int year, int monthZeroBased, int dayOfMonth) {
+        return formatPickerHeaderDate(year, monthZeroBased, dayOfMonth, Locale.US);
+    }
+
+    @NonNull
+    public static String formatPickerHeaderDate(
+            int year,
+            int monthZeroBased,
+            int dayOfMonth,
+            @NonNull Locale displayLocale
+    ) {
         Calendar cal = Calendar.getInstance(Locale.US);
         cal.clear();
         cal.set(year, monthZeroBased, dayOfMonth, 12, 0, 0);
-        return new SimpleDateFormat("EEE, MMM d", Locale.US).format(cal.getTime());
+        return new SimpleDateFormat("EEE, MMM d", displayLocale).format(cal.getTime());
     }
 
     @NonNull

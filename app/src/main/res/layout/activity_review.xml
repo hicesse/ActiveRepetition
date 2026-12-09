@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootReview"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -22,7 +23,7 @@
             android:layout_height="@dimen/touch_target_min"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_back"
-            android:contentDescription="Exit Review" />
+            android:contentDescription="@string/review_exit_cd" />
 
         <com.hicesse.activerepetition.ui.SegmentedTickBarView
             android:id="@+id/tickBarReviewSession"
@@ -69,7 +70,7 @@
                     android:layout_height="wrap_content"
                     android:paddingTop="@dimen/space_2xl"
                     android:textAppearance="@style/TextAppearance.AR.Body"
-                    android:text="Preparing your card stack..." />
+                    android:text="@string/review_preparing_stack" />
 
                 <!-- Restricted / Future Date Error -->
                 <LinearLayout
@@ -87,14 +88,14 @@
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.AR.Label"
                         android:textColor="?attr/arAccent"
-                        android:text="SCHEDULE LOCKED" />
+                        android:text="@string/review_locked_kicker" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Headline"
-                        android:text="Future cards are locked." />
+                        android:text="@string/review_locked_title" />
 
                     <TextView
                         android:id="@+id/txtReviewErrorMsg"
@@ -109,7 +110,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xl"
-                        android:text="Return" />
+                        android:text="@string/review_return" />
                 </LinearLayout>
 
                 <!-- Card Catalog Empty Queue / All Clear State -->
@@ -134,14 +135,14 @@
                         android:paddingBottom="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Label"
                         android:textColor="?attr/arCompletedFg"
-                        android:text="BOX COMPLETE" />
+                        android:text="@string/review_box_complete_kicker" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_lg"
                         android:textAppearance="@style/TextAppearance.AR.Display"
-                        android:text="All clear." />
+                        android:text="@string/review_all_clear_title" />
 
                     <TextView
                         android:id="@+id/txtCaughtUpSub"
@@ -171,7 +172,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xl"
-                        android:text="Done" />
+                        android:text="@string/common_done" />
                 </LinearLayout>
 
                 <!-- Direct Notification Fallback Hub -->
@@ -186,7 +187,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.AR.Headline"
-                        android:text="Review Queue" />
+                        android:text="@string/review_queue_title" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -202,7 +203,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:layout_marginEnd="@dimen/space_xs"
-                            android:text="Today (0)" />
+                            tools:text="Today (0)" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnTabOverdue"
@@ -211,7 +212,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:layout_marginStart="@dimen/space_xs"
-                            android:text="Overdue (0)" />
+                            tools:text="Overdue (0)" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
@@ -220,7 +221,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_md"
-                        android:text="Start Session" />
+                        android:text="@string/review_start_session" />
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/recyclerReviewHubFallback"
@@ -257,7 +258,7 @@
                             android:paddingBottom="@dimen/space_xs"
                             android:textAppearance="@style/TextAppearance.AR.Label"
                             android:textColor="?attr/arCompletedFg"
-                            android:text="SESSION FILED" />
+                            android:text="@string/review_session_filed_kicker" />
 
                         <TextView
                             android:layout_width="match_parent"
@@ -265,7 +266,7 @@
                             android:layout_marginTop="@dimen/space_md"
                             android:textAppearance="@style/TextAppearance.AR.Display"
                             android:textSize="30sp"
-                            android:text="Session complete." />
+                            android:text="@string/review_session_complete_title" />
 
                         <TextView
                             android:id="@+id/txtSummaryStats"
@@ -323,7 +324,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_xl"
-                            android:text="Done" />
+                            android:text="@string/common_done" />
                     </LinearLayout>
 
                     <TextView
@@ -332,7 +333,7 @@
                         android:layout_marginTop="@dimen/space_xl"
                         android:layout_marginBottom="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Label"
-                        android:text="CARDS REVIEWED" />
+                        android:text="@string/review_cards_reviewed_label" />
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/recyclerSummaryItems"
@@ -447,7 +448,7 @@
                                 android:textAppearance="@style/TextAppearance.AR.Label"
                                 android:singleLine="true"
                                 android:ellipsize="end"
-                                android:text="SUBJECT" />
+                                tools:text="SUBJECT" />
 
                             <!-- 5-Pip Interval Stage Indicator -->
                             <LinearLayout
@@ -457,7 +458,7 @@
                                 android:orientation="horizontal"
                                 android:gravity="center_vertical"
                                 android:layout_marginEnd="@dimen/space_xs"
-                                android:contentDescription="Card mastery stage">
+                                android:contentDescription="@string/review_mastery_stage_cd">
 
                                 <View
                                     android:id="@+id/pipStage1"
@@ -500,7 +501,7 @@
                                 android:layout_height="@dimen/touch_target_min"
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:src="@drawable/ic_info"
-                                android:contentDescription="Toggle card scheduling details" />
+                                android:contentDescription="@string/review_toggle_details_cd" />
                         </LinearLayout>
 
                         <!-- Classic Index Card Top Rule -->
@@ -541,7 +542,7 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:textAppearance="@style/TextAppearance.AR.CardTitle"
-                                    android:text="Recall Prompt" />
+                                    tools:text="Recall Prompt" />
 
                                 <!-- Revealed Notes Container (hidden in initial title-only state) -->
                                 <LinearLayout
@@ -573,7 +574,7 @@
                                         android:padding="@dimen/space_md"
                                         android:textAppearance="@style/TextAppearance.AR.Body"
                                         android:textColor="?attr/arTextMuted"
-                                        android:text="No notes attached. Rate how clearly you recalled it."
+                                        android:text="@string/review_no_notes_hint"
                                         android:visibility="gone" />
                                 </LinearLayout>
 
@@ -599,7 +600,7 @@
                                     android:paddingBottom="@dimen/space_xs"
                                     android:textAppearance="@style/TextAppearance.AR.Label"
                                     android:textColor="?attr/arPrimaryText"
-                                    android:text="Tap card to reveal" />
+                                    android:text="@string/review_tap_to_reveal" />
 
                                 <!-- Optional SM-2 Technical Info Drawer (hidden until Info icon tapped) -->
                                 <TextView
@@ -637,7 +638,7 @@
                     android:gravity="center_horizontal"
                     android:textAppearance="@style/TextAppearance.AR.Label"
                     android:textColor="?attr/arTextSecondary"
-                    android:text="REVEAL TO RATE" />
+                    android:text="@string/review_reveal_to_rate" />
 
                 <!-- One Unified Segmented 0–5 Scale (labels visible after reveal) -->
                 <LinearLayout
@@ -668,7 +669,7 @@
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
                         app:autoSizeMaxTextSize="12sp"
-                        android:contentDescription="Rate 0 Blank" />
+                        android:contentDescription="@string/review_rate_0_cd" />
 
                     <View
                         android:layout_width="1dp"
@@ -694,7 +695,7 @@
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
                         app:autoSizeMaxTextSize="12sp"
-                        android:contentDescription="Rate 1 Wrong" />
+                        android:contentDescription="@string/review_rate_1_cd" />
 
                     <View
                         android:layout_width="1dp"
@@ -720,7 +721,7 @@
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
                         app:autoSizeMaxTextSize="12sp"
-                        android:contentDescription="Rate 2 Familiar" />
+                        android:contentDescription="@string/review_rate_2_cd" />
 
                     <View
                         android:layout_width="1dp"
@@ -746,7 +747,7 @@
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
                         app:autoSizeMaxTextSize="12sp"
-                        android:contentDescription="Rate 3 Hard" />
+                        android:contentDescription="@string/review_rate_3_cd" />
 
                     <View
                         android:layout_width="1dp"
@@ -772,7 +773,7 @@
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
                         app:autoSizeMaxTextSize="12sp"
-                        android:contentDescription="Rate 4 Good" />
+                        android:contentDescription="@string/review_rate_4_cd" />
 
                     <View
                         android:layout_width="1dp"
@@ -798,7 +799,7 @@
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
                         app:autoSizeMaxTextSize="12sp"
-                        android:contentDescription="Rate 5 Perfect" />
+                        android:contentDescription="@string/review_rate_5_cd" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

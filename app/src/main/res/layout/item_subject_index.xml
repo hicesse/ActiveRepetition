@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:clipChildren="false"
@@ -52,7 +53,7 @@
                     android:textSize="19sp"
                     android:maxLines="2"
                     android:ellipsize="end"
-                    android:text="Subject Name" />
+                    tools:text="Subject Name" />
 
                 <TextView
                     android:id="@+id/txtSubjectDueBadge"
@@ -68,7 +69,7 @@
         app:fontFamily="@font/dm_sans_medium"
                     android:textSize="11sp"
                     android:textColor="?attr/arAccent"
-                    android:text="2 due"
+                    tools:text="2 due"
                     android:visibility="gone" />
 
                 <ImageButton
@@ -77,7 +78,7 @@
                     android:layout_height="@dimen/touch_target_min"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:src="@drawable/ic_more_vert"
-                    android:contentDescription="Subject options" />
+                    android:contentDescription="@string/subject_options_cd" />
             </LinearLayout>
 
             <!-- Optional Description -->
@@ -109,7 +110,7 @@
                     android:layout_weight="1"
                     android:textAppearance="@style/TextAppearance.AR.Meta"
                     android:textColor="?attr/arTextSecondary"
-                    android:text="0 cards" />
+                    tools:text="0 cards" />
 
                 <TextView
                     android:id="@+id/txtSubjectMastery"
@@ -117,7 +118,7 @@
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.AR.Meta"
                     android:textColor="?attr/arTextMuted"
-                    android:text="0% mastered" />
+                    tools:text="0% mastered" />
             </LinearLayout>
 
             <!-- 4-Stage Distribution Bar (New / Learning / Maturing / Mastered) -->

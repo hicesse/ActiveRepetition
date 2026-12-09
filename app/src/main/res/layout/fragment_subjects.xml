@@ -30,14 +30,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="CARD BOX" />
+                android:text="@string/subjects_kicker" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.Headline"
-                android:text="Subjects" />
+                android:text="@string/subjects_title" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -49,7 +49,7 @@
             android:paddingStart="@dimen/space_lg"
             android:paddingEnd="@dimen/space_lg"
             android:textSize="14sp"
-            android:text="New"
+            android:text="@string/common_new"
             app:icon="@drawable/ic_add"
             app:iconSize="18dp"
             app:iconPadding="6dp"
@@ -80,7 +80,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/space_md"
             android:textAppearance="@style/TextAppearance.AR.Body"
-            android:text="Syncing subjects…" />
+            android:text="@string/subjects_syncing" />
     </LinearLayout>
 
     <!-- Offline / Sync Error Banner Card -->
@@ -118,7 +118,7 @@
                 android:layout_weight="1"
                 android:textAppearance="@style/TextAppearance.AR.Title"
                 android:textSize="15sp"
-                android:text="You're offline" />
+                android:text="@string/stats_offline_title" />
         </LinearLayout>
 
         <TextView
@@ -127,7 +127,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
             android:textAppearance="@style/TextAppearance.AR.Body"
-            android:text="Reconnect to load your subjects." />
+            android:text="@string/subjects_offline_body" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSubjectsStatusRetry"
@@ -135,7 +135,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
-            android:text="Try again" />
+            android:text="@string/common_try_again" />
     </LinearLayout>
 
     <FrameLayout
@@ -182,14 +182,14 @@
                         android:layout_marginTop="@dimen/space_md"
                         android:textAppearance="@style/TextAppearance.AR.Headline"
                         android:textSize="22sp"
-                        android:text="No subjects yet." />
+                        android:text="@string/subjects_empty_title" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Body"
-                        android:text="Create your first divider tab to file study cards and track mastery." />
+                        android:text="@string/subjects_empty_body" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSubjectsCreateFirst"
@@ -197,7 +197,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_lg"
-                        android:text="Create first subject" />
+                        android:text="@string/common_create_first_subject" />
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>

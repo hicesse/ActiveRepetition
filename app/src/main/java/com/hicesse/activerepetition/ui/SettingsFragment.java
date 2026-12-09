@@ -23,8 +23,10 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.os.LocaleListCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -58,6 +60,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
     private TextView txtDisplayName;
     private TextView txtEmail;
     private TextView txtAppearanceValue;
+    private TextView txtLanguageValue;
     private TextView txtStudyLockValue;
     private TextView txtChatCacheSummary;
     private TextView txtChatCacheRetentionValue;
@@ -83,7 +86,9 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                     switchDailyReminder.setChecked(false);
                     ReminderPreferences.setEnabled(requireContext(), false);
                     applyReminderTimeRowState(false);
-                    TaskDialogHelper.showStyledFeedback(requireContext(), "Notification permission is needed for reminders.");
+                    TaskDialogHelper.showStyledFeedback(
+                            requireContext(),
+                            getString(R.string.settings_reminder_perm_needed));
                 }
             });
 
@@ -182,6 +187,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         txtDisplayName = view.findViewById(R.id.txtSettingsDisplayName);
         txtEmail = view.findViewById(R.id.txtSettingsEmail);
         txtAppearanceValue = view.findViewById(R.id.txtAppearanceValue);
+        txtLanguageValue = view.findViewById(R.id.txtLanguageValue);
         txtStudyLockValue = view.findViewById(R.id.txtStudyLockValue);
         txtChatCacheSummary = view.findViewById(R.id.txtChatCacheSummary);
         txtChatCacheRetentionValue = view.findViewById(R.id.txtChatCacheRetentionValue);
@@ -194,8 +200,9 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
 
         // Clip rounded ripple masks cleanly on interactive cards and pills
         int[] roundedClickableIds = new int[] {
-                R.id.btnEditDisplayName, R.id.rowAppearance, R.id.rowStudyLock,
-                R.id.rowReplayGuide, R.id.cardChatCacheContainer, R.id.btnLogout, R.id.btnDeleteAccount
+                R.id.btnEditDisplayName, R.id.rowAppearance, R.id.rowLanguage, R.id.rowStudyLock,
+                R.id.rowReplayGuide, R.id.cardChatCacheContainer, R.id.cardCsvTransferContainer,
+                R.id.btnLogout, R.id.btnDeleteAccount
         };
         for (int id : roundedClickableIds) {
             View v = view.findViewById(id);
@@ -209,8 +216,12 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         }
 
         txtAppearanceValue.setText(ThemePreferences.getShortLabel(
+                requireContext(),
                 ThemePreferences.getThemeMode(requireContext())));
         view.findViewById(R.id.rowAppearance).setOnClickListener(v -> showAppearanceSheet());
+
+        updateLanguageBadge();
+        view.findViewById(R.id.rowLanguage).setOnClickListener(v -> showLanguageSheet());
 
         setupReminderControls();
 
@@ -237,7 +248,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
             ChatCacheSheetHelper.showRetentionSheet(requireContext(), uid, retentionDays -> {
                 if (!isAdded()) return;
                 updateChatCacheSection();
-                String label = ChatRetentionPolicy.formatShortLabel(retentionDays);
+                String label = ChatCacheSheetHelper.formatShortLabel(requireContext(), retentionDays);
                 TaskDialogHelper.showStyledFeedback(
                         requireContext(),
                         getString(R.string.chat_cache_retention_updated_feedback, label)
@@ -349,9 +360,11 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         String name = host.getDisplayName();
         String email = host.getRepo().getCurrentUser() != null ? host.getRepo().getCurrentUser().getEmail() : "";
         txtAvatar.setText(computeInitials(name, email));
-        txtDisplayName.setText(name != null && !name.trim().isEmpty() ? name.trim() : "Learner");
+        txtDisplayName.setText(name != null && !name.trim().isEmpty()
+                ? name.trim() : getString(R.string.common_learner));
         updateStudyLockBadge();
         updateChatCacheSection();
+        updateLanguageBadge();
     }
 
     private void updateStudyLockBadge() {
@@ -377,7 +390,8 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
             txtChatCacheSummary.setText(
                     getString(R.string.settings_chat_cache_subtitle_format, stats.getMessageCount(), formattedSize));
         }
-        txtChatCacheRetentionValue.setText(ChatRetentionPolicy.formatShortLabel(retentionDays));
+        txtChatCacheRetentionValue.setText(
+                ChatCacheSheetHelper.formatShortLabel(requireContext(), retentionDays));
 
         boolean hasCache = stats.getMessageCount() > 0 || stats.getSizeBytes() > 0;
         if (txtClearChatCacheTitle != null) {
@@ -458,7 +472,9 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                 ReminderPreferences.setEnabled(requireContext(), false);
                 ReminderScheduler.cancel(requireContext());
                 applyReminderTimeRowState(false);
-                TaskDialogHelper.showStyledFeedback(requireContext(), "Daily reminder turned off");
+                TaskDialogHelper.showStyledFeedback(
+                        requireContext(),
+                        getString(R.string.settings_reminder_off_feedback));
             }
         });
 
@@ -475,7 +491,9 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                         txtReminderTime.setText(formatted);
                         if (ReminderPreferences.isEnabled(requireContext())) {
                             ReminderScheduler.scheduleNext(requireContext());
-                            TaskDialogHelper.showStyledFeedback(requireContext(), "Daily reminder set for " + formatted);
+                            TaskDialogHelper.showStyledFeedback(
+                                    requireContext(),
+                                    getString(R.string.settings_reminder_set_feedback, formatted));
                         }
                     },
                     curH,
@@ -515,7 +533,79 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                 ReminderPreferences.getHour(requireContext()),
                 ReminderPreferences.getMinute(requireContext())
         );
-        TaskDialogHelper.showStyledFeedback(requireContext(), "Daily reminder set for " + formatted);
+        TaskDialogHelper.showStyledFeedback(
+                requireContext(),
+                getString(R.string.settings_reminder_set_feedback, formatted));
+    }
+
+    @NonNull
+    private String resolveCurrentLanguageTag() {
+        LocaleListCompat locales = AppCompatDelegate.getApplicationLocales();
+        if (locales.isEmpty() || locales.get(0) == null) {
+            return "";
+        }
+        String lang = locales.get(0).getLanguage();
+        if ("id".equalsIgnoreCase(lang) || "in".equalsIgnoreCase(lang)) {
+            return "id";
+        }
+        return "en";
+    }
+
+    private void updateLanguageBadge() {
+        if (!isAdded() || txtLanguageValue == null) return;
+        String current = resolveCurrentLanguageTag();
+        if ("id".equals(current)) {
+            txtLanguageValue.setText(R.string.settings_language_indonesian);
+        } else if ("en".equals(current)) {
+            txtLanguageValue.setText(R.string.settings_language_english);
+        } else {
+            txtLanguageValue.setText(R.string.settings_language_system);
+        }
+    }
+
+    private void showLanguageSheet() {
+        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        View sheetView = LayoutInflater.from(requireContext()).inflate(R.layout.bottom_sheet_language, null);
+
+        View optSystem = sheetView.findViewById(R.id.optLangSystem);
+        View optEnglish = sheetView.findViewById(R.id.optLangEnglish);
+        View optIndonesian = sheetView.findViewById(R.id.optLangIndonesian);
+        optSystem.setClipToOutline(true);
+        optEnglish.setClipToOutline(true);
+        optIndonesian.setClipToOutline(true);
+
+        String currentTag = resolveCurrentLanguageTag();
+        sheetView.findViewById(R.id.chkLangSystem).setVisibility(
+                "".equals(currentTag) ? View.VISIBLE : View.INVISIBLE);
+        sheetView.findViewById(R.id.chkLangEnglish).setVisibility(
+                "en".equals(currentTag) ? View.VISIBLE : View.INVISIBLE);
+        sheetView.findViewById(R.id.chkLangIndonesian).setVisibility(
+                "id".equals(currentTag) ? View.VISIBLE : View.INVISIBLE);
+
+        View.OnClickListener pick = v -> {
+            String chosen = "";
+            if (v.getId() == R.id.optLangEnglish) {
+                chosen = "en";
+            } else if (v.getId() == R.id.optLangIndonesian) {
+                chosen = "id";
+            }
+            sheet.dismiss();
+            if (!chosen.equals(currentTag)) {
+                LocaleListCompat targetLocales = chosen.isEmpty()
+                        ? LocaleListCompat.getEmptyLocaleList()
+                        : LocaleListCompat.forLanguageTags(chosen);
+                AppCompatDelegate.setApplicationLocales(targetLocales);
+                updateLanguageBadge();
+            }
+        };
+
+        optSystem.setOnClickListener(pick);
+        optEnglish.setOnClickListener(pick);
+        optIndonesian.setOnClickListener(pick);
+
+        sheet.setContentView(sheetView);
+        TaskDialogHelper.expandBottomSheet(sheet);
+        sheet.show();
     }
 
     private void showAppearanceSheet() {
@@ -546,7 +636,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
             }
             sheet.dismiss();
             if (chosen != current) {
-                txtAppearanceValue.setText(ThemePreferences.getShortLabel(chosen));
+                txtAppearanceValue.setText(ThemePreferences.getShortLabel(requireContext(), chosen));
                 ThemePreferences.setThemeMode(requireContext(), chosen);
             }
         };
@@ -578,7 +668,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
         btnSave.setOnClickListener(v -> {
             String name = edt.getText() != null ? edt.getText().toString().trim() : "";
             if (name.isEmpty()) {
-                til.setError("Display name cannot be empty");
+                til.setError(getString(R.string.settings_display_name_required));
                 return;
             }
             til.setError(null);
@@ -589,7 +679,9 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                     if (!isAdded()) return;
                     sheet.dismiss();
                     host.refreshDisplayName();
-                    TaskDialogHelper.showStyledFeedback(requireContext(), "Display name updated");
+                    TaskDialogHelper.showStyledFeedback(
+                            requireContext(),
+                            getString(R.string.settings_display_name_updated));
                 }
 
                 @Override

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/arBg"
@@ -32,7 +33,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="FRI, NOV 27" />
+                tools:text="FRI, NOV 27" />
 
             <LinearLayout
                 android:id="@+id/layoutStreakBadge"
@@ -61,7 +62,7 @@
                     android:importantForAccessibility="no"
                     android:textAppearance="@style/TextAppearance.AR.Supporting"
                     android:textColor="?attr/arStreakFg"
-                    android:text="2" />
+                    tools:text="2" />
 
                 <TextView
                     android:id="@+id/txtStreakSuffix"
@@ -73,7 +74,7 @@
         app:fontFamily="@font/dm_sans_medium"
                     android:textSize="11sp"
                     android:textColor="?attr/arStreakFg"
-                    android:text="day streak" />
+                    android:text="@string/home_streak_unit" />
             </LinearLayout>
         </LinearLayout>
 
@@ -83,7 +84,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:textAppearance="@style/TextAppearance.AR.Body"
-            android:text="Good afternoon, Learner" />
+            tools:text="Good afternoon, Learner" />
 
         <!-- Initial Sync Loading Card -->
         <LinearLayout
@@ -107,7 +108,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_md"
                 android:textAppearance="@style/TextAppearance.AR.Body"
-                android:text="Syncing your card box…" />
+                android:text="@string/home_syncing" />
         </LinearLayout>
 
         <!-- Offline / Sync Error Banner Card -->
@@ -142,7 +143,7 @@
                     android:layout_weight="1"
                     android:textAppearance="@style/TextAppearance.AR.Title"
                     android:textSize="15sp"
-                    android:text="You're offline" />
+                    android:text="@string/stats_offline_title" />
             </LinearLayout>
 
             <TextView
@@ -151,7 +152,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.AR.Body"
-                android:text="Reconnect to sync your card box and review schedule." />
+                android:text="@string/home_offline_body" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnHomeStatusRetry"
@@ -159,7 +160,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md"
-                android:text="Try again" />
+                android:text="@string/common_try_again" />
         </LinearLayout>
 
         <!-- Two-Block Card Catalog Hero: Due Count + Daily Progress Arc + Review/Onboarding Pill -->
@@ -193,7 +194,7 @@
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.AR.NumeralHero"
                         android:includeFontPadding="false"
-                        android:text="0" />
+                        tools:text="0" />
 
                     <ImageView
                         android:id="@+id/imgHeroCaughtUpGlyph"
@@ -201,7 +202,7 @@
                         android:layout_height="46dp"
                         android:layout_marginBottom="6dp"
                         android:src="@drawable/ic_caught_up"
-                        android:contentDescription="All caught up"
+                        android:contentDescription="@string/home_hero_caught_up_cd"
                         android:visibility="gone" />
 
                     <TextView
@@ -211,7 +212,7 @@
                         android:layout_marginTop="2dp"
                         android:textAppearance="@style/TextAppearance.AR.Headline"
                         android:textSize="20sp"
-                        android:text="All caught up." />
+                        android:text="@string/home_hero_caught_up" />
 
                     <TextView
                         android:id="@+id/txtOverdueSubline"
@@ -236,7 +237,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
-                android:text="Begin review"
+                android:text="@string/common_begin_review"
                 android:visibility="gone" />
         </LinearLayout>
 
@@ -264,7 +265,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:textAppearance="@style/TextAppearance.AR.Label"
-                    android:text="THIS WEEK" />
+                    android:text="@string/home_section_this_week" />
 
                 <TextView
                     android:id="@+id/btnOpenFullCalendar"
@@ -278,7 +279,7 @@
         app:fontFamily="@font/dm_sans_medium"
                     android:textSize="13sp"
                     android:textColor="?attr/arPrimaryText"
-                    android:text="Open calendar" />
+                    android:text="@string/common_open_calendar" />
             </LinearLayout>
 
             <LinearLayout
@@ -357,7 +358,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:textAppearance="@style/TextAppearance.AR.Label"
-                    android:text="DUE TODAY" />
+                    android:text="@string/home_section_due_today" />
 
                 <TextView
                     android:id="@+id/btnAgendaAddTask"
@@ -371,7 +372,7 @@
         app:fontFamily="@font/dm_sans_medium"
                     android:textSize="13sp"
                     android:textColor="?attr/arPrimaryText"
-                    android:text="+ Add card" />
+                    android:text="@string/common_add_card" />
             </LinearLayout>
 
             <TextView
@@ -385,7 +386,7 @@
                 android:paddingTop="@dimen/space_md"
                 android:paddingBottom="@dimen/space_md"
                 android:textAppearance="@style/TextAppearance.AR.Body"
-                android:text="Nothing due today."
+                android:text="@string/home_nothing_due_today"
                 android:visibility="gone" />
 
             <androidx.recyclerview.widget.RecyclerView
@@ -428,14 +429,14 @@
         app:fontFamily="@font/dm_sans_medium"
                         android:textSize="14sp"
                         android:textColor="?attr/arCompletedFg"
-                        android:text="Done today (0)" />
+                        tools:text="Done today (0)" />
 
                     <ImageView
                         android:id="@+id/imgHomeDoneChevron"
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@drawable/ic_expand_more"
-                        android:contentDescription="Toggle completed cards" />
+                        android:contentDescription="@string/home_toggle_completed_cd" />
                 </LinearLayout>
 
                 <androidx.recyclerview.widget.RecyclerView

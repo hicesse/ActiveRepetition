@@ -63,7 +63,7 @@
             android:orientation="vertical"
             android:clickable="true"
             android:focusable="true"
-            android:contentDescription="Today">
+            android:contentDescription="@string/nav_today">
 
             <ImageView
                 android:id="@+id/iconNavHome"
@@ -79,9 +79,10 @@
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.NavLabel"
                 android:includeFontPadding="false"
+                android:singleLine="true"
                 android:maxLines="1"
                 android:ellipsize="end"
-                android:text="Today" />
+                android:text="@string/nav_today" />
         </LinearLayout>
 
         <!-- Tab 2: Review (with live due count badge) -->
@@ -101,7 +102,7 @@
             android:orientation="vertical"
             android:clickable="true"
             android:focusable="true"
-            android:contentDescription="Review">
+            android:contentDescription="@string/nav_review">
 
             <FrameLayout
                 android:layout_width="wrap_content"
@@ -137,7 +138,7 @@
                     android:textSize="9sp"
                     android:includeFontPadding="false"
                     android:textColor="?attr/arOnAccent"
-                    android:text="0"
+                    tools:text="0"
                     android:visibility="gone" />
             </FrameLayout>
 
@@ -148,9 +149,10 @@
                 android:layout_marginTop="1dp"
                 android:textAppearance="@style/TextAppearance.AR.NavLabel"
                 android:includeFontPadding="false"
+                android:singleLine="true"
                 android:maxLines="1"
                 android:ellipsize="end"
-                android:text="Review" />
+                android:text="@string/nav_review" />
         </LinearLayout>
 
         <!-- Tab 3: Subjects -->
@@ -168,7 +170,7 @@
             android:orientation="vertical"
             android:clickable="true"
             android:focusable="true"
-            android:contentDescription="Subjects">
+            android:contentDescription="@string/nav_subjects">
 
             <ImageView
                 android:id="@+id/iconNavSubjects"
@@ -184,9 +186,10 @@
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.NavLabel"
                 android:includeFontPadding="false"
+                android:singleLine="true"
                 android:maxLines="1"
                 android:ellipsize="end"
-                android:text="Subjects" />
+                android:text="@string/nav_subjects" />
         </LinearLayout>
 
         <!-- Tab 4: Settings -->
@@ -204,7 +207,7 @@
             android:orientation="vertical"
             android:clickable="true"
             android:focusable="true"
-            android:contentDescription="Settings">
+            android:contentDescription="@string/nav_settings">
 
             <ImageView
                 android:id="@+id/iconNavSettings"
@@ -220,9 +223,10 @@
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.NavLabel"
                 android:includeFontPadding="false"
+                android:singleLine="true"
                 android:maxLines="1"
                 android:ellipsize="end"
-                android:text="Settings" />
+                android:text="@string/nav_settings" />
         </LinearLayout>
     </LinearLayout>
 
@@ -301,7 +305,7 @@
             app:fontFamily="@font/jetbrains_mono_semibold"
             android:textSize="13sp"
             android:textColor="?attr/arPrimaryText"
-            android:text="#00" />
+            android:text="@string/archivist_badge_code" />
     </LinearLayout>
 
     <!-- Card #00 Onboarding Dialogue Overlay (full-screen dim + bottom-anchored card, above dock) -->

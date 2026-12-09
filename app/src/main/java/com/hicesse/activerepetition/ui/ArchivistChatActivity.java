@@ -653,7 +653,7 @@ public class ArchivistChatActivity extends AppCompatActivity {
                             this,
                             getString(
                                     R.string.chat_cache_retention_updated_feedback,
-                                    ChatRetentionPolicy.formatShortLabel(retentionDays)
+                                    ChatCacheSheetHelper.formatShortLabel(this, retentionDays)
                             )
                     );
                 });

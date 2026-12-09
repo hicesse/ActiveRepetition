@@ -12,6 +12,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.ai.ArchivistBubbleCatalog;
 import com.hicesse.activerepetition.ai.ArchivistBubbleEvent;
 import com.hicesse.activerepetition.ai.ArchivistBubbleMessage;
@@ -130,7 +131,9 @@ public final class ArchivistPresenceController {
             return false;
         }
 
-        ArchivistBubbleMessage message = catalog.buildMessage(event, payload);
+        String[] singularPool = context.getResources().getStringArray(R.array.archivist_overdue_singular);
+        String[] pluralPool = context.getResources().getStringArray(R.array.archivist_overdue_plural);
+        ArchivistBubbleMessage message = catalog.buildMessage(event, payload, singularPool, pluralPool);
         if (message == null) {
             return false;
         }

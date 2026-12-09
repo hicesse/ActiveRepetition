@@ -507,7 +507,7 @@ public class SubjectTasksActivity extends AppCompatActivity {
 
         // 1. Offline with zero cached cards
         if (offline && !hasTasks) {
-            txtCount.setText("Offline");
+            txtCount.setText(R.string.subject_tasks_offline_count);
             layoutLoading.setVisibility(View.GONE);
             layoutSearchFilterControls.setVisibility(View.GONE);
             layoutFilterNoMatches.setVisibility(View.GONE);
@@ -515,16 +515,16 @@ public class SubjectTasksActivity extends AppCompatActivity {
             recycler.setVisibility(View.GONE);
             showStatusBanner(
                     false,
-                    "You're offline",
-                    "Reconnect to load cards in this subject.",
-                    "Try again");
+                    getString(R.string.stats_offline_title),
+                    getString(R.string.subject_cards_offline_body),
+                    getString(R.string.common_try_again));
             updateSelectionUi();
             return;
         }
 
         // 2. Initial loading (online, waiting for first Firestore snapshot)
         if (!hasLoadedTasks && !hasTasks && syncErrorMessage == null) {
-            txtCount.setText("Loading…");
+            txtCount.setText(R.string.common_loading);
             layoutLoading.setVisibility(View.VISIBLE);
             layoutSearchFilterControls.setVisibility(View.GONE);
             layoutFilterNoMatches.setVisibility(View.GONE);
@@ -541,11 +541,11 @@ public class SubjectTasksActivity extends AppCompatActivity {
         if (syncErrorMessage != null) {
             showStatusBanner(
                     true,
-                    "Couldn't load cards",
+                    getString(R.string.subject_tasks_sync_error_title),
                     friendlySyncError(syncErrorMessage, offline),
-                    "Try again");
+                    getString(R.string.common_try_again));
             if (!hasTasks) {
-                txtCount.setText("Sync paused");
+                txtCount.setText(R.string.subject_tasks_sync_paused_count);
                 layoutSearchFilterControls.setVisibility(View.GONE);
                 layoutFilterNoMatches.setVisibility(View.GONE);
                 scrollEmpty.setVisibility(View.GONE);
@@ -556,15 +556,17 @@ public class SubjectTasksActivity extends AppCompatActivity {
         } else if (offline) {
             showStatusBanner(
                     false,
-                    "You're offline",
-                    "Showing saved cards. Changes will sync when you reconnect.",
-                    "Retry");
+                    getString(R.string.stats_offline_title),
+                    getString(R.string.home_offline_cached_body),
+                    getString(R.string.common_retry));
         } else {
             layoutStatusBanner.setVisibility(View.GONE);
         }
 
         // 4. Loaded empty vs populated list
-        txtCount.setText(tasks.size() + (tasks.size() == 1 ? " card" : " cards"));
+        txtCount.setText(tasks.size() == 1
+                ? getString(R.string.stats_subject_one_card)
+                : getString(R.string.stats_subject_cards_count, tasks.size()));
         if (tasks.isEmpty()) {
             visibleTasks.clear();
             selectionMode = false;
@@ -607,20 +609,22 @@ public class SubjectTasksActivity extends AppCompatActivity {
             int statusColor;
             String meta;
             if (next.compareTo(today) < 0) {
-                statusLabel = "OVERDUE";
+                statusLabel = getString(R.string.card_status_overdue);
                 statusColor = R.attr.arAccent;
-                meta = HumanCopyFormatter.formatOverdueMeta(task, today) + " · " + HumanCopyFormatter.formatTaskMeta(task);
+                meta = HumanCopyFormatter.formatOverdueMeta(this, task, today)
+                        + " · " + HumanCopyFormatter.formatTaskMeta(this, task);
             } else if (next.equals(today)) {
-                statusLabel = "DUE TODAY";
+                statusLabel = getString(R.string.card_status_due_today);
                 statusColor = R.attr.arPrimaryText;
-                meta = HumanCopyFormatter.formatTaskMeta(task);
+                meta = HumanCopyFormatter.formatTaskMeta(this, task);
             } else {
-                statusLabel = HumanCopyFormatter.formatShortDate(next, today).toUpperCase(Locale.US);
+                statusLabel = HumanCopyFormatter.formatShortDate(this, next, today)
+                        .toUpperCase(HumanCopyFormatter.activeDisplayLocale(this));
                 statusColor = R.attr.arTextMuted;
-                meta = HumanCopyFormatter.formatTaskMeta(task);
+                meta = HumanCopyFormatter.formatTaskMeta(this, task);
             }
             rows.add(new LedgerRowAdapter.RowItem(
-                    subjectTitle != null ? subjectTitle : "SUBJECT",
+                    subjectTitle != null ? subjectTitle : getString(R.string.sheet_card_subject_label),
                     subjectColor,
                     statusLabel,
                     statusColor,
@@ -779,10 +783,10 @@ public class SubjectTasksActivity extends AppCompatActivity {
         singleId.add(task.getId());
 
         new AlertDialog.Builder(this)
-                .setTitle("Delete card")
-                .setMessage("Delete \"" + task.getTitle() + "\"?")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Delete", (d, w) -> deleteTasksWithUndo(singleId, singleSnapshot))
+                .setTitle(R.string.card_delete_title)
+                .setMessage(getString(R.string.card_delete_confirm_message, task.getTitle()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.menu_delete, (d, w) -> deleteTasksWithUndo(singleId, singleSnapshot))
                 .show();
     }
 
@@ -796,7 +800,7 @@ public class SubjectTasksActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.bulk_delete_confirm_title, snapshots.size()))
                 .setMessage(getString(R.string.bulk_delete_confirm_message))
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.bulk_delete_action, (d, w) -> deleteTasksWithUndo(ids, snapshots))
                 .show();
     }
@@ -906,7 +910,7 @@ public class SubjectTasksActivity extends AppCompatActivity {
                         }
                     });
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
 

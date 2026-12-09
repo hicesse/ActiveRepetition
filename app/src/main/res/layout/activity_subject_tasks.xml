@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootSubjectTasks"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -33,7 +34,7 @@
             android:layout_height="@dimen/touch_target_min"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_back"
-            android:contentDescription="Back" />
+            android:contentDescription="@string/common_back_cd" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -51,7 +52,7 @@
                 android:textSize="22sp"
                 android:maxLines="2"
                 android:ellipsize="end"
-                android:text="Subject" />
+                android:text="@string/subject_cards_default_title" />
 
             <TextView
                 android:id="@+id/txtSubjectTaskCount"
@@ -59,7 +60,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.Meta"
-                android:text="Loading…" />
+                android:text="@string/common_loading" />
         </LinearLayout>
 
         <TextView
@@ -80,14 +81,14 @@
             android:fontFamily="@font/jetbrains_mono_semibold"
             android:textSize="12sp"
             android:textColor="?attr/arPrimaryText"
-            android:text="#00" />
+            android:text="@string/archivist_badge_code" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAddSubjectTask"
             style="@style/Widget.AR.TonalPillButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="+ New" />
+            android:text="@string/common_new_plus" />
 
         <ImageButton
             android:id="@+id/btnSubjectTasksMenu"
@@ -331,7 +332,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/space_md"
                     android:textAppearance="@style/TextAppearance.AR.Body"
-                    android:text="Loading cards…" />
+                    android:text="@string/subject_cards_loading" />
             </LinearLayout>
 
             <!-- Designed Offline / Sync Error Card with Retry -->
@@ -369,7 +370,7 @@
                         android:layout_weight="1"
                         android:textAppearance="@style/TextAppearance.AR.Title"
                         android:textSize="15sp"
-                        android:text="You're offline" />
+                        android:text="@string/stats_offline_title" />
                 </LinearLayout>
 
                 <TextView
@@ -378,7 +379,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xs"
                     android:textAppearance="@style/TextAppearance.AR.Body"
-                    android:text="Reconnect to load cards in this subject." />
+                    android:text="@string/subject_cards_offline_body" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSubjectTasksStatusRetry"
@@ -386,7 +387,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_md"
-                    android:text="Try again" />
+                    android:text="@string/common_try_again" />
             </LinearLayout>
 
             <!-- Scrollable Soft Tonal Empty State with Card-Box Glyph & CTA Pill -->
@@ -423,14 +424,14 @@
                         android:layout_marginTop="@dimen/space_md"
                         android:textAppearance="@style/TextAppearance.AR.Headline"
                         android:textSize="20sp"
-                        android:text="No cards filed yet." />
+                        android:text="@string/subject_cards_empty_title" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Body"
-                        android:text="Start this divider tab by adding your first concept to recall." />
+                        android:text="@string/subject_cards_empty_body" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnEmptyAddFirstCard"
@@ -438,7 +439,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_lg"
-                        android:text="Add first card" />
+                        android:text="@string/subject_cards_add_first" />
                 </LinearLayout>
             </androidx.core.widget.NestedScrollView>
 

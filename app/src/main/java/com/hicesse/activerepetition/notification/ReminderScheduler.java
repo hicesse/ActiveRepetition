@@ -8,6 +8,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 
+import com.hicesse.activerepetition.R;
+
 import java.util.Calendar;
 import java.util.Locale;
 
@@ -26,10 +28,10 @@ public final class ReminderScheduler {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
-                    "Daily Study Reminders",
+                    context.getString(R.string.reminder_channel_name),
                     NotificationManager.IMPORTANCE_DEFAULT
             );
-            channel.setDescription("Reminds you when Active Repetition tasks are due for review.");
+            channel.setDescription(context.getString(R.string.reminder_channel_desc));
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) {
                 nm.createNotificationChannel(channel);
