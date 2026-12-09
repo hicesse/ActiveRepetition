@@ -1,23 +1,40 @@
-# Open Questions
+# Open Questions & User Action Tracker
 
-Items awaiting user clarification or input before proceeding cleanly across phases.
+Tracks resolved Gate decisions and remaining `TODO(user)` items across phases.
 
-## Gate A (Blocking / Required Inputs)
+---
 
-1. **`TODO(user)` — Actual Firestore security rules:**
-   Paste verbatim the real Firestore security rules currently deployed in the Firebase Console so Phase 1 can verify every existing and proposed field/collection against them.
+## Resolved at Gate A (`2026-12-09`)
 
-2. **`TODO(user)` — Cloudflare Worker owner (`workers/card00-proxy`):**
-   Clarify who owns the deployed Cloudflare account for `active-repetition-card00.fhutka3180.workers.dev` and whether you will be able to deploy updated Worker code later (for F4 / F7).
+1. **Self-Managed Infrastructure Ownership (Firebase + Cloudflare Worker):**
+   - *Resolution:* Because the original owner (Fhutka Hiban Dairoby) is no longer active, Muhammad Ghiffari will provision and own a self-managed **Firebase project** (`com.hicesse.activerepetition`) and **Cloudflare Worker** (`card00-proxy`) for `v2.5.0`. Complete ready-to-publish Firestore rules have been drafted in [`RULES_CHANGES_NEEDED.md`](RULES_CHANGES_NEEDED.md).
+2. **F7 Sign-In Policy:**
+   - *Resolution:* Allow **any verified Google account** (`sign_in_provider == "google.com"` + `email_verified == true`), **excluding disposable / throwaway / spam email domains** (29-domain canonical denylist synchronized across Android client, Cloudflare Worker, and Firestore Security Rules; specified in [`features/F7-google-signin-policy.md`](features/F7-google-signin-policy.md)).
+3. **AI Tools Disclosure in Final Report:**
+   - *Resolution:* Optional per course rules, approved to include a concise, transparent **"AI-Assisted Development Disclosure"** subsection in `REPORT.md` to strengthen academic rigor.
+4. **Pitch Deck Source of Truth:**
+   - *Resolution:* Provided at `docs/_inputs/ActiveRepetition_Presentation.pdf.pdf` (12 slides) and audited into [`_evidence.md`](_evidence.md). User also requested an upgraded post-report `v2.5.0` presentation deck (charts, animations, 3D visuals) after Phase 5/6.
+5. **GitHub Repository Strategy (`hicesse` vs `muhammadghiffari`):**
+   - *Resolution:* User (`muhammadghiffari`) is a collaborator on `hicesse/ActiveRepetition` and also owns `github.com/muhammadghiffari`. All Phase 1–4 commits remain strictly local on `release/2.5.0` / `feat/*` per Hard Rule 4; `UpdatePolicy` can allowlist both `hicesse/ActiveRepetition` and `muhammadghiffari/ActiveRepetition` so releases work seamlessly whether published directly on `hicesse/ActiveRepetition` or on `muhammadghiffari/ActiveRepetition` + PR.
 
-3. **`TODO(user)` — F7 Sign-in policy decision:**
-   Decide whether to keep the `@gmail.com`-only restriction from v2.4.0 or allow any verified Google account (including Google Workspace / campus domains).
+---
 
-4. **`TODO(user)` — AI tools disclosure requirement:**
-   Confirm whether the Mobile Application Development course (semester 20261) requires disclosing AI coding/writing tools used in the Final Project Report.
+## Active `TODO(user)` Items
 
-5. **`TODO(user)` — Pitch deck in `docs/_inputs/`:**
-   Place the pitch deck files into `docs/_inputs/` (directory currently missing) as the source of truth for the client, problem statement, persona, and post-pitch comparison.
+### Before Phase 2 Execution (`./gradlew testDebugUnitTest assembleDebug lint`)
 
-6. **`TODO(user)` — Android build environment before Phase 2:**
-   Confirm how JDK 17, Android SDK API 34, and `app/google-services.json` (gitignored) will be set up in WSL (or another build workflow) so `./gradlew testDebugUnitTest`, `./gradlew assembleDebug`, and `lint` can execute in Phase 2.
+1. **`TODO(user)` — WSL2 / Android Build Toolchain + `app/google-services.json`:**
+   - Install **OpenJDK 17** and **Android SDK Platform 34 (`platforms;android-34`, `build-tools;34.0.0`)** in WSL2 (or confirm permission for the agent to assist with non-destructive SDK/JDK setup), and place the `app/google-services.json` file from Muhammad Ghiffari's new Firebase project into `app/google-services.json` (gitignored).
+2. **`TODO(user)` — New Firebase Project ID & Cloudflare Worker URL (when created):**
+   - Share the new Firebase `project_id` (for `workers/card00-proxy/wrangler.toml` `FIREBASE_PROJECT_ID`) and new Cloudflare Worker `*.workers.dev` URL (for `app/build.gradle` `CARD00_PROXY_URL` default; can also be overridden dynamically via `app_config/android.ai_proxy_url`).
+
+### Phase 4 & Phase 6 Inputs
+
+3. **`TODO(user)` — Physical Device Manual Testing (`MANUAL_TEST_PLAN.md`) & Screenshots (`S01..Snn`):**
+   - Execute manual test cases on a real Android phone using a demo Google account (hiding personal email/phone) and capture screenshots in Phase 4.
+4. **`TODO(user)` — External Usability Run (`USABILITY_KIT.md`):**
+   - Either run the 15-minute script + SUS questionnaire with real participants and enter real scores, or confirm stating plainly in `REPORT.md` that no external usability study was conducted (team heuristic review only).
+5. **`TODO(user)` — Team Member Confirmation (Section 2 Contribution Rules):**
+   - Confirm whether any additional member-specific notes exist beyond the pitch roles table and `git shortlog -sne` facts.
+6. **`TODO(user)` — Upgraded `v2.5.0` Pitch Deck Format Preference (Post-Phase 6):**
+   - Confirm preferred format: Interactive Web Presentation (`HTML + Three.js 3D + Chart.js`), `PPTX`, or both.
