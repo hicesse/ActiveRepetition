@@ -1,9 +1,9 @@
 # Project Progress Checkpoint
 
-- **Current Phase:** Phase 2 (Implementation) — **COMPLETE (all 7 features `F1`–`F7` merged on `release/2.5.0`); ready for Phase 3 (Hardening)**
-- **Active Planner Guideline:** **Carbon** next *(Phase 3 whole-diff hardening, security, lifecycle, offline & accessibility audit)*
+- **Current Phase:** Phase 3 (Hardening) — **COMPLETE (`782024b` merged on `release/2.5.0`); ready for Phase 4 (Device Testing)**
+- **Active Planner Guideline:** **Neon** next *(Phase 4 manual test plan >= 25 cases, usability kit, and optional ADB screenshot capture)*
 - **Repository:** `https://github.com/hicesse/ActiveRepetition`
-- **Branch:** `release/2.5.0` (`HEAD` at F6 merge `b7e9b96` prior to docs commit; `main` untouched at `a3f9e2b`)
+- **Branch:** `release/2.5.0` (`HEAD` after Phase 3 hardening merge `782024b`; `main` untouched at `a3f9e2b`)
 - **Date Updated:** `2026-12-09`
 
 ## Artifacts Produced / Updated in Phase 1
@@ -29,9 +29,20 @@
 6. **DONE (`436fd44`) — `feat/f7-signin-policy` (F7):** Verified Google account validator (`Locale.US`) with canonical 29-domain disposable/spam denylist + subdomain blocking across Android (`GmailValidator`, `AccountDeletionGuard`, `GoogleSignInHelper`, `ArchivistApiClient`, `strings.xml`), Cloudflare Worker (`firebaseAuth.js`, not deployed), and Firestore rules regex (`RULES_CHANGES_NEEDED.md`). Verified: `94/94` Android unit tests (`16` suites), `assembleDebug` OK, `lint` 0 errors (`364` warnings), `16/16` Worker tests passing.
 7. **DONE (`b7e9b96`) — `feat/f6-indonesian-localization` (F6):** Externalized all hardcoded XML & Java UI copy (`values/strings.xml`, `619` total / `615` translatable `<string>` entries and `2` `<string-array>` entries, `0` remaining `HardcodedText`), full Indonesian translation (`app/src/main/res/values-in/strings.xml`, `615/615` + `2/2` parity), Settings language picker (`System default` / `English` / `Bahasa Indonesia`) via `AppCompatDelegate.setApplicationLocales` + `locales_config.xml` + `AppLocalesMetadataHolderService`, pure `LocalizationParityTest` (`4` tests) & extended `LocaleCalendarTest` (`3` tests proving `Locale.US` Gregorian `YYYY-MM-DD` stability under `id-ID`/`in-ID`), `Context`-aware localized formatters keeping all JVM domain suites green. Verified: **`99/99` Android unit tests (`17` suites)**, `assembleDebug` OK, `lint` **`0` errors** (`136` warnings; `0` `MissingTranslation` / `ExtraTranslation` / `StringFormatMatches` / `HardcodedText`), `16/16` Worker tests passing, `Sm2Algorithm.java` untouched.
 
+## Phase 3 Hardening Status: COMPLETE (`782024b`)
+
+- **Report & Evidence:** [`docs/final-report/PHASE3_HARDENING.md`](PHASE3_HARDENING.md) and [`docs/final-report/_evidence.md`](_evidence.md) (Section 6).
+- **Key Hardenings Merged (`782024b`):**
+  1. **`allowBackup` Security & Privacy Fix:** Added `res/xml/backup_rules.xml` (`fullBackupContent`) and `res/xml/data_extraction_rules.xml` (`dataExtractionRules` for cloud backup & D2D transfer) excluding `ar_study_lock_prefs.xml`, `ar_card00_chat_prefs.xml`, and `filesDir` (`card00_chat_*.json`), verified by `LocalizationParityTest`.
+  2. **CSV, AI & Firestore Rules Hardening:** Expanded `CsvCardCodec.sanitizeForSpreadsheetExport` (raw `\t`/`\r` + whitespace/control-prefixed `=`, `+`, `-`, `@`, `|`), enforced `RULES_CHANGES_NEEDED.md` field length & SM-2 bounds in `FirestoreRepository`, capped `StudyContextSnapshot` string items to `<= 120` chars, and added explicit pre-send AI disclosure on `ArchivistChatActivity`.
+  3. **Lifecycle, Rotation & SAF:** Added `onSaveInstanceState` restoration to `NotesToCardsActivity` and `ReviewActivity` (active queue + Session Summary), `AppLockSessionTracker.suppressNextBackgroundLock()` before SAF file pickers, `AppCompat` `AlertDialog` + lifecycle guard in `CsvTransferHelper`, and null-UID guard in `StatisticsActivity`.
+  4. **Accessibility, `1.3x` Font Scale & Landscape:** Upgraded all 5 `< 48dp` interactive controls to `48dp`, localized `DueForecastBarChartView` & `ReviewHeatmapView` weekday axes with `1.3x` width auto-fit, added `res/values-land/dimens.xml` for landscape review cards, and achieved `625/625` EN/ID string parity (`0` `HardcodedText` warnings).
+  5. **Instrumented Main-Flow Suite (`NOT RUN`):** Added `MainFlowsInstrumentedTest.java` (`8` tests, `0` new external Maven dependencies); compiled via `assembleDebugAndroidTest` (`app-debug-androidTest.apk`) and explicitly marked **`NOT RUN`** (no emulator/device attached in WSL2).
+- **Verified Counts on `release/2.5.0`:** **`100/100` Android JUnit 4 unit tests (`17` suites)**, `assembleDebug` OK, `assembleDebugAndroidTest` OK (`NOT RUN`), `lint` **`0` errors** (`136` warnings), **`16/16` Worker tests** (not deployed), `Sm2Algorithm.java` untouched (`0`-byte diff vs `main`).
+
 ## Next Gate / Action
 
-- **User Gate:** Phase 2 (`F1`–`F7`) is complete. Present Indonesian summary and **wait for user `"next"`** before beginning **Phase 3 (Hardening)** with recommended Planner **Carbon**.
+- **User Gate:** Phase 3 (Hardening) is complete. Present Indonesian summary and **wait for user `"next"`** before beginning **Phase 4 (Device Testing)** with recommended Planner **Neon**.
 
 ## Gate B Status: APPROVED (`2026-12-09`)
 
