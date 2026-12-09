@@ -89,6 +89,37 @@ location of your Java installation.
 
 ---
 
+## 4B. Post-Toolchain Provisioning Verified `v2.4.0` Baseline (`2026-12-09`)
+
+User-space Eclipse Temurin JDK `17.0.21.1+2` (`$HOME/.local/jdks/jdk-17`) and Android SDK (`platforms;android-34`, `build-tools;34.0.0`, `platform-tools` at `$HOME/Android/Sdk`) were provisioned in WSL2, alongside a local gitignored compile-only placeholder `app/google-services.json` (`package_name: com.hicesse.activerepetition`) used solely for offline build and JVM unit test verification. **The real Firebase Console `app/google-services.json` must replace the placeholder before Phase 4 device testing and Phase 5 release APK packaging.**
+
+### Verified Command: `./gradlew testDebugUnitTest assembleDebug lint --console=plain`
+
+- **Result:** **BUILD SUCCESSFUL** (`44 actionable tasks: 44 executed`)
+- **Debug APK:** `app/build/outputs/apk/debug/app-debug.apk` (`11,231,892` bytes)
+- **Unit Tests Summary:** **`68` tests across `11` suites — `68` passed, `0` failed, `0` errors, `0` skipped**
+
+| Suite (`app/src/test/...`) | Tests | Failures | Errors | Skipped | Time |
+| :--- | :-: | :-: | :-: | :-: | :-: |
+| `AccountDeletionGuardTest` | 6 | 0 | 0 | 0 | 0.04s |
+| `ArchivistBubbleCatalogTest` | 3 | 0 | 0 | 0 | 0.033s |
+| `ArchivistConfigAndApiTest` | 5 | 0 | 0 | 0 | 0.08s |
+| `ChatCachePolicyTest` | 7 | 0 | 0 | 0 | 0.094s |
+| `GmailValidatorTest` | 10 | 0 | 0 | 0 | 0.003s |
+| `HomeDailyProgressTest` | 7 | 0 | 0 | 0 | 0.023s |
+| `LocaleCalendarTest` | 2 | 0 | 0 | 0 | 0.06s |
+| `Sm2AlgorithmTest` | 8 | 0 | 0 | 0 | 0.034s |
+| `StreakCalculatorTest` | 5 | 0 | 0 | 0 | 0.028s |
+| `StudyLockPolicyTest` | 7 | 0 | 0 | 0 | 0.019s |
+| `UpdatePolicyTest` | 8 | 0 | 0 | 0 | 0.032s |
+| **Total** | **68** | **0** | **0** | **0** | — |
+
+- **Android Lint Summary (`app/build/reports/lint-results-debug.xml`):**
+  - **Errors:** `0`
+  - **Warnings:** `333` total (`HardcodedText`: 185, `SetTextI18n`: 80, `Overdraw`: 12, `UseCompoundDrawables`: 11, `GradleDependency`: 8, `DiscouragedApi`: 8, `InflateParams`: 6, `UselessParent`: 4, `SmallSp`: 4, `NotifyDataSetChanged`: 3, `ObsoleteSdkInt`: 3, `UnusedResources`: 3, `PluralsCandidate`: 2, `AppBundleLocaleChanges`: 1, `DisableBaselineAlignment`: 1, `TooDeepLayout`: 1, `Autofill`: 1).
+
+---
+
 ## 5. Cloudflare Worker Baseline Results (Real Command Output)
 
 - **Command:** `(cd workers/card00-proxy && npm test)` (runs `node --test test/*.test.js`)

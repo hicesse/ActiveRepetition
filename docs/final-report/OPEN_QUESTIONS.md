@@ -19,12 +19,19 @@ Tracks resolved Gate decisions and remaining `TODO(user)` items across phases.
 
 ---
 
+## Resolved at Gate B / Phase 2A Setup (`2026-12-09`)
+
+6. **WSL2 Android Build Toolchain:**
+   - *Resolution:* Provisioned user-space OpenJDK `17.0.21.1+2` (`$HOME/.local/jdks/jdk-17`) and Android SDK `platforms;android-34` / `build-tools;34.0.0` (`$HOME/Android/Sdk`), plus a gitignored compile-only placeholder `app/google-services.json`. Verified `v2.4.0` baseline (`68/68` unit tests, `assembleDebug`, `lint` 0 errors).
+
+---
+
 ## Active `TODO(user)` Items
 
-### Before Phase 2 Execution (`./gradlew testDebugUnitTest assembleDebug lint`)
+### Before Phase 4 Device Testing & Phase 5 Release Packaging
 
-1. **`TODO(user)` — WSL2 / Android Build Toolchain + `app/google-services.json`:**
-   - Install **OpenJDK 17** and **Android SDK Platform 34 (`platforms;android-34`, `build-tools;34.0.0`)** in WSL2 (or confirm permission for the agent to assist with non-destructive SDK/JDK setup), and place the `app/google-services.json` file from Muhammad Ghiffari's new Firebase project into `app/google-services.json` (gitignored).
+1. **`TODO(user)` — Real Firebase `app/google-services.json`:**
+   - Replace the local compile-only placeholder `app/google-services.json` (gitignored) with the real `google-services.json` downloaded from Muhammad Ghiffari's Firebase project (`com.hicesse.activerepetition`, with SHA-1 registered) before running live auth/sync tests on device in Phase 4 and building the `v2.5.0` release APK in Phase 5.
 2. **`TODO(user)` — New Firebase Project ID & Cloudflare Worker URL (when created):**
    - Share the new Firebase `project_id` (for `workers/card00-proxy/wrangler.toml` `FIREBASE_PROJECT_ID`) and new Cloudflare Worker `*.workers.dev` URL (for `app/build.gradle` `CARD00_PROXY_URL` default; can also be overridden dynamically via `app_config/android.ai_proxy_url`).
 
