@@ -7,10 +7,14 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,18 +24,26 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.ai.ArchivistConfigPreferences;
 import com.hicesse.activerepetition.ai.StudyContextSnapshot;
 import com.hicesse.activerepetition.data.FirestoreRepository;
+import com.hicesse.activerepetition.domain.CardFilterEngine;
+import com.hicesse.activerepetition.domain.CardFilterEngine.FilterMode;
 import com.hicesse.activerepetition.domain.DateUtils;
 import com.hicesse.activerepetition.model.StudyTask;
 import com.hicesse.activerepetition.model.Subject;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Color-Accented Card Box listing all study cards inside a single Subject.
@@ -42,6 +54,11 @@ public class SubjectTasksActivity extends AppCompatActivity {
     public static final String EXTRA_SUBJECT_TITLE = "subject_title";
     public static final String EXTRA_SUBJECT_DESC = "subject_desc";
     public static final String EXTRA_SUBJECT_COLOR = "subject_color";
+
+    private static final String STATE_SEARCH_QUERY = "state_search_query";
+    private static final String STATE_FILTER_MODE = "state_filter_mode";
+    private static final String STATE_SELECTION_MODE = "state_selection_mode";
+    private static final String STATE_SELECTED_IDS = "state_selected_ids";
 
     private FirestoreRepository repo;
     private String subjectId;
@@ -56,14 +73,34 @@ public class SubjectTasksActivity extends AppCompatActivity {
     private TextView txtStatusTitle;
     private TextView txtStatusMessage;
     private MaterialButton btnStatusRetry;
+    private View layoutBulkActionBar;
+    private TextView txtBulkCount;
+    private MaterialButton btnBulkSelectAll;
+    private MaterialButton btnBulkMove;
+    private MaterialButton btnBulkDelete;
+    private View layoutSearchFilterControls;
+    private TextInputEditText edtSearch;
+    private ChipGroup chipGroupFilters;
+    private Chip chipAll;
+    private Chip chipDue;
+    private Chip chipOverdue;
+    private Chip chipNew;
+    private Chip chipStarred;
+    private View layoutFilterNoMatches;
     private RecyclerView recycler;
     private LedgerRowAdapter adapter;
     private boolean hasLoadedTasks = false;
     @Nullable
     private String syncErrorMessage = null;
 
+    private String searchQuery = "";
+    private FilterMode activeFilterMode = FilterMode.ALL;
+    private boolean selectionMode = false;
+    private final Set<String> selectedTaskIds = new HashSet<>();
+
     private final List<Subject> allSubjects = new ArrayList<>();
     private final List<StudyTask> tasks = new ArrayList<>();
+    private final List<StudyTask> visibleTasks = new ArrayList<>();
 
     private ListenerRegistration subjectsReg;
     private ListenerRegistration tasksReg;
@@ -104,6 +141,37 @@ public class SubjectTasksActivity extends AppCompatActivity {
         txtStatusTitle = findViewById(R.id.txtSubjectTasksStatusTitle);
         txtStatusMessage = findViewById(R.id.txtSubjectTasksStatusMessage);
         btnStatusRetry = findViewById(R.id.btnSubjectTasksStatusRetry);
+        layoutBulkActionBar = findViewById(R.id.layoutBulkActionBar);
+        txtBulkCount = findViewById(R.id.txtBulkCount);
+        btnBulkSelectAll = findViewById(R.id.btnBulkSelectAll);
+        btnBulkMove = findViewById(R.id.btnBulkMove);
+        btnBulkDelete = findViewById(R.id.btnBulkDelete);
+        layoutSearchFilterControls = findViewById(R.id.layoutSearchFilterControls);
+        edtSearch = findViewById(R.id.edtSubjectSearch);
+        chipGroupFilters = findViewById(R.id.chipGroupCardFilters);
+        chipAll = findViewById(R.id.chipFilterAll);
+        chipDue = findViewById(R.id.chipFilterDue);
+        chipOverdue = findViewById(R.id.chipFilterOverdue);
+        chipNew = findViewById(R.id.chipFilterNew);
+        chipStarred = findViewById(R.id.chipFilterStarred);
+        layoutFilterNoMatches = findViewById(R.id.layoutFilterNoMatches);
+
+        if (savedInstanceState != null) {
+            searchQuery = savedInstanceState.getString(STATE_SEARCH_QUERY, "");
+            String savedMode = savedInstanceState.getString(STATE_FILTER_MODE);
+            if (savedMode != null) {
+                try {
+                    activeFilterMode = FilterMode.valueOf(savedMode);
+                } catch (IllegalArgumentException ignored) {
+                    activeFilterMode = FilterMode.ALL;
+                }
+            }
+            selectionMode = savedInstanceState.getBoolean(STATE_SELECTION_MODE, false);
+            ArrayList<String> savedIds = savedInstanceState.getStringArrayList(STATE_SELECTED_IDS);
+            if (savedIds != null) {
+                selectedTaskIds.addAll(savedIds);
+            }
+        }
 
         if (subjectDesc != null && !subjectDesc.trim().isEmpty()) {
             desc.setVisibility(View.VISIBLE);
@@ -124,7 +192,44 @@ public class SubjectTasksActivity extends AppCompatActivity {
                 confirmDeleteTask(task);
             }
         });
+        adapter.setSelectionListener(new LedgerRowAdapter.SelectionListener() {
+            @Override
+            public void onStartSelection(@NonNull StudyTask task) {
+                if (task.getId() == null) return;
+                selectionMode = true;
+                selectedTaskIds.add(task.getId());
+                updateSelectionUi();
+            }
+
+            @Override
+            public void onToggleSelection(@NonNull StudyTask task) {
+                if (task.getId() == null) return;
+                if (selectedTaskIds.contains(task.getId())) {
+                    selectedTaskIds.remove(task.getId());
+                    if (selectedTaskIds.isEmpty()) {
+                        selectionMode = false;
+                    }
+                } else {
+                    selectedTaskIds.add(task.getId());
+                }
+                updateSelectionUi();
+            }
+        });
         recycler.setAdapter(adapter);
+
+        setupSearchAndFilterControls();
+        setupBulkActionBar();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (selectionMode) {
+                    exitSelectionMode();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
 
         View.OnClickListener openAddCard = v -> {
             List<Subject> list = !allSubjects.isEmpty() ? allSubjects : buildFallbackSubjectList();
@@ -182,6 +287,15 @@ public class SubjectTasksActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         renderState();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_SEARCH_QUERY, searchQuery);
+        outState.putString(STATE_FILTER_MODE, activeFilterMode.name());
+        outState.putBoolean(STATE_SELECTION_MODE, selectionMode);
+        outState.putStringArrayList(STATE_SELECTED_IDS, new ArrayList<>(selectedTaskIds));
     }
 
     @Override
@@ -258,6 +372,8 @@ public class SubjectTasksActivity extends AppCompatActivity {
         if (offline && !hasTasks) {
             txtCount.setText("Offline");
             layoutLoading.setVisibility(View.GONE);
+            layoutSearchFilterControls.setVisibility(View.GONE);
+            layoutFilterNoMatches.setVisibility(View.GONE);
             scrollEmpty.setVisibility(View.GONE);
             recycler.setVisibility(View.GONE);
             showStatusBanner(
@@ -265,6 +381,7 @@ public class SubjectTasksActivity extends AppCompatActivity {
                     "You're offline",
                     "Reconnect to load cards in this subject.",
                     "Try again");
+            updateSelectionUi();
             return;
         }
 
@@ -272,9 +389,12 @@ public class SubjectTasksActivity extends AppCompatActivity {
         if (!hasLoadedTasks && !hasTasks && syncErrorMessage == null) {
             txtCount.setText("Loading…");
             layoutLoading.setVisibility(View.VISIBLE);
+            layoutSearchFilterControls.setVisibility(View.GONE);
+            layoutFilterNoMatches.setVisibility(View.GONE);
             layoutStatusBanner.setVisibility(View.GONE);
             scrollEmpty.setVisibility(View.GONE);
             recycler.setVisibility(View.GONE);
+            updateSelectionUi();
             return;
         }
 
@@ -289,8 +409,11 @@ public class SubjectTasksActivity extends AppCompatActivity {
                     "Try again");
             if (!hasTasks) {
                 txtCount.setText("Sync paused");
+                layoutSearchFilterControls.setVisibility(View.GONE);
+                layoutFilterNoMatches.setVisibility(View.GONE);
                 scrollEmpty.setVisibility(View.GONE);
                 recycler.setVisibility(View.GONE);
+                updateSelectionUi();
                 return;
             }
         } else if (offline) {
@@ -306,18 +429,42 @@ public class SubjectTasksActivity extends AppCompatActivity {
         // 4. Loaded empty vs populated list
         txtCount.setText(tasks.size() + (tasks.size() == 1 ? " card" : " cards"));
         if (tasks.isEmpty()) {
+            visibleTasks.clear();
+            selectionMode = false;
+            selectedTaskIds.clear();
+            layoutSearchFilterControls.setVisibility(View.GONE);
+            layoutFilterNoMatches.setVisibility(View.GONE);
             scrollEmpty.setVisibility(View.VISIBLE);
             recycler.setVisibility(View.GONE);
             adapter.submitList(new ArrayList<>());
+            updateSelectionUi();
             return;
         }
 
         scrollEmpty.setVisibility(View.GONE);
-        recycler.setVisibility(View.VISIBLE);
+        layoutSearchFilterControls.setVisibility(View.VISIBLE);
 
         String today = DateUtils.todayStr();
+        updateFilterChipCounts(today);
+        pruneMissingSelections();
+
+        List<StudyTask> filtered = CardFilterEngine.filter(tasks, activeFilterMode, searchQuery, today);
+        visibleTasks.clear();
+        visibleTasks.addAll(filtered);
+
+        if (filtered.isEmpty()) {
+            layoutFilterNoMatches.setVisibility(View.VISIBLE);
+            recycler.setVisibility(View.GONE);
+            adapter.submitList(new ArrayList<>());
+            updateSelectionUi();
+            return;
+        }
+
+        layoutFilterNoMatches.setVisibility(View.GONE);
+        recycler.setVisibility(View.VISIBLE);
+
         List<LedgerRowAdapter.RowItem> rows = new ArrayList<>();
-        for (StudyTask task : tasks) {
+        for (StudyTask task : filtered) {
             String next = task.getNextReview() != null ? task.getNextReview() : "";
             String statusLabel;
             int statusColor;
@@ -347,18 +494,198 @@ public class SubjectTasksActivity extends AppCompatActivity {
             ));
         }
         adapter.submitList(rows);
+        updateSelectionUi();
+    }
+
+    private void setupSearchAndFilterControls() {
+        if (!searchQuery.isEmpty()) {
+            edtSearch.setText(searchQuery);
+        }
+        chipGroupFilters.check(chipIdForMode(activeFilterMode));
+
+        edtSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String next = s != null ? s.toString() : "";
+                if (!next.equals(searchQuery)) {
+                    searchQuery = next;
+                    renderState();
+                }
+            }
+        });
+
+        chipGroupFilters.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) return;
+            FilterMode next = modeForChipId(checkedIds.get(0));
+            if (next != activeFilterMode) {
+                activeFilterMode = next;
+                renderState();
+            }
+        });
+
+        findViewById(R.id.btnResetFilters).setOnClickListener(v -> {
+            searchQuery = "";
+            activeFilterMode = FilterMode.ALL;
+            edtSearch.setText("");
+            chipGroupFilters.check(R.id.chipFilterAll);
+            renderState();
+        });
+    }
+
+    private void setupBulkActionBar() {
+        findViewById(R.id.btnBulkClose).setOnClickListener(v -> exitSelectionMode());
+        btnBulkSelectAll.setOnClickListener(v -> {
+            if (visibleTasks.isEmpty()) return;
+            boolean allVisibleSelected = true;
+            for (StudyTask t : visibleTasks) {
+                if (t.getId() != null && !selectedTaskIds.contains(t.getId())) {
+                    allVisibleSelected = false;
+                    break;
+                }
+            }
+            if (allVisibleSelected) {
+                selectedTaskIds.clear();
+                selectionMode = false;
+            } else {
+                selectionMode = true;
+                for (StudyTask t : visibleTasks) {
+                    if (t.getId() != null) selectedTaskIds.add(t.getId());
+                }
+            }
+            updateSelectionUi();
+        });
+        btnBulkMove.setOnClickListener(v -> showBulkMoveDialog());
+        btnBulkDelete.setOnClickListener(v -> confirmBulkDelete());
+    }
+
+    private void exitSelectionMode() {
+        selectionMode = false;
+        selectedTaskIds.clear();
+        updateSelectionUi();
+    }
+
+    private void pruneMissingSelections() {
+        if (selectedTaskIds.isEmpty()) return;
+        Set<String> validIds = new HashSet<>();
+        for (StudyTask t : tasks) {
+            if (t.getId() != null) validIds.add(t.getId());
+        }
+        selectedTaskIds.retainAll(validIds);
+        if (selectedTaskIds.isEmpty()) {
+            selectionMode = false;
+        }
+    }
+
+    private void updateSelectionUi() {
+        boolean showBar = selectionMode && !selectedTaskIds.isEmpty();
+        layoutBulkActionBar.setVisibility(showBar ? View.VISIBLE : View.GONE);
+        if (showBar) {
+            txtBulkCount.setText(getString(R.string.bulk_selected_count, selectedTaskIds.size()));
+            btnBulkMove.setEnabled(true);
+            btnBulkDelete.setEnabled(true);
+        }
+        adapter.setSelectionState(showBar, selectedTaskIds);
+    }
+
+    private void updateFilterChipCounts(@NonNull String today) {
+        Map<FilterMode, Integer> counts = CardFilterEngine.countByFilter(tasks, today);
+        chipAll.setText(getString(R.string.filter_count_format,
+                getString(R.string.filter_all), counts.get(FilterMode.ALL)));
+        chipDue.setText(getString(R.string.filter_count_format,
+                getString(R.string.filter_due), counts.get(FilterMode.DUE)));
+        chipOverdue.setText(getString(R.string.filter_count_format,
+                getString(R.string.filter_overdue), counts.get(FilterMode.OVERDUE)));
+        chipNew.setText(getString(R.string.filter_count_format,
+                getString(R.string.filter_new), counts.get(FilterMode.NEW)));
+        chipStarred.setText(getString(R.string.filter_count_format,
+                getString(R.string.filter_starred), counts.get(FilterMode.STARRED)));
+    }
+
+    private int chipIdForMode(@NonNull FilterMode mode) {
+        switch (mode) {
+            case DUE: return R.id.chipFilterDue;
+            case OVERDUE: return R.id.chipFilterOverdue;
+            case NEW: return R.id.chipFilterNew;
+            case STARRED: return R.id.chipFilterStarred;
+            case ALL:
+            default: return R.id.chipFilterAll;
+        }
+    }
+
+    @NonNull
+    private FilterMode modeForChipId(int chipId) {
+        if (chipId == R.id.chipFilterDue) return FilterMode.DUE;
+        if (chipId == R.id.chipFilterOverdue) return FilterMode.OVERDUE;
+        if (chipId == R.id.chipFilterNew) return FilterMode.NEW;
+        if (chipId == R.id.chipFilterStarred) return FilterMode.STARRED;
+        return FilterMode.ALL;
+    }
+
+    @NonNull
+    private List<StudyTask> snapshotSelectedTasks() {
+        List<StudyTask> snapshots = new ArrayList<>();
+        for (StudyTask t : tasks) {
+            if (t.getId() != null && selectedTaskIds.contains(t.getId())) {
+                snapshots.add(t.copy());
+            }
+        }
+        return snapshots;
     }
 
     private void confirmDeleteTask(StudyTask task) {
+        List<StudyTask> singleSnapshot = new ArrayList<>();
+        singleSnapshot.add(task.copy());
+        List<String> singleId = new ArrayList<>();
+        singleId.add(task.getId());
+
         new AlertDialog.Builder(this)
                 .setTitle("Delete card")
                 .setMessage("Delete \"" + task.getTitle() + "\"?")
                 .setNegativeButton("Cancel", null)
-                .setPositiveButton("Delete", (d, w) ->
-                        repo.deleteTask(task.getId(), new FirestoreRepository.Callback<Void>() {
+                .setPositiveButton("Delete", (d, w) -> deleteTasksWithUndo(singleId, singleSnapshot))
+                .show();
+    }
+
+    private void confirmBulkDelete() {
+        List<StudyTask> snapshots = snapshotSelectedTasks();
+        if (snapshots.isEmpty()) return;
+        List<String> ids = new ArrayList<>(snapshots.size());
+        for (StudyTask s : snapshots) {
+            ids.add(s.getId());
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.bulk_delete_confirm_title, snapshots.size()))
+                .setMessage(getString(R.string.bulk_delete_confirm_message))
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton(R.string.bulk_delete_action, (d, w) -> deleteTasksWithUndo(ids, snapshots))
+                .show();
+    }
+
+    private void deleteTasksWithUndo(
+            @NonNull List<String> ids,
+            @NonNull List<StudyTask> snapshots
+    ) {
+        repo.deleteTasksBatch(ids, new FirestoreRepository.Callback<Void>() {
+            @Override
+            public void onSuccess(Void data) {
+                exitSelectionMode();
+                String msg = snapshots.size() == 1
+                        ? getString(R.string.card_deleted_feedback)
+                        : getString(R.string.cards_deleted_feedback, snapshots.size());
+                TaskDialogHelper.showStyledFeedbackWithAction(
+                        SubjectTasksActivity.this,
+                        msg,
+                        getString(R.string.action_undo),
+                        () -> repo.restoreTasksBatch(snapshots, new FirestoreRepository.Callback<Void>() {
                             @Override
-                            public void onSuccess(Void data) {
-                                TaskDialogHelper.showStyledFeedback(SubjectTasksActivity.this, "Card deleted");
+                            public void onSuccess(Void restored) {
+                                String restoreMsg = snapshots.size() == 1
+                                        ? getString(R.string.card_restored_feedback)
+                                        : getString(R.string.cards_restored_feedback, snapshots.size());
+                                TaskDialogHelper.showStyledFeedback(SubjectTasksActivity.this, restoreMsg);
                             }
 
                             @Override
@@ -367,7 +694,82 @@ public class SubjectTasksActivity extends AppCompatActivity {
                                         SubjectTasksActivity.this,
                                         friendlySyncError(errorMessage, isDeviceOffline(SubjectTasksActivity.this)));
                             }
-                        }))
+                        })
+                );
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                TaskDialogHelper.showStyledFeedback(
+                        SubjectTasksActivity.this,
+                        friendlySyncError(errorMessage, isDeviceOffline(SubjectTasksActivity.this)));
+            }
+        });
+    }
+
+    private void showBulkMoveDialog() {
+        List<StudyTask> snapshots = snapshotSelectedTasks();
+        if (snapshots.isEmpty()) return;
+
+        List<Subject> candidates = new ArrayList<>();
+        for (Subject s : allSubjects) {
+            if (s.getId() != null && !s.getId().equals(subjectId)) {
+                candidates.add(s);
+            }
+        }
+        if (candidates.isEmpty()) {
+            TaskDialogHelper.showStyledFeedback(this, getString(R.string.bulk_move_no_other_subjects));
+            return;
+        }
+
+        CharSequence[] labels = new CharSequence[candidates.size()];
+        for (int i = 0; i < candidates.size(); i++) {
+            labels[i] = candidates.get(i).getTitle();
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.bulk_move_dialog_title, snapshots.size()))
+                .setItems(labels, (dialog, which) -> {
+                    Subject target = candidates.get(which);
+                    List<String> ids = new ArrayList<>(snapshots.size());
+                    for (StudyTask snap : snapshots) {
+                        ids.add(snap.getId());
+                    }
+                    repo.moveTasksToSubjectBatch(ids, target.getId(), new FirestoreRepository.Callback<Void>() {
+                        @Override
+                        public void onSuccess(Void data) {
+                            exitSelectionMode();
+                            TaskDialogHelper.showStyledFeedbackWithAction(
+                                    SubjectTasksActivity.this,
+                                    getString(R.string.cards_moved_feedback, snapshots.size(), target.getTitle()),
+                                    getString(R.string.action_undo),
+                                    () -> repo.restoreTaskSubjectsBatch(snapshots, new FirestoreRepository.Callback<Void>() {
+                                        @Override
+                                        public void onSuccess(Void restored) {
+                                            TaskDialogHelper.showStyledFeedback(
+                                                    SubjectTasksActivity.this,
+                                                    getString(R.string.cards_move_undone_feedback));
+                                        }
+
+                                        @Override
+                                        public void onError(String errorMessage) {
+                                            TaskDialogHelper.showStyledFeedback(
+                                                    SubjectTasksActivity.this,
+                                                    friendlySyncError(errorMessage, isDeviceOffline(SubjectTasksActivity.this)));
+                                        }
+                                    })
+                            );
+                        }
+
+                        @Override
+                        public void onError(String errorMessage) {
+                            TaskDialogHelper.showStyledFeedback(
+                                    SubjectTasksActivity.this,
+                                    friendlySyncError(errorMessage, isDeviceOffline(SubjectTasksActivity.this)));
+                        }
+                    });
+                })
+                .setNegativeButton("Cancel", null)
                 .show();
     }
 

@@ -459,6 +459,73 @@ public class FirestoreRepository {
                 .addOnFailureListener(e -> cb.onError(readableError(e)));
     }
 
+    public void deleteTasksBatch(@NonNull List<String> taskIds, @NonNull Callback<Void> cb) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        List<DocumentReference> refs = new ArrayList<>();
+        for (String id : taskIds) {
+            if (id != null && !id.trim().isEmpty()) {
+                refs.add(tasksCol(uid).document(id));
+            }
+        }
+        deleteReferencesSequentially(refs, 0, cb);
+    }
+
+    public void restoreTasksBatch(@NonNull List<StudyTask> snapshots, @NonNull Callback<Void> cb) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        List<BatchOp> ops = new ArrayList<>();
+        for (StudyTask snap : snapshots) {
+            if (snap != null && snap.getId() != null && !snap.getId().trim().isEmpty()) {
+                StudyTask copy = snap.copy();
+                ops.add(batch -> batch.set(tasksCol(uid).document(copy.getId()), copy));
+            }
+        }
+        commitBatchOpsSequentially(ops, 0, cb);
+    }
+
+    public void moveTasksToSubjectBatch(
+            @NonNull List<String> taskIds,
+            @NonNull String targetSubjectId,
+            @NonNull Callback<Void> cb
+    ) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        List<BatchOp> ops = new ArrayList<>();
+        for (String id : taskIds) {
+            if (id != null && !id.trim().isEmpty()) {
+                ops.add(batch -> batch.update(tasksCol(uid).document(id), "subjectId", targetSubjectId));
+            }
+        }
+        commitBatchOpsSequentially(ops, 0, cb);
+    }
+
+    public void restoreTaskSubjectsBatch(@NonNull List<StudyTask> snapshots, @NonNull Callback<Void> cb) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        List<BatchOp> ops = new ArrayList<>();
+        for (StudyTask snap : snapshots) {
+            if (snap != null && snap.getId() != null && !snap.getId().trim().isEmpty()
+                    && snap.getSubjectId() != null && !snap.getSubjectId().trim().isEmpty()) {
+                ops.add(batch -> batch.update(
+                        tasksCol(uid).document(snap.getId()), "subjectId", snap.getSubjectId()));
+            }
+        }
+        commitBatchOpsSequentially(ops, 0, cb);
+    }
+
     // -------------------------------------------------------------------------
     // Reviews (SM-2 + Atomic WriteBatch enforcing Rules 1, 2, 3)
     // -------------------------------------------------------------------------
@@ -656,6 +723,29 @@ public class FirestoreRepository {
                                 })
                                 .addOnFailureListener(e -> cb.onError(readableError(e))))
                         .addOnFailureListener(e -> cb.onError(readableError(e))))
+                .addOnFailureListener(e -> cb.onError(readableError(e)));
+    }
+
+    private interface BatchOp {
+        void apply(@NonNull WriteBatch batch);
+    }
+
+    private void commitBatchOpsSequentially(
+            @NonNull List<BatchOp> ops,
+            int startIndex,
+            @NonNull Callback<Void> cb
+    ) {
+        if (startIndex >= ops.size()) {
+            cb.onSuccess(null);
+            return;
+        }
+        int endIndex = Math.min(startIndex + DELETE_BATCH_LIMIT, ops.size());
+        WriteBatch batch = db.batch();
+        for (int i = startIndex; i < endIndex; i++) {
+            ops.get(i).apply(batch);
+        }
+        batch.commit()
+                .addOnSuccessListener(v -> commitBatchOpsSequentially(ops, endIndex, cb))
                 .addOnFailureListener(e -> cb.onError(readableError(e)));
     }
 

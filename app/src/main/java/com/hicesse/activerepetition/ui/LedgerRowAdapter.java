@@ -1,5 +1,6 @@
 package com.hicesse.activerepetition.ui;
 
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,15 +11,18 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.PopupMenu;
-import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.domain.CardDifficulty;
 import com.hicesse.activerepetition.model.StudyTask;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Reusable flat-ledger RecyclerView adapter for scheduled cards and completed review logs.
@@ -78,12 +82,33 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
         void onDeleteTask(StudyTask task);
     }
 
+    public interface SelectionListener {
+        void onStartSelection(@NonNull StudyTask task);
+        void onToggleSelection(@NonNull StudyTask task);
+    }
+
     private final List<RowItem> items = new ArrayList<>();
     @Nullable private final TaskActionListener actionListener;
+    @Nullable private SelectionListener selectionListener;
+    private boolean selectionMode = false;
+    private final Set<String> selectedTaskIds = new HashSet<>();
     private boolean flushHorizontal = false;
 
     public LedgerRowAdapter(@Nullable TaskActionListener actionListener) {
         this.actionListener = actionListener;
+    }
+
+    public void setSelectionListener(@Nullable SelectionListener selectionListener) {
+        this.selectionListener = selectionListener;
+    }
+
+    public void setSelectionState(boolean active, @Nullable Set<String> selectedIds) {
+        this.selectionMode = active;
+        this.selectedTaskIds.clear();
+        if (selectedIds != null) {
+            this.selectedTaskIds.addAll(selectedIds);
+        }
+        notifyDataSetChanged();
     }
 
     public void setFlushHorizontal(boolean flushHorizontal) {
@@ -169,7 +194,37 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
         holder.viewRowDivider.setLayoutParams(divLp);
         holder.viewRowDivider.setVisibility(position == items.size() - 1 ? View.GONE : View.VISIBLE);
 
-        if (actionListener != null && item.editableTask != null) {
+        if (selectionListener != null && item.editableTask != null) {
+            String taskId = item.editableTask.getId();
+            boolean isSelected = selectionMode && taskId != null && selectedTaskIds.contains(taskId);
+            holder.cbSelect.setVisibility(selectionMode ? View.VISIBLE : View.GONE);
+            holder.cbSelect.setChecked(isSelected);
+            holder.layoutRowContent.setBackgroundColor(isSelected
+                    ? ThemeColors.resolve(holder.itemView.getContext(), R.attr.arPrimaryTint)
+                    : Color.TRANSPARENT);
+            ViewCompat.setStateDescription(holder.itemView, isSelected
+                    ? holder.itemView.getContext().getString(R.string.card_selected_cd)
+                    : null);
+            holder.itemView.setOnLongClickListener(v -> {
+                selectionListener.onStartSelection(item.editableTask);
+                return true;
+            });
+            holder.itemView.setOnClickListener(selectionMode
+                    ? v -> selectionListener.onToggleSelection(item.editableTask)
+                    : null);
+            holder.itemView.setClickable(selectionMode);
+            holder.itemView.setLongClickable(true);
+        } else {
+            holder.cbSelect.setVisibility(View.GONE);
+            holder.cbSelect.setChecked(false);
+            holder.layoutRowContent.setBackgroundColor(Color.TRANSPARENT);
+            ViewCompat.setStateDescription(holder.itemView, null);
+            holder.itemView.setOnLongClickListener(null);
+            holder.itemView.setOnClickListener(null);
+            holder.itemView.setLongClickable(false);
+        }
+
+        if (actionListener != null && item.editableTask != null && !selectionMode) {
             holder.layoutRowContent.setPadding(padStart, padV, padSmall, padV);
             holder.btnMore.setVisibility(View.VISIBLE);
             holder.btnMore.setOnClickListener(v -> {
@@ -203,6 +258,7 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
 
     static final class RowViewHolder extends RecyclerView.ViewHolder {
         final View layoutRowContent;
+        final MaterialCheckBox cbSelect;
         final View viewSubjectBar;
         final TextView txtSubject;
         final ImageView imgStar;
@@ -217,6 +273,7 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
         RowViewHolder(@NonNull View itemView) {
             super(itemView);
             layoutRowContent = itemView.findViewById(R.id.layoutRowContent);
+            cbSelect = itemView.findViewById(R.id.cbRowSelect);
             viewSubjectBar = itemView.findViewById(R.id.viewSubjectBar);
             txtSubject = itemView.findViewById(R.id.txtRowSubject);
             imgStar = itemView.findViewById(R.id.imgRowStar);

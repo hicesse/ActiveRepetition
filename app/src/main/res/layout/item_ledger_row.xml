@@ -17,6 +17,18 @@
         android:paddingEnd="@dimen/space_screen_h"
         android:gravity="top">
 
+        <!-- Multi-select checkbox (visible only in selection mode) -->
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/cbRowSelect"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_xs"
+            android:clickable="false"
+            android:focusable="false"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            app:buttonTint="?attr/arPrimary" />
+
         <!-- 4dp vertical subject marker bar -->
         <View
             android:id="@+id/viewSubjectBar"

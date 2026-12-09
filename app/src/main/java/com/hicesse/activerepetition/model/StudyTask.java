@@ -69,6 +69,24 @@ public class StudyTask {
     @Exclude
     public boolean isStarred() { return Boolean.TRUE.equals(starred); }
 
+    /** Creates an immutable snapshot clone of all persisted card fields (used for Undo). */
+    public StudyTask copy() {
+        StudyTask clone = new StudyTask();
+        clone.id = this.id;
+        clone.subjectId = this.subjectId;
+        clone.title = this.title;
+        clone.notes = this.notes;
+        clone.nextReview = this.nextReview;
+        clone.easeFactor = this.easeFactor;
+        clone.intervalDays = this.intervalDays;
+        clone.repetitions = this.repetitions;
+        clone.lastReviewedDate = this.lastReviewedDate;
+        clone.createdAt = this.createdAt;
+        clone.difficulty = CardDifficulty.normalize(this.difficulty);
+        clone.starred = Boolean.TRUE.equals(this.starred);
+        return clone;
+    }
+
     public boolean isReviewableOn(String todayStr) {
         if (nextReview == null || todayStr == null) return false;
         // Rule 1: no future reviews
