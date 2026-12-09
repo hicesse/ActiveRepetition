@@ -13,6 +13,7 @@ import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -26,6 +27,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.firebase.firestore.ListenerRegistration;
 import com.hicesse.activerepetition.R;
+import com.hicesse.activerepetition.data.CardImageStore;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.domain.CardSpeechFormatter;
 import com.hicesse.activerepetition.domain.DateUtils;
@@ -128,6 +130,8 @@ public class ReviewActivity extends AppCompatActivity {
     private ScrollView scrollCardBody;
     private TextView txtCardTitle;
     private View layoutRevealedContent;
+    private View cardReviewAttachedImage;
+    private ImageView imgReviewCardPhoto;
     private TextView txtCardNotes;
     private TextView txtCardNoNotes;
     private TextView txtTapToReveal;
@@ -225,6 +229,8 @@ public class ReviewActivity extends AppCompatActivity {
         scrollCardBody = findViewById(R.id.scrollCardBody);
         txtCardTitle = findViewById(R.id.txtCardTitle);
         layoutRevealedContent = findViewById(R.id.layoutRevealedContent);
+        cardReviewAttachedImage = findViewById(R.id.cardReviewAttachedImage);
+        imgReviewCardPhoto = findViewById(R.id.imgReviewCardPhoto);
         txtCardNotes = findViewById(R.id.txtCardNotes);
         txtCardNoNotes = findViewById(R.id.txtCardNoNotes);
         txtTapToReveal = findViewById(R.id.txtTapToReveal);
@@ -811,9 +817,40 @@ public class ReviewActivity extends AppCompatActivity {
         txtCardTitle.setText(task.getTitle());
 
         boolean hasNotes = task.getNotes() != null && !task.getNotes().trim().isEmpty();
+        final String currentTaskId = task.getId();
+        boolean hasImage = CardImageStore.hasImage(this, repo.getCurrentUid(), currentTaskId);
+        if (imgReviewCardPhoto != null) {
+            imgReviewCardPhoto.setImageDrawable(null);
+        }
+        if (cardReviewAttachedImage != null) {
+            cardReviewAttachedImage.setVisibility(View.GONE);
+        }
+        if (hasImage && currentTaskId != null) {
+            CardImageStore.loadBitmapAsync(this, repo.getCurrentUid(), currentTaskId, 1080, bmp -> {
+                if (isFinishing() || isDestroyed() || !inSession || currentIndex >= sessionQueue.size()) {
+                    if (bmp != null && !bmp.isRecycled()) bmp.recycle();
+                    return;
+                }
+                StudyTask active = sessionQueue.get(currentIndex);
+                if (active == null || !currentTaskId.equals(active.getId())) {
+                    if (bmp != null && !bmp.isRecycled()) bmp.recycle();
+                    return;
+                }
+                if (bmp != null && imgReviewCardPhoto != null && cardReviewAttachedImage != null) {
+                    imgReviewCardPhoto.setImageBitmap(bmp);
+                    cardReviewAttachedImage.setVisibility(View.VISIBLE);
+                }
+            });
+        }
+
         if (hasNotes) {
             txtCardNotes.setText(task.getNotes());
             txtCardNotes.setVisibility(View.VISIBLE);
+            txtCardNoNotes.setVisibility(View.GONE);
+            txtTapToReveal.setText(R.string.review_tap_to_reveal_notes);
+        } else if (hasImage) {
+            txtCardNotes.setText("");
+            txtCardNotes.setVisibility(View.GONE);
             txtCardNoNotes.setVisibility(View.GONE);
             txtTapToReveal.setText(R.string.review_tap_to_reveal_notes);
         } else {

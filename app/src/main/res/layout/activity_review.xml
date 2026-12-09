@@ -581,6 +581,27 @@
                                     android:orientation="vertical"
                                     android:visibility="gone">
 
+                                    <com.google.android.material.card.MaterialCardView
+                                        android:id="@+id/cardReviewAttachedImage"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginBottom="@dimen/space_md"
+                                        app:cardCornerRadius="16dp"
+                                        app:cardElevation="0dp"
+                                        app:strokeWidth="1dp"
+                                        app:strokeColor="?attr/arCardRim"
+                                        android:visibility="gone">
+
+                                        <ImageView
+                                            android:id="@+id/imgReviewCardPhoto"
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:maxHeight="220dp"
+                                            android:adjustViewBounds="true"
+                                            android:scaleType="fitCenter"
+                                            android:contentDescription="@string/card_image_photo_cd" />
+                                    </com.google.android.material.card.MaterialCardView>
+
                                     <TextView
                                         android:id="@+id/txtCardNotes"
                                         android:layout_width="match_parent"

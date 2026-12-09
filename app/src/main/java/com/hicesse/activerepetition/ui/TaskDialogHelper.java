@@ -22,6 +22,8 @@ import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.DatePicker;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
@@ -45,6 +47,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.ai.ArchivistConfigPreferences;
+import com.hicesse.activerepetition.data.CardImageStore;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.domain.CardDifficulty;
 import com.hicesse.activerepetition.domain.DateUtils;
@@ -100,11 +103,21 @@ public final class TaskDialogHelper {
         MaterialButton btnToday = view.findViewById(R.id.btnSheetToday);
         MaterialButton btnSave = view.findViewById(R.id.btnSheetSaveTask);
         MaterialButton btnImportDoc = view.findViewById(R.id.btnSheetImportDoc);
+        MaterialButton btnAttachImage = view.findViewById(R.id.btnSheetAttachImage);
+        View layoutImagePreview = view.findViewById(R.id.layoutSheetImagePreview);
+        ImageView imgCardPreview = view.findViewById(R.id.imgSheetCardPreview);
+        ImageButton btnRemoveImage = view.findViewById(R.id.btnSheetRemoveImage);
         MaterialButton btnGenerateFromNotes = view.findViewById(R.id.btnSheetGenerateFromNotes);
+
+        final byte[][] pendingImageBytes = new byte[1][];
+        final boolean[] removeExistingImage = new boolean[] { false };
 
         ComponentActivity hostActivity = findComponentActivity(context);
         @SuppressWarnings("unchecked")
         final ActivityResultLauncher<Intent>[] docLauncherRef = new ActivityResultLauncher[1];
+        @SuppressWarnings("unchecked")
+        final ActivityResultLauncher<Intent>[] imgLauncherRef = new ActivityResultLauncher[1];
+
         if (hostActivity != null && btnImportDoc != null) {
             docLauncherRef[0] = hostActivity.getActivityResultRegistry().register(
                     "sheet_doc_" + UUID.randomUUID(),
@@ -169,15 +182,117 @@ public final class TaskDialogHelper {
                 AppLockSessionTracker.suppressNextBackgroundLock();
                 docLauncherRef[0].launch(DocumentImportHelper.createOpenDocumentIntent());
             });
-            sheet.setOnDismissListener(d -> {
-                if (docLauncherRef[0] != null) {
-                    docLauncherRef[0].unregister();
-                    docLauncherRef[0] = null;
-                }
-            });
         } else if (btnImportDoc != null) {
             btnImportDoc.setVisibility(View.GONE);
         }
+
+        if (editingTask != null
+                && editingTask.getId() != null
+                && CardImageStore.hasImage(context, repo.getCurrentUid(), editingTask.getId())) {
+            if (btnAttachImage != null) {
+                btnAttachImage.setText(R.string.card_image_change_cta);
+            }
+            CardImageStore.loadBitmapAsync(
+                    context, repo.getCurrentUid(), editingTask.getId(), 512, bmp -> {
+                        if (bmp == null) return;
+                        if (!sheet.isShowing() || removeExistingImage[0] || pendingImageBytes[0] != null) {
+                            if (!bmp.isRecycled()) bmp.recycle();
+                            return;
+                        }
+                        if (imgCardPreview != null && layoutImagePreview != null) {
+                            imgCardPreview.setImageBitmap(bmp);
+                            layoutImagePreview.setVisibility(View.VISIBLE);
+                        }
+                    });
+        }
+
+        if (hostActivity != null && btnAttachImage != null) {
+            imgLauncherRef[0] = hostActivity.getActivityResultRegistry().register(
+                    "sheet_img_" + UUID.randomUUID(),
+                    new ActivityResultContracts.StartActivityForResult(),
+                    res -> {
+                        if (res.getResultCode() != Activity.RESULT_OK || res.getData() == null) {
+                            return;
+                        }
+                        Uri uri = res.getData().getData();
+                        if (uri == null || !sheet.isShowing()) return;
+                        btnAttachImage.setEnabled(false);
+                        btnAttachImage.setText(R.string.card_image_preparing);
+                        CardImageStore.prepareFromUriAsync(hostActivity, uri, prepared -> {
+                            if (!sheet.isShowing()) {
+                                if (prepared != null && !prepared.getPreviewBitmap().isRecycled()) {
+                                    prepared.getPreviewBitmap().recycle();
+                                }
+                                return;
+                            }
+                            btnAttachImage.setEnabled(true);
+                            if (prepared == null) {
+                                boolean stillHas = layoutImagePreview != null
+                                        && layoutImagePreview.getVisibility() == View.VISIBLE;
+                                btnAttachImage.setText(stillHas
+                                        ? R.string.card_image_change_cta
+                                        : R.string.card_image_attach_cta);
+                                showStyledFeedback(
+                                        hostActivity,
+                                        hostActivity.getString(R.string.card_image_err_failed));
+                                return;
+                            }
+                            pendingImageBytes[0] = prepared.getJpegBytes();
+                            removeExistingImage[0] = false;
+                            if (imgCardPreview != null) {
+                                imgCardPreview.setImageBitmap(prepared.getPreviewBitmap());
+                            }
+                            if (layoutImagePreview != null) {
+                                layoutImagePreview.setVisibility(View.VISIBLE);
+                            }
+                            btnAttachImage.setText(R.string.card_image_change_cta);
+                            TactileFeedback.playSuccess(
+                                    layoutImagePreview != null ? layoutImagePreview : btnAttachImage);
+                            showStyledFeedback(
+                                    hostActivity,
+                                    hostActivity.getString(R.string.card_image_ready_feedback));
+                        });
+                    });
+            TactileFeedback.attachPressSpring(btnAttachImage);
+            btnAttachImage.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
+                AppLockSessionTracker.suppressNextBackgroundLock();
+                imgLauncherRef[0].launch(StudyImageHelper.createPickImageIntent());
+            });
+        } else if (btnAttachImage != null) {
+            btnAttachImage.setVisibility(View.GONE);
+        }
+
+        if (btnRemoveImage != null) {
+            btnRemoveImage.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
+                pendingImageBytes[0] = null;
+                removeExistingImage[0] = true;
+                if (imgCardPreview != null) {
+                    imgCardPreview.setImageDrawable(null);
+                }
+                if (layoutImagePreview != null) {
+                    layoutImagePreview.setVisibility(View.GONE);
+                }
+                if (btnAttachImage != null) {
+                    btnAttachImage.setText(R.string.card_image_attach_cta);
+                }
+            });
+        }
+
+        sheet.setOnDismissListener(d -> {
+            if (docLauncherRef[0] != null) {
+                docLauncherRef[0].unregister();
+                docLauncherRef[0] = null;
+            }
+            if (imgLauncherRef[0] != null) {
+                imgLauncherRef[0].unregister();
+                imgLauncherRef[0] = null;
+            }
+            if (imgCardPreview != null) {
+                imgCardPreview.setImageDrawable(null);
+            }
+        });
 
         txtTitle.setText(context.getString(
                 editingTask == null ? R.string.sheet_new_card_title : R.string.sheet_edit_card_title));
@@ -290,6 +405,15 @@ public final class TaskDialogHelper {
                         new FirestoreRepository.Callback<StudyTask>() {
                             @Override
                             public void onSuccess(StudyTask data) {
+                                if (pendingImageBytes[0] != null
+                                        && data != null
+                                        && data.getId() != null) {
+                                    CardImageStore.saveBytes(
+                                            context,
+                                            repo.getCurrentUid(),
+                                            data.getId(),
+                                            pendingImageBytes[0]);
+                                }
                                 sheet.dismiss();
                                 showStyledFeedback(context, context.getString(R.string.sheet_card_added_feedback));
                             }
@@ -314,6 +438,18 @@ public final class TaskDialogHelper {
                         new FirestoreRepository.Callback<Void>() {
                             @Override
                             public void onSuccess(Void data) {
+                                if (pendingImageBytes[0] != null) {
+                                    CardImageStore.saveBytes(
+                                            context,
+                                            repo.getCurrentUid(),
+                                            editingTask.getId(),
+                                            pendingImageBytes[0]);
+                                } else if (removeExistingImage[0]) {
+                                    CardImageStore.deleteImage(
+                                            context,
+                                            repo.getCurrentUid(),
+                                            editingTask.getId());
+                                }
                                 sheet.dismiss();
                                 showStyledFeedback(context, context.getString(R.string.sheet_card_updated_feedback));
                             }
