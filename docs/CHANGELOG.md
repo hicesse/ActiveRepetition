@@ -4,11 +4,11 @@ All notable changes to **Active Repetition** are documented in this file.
 
 ## [2.5.0] — Release Candidate on `release/2.5.0` (`versionCode 8`)
 
-*Target submission release following post-pitch completion (`v2.4.0` baseline commit `a3f9e2b`). Not yet tagged or published to GitHub Releases.*
+*Target submission release following post-pitch completion (`v2.4.0` baseline commit `a3f9e2b`, code freeze `562c18f`). Not yet tagged or published to GitHub Releases.*
 
 ### Added
 - **F1 — Visible Rubric Form & Card Attributes (`93f170b`):**
-  - Added `CardDifficulty` (`Easy = 2.70`, `Normal = 2.50`, `Hard = 2.10`) pure initial ease-factor policy while keeping core `Sm2Algorithm` formulas untouched.
+  - Added `CardDifficulty` (`Easy = 2.70`, `Normal = 2.50`, `Hard = 2.10`) pure initial ease-factor policy while keeping core `Sm2Algorithm` formulas untouched (`0`-byte diff vs `main`).
   - Exposed always-visible Subject `Spinner`, Title & Notes text inputs, Difficulty `RadioGroup`, **Star this card** `MaterialCheckBox`, and Schedule Date picker in `bottom_sheet_task.xml` (`TaskDialogHelper`), plus Star and `EASY`/`HARD` badges in `LedgerRowAdapter`.
   - Backward-compatible optional Firestore task fields: `difficulty` and `starred`.
 - **F2 — Search, Filter Chips, Multi-Select Bulk Actions & Undo (`c349617`):**
@@ -21,32 +21,44 @@ All notable changes to **Active Repetition** are documented in this file.
 - **F4 — AI Notes-to-Cards via Card #00 (`f170e27`):**
   - Added `NotesGenerationPolicy` (`30..4,000` note characters, `3–15` target cards) and `NotesToCardsActivity` reachable from `ArchivistChatActivity` and `TaskDialogHelper`.
   - Enforces strict privacy minimization (`null` `StudyContextSnapshot` — zero existing cards sent), displays an explicit pre-send privacy notice, lets learners edit/deselect generated drafts before batch-saving, and falls back gracefully to manual card creation when offline/unavailable.
-  - Added backward-compatible `"generate_notes"` mode and EN/ID language-matching prompt guidance to `workers/card00-proxy/` *(source updated & tested; not deployed)*.
+  - Added backward-compatible `"generate_notes"` mode and EN/ID language-matching prompt guidance to `workers/card00-proxy/` *(deployed at `https://active-repetition-card00.activerepetition.workers.dev`, Version `325a7a35-7aec-4440-8551-4c46efc1a462`)*.
 - **F5 — CSV Import/Export via Android SAF (`6f7400f`):**
   - Added pure RFC-4180 `CsvCardCodec` supporting UTF-8 BOM, `\r\n`, multiline quoted fields, 2/3-column minimal & 10-column full headers (`docs/CSV_FORMAT.md`), `1 MiB` / `1,000`-row / binary-NUL safety limits, and `<= 450`-op `deleteSubjectCascade` & `importCsvCardsBatch` batching.
   - Integrated implicit Storage Access Framework Intents (`ACTION_CREATE_DOCUMENT`, `ACTION_OPEN_DOCUMENT`) via `CsvTransferHelper` in Settings (`DATA & BACKUP`) and Subject options menu with **zero storage permissions** and an import preview dialog.
 - **F6 — Indonesian Localization (`values-in`) & Language Picker (`b7e9b96`):**
-  - Externalized UI copy across XML layouts and Java helpers into `res/values/strings.xml` (`629` `<string>` entries / `625` translatable + `2` `<string-array>` entries) with full `1:1` Indonesian translations in `res/values-in/strings.xml`.
+  - Externalized UI copy across XML layouts and Java helpers into `res/values/strings.xml` (`672` `<string>` entries / `668` translatable + `2` `<string-array>` entries) with full `1:1` Indonesian translations in `res/values-in/strings.xml`.
   - Added **Settings → Language** bottom sheet (*System default*, *English*, *Bahasa Indonesia*) via `AppCompatDelegate.setApplicationLocales`, `@xml/locales_config`, and `AppLocalesMetadataHolderService`, while preserving `Locale.US` Gregorian `YYYY-MM-DD` date math (`LocaleCalendarTest`).
-- **Device Testing, Release & Audit Prep Docs:**
-  - Added `docs/final-report/MANUAL_TEST_PLAN.md` (`30` manual device cases `TC-01`–`TC-30`), `docs/final-report/USABILITY_KIT.md` (15-min task script + Brooke 1996 SUS + team heuristic review fallback), and `docs/firestore.rules` (proposed console ruleset, not yet deployed).
+- **S1 — Secure Document Import (`cb26f64`):**
+  - Added on-device `.pdf`, `.pptx`, `.docx`, `.md`, and `.txt` extraction via SAF `ACTION_OPEN_DOCUMENT` (`DocumentImportHelper`, `DocumentTextExtractor`) in `NotesToCardsActivity` and `TaskDialogHelper` with XXE disabling, ZIP-bomb entry/ratio limits, and character caps (`0` external Maven dependencies, `$0` cloud cost).
+- **S2 — Multimodal Photo & Scanned-PDF to Cards (`f17153e`):**
+  - Added `ImageAttachmentPolicy` and `StudyImageHelper` to downscale photos or scanned PDF pages into EXIF-stripped JPEGs (`<= 1280px`, `<= 900 KB`) for Gemini multimodal `inlineData` card drafting via `workers/card00-proxy`.
+- **S3 — On-Device Text-to-Speech (`e1fd009`):**
+  - Added `CardSpeechFormatter` and Android `TextToSpeech` playback in `ReviewActivity` (`<queries>` `TTS_SERVICE`), reading only the prompt before reveal and prompt + notes after reveal in English or Indonesian (`$0`).
+- **S4 — Private On-Device Card Illustrations (`e0e313b`):**
+  - Added `CardImagePathPolicy` and `CardImageStore` storing EXIF-stripped JPEG diagrams (`<= 1024px`) strictly in private `filesDir/card_images/` (zero Firebase Storage / Blaze billing), with tap-to-zoom preview in `ReviewActivity` and cascade deletion on card, subject, and account deletion.
+- **S5 — On-Device Home-Screen Widget (`562c18f`):**
+  - Added resizable `4×2` `DueCardsWidgetProvider`, `WidgetSnapshotStore` (`ar_widget_snapshot_prefs`), and pure `WidgetDueSummary` showing cards due today, overdue count, next card preview, and active streak with **zero extra Firestore reads**.
+- **Device Testing, Release & Final Audit Package:**
+  - Added `docs/final-report/REPORT.md`, `docs/final-report/AUDIT.md`, `docs/final-report/MANUAL_TEST_PLAN.md` (`34` manual device cases `TC-01`–`TC-34`), `docs/final-report/SCREENSHOTS.md` (`S01`–`S26`), `docs/final-report/USABILITY_KIT.md`, `docs/final-report/pitch-deck-v2.5.0.html`, and `docs/firestore.rules`.
 
 ### Changed
-- **F7 — Verified Google Account Policy (`436fd44`):**
-  - Replaced `@gmail.com`-only restriction in `GmailValidator`, `AccountDeletionGuard`, `GoogleSignInHelper`, Cloudflare Worker `firebaseAuth.js`, and proposed Firestore rules with verified Google OAuth (`sign_in_provider == "google.com"`, `email_verified == true`) plus a synchronized 29-domain disposable/spam email denylist (exact domain + subdomains). *(Rules and Worker changes require operator publish/deploy.)*
+- **F7 — Verified Google Account Policy & Explicit Google Picker (`436fd44`, `8034dda`):**
+  - Replaced `@gmail.com`-only restriction in `GmailValidator`, `AccountDeletionGuard`, `GoogleSignInHelper`, Cloudflare Worker `firebaseAuth.js`, and `docs/firestore.rules` with verified Google OAuth (`sign_in_provider == "google.com"`, `email_verified == true`), explicit `GetSignInWithGoogleOption` picker + automatic fallback, and a synchronized 29-domain disposable/spam email denylist.
+- **Toolchain, Self-Managed Backend & Modern Tactile UI/UX (`12f692e`, `c449bfa`, `0bd4f1f`, `e16536c`):**
+  - Upgraded build stack to `Gradle 9.1.0`, `AGP 9.0.1`, `compileSdk 36`, `targetSdk 36`, `google-services 4.6.0`, `Firebase BoM 35.2.0`, `AppCompat 1.7.0`, `Material 1.12.0`, and `Credentials 1.5.0`.
+  - Unified all screens under the Modern Tactile design system (`126` palette primitives -> `49` semantic `?attr/ar*` tokens: Warm Stone Light & Obsidian Dark), edge-to-edge full-screen Login, transparent RGBA PNG brand marks, `clipChildren="true"` frame safety, and 5 procedural WAV micro-interaction SFX (`TactileFeedback`, `TactileSoundPolicy`).
+  - Configured self-managed Firebase project (`activerepetition`) and Cloudflare Worker endpoint (`https://active-repetition-card00.activerepetition.workers.dev`).
 
-### Security & Hardening (Phase 3 — `782024b`)
-- Added `res/xml/backup_rules.xml` (`fullBackupContent`) and `res/xml/data_extraction_rules.xml` (`dataExtractionRules` for cloud backup & D2D transfer) excluding `ar_study_lock_prefs.xml` (Study Lock salt/hash/hint), `ar_card00_chat_prefs.xml`, and `filesDir` (`card00_chat_*.json`) while preserving `android:allowBackup="true"` for non-sensitive preferences.
-- Hardened `CsvCardCodec.sanitizeForSpreadsheetExport` against spreadsheet DDE/formula injection (`=`, `+`, `-`, `@`, `|`, raw leading `\t`/`\r`, and whitespace/control-prefixed formulas).
-- Aligned client string-length & SM-2 numeric clipping in `FirestoreRepository` and `bottom_sheet_task.xml` with `docs/firestore.rules`.
-- Added explicit pre-send AI notice copy on `ArchivistChatActivity` and clipped `StudyContextSnapshot` string fields to `<= 120` chars.
-- Preserved screen-rotation state (`onSaveInstanceState`) in `ReviewActivity` (active queue + Session Summary) and `NotesToCardsActivity` (drafted cards), prevented immediate Study Lock from interrupting SAF file pickers (`AppLockSessionTracker.suppressNextBackgroundLock()`), upgraded all `< 48dp` interactive targets to `48dp`, added landscape review dimensions (`res/values-land/dimens.xml`), and localized custom Statistics chart axes with `1.3x` font-scale width fitting.
+### Security & Hardening (Phase 3 & S1–S5 — `782024b`..`562c18f`)
+- Added `res/xml/backup_rules.xml` (`fullBackupContent`) and `res/xml/data_extraction_rules.xml` (`dataExtractionRules` for cloud backup & D2D transfer) excluding `ar_study_lock_prefs.xml`, `ar_card00_chat_prefs.xml`, `ar_widget_snapshot_prefs.xml`, and `filesDir` (`card00_chat_*.json` and `card_images/`).
+- Hardened `CsvCardCodec.sanitizeForSpreadsheetExport` against spreadsheet DDE/formula injection, `DocumentTextExtractor` against XXE & ZIP bombs, and `CardImagePathPolicy` against path traversal.
+- Preserved screen-rotation state (`onSaveInstanceState`) in `ReviewActivity` and `NotesToCardsActivity`, prevented immediate Study Lock from interrupting SAF file pickers (`AppLockSessionTracker.suppressNextBackgroundLock()`), upgraded interactive targets to `>= 48dp`, added landscape review dimensions (`res/values-land/dimens.xml`), and localized custom Statistics chart axes with `1.3x` font-scale width fitting.
 
 ### Testing
-- **Android Unit Tests (`./gradlew testDebugUnitTest`):** `100/100` passing across `17` JUnit 4 suites (`0` failures, `0` skipped), up from `68/68` (`11` suites) at `v2.4.0`.
+- **Android Unit Tests (`./gradlew testDebugUnitTest`):** `130/130` passing across `23` JUnit 4 suites (`0` failures, `0` skipped), up from `68/68` (`11` suites) at `v2.4.0`.
 - **Android Instrumented Tests (`./gradlew assembleDebugAndroidTest`):** `8` UI/flow tests compiled in `MainFlowsInstrumentedTest.java` (`NOT RUN` — no emulator/ADB device attached in WSL2).
-- **Android Lint (`./gradlew lint`):** `0` errors (`136` warnings; `0` `MissingTranslation`, `0` `ExtraTranslation`, `0` `StringFormatMatches`, `0` `HardcodedText`, `0` `FullBackupContent`, `0` `DataExtractionRules`).
-- **Cloudflare Worker (`npm test`):** `16/16` Node tests passing (up from `12/12` at `v2.4.0`).
+- **Android Lint (`./gradlew lint`):** `0` errors (`228` warnings; `0` `MissingTranslation`, `0` `ExtraTranslation`, `0` `StringFormatMatches`, `0` `HardcodedText`, `0` `FullBackupContent`).
+- **Cloudflare Worker (`npm test`):** `18/18` Node tests passing (up from `12/12` at `v2.4.0`).
 
 ---
 

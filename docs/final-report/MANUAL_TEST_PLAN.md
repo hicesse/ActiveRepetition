@@ -14,7 +14,7 @@
 | **Android Version / API Level** | `TODO(user)` |
 | **APK Build Tested** | `app-debug.apk` (`v2.5.0`, commit `TODO(user)`) |
 | **Firebase Project / Rules Published?** | `TODO(user)` (Confirm `RULES_CHANGES_NEEDED.md` published) |
-| **Cloudflare Worker Deployed?** | `TODO(user)` (Required for live F4 & F7 non-Gmail AI checks) |
+| **Cloudflare Worker Deployed?** | `YES` (`https://active-repetition-card00.activerepetition.workers.dev`, Version `325a7a35-7aec-4440-8551-4c46efc1a462`) |
 | **Demo Google Account Used** | `TODO(user)` *(Use a dedicated demo account; redact personal email/phone in screenshots)* |
 
 ---
@@ -41,7 +41,7 @@
 
 ---
 
-## 3. Manual Test Cases (`TC-01` – `TC-30`)
+## 3. Manual Test Cases (`TC-01` – `TC-34`)
 
 | ID | Feature / Flow | Preconditions & Steps | Expected Result | Actual Result *(Tester to Fill)* | Status *(PASS/FAIL/BLOCKED)* | Screenshot ID |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -74,7 +74,11 @@
 | **TC-27** | Screen Rotation & Landscape Usability | Enable Auto-Rotate. Rotate phone to **Landscape** while: (a) mid-session in `ReviewActivity` (with card revealed); (b) on `ReviewActivity` Session Summary; (c) in `NotesToCardsActivity` after editing generated drafts; (d) in `SubjectTasksActivity` with search text & 2 selected cards. | Active card, reveal state, Session Summary histogram, edited AI drafts, and search/selection state all survive rotation intact; review card fits and scrolls cleanly in landscape (`values-land/dimens.xml`). | | | `S22` |
 | **TC-28** | Offline Mode & Reconnect Sync | Load Today, Subjects, and Statistics while online. Turn on **Airplane Mode** -> inspect Today, Subjects, Statistics, and complete a 1-card review offline -> turn off Airplane Mode -> verify sync in Firestore Console. | Offline banners appear cleanly; cached cards remain readable; offline review advances smoothly and syncs `tasks` + `review_log` to Firestore automatically upon reconnect. | | | — |
 | **TC-29** | App Version Gate (`app_config/android`) | *(Optional — requires editing `/app_config/android` in Firebase Console)* Temporarily set `latestVersionCode` > current `versionCode` (optional update), relaunch app -> verify **Later** dismisses dialog. Optionally test `minSupportedVersionCode` > current -> verify blocking dialog, then restore Console doc. | Optional update shows **Update now / Later**; force update blocks usage with **Update now / Close app**; tapping **Update now** opens GitHub releases URL. | | | — |
-| **TC-30** | Re-Authenticated Account Deletion *(Run Last on Disposable Demo Account)* | Signed in with a **disposable demo account** containing >= 1 subject, card, and review log. Open **Settings -> Delete account** -> confirm -> re-authenticate with Google -> verify redirect to Login screen -> check Firestore Console and Firebase Auth console. | Deletion succeeds only after fresh matching Google re-auth; all `users/{uid}/review_log`, `tasks`, `subjects`, and `users/{uid}` documents plus the Firebase Auth user are completely removed; local Study Lock & chat cache cleared. | | | — |
+| **TC-30** | Re-Authenticated Account Deletion *(Run Last on Disposable Demo Account)* | Signed in with a **disposable demo account** containing >= 1 subject, card (with attached illustration), and review log. Open **Settings -> Delete account** -> confirm -> re-authenticate with Google -> verify redirect to Login screen -> check Firestore Console and Firebase Auth console. | Deletion succeeds only after fresh matching Google re-auth; all `users/{uid}/review_log`, `tasks`, `subjects`, and `users/{uid}` documents plus the Firebase Auth user are completely removed; local Study Lock, chat cache, private card images, and widget snapshot cleared. | | | — |
+| **TC-31** | Secure Document Import — `.pdf` / `.pptx` / `.docx` / `.md` (S1) | In **Notes to Cards** (and in **New/Edit Card** definition field), tap **Import file** -> choose a lecture `.pdf`, `.pptx`, `.docx`, or `.md` file via Android Files picker (`ACTION_OPEN_DOCUMENT`). | File opens without storage permissions; extracted clean text populates the editable input within char caps (`4,000` in Notes-to-Cards / `5,000` in card notes) without freezing or uploading binary files. | | | `S05`, `S16` |
+| **TC-32** | AI Multimodal Photo & Scanned-PDF to Cards (S2) | In **Notes to Cards**, tap **Attach photo / scan** -> select a clear photo of handwritten notes or a scanned PDF page -> inspect preview & privacy notice -> tap **Draft Cards with Card #00** -> review/edit drafts -> Save. | Image is downscaled (`<= 1280px`, `<= 900 KB`, EXIF stripped); deployed Worker returns relevant editable flashcards; selected drafts batch-save cleanly. | | | `S16`, `S17` |
+| **TC-33** | On-Device Text-to-Speech & Private Card Illustrations (S3 & S4) | In **New/Edit Card**, attach an image diagram -> Save. Start a **Review** session on that card: tap the **Speaker (TTS)** button before reveal -> tap card to reveal notes & diagram -> tap image to zoom -> tap **Speaker (TTS)** again. | Pre-reveal TTS speaks only the prompt; post-reveal displays crisp local diagram (zoomable) and TTS speaks prompt + notes in EN/ID; zero Firebase Storage uploads occur. | | | `S05`, `S09` |
+| **TC-34** | Home-Screen Due Cards & Streak Widget (S5) | Long-press Android Home launcher -> **Widgets** -> add **Active Repetition (`Active Repetition Due`)** (`4×2`). Review 1 due card inside the app -> return to Home screen -> then test **Sign out** (and sign back in). | Widget displays accurate due count, overdue summary, next card title, and active streak immediately after app sync (`0` extra Firestore reads); signing out clears widget back to `Sign in to sync cards`. | | | `S03` |
 
 ---
 
@@ -85,7 +89,7 @@
 | **`S23`** | Firebase Console -> Firestore Database showing `users/{uid}/subjects`, `tasks`, `review_log` and one `tasks` document with `difficulty`, `starred`, `easeFactor`, `intervalDays`, `repetitions`, `nextReview`. | |
 | **`S24`** | Firebase Console -> Firestore Rules page showing published `v2.5.0` rules (including F7 29-domain disposable email denylist). | |
 | **`S25`** | GitHub repository (`https://github.com/hicesse/ActiveRepetition`) and `v2.5.0` Release page (captured after Phase 5 push/tag/release). | |
-| **`S26`** | Terminal screenshot / output of `./gradlew testDebugUnitTest` (`100/100` passing across `17` suites) and Worker `npm test` (`16/16`). | |
+| **`S26`** | Terminal screenshot / output of `./gradlew testDebugUnitTest` (`130/130` passing across `23` suites) and Worker `npm test` (`18/18`). | |
 
 ---
 
@@ -93,7 +97,7 @@
 
 | Metric | Count |
 | :--- | :--- |
-| Total Test Cases | `30` |
+| Total Test Cases | `34` |
 | **PASS** | `TODO(user)` |
 | **FAIL** | `TODO(user)` |
 | **BLOCKED** | `TODO(user)` |

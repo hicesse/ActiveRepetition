@@ -272,8 +272,8 @@
         </p>
         <div class="grid-4" style="margin-bottom: 16px;">
           <div class="card"><div class="stat-num" data-count="9">9</div><div class="stat-lbl">Activities</div></div>
-          <div class="card"><div class="stat-num" data-count="100">100</div><div class="stat-lbl">Unit Tests</div></div>
-          <div class="card"><div class="stat-num" data-count="16">16</div><div class="stat-lbl">Worker Tests</div></div>
+          <div class="card"><div class="stat-num" data-count="130">130</div><div class="stat-lbl">Unit Tests</div></div>
+          <div class="card"><div class="stat-num" data-count="18">18</div><div class="stat-lbl">Worker Tests</div></div>
           <div class="card"><div class="stat-num">0</div><div class="stat-lbl">Lint Errors</div></div>
         </div>
         <div style="font-size: 13px; color: var(--ink-muted); line-height: 1.6;">
@@ -379,18 +379,18 @@
         </ul>
       </div>
       <div class="card">
-        <h3>F5, F6, F7 &amp; Phase 3 Hardening</h3>
+        <h3>F5–F7, S1–S5 &amp; Phase 3 Hardening ($0 Cost)</h3>
         <ul>
-          <li><strong>F5:</strong> RFC-4180 CSV SAF export/import with OWASP formula-injection escaping.</li>
-          <li><strong>F6:</strong> Full 625-string EN/ID localization + Language sheet (`Locale.US` dates preserved).</li>
+          <li><strong>F5 + S1/S2:</strong> SAF CSV transfer, on-device <code>.pdf/.pptx/.docx/.md</code> import &amp; EXIF-stripped photo-to-cards.</li>
+          <li><strong>F6 + S3–S5:</strong> Full 668-string EN/ID localization, on-device TTS, private card diagrams &amp; due-cards Home Widget.</li>
           <li><strong>F7 + Security:</strong> Verified Google + 29 disposable domains blocked; <code>allowBackup</code> exclusions &amp; <code>48dp</code> targets.</li>
         </ul>
       </div>
     </div>
     <div class="grid-4 anim-up d2" style="margin-top: 12px;">
-      <div class="card"><div class="stat-num">53 -> 68 -> 100</div><div class="stat-lbl">JUnit Tests (v2.3.5->v2.4->v2.5)</div></div>
-      <div class="card"><div class="stat-num">6 -> 7 -> 9</div><div class="stat-lbl">Android Activities</div></div>
-      <div class="card"><div class="stat-num">625 / 625</div><div class="stat-lbl">EN/ID Parity Strings</div></div>
+      <div class="card"><div class="stat-num">53 -> 68 -> 130</div><div class="stat-lbl">JUnit Tests (v2.3.5->v2.4->v2.5)</div></div>
+      <div class="card"><div class="stat-num">6 -> 7 -> 9</div><div class="stat-lbl">Android Activities (+ Widget)</div></div>
+      <div class="card"><div class="stat-num">668 / 668</div><div class="stat-lbl">EN/ID Parity Strings</div></div>
       <div class="card"><div class="stat-num">29 Domains</div><div class="stat-lbl">Synced F7 Blocklist</div></div>
     </div>
   </section>
@@ -426,7 +426,7 @@
       <div class="card">
         <h3>Verified Accessibility &amp; Responsive Resilience</h3>
         <ul>
-          <li><strong>100% Media Labeling:</strong> <code>10/10</code> ImageButtons and <code>33/33</code> ImageViews define <code>contentDescription</code>.</li>
+          <li><strong>100% Media Labeling:</strong> <code>17/17</code> ImageButtons and <code>54/54</code> ImageViews define accessibility attributes.</li>
           <li><strong>Scalable Text (`1.3x` Tested):</strong> <code>90/90</code>+ XML text sizes use scalable <code>sp</code> (`0` <code>dp</code> text sizes); forecast axes auto-fit under Indonesian strings.</li>
           <li><strong>Minimum Tap Targets:</strong> Phase 3 upgraded all sub-<code>48dp</code> icons/chips to <code>@dimen/touch_target_min</code> (<code>48dp</code>).</li>
           <li><strong>Luminance &amp; Landscape:</strong> <code>ColorUtils.contrastTextColor</code> picks readable ink; <code>values-land/dimens.xml</code> + <code>onSaveInstanceState</code> keep review smooth on rotation.</li>
@@ -633,7 +633,7 @@
       </div>
     </div>
     <div class="card anim-up d2" style="margin-top: 12px;">
-      <p><strong>Deployment Transparency:</strong> Worker updates pass <strong><code>16/16</code></strong> local Node tests and keep JSON shape <code>{ reply, cards, meta }</code> backward-compatible with APK <code>v2.4.0</code>; Wrangler deployment remains queued for the project owner (Rule 3).</p>
+      <p><strong>Deployment Status:</strong> Worker updates (including S2 multimodal photo/scan <code>inlineData</code>) pass <strong><code>18/18</code></strong> Node tests, preserve backward-compatible JSON shape <code>{ reply, cards, meta }</code>, and are deployed at <code>active-repetition-card00.activerepetition.workers.dev</code> (Version <code>325a7a35-7aec-4440-8551-4c46efc1a462</code>).</p>
     </div>
   </section>
 
@@ -641,7 +641,7 @@
   <section class="slide" data-title="F5 SAF CSV Portability & F6 Indonesian Localization">
     <div class="slide-top">
       <span class="kicker">10 · F5 CSV Portability & F6 Localization</span>
-      <span class="pill-badge">0 Storage Perms · 625/625 String Parity</span>
+      <span class="pill-badge">0 Storage Perms · 668/668 String Parity</span>
     </div>
     <div>
       <h2>Spreadsheet Portability &amp; Live EN / ID Switching</h2>
@@ -733,7 +733,7 @@
   <section class="slide" data-title="Automated Verification & Device Readiness">
     <div class="slide-top">
       <span class="kicker">13 · Testing, Quality Assurance & Truthfulness</span>
-      <span class="pill-badge pill-mint">100/100 Unit Tests · 16/16 Worker · 0 Lint Errors</span>
+      <span class="pill-badge pill-mint">130/130 Unit Tests · 18/18 Worker · 0 Lint Errors</span>
     </div>
     <div>
       <h2>Automated Test Progression &amp; Real Verification Boundaries</h2>
@@ -747,11 +747,11 @@
       <div class="card">
         <h3>Honest QA Ledger</h3>
         <ul>
-          <li><strong>Android Unit Tests:</strong> <code>100/100</code> passing across <code>17</code> JUnit 4 suites (<code>0</code> skipped).</li>
-          <li><strong>Worker Proxy Tests:</strong> <code>16/16</code> Node tests passing.</li>
-          <li><strong>Android Lint:</strong> <code>0</code> errors (<code>136</code> non-blocking warnings; <code>0</code> <code>HardcodedText</code> / <code>MissingTranslation</code>).</li>
+          <li><strong>Android Unit Tests:</strong> <code>130/130</code> passing across <code>23</code> JUnit 4 suites (<code>0</code> skipped).</li>
+          <li><strong>Worker Proxy Tests:</strong> <code>18/18</code> Node tests passing (deployed).</li>
+          <li><strong>Android Lint:</strong> <code>0</code> errors (<code>228</code> non-blocking warnings; <code>0</code> <code>HardcodedText</code> / <code>MissingTranslation</code>).</li>
           <li><strong>Instrumented UI (<code>8</code> tests):</strong> Compiles cleanly (<code>app-debug-androidTest.apk</code>), marked <strong><code>NOT RUN</code></strong> (no ADB emulator).</li>
-          <li><strong>Manual &amp; SUS Kits:</strong> <code>30</code> device cases + <code>5</code>-task SUS kit ready (<strong>no external user study run yet</strong>).</li>
+          <li><strong>Manual &amp; SUS Kits:</strong> <code>34</code> device cases + <code>5</code>-task SUS kit ready (<strong>no external user study run yet</strong>).</li>
         </ul>
       </div>
     </div>
@@ -765,7 +765,7 @@
     </div>
     <div>
       <h2>Team Roles, Post-Pitch Delivery &amp; Final Pre-Flight</h2>
-      <p class="lead">Commit history (<code>2026-11-26</code> to <code>2026-12-09</code>): 51 <code>hicesse</code> · 29 <code>Muhammad Ghiffari</code> · 1 <code>Cocoa</code>.</p>
+      <p class="lead">Commit history (<code>2026-11-26</code> to <code>2026-12-10</code>): 54 <code>Muhammad Ghiffari</code> (+1 Phase 7 audit sync) · 51 <code>hicesse</code> · 1 <code>Cocoa</code>.</p>
     </div>
     <div class="card anim-up d1" style="margin-top: 8px;">
       <h3>Roles and Responsibilities (Consistent with Pitch Slide 12)</h3>
@@ -778,13 +778,13 @@
         </tbody>
       </table>
       <p style="margin-top: 8px; font-size: 12.5px;">
-        <strong>Muhammad Ghiffari — Project integration and delivery (<code>v2.5.0</code>):</strong> Feature completion (<code>F1</code> rubric attributes, <code>F2</code> search/filter/Undo, <code>F3</code> Statistics, <code>F4</code> AI Notes-to-Cards, <code>F5</code> SAF CSV, <code>F6</code> Indonesian localization, <code>F7</code> verified Google guard), Phase 3 security/accessibility hardening, quality assurance, release engineering (<code>versionCode 8</code>), technical docs, and final report. <em>(Additional member notes: <code>TODO(user): member to confirm</code>.)</em>
+        <strong>Muhammad Ghiffari — Project integration and delivery (<code>v2.5.0</code>):</strong> Feature completion (<code>F1</code>–<code>F7</code> core features &amp; <code>S1</code>–<code>S5</code> zero-cost stretch features), Modern Tactile UI/UX &amp; SDK 36 upgrade, self-managed Firebase/Cloudflare Worker deployment, Phase 3 hardening, quality assurance (<code>130/130</code> Android + <code>18/18</code> Worker tests), release engineering (<code>versionCode 8</code>), technical docs, and final report. <em>(Additional member notes: <code>TODO(user): member to confirm</code>.)</em>
       </p>
     </div>
     <div class="grid-2 anim-up d2" style="margin-top: 10px;">
       <div class="card">
         <h3>Immediate Launch Checklist (<code>TODO(user)</code>)</h3>
-        <p>1. Publish <code>docs/firestore.rules</code> in Firebase Console · 2. Deploy <code>workers/card00-proxy</code> · 3. Rebuild APK with live <code>google-services.json</code> · 4. Complete <code>TC-01..30</code> + <code>S01..26</code> · 5. Push/tag <code>v2.5.0</code>.</p>
+        <p>1. Verify published <code>docs/firestore.rules</code> in Firebase Console (<code>S24</code>) · 2. Complete <code>TC-01..34</code> + <code>S01..26</code> on phone · 3. Run optional <code>USABILITY_KIT.md</code> · 4. Push/tag <code>v2.5.0</code> Release.</p>
       </div>
       <div class="card">
         <h3>Thank You — Questions &amp; Live Walkthrough</h3>
@@ -1133,13 +1133,13 @@
     const p = prepCanvas('chartTests'); if (!p) return;
     const { ctx, w, h, col } = p;
     const milestones = ['v2.3.5 Pitch', 'v2.4.0 Base', 'v2.5.0 Final'];
-    const androidTests = [53, 68, 100];
-    const workerTests = [0, 12, 16];
+    const androidTests = [53, 68, 130];
+    const workerTests = [0, 12, 18];
     const gw = (w - 60) / 3;
     milestones.forEach((m, i) => {
       const x = 35 + i * gw;
-      const ah = ((h - 60) * androidTests[i]) / 110;
-      const wh = ((h - 60) * workerTests[i]) / 110;
+      const ah = ((h - 60) * androidTests[i]) / 140;
+      const wh = ((h - 60) * workerTests[i]) / 140;
       ctx.fillStyle = col.mint; ctx.fillRect(x, h - 34 - ah, 36, ah);
       ctx.fillStyle = col.sky; ctx.fillRect(x + 42, h - 34 - wh, 28, wh);
       ctx.fillStyle = col.ink; ctx.font = '11px monospace';
