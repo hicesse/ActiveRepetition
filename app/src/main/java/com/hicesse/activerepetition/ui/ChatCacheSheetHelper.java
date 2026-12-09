@@ -88,4 +88,21 @@ public final class ChatCacheSheetHelper {
         TaskDialogHelper.expandBottomSheet(sheet);
         sheet.show();
     }
+
+    @NonNull
+    public static String formatShortLabel(@NonNull Context context, int retentionDays) {
+        switch (ChatRetentionPolicy.normalizeDays(retentionDays)) {
+            case ChatRetentionPolicy.RETENTION_7_DAYS:
+                return context.getString(R.string.chat_cache_short_7);
+            case ChatRetentionPolicy.RETENTION_14_DAYS:
+                return context.getString(R.string.chat_cache_short_14);
+            case ChatRetentionPolicy.RETENTION_30_DAYS:
+                return context.getString(R.string.chat_cache_short_30);
+            case ChatRetentionPolicy.RETENTION_90_DAYS:
+                return context.getString(R.string.chat_cache_short_90);
+            case ChatRetentionPolicy.RETENTION_NEVER:
+            default:
+                return context.getString(R.string.chat_cache_short_never);
+        }
+    }
 }

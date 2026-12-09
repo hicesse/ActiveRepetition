@@ -20,7 +20,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textAppearance="@style/TextAppearance.AR.Headline"
-        android:text="Appearance" />
+        android:text="@string/appearance_sheet_title" />
 
     <TextView
         android:layout_width="match_parent"
@@ -28,7 +28,7 @@
         android:layout_marginTop="4dp"
         android:layout_marginBottom="@dimen/space_lg"
         android:textAppearance="@style/TextAppearance.AR.Body"
-        android:text="Choose how your card box renders on your device." />
+        android:text="@string/appearance_sheet_subtitle" />
 
     <!-- Option 1: System Default -->
     <LinearLayout
@@ -57,7 +57,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.AR.Title"
-                android:text="System default" />
+                android:text="@string/appearance_system" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -65,7 +65,7 @@
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.Body"
                 android:textSize="13sp"
-                android:text="Match your device appearance" />
+                android:text="@string/appearance_system_desc" />
         </LinearLayout>
 
         <ImageView
@@ -73,7 +73,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:src="@drawable/ic_check"
-            android:contentDescription="Selected"
+            android:contentDescription="@string/common_selected_cd"
             android:visibility="invisible" />
     </LinearLayout>
 
@@ -105,7 +105,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.AR.Title"
-                android:text="Light" />
+                android:text="@string/appearance_light" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -113,7 +113,7 @@
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.Body"
                 android:textSize="13sp"
-                android:text="Warm earthy parchment" />
+                android:text="@string/appearance_light_desc" />
         </LinearLayout>
 
         <ImageView
@@ -121,7 +121,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:src="@drawable/ic_check"
-            android:contentDescription="Selected"
+            android:contentDescription="@string/common_selected_cd"
             android:visibility="invisible" />
     </LinearLayout>
 
@@ -153,7 +153,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.AR.Title"
-                android:text="Dark" />
+                android:text="@string/appearance_dark" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -161,7 +161,7 @@
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.Body"
                 android:textSize="13sp"
-                android:text="Deep espresso &amp; amber" />
+                android:text="@string/appearance_dark_desc" />
         </LinearLayout>
 
         <ImageView
@@ -169,7 +169,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:src="@drawable/ic_check"
-            android:contentDescription="Selected"
+            android:contentDescription="@string/common_selected_cd"
             android:visibility="invisible" />
     </LinearLayout>
 

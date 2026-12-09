@@ -5,6 +5,8 @@ import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
+import com.hicesse.activerepetition.R;
+
 /**
  * Persists and applies the user's Appearance preference (System / Light / Dark).
  */
@@ -73,5 +75,11 @@ public final class ThemePreferences {
         if (mode == MODE_LIGHT) return "Light";
         if (mode == MODE_DARK) return "Dark";
         return "System";
+    }
+
+    public static String getShortLabel(Context context, int mode) {
+        if (mode == MODE_LIGHT) return context.getString(R.string.appearance_light);
+        if (mode == MODE_DARK) return context.getString(R.string.appearance_dark);
+        return context.getString(R.string.appearance_system_short);
     }
 }

@@ -32,6 +32,7 @@ public class DailyProgressArcView extends View {
     private int doneCount = 0;
     private int totalCount = 0;
     private String ratioText = "0";
+    private String captionText = "done";
 
     public DailyProgressArcView(Context context) {
         super(context);
@@ -77,7 +78,8 @@ public class DailyProgressArcView extends View {
         captionPaint.setColor(ThemeColors.resolve(context, R.attr.arTextMuted));
         captionPaint.setTypeface(loadFontSafe(context, R.font.dm_sans_regular, Typeface.SANS_SERIF));
 
-        setContentDescription("No cards scheduled today");
+        captionText = context.getString(R.string.home_ring_caption_done);
+        setContentDescription(context.getString(R.string.home_ring_empty_cd));
     }
 
     private Typeface loadFontSafe(Context context, @FontRes int fontRes, Typeface fallback) {
@@ -104,7 +106,7 @@ public class DailyProgressArcView extends View {
         this.doneCount = safe.done;
         this.totalCount = safe.total;
         this.ratioText = safe.getRatioLabel();
-        setContentDescription(safe.getRingContentDescription());
+        setContentDescription(safe.getRingContentDescription(getContext()));
         invalidate();
     }
 
@@ -158,6 +160,6 @@ public class DailyProgressArcView extends View {
         canvas.drawText(ratioText, cx, numY, numeralPaint);
 
         float capY = numY + numeralPaint.getTextSize() * 0.85f + (2f * d);
-        canvas.drawText("done", cx, capY, captionPaint);
+        canvas.drawText(captionText, cx, capY, captionPaint);
     }
 }

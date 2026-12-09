@@ -1,5 +1,6 @@
 package com.hicesse.activerepetition.ui;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -112,24 +113,27 @@ public class SubjectIndexAdapter extends RecyclerView.Adapter<SubjectIndexAdapte
             holder.txtDesc.setVisibility(View.GONE);
         }
 
+        Context ctx = holder.itemView.getContext();
         if (stats.dueCards > 0) {
             holder.txtDueBadge.setVisibility(View.VISIBLE);
-            holder.txtDueBadge.setText(stats.dueCards + " due");
+            holder.txtDueBadge.setText(ctx.getString(R.string.subject_due_badge_format, stats.dueCards));
         } else {
             holder.txtDueBadge.setVisibility(View.GONE);
         }
 
         if (stats.totalCards == 0) {
-            holder.txtCount.setText("No cards yet");
+            holder.txtCount.setText(R.string.subject_cards_count_zero);
+        } else if (stats.totalCards == 1) {
+            holder.txtCount.setText(R.string.subject_cards_count_one);
         } else {
-            holder.txtCount.setText(stats.totalCards + (stats.totalCards == 1 ? " card" : " cards"));
+            holder.txtCount.setText(ctx.getString(R.string.stats_subject_cards_count, stats.totalCards));
         }
 
         // Hide mastery percentage text when 0%
         int pct = stats.masteryPercent();
         if (pct > 0) {
             holder.txtMastery.setVisibility(View.VISIBLE);
-            holder.txtMastery.setText(pct + "% mastered");
+            holder.txtMastery.setText(ctx.getString(R.string.subject_mastery_pct_format, pct));
         } else {
             holder.txtMastery.setVisibility(View.GONE);
         }
@@ -140,8 +144,8 @@ public class SubjectIndexAdapter extends RecyclerView.Adapter<SubjectIndexAdapte
         holder.cardSubjectTab.setOnClickListener(v -> listener.onSubjectClick(subject));
         holder.btnMore.setOnClickListener(v -> {
             PopupMenu menu = new PopupMenu(v.getContext(), v);
-            menu.getMenu().add(0, 1, 0, "Edit subject");
-            menu.getMenu().add(0, 2, 1, "Delete subject");
+            menu.getMenu().add(0, 1, 0, R.string.menu_edit_subject);
+            menu.getMenu().add(0, 2, 1, R.string.menu_delete_subject);
             menu.setOnMenuItemClickListener(menuItem -> {
                 if (menuItem.getItemId() == 1) {
                     listener.onEditSubject(subject);

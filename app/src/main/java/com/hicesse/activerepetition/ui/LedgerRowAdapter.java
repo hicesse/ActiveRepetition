@@ -229,8 +229,8 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
             holder.btnMore.setVisibility(View.VISIBLE);
             holder.btnMore.setOnClickListener(v -> {
                 PopupMenu menu = new PopupMenu(v.getContext(), v);
-                menu.getMenu().add(0, 1, 0, "Edit card");
-                menu.getMenu().add(0, 2, 1, "Delete card");
+                menu.getMenu().add(0, 1, 0, R.string.menu_edit_card);
+                menu.getMenu().add(0, 2, 1, R.string.menu_delete_card);
                 menu.setOnMenuItemClickListener(menuItem -> {
                     if (menuItem.getItemId() == 1) {
                         actionListener.onEditTask(item.editableTask);

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootCalendar"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -22,7 +23,7 @@
             android:layout_height="@dimen/touch_target_min"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_back"
-            android:contentDescription="Back" />
+            android:contentDescription="@string/common_back_cd" />
 
         <TextView
             android:layout_width="0dp"
@@ -31,14 +32,14 @@
             android:layout_marginStart="@dimen/space_xs"
             android:textAppearance="@style/TextAppearance.AR.Headline"
             android:textSize="22sp"
-            android:text="Calendar" />
+            android:text="@string/calendar_title" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCalendarAddTask"
             style="@style/Widget.AR.TonalPillButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="+ Add card" />
+            android:text="@string/common_add_card" />
     </LinearLayout>
 
     <FrameLayout
@@ -85,7 +86,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/space_md"
                         android:textAppearance="@style/TextAppearance.AR.Body"
-                        android:text="Syncing schedule…" />
+                        android:text="@string/calendar_syncing" />
                 </LinearLayout>
 
                 <!-- Designed Offline / Sync Error Card with Retry -->
@@ -120,7 +121,7 @@
                             android:layout_weight="1"
                             android:textAppearance="@style/TextAppearance.AR.Title"
                             android:textSize="15sp"
-                            android:text="You're offline" />
+                            android:text="@string/stats_offline_title" />
                     </LinearLayout>
 
                     <TextView
@@ -129,7 +130,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Body"
-                        android:text="Reconnect to sync your calendar and scheduled cards." />
+                        android:text="@string/calendar_offline_body" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCalendarStatusRetry"
@@ -137,7 +138,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_md"
-                        android:text="Try again" />
+                        android:text="@string/common_try_again" />
                 </LinearLayout>
 
                 <!-- Paper Index Card Month Grid -->
@@ -164,7 +165,7 @@
                             android:layout_height="@dimen/touch_target_min"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:src="@drawable/ic_chevron_left"
-                            android:contentDescription="Previous month" />
+                            android:contentDescription="@string/calendar_prev_month_cd" />
 
                         <TextView
                             android:id="@+id/txtMonthTitle"
@@ -174,7 +175,7 @@
                             android:gravity="center"
                             android:textAppearance="@style/TextAppearance.AR.Headline"
                             android:textSize="18sp"
-                            android:text="November 2026" />
+                            tools:text="November 2026" />
 
                         <ImageButton
                             android:id="@+id/btnNextMonth"
@@ -182,7 +183,7 @@
                             android:layout_height="@dimen/touch_target_min"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:src="@drawable/ic_chevron_right"
-                            android:contentDescription="Next month" />
+                            android:contentDescription="@string/calendar_next_month_cd" />
                     </LinearLayout>
 
                     <!-- Day-of-week header -->
@@ -194,13 +195,13 @@
                         android:orientation="horizontal"
                         android:weightSum="7">
 
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="S" android:textAppearance="@style/TextAppearance.AR.Label" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="M" android:textAppearance="@style/TextAppearance.AR.Label" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="T" android:textAppearance="@style/TextAppearance.AR.Label" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="W" android:textAppearance="@style/TextAppearance.AR.Label" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="T" android:textAppearance="@style/TextAppearance.AR.Label" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="F" android:textAppearance="@style/TextAppearance.AR.Label" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="S" android:textAppearance="@style/TextAppearance.AR.Label" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="@string/calendar_weekday_sun_short" android:textAppearance="@style/TextAppearance.AR.Label" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="@string/calendar_weekday_mon_short" android:textAppearance="@style/TextAppearance.AR.Label" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="@string/calendar_weekday_tue_short" android:textAppearance="@style/TextAppearance.AR.Label" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="@string/calendar_weekday_wed_short" android:textAppearance="@style/TextAppearance.AR.Label" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="@string/calendar_weekday_thu_short" android:textAppearance="@style/TextAppearance.AR.Label" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="@string/calendar_weekday_fri_short" android:textAppearance="@style/TextAppearance.AR.Label" />
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="@string/calendar_weekday_sat_short" android:textAppearance="@style/TextAppearance.AR.Label" />
                     </LinearLayout>
 
                     <!-- Index Card Top Rule -->
@@ -232,7 +233,7 @@
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.AR.Headline"
                         android:textSize="20sp"
-                        android:text="Selected Date" />
+                        android:text="@string/calendar_selected_date_fallback" />
 
                     <TextView
                         android:id="@+id/txtCalendarDayStatus"
@@ -248,7 +249,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_md"
-                        android:text="Begin review"
+                        android:text="@string/common_begin_review"
                         android:visibility="gone" />
                 </LinearLayout>
 
@@ -259,7 +260,7 @@
                     android:paddingTop="@dimen/space_xl"
                     android:paddingBottom="@dimen/space_xs"
                     android:textAppearance="@style/TextAppearance.AR.Label"
-                    android:text="SCHEDULED CARDS" />
+                    android:text="@string/calendar_section_scheduled" />
 
                 <!-- Designed 0-Subjects Empty Card -->
                 <LinearLayout
@@ -285,14 +286,14 @@
                         android:layout_marginTop="@dimen/space_md"
                         android:textAppearance="@style/TextAppearance.AR.Headline"
                         android:textSize="20sp"
-                        android:text="No subjects yet." />
+                        android:text="@string/subjects_empty_title" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Body"
-                        android:text="Create a subject first from Subjects to schedule cards." />
+                        android:text="@string/calendar_no_subjects_body" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCalendarCreateSubject"
@@ -300,7 +301,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_lg"
-                        android:text="Create first subject" />
+                        android:text="@string/common_create_first_subject" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCalendarReturn"
@@ -308,7 +309,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_sm"
-                        android:text="Back to Home" />
+                        android:text="@string/common_back_to_home" />
                 </LinearLayout>
 
                 <TextView
@@ -319,7 +320,7 @@
                     android:background="@drawable/bg_soft_container"
                     android:padding="@dimen/space_lg"
                     android:textAppearance="@style/TextAppearance.AR.Body"
-                    android:text="No cards scheduled for this date."
+                    android:text="@string/calendar_none_scheduled"
                     android:visibility="gone" />
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -335,7 +336,7 @@
                     android:paddingTop="@dimen/space_xl"
                     android:paddingBottom="@dimen/space_xs"
                     android:textAppearance="@style/TextAppearance.AR.Label"
-                    android:text="DONE ON THIS DAY"
+                    android:text="@string/calendar_section_done_on_day"
                     android:visibility="gone" />
 
                 <androidx.recyclerview.widget.RecyclerView

@@ -20,7 +20,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textAppearance="@style/TextAppearance.AR.Headline"
-        android:text="Edit display name" />
+        android:text="@string/settings_display_name_sheet_title" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilSheetDisplayName"
@@ -28,7 +28,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_lg"
-        android:hint="Display name">
+        android:hint="@string/settings_display_name_hint">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/edtSheetDisplayName"
@@ -43,6 +43,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_xl"
-        android:text="Save Name" />
+        android:text="@string/settings_display_name_save" />
 
 </LinearLayout>

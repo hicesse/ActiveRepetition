@@ -60,7 +60,7 @@ public class StageDistributionBarView extends View {
             stagePaints[i].setStyle(Paint.Style.FILL);
             stagePaints[i].setColor(ThemeColors.resolve(context, colorAttrs[i]));
         }
-        setContentDescription("No cards yet");
+        setContentDescription(context.getString(R.string.copy_no_cards_yet_cd));
     }
 
     public void setDistribution(int newCount, int learningCount, int maturingCount, int masteredCount) {
@@ -71,10 +71,11 @@ public class StageDistributionBarView extends View {
 
         int total = counts[0] + counts[1] + counts[2] + counts[3];
         if (total == 0) {
-            setContentDescription("No cards yet");
+            setContentDescription(getContext().getString(R.string.copy_no_cards_yet_cd));
         } else {
-            setContentDescription(counts[0] + " new, " + counts[1] + " learning, "
-                    + counts[2] + " maturing, " + counts[3] + " mastered");
+            setContentDescription(getContext().getString(
+                    R.string.stage_dist_cd_format,
+                    counts[0], counts[1], counts[2], counts[3]));
         }
         invalidate();
     }

@@ -273,7 +273,9 @@ public class ReviewActivity extends AppCompatActivity {
 
         if (MODE_SINGLE_DATE.equals(mode) && targetDate != null && targetDate.compareTo(todayStr) > 0) {
             showOnly(layoutError);
-            txtErrorMsg.setText("Cards scheduled for " + DateUtils.formatDisplayDate(targetDate) + " unlock on that day.");
+            txtErrorMsg.setText(getString(
+                    R.string.review_future_locked_msg,
+                    HumanCopyFormatter.formatDisplayDate(this, targetDate)));
         }
     }
 
@@ -409,7 +411,9 @@ public class ReviewActivity extends AppCompatActivity {
         }
         if (todayTasks.isEmpty() && overdueTasks.isEmpty()) {
             showOnly(layoutAllCaughtUp);
-            txtCaughtUpSub.setText("Every card scheduled for " + DateUtils.formatDisplayDate(todayStr) + " is filed away.");
+            txtCaughtUpSub.setText(getString(
+                    R.string.review_caught_up_filed_msg,
+                    HumanCopyFormatter.formatDisplayDate(this, todayStr)));
             renderNextUpcomingHint();
             return;
         }
@@ -427,14 +431,15 @@ public class ReviewActivity extends AppCompatActivity {
             txtNextUpcoming.setVisibility(View.GONE);
             return;
         }
-        txtNextUpcoming.setText(HumanCopyFormatter.formatNextDueProse(next.date, next.count, todayStr));
+        txtNextUpcoming.setText(HumanCopyFormatter.formatNextDueProse(
+                this, next.date, next.count, todayStr));
         txtNextUpcoming.setVisibility(View.VISIBLE);
     }
 
     private void renderHub() {
         showOnly(layoutHub);
-        btnTabToday.setText("Today (" + todayTasks.size() + ")");
-        btnTabOverdue.setText("Overdue (" + overdueTasks.size() + ")");
+        btnTabToday.setText(getString(R.string.review_today_paren_format, todayTasks.size()));
+        btnTabOverdue.setText(getString(R.string.review_overdue_paren_format, overdueTasks.size()));
 
         boolean isTodayTab = MODE_TODAY.equals(activeHubTab);
         btnTabToday.setAlpha(isTodayTab ? 1.0f : 0.55f);
@@ -442,16 +447,17 @@ public class ReviewActivity extends AppCompatActivity {
 
         List<StudyTask> activeList = isTodayTab ? todayTasks : overdueTasks;
         btnHubStartSession.setEnabled(!activeList.isEmpty());
-        btnHubStartSession.setText("Start Session (" + activeList.size()
-                + (activeList.size() == 1 ? " Card)" : " Cards)"));
+        btnHubStartSession.setText(activeList.size() == 1
+                ? getString(R.string.review_start_session_one)
+                : getString(R.string.review_start_session_many, activeList.size()));
 
         List<LedgerRowAdapter.RowItem> rows = new ArrayList<>();
         for (StudyTask task : activeList) {
             Subject sub = subjectMap.get(task.getSubjectId());
             rows.add(new LedgerRowAdapter.RowItem(
-                    sub != null ? sub.getTitle() : "SUBJECT",
+                    sub != null ? sub.getTitle() : getString(R.string.sheet_card_subject_label),
                     sub != null ? sub.getColor() : "#C07F5A",
-                    isTodayTab ? "DUE" : "OVERDUE",
+                    getString(isTodayTab ? R.string.card_status_due : R.string.card_status_overdue),
                     isTodayTab ? R.attr.arPrimaryText : R.attr.arAccent,
                     task.getTitle(),
                     null,
@@ -512,7 +518,7 @@ public class ReviewActivity extends AppCompatActivity {
         }
         View pipsGroup = findViewById(R.id.layoutCardPips);
         if (pipsGroup != null) {
-            pipsGroup.setContentDescription("Mastery stage " + filledPips + " of 5");
+            pipsGroup.setContentDescription(getString(R.string.copy_mastery_stage_cd, filledPips));
         }
 
         txtCardTitle.setText(task.getTitle());
@@ -522,12 +528,12 @@ public class ReviewActivity extends AppCompatActivity {
             txtCardNotes.setText(task.getNotes());
             txtCardNotes.setVisibility(View.VISIBLE);
             txtCardNoNotes.setVisibility(View.GONE);
-            txtTapToReveal.setText("Tap card to reveal notes");
+            txtTapToReveal.setText(R.string.review_tap_to_reveal_notes);
         } else {
             txtCardNotes.setText("");
             txtCardNotes.setVisibility(View.GONE);
             txtCardNoNotes.setVisibility(View.VISIBLE);
-            txtTapToReveal.setText("Tap card to reveal");
+            txtTapToReveal.setText(R.string.review_tap_to_reveal);
         }
 
         layoutRevealedContent.setVisibility(View.GONE);
@@ -541,7 +547,7 @@ public class ReviewActivity extends AppCompatActivity {
         btnCardInfo.setAlpha(0.65f);
 
         // Reset segmented rating dock to quiet pre-reveal state (labels hidden until reveal)
-        txtRatingHint.setText("REVEAL TO RATE");
+        txtRatingHint.setText(R.string.review_reveal_to_rate);
         layoutSegmentedScale.setAlpha(0.38f);
         for (int q = 0; q <= 5; q++) {
             rateButtons[q].setText("");
@@ -582,10 +588,10 @@ public class ReviewActivity extends AppCompatActivity {
 
         txtTapToReveal.setVisibility(View.GONE);
         layoutRevealedContent.setVisibility(View.VISIBLE);
-        txtRatingHint.setText("RATE YOUR RECALL");
+        txtRatingHint.setText(R.string.review_rate_your_recall);
 
         for (int q = 0; q <= 5; q++) {
-            rateButtons[q].setText(Sm2Algorithm.qualityLabel(q));
+            rateButtons[q].setText(HumanCopyFormatter.formatQualityLabel(this, q));
         }
 
         if (areAnimationsEnabled()) {
@@ -727,11 +733,11 @@ public class ReviewActivity extends AppCompatActivity {
         List<LedgerRowAdapter.RowItem> rows = new ArrayList<>();
         for (HistoryItem h : sessionHistory) {
             Subject sub = subjectMap.get(h.task.getSubjectId());
-            String nextLabel = HumanCopyFormatter.formatNextIntervalHuman(h.result.intervalDays);
+            String nextLabel = HumanCopyFormatter.formatNextIntervalHuman(this, h.result.intervalDays);
             rows.add(new LedgerRowAdapter.RowItem(
-                    sub != null ? sub.getTitle() : "SUBJECT",
+                    sub != null ? sub.getTitle() : getString(R.string.sheet_card_subject_label),
                     sub != null ? sub.getColor() : "#C07F5A",
-                    Sm2Algorithm.qualityLabel(h.quality),
+                    HumanCopyFormatter.formatQualityLabel(this, h.quality),
                     h.quality >= 3 ? R.attr.arCompletedFg : R.attr.arAccent,
                     h.task.getTitle(),
                     null,
@@ -744,15 +750,14 @@ public class ReviewActivity extends AppCompatActivity {
     }
 
     private void applySessionSummaryUi(@NonNull StatsCalculator.SessionSummary summary) {
-        txtSummaryStats.setText(String.format(Locale.US,
-                "%d %s · %d%% recalled",
-                summary.cardsReviewed,
-                summary.cardsReviewed == 1 ? "card" : "cards",
-                summary.accuracyPercent));
+        txtSummaryStats.setText(summary.cardsReviewed == 1
+                ? getString(R.string.review_summary_stats_one, summary.accuracyPercent)
+                : getString(R.string.review_summary_stats_many,
+                        summary.cardsReviewed, summary.accuracyPercent));
         txtSummaryStreak.setText(getString(R.string.stats_summary_streak_value, summary.streakDays));
         if (summary.nextDueDate != null) {
             txtSummaryNextDue.setText(HumanCopyFormatter.formatNextDueProse(
-                    summary.nextDueDate, summary.nextDueCount, todayStr));
+                    this, summary.nextDueDate, summary.nextDueCount, todayStr));
         } else {
             txtSummaryNextDue.setText(R.string.stats_summary_next_due_none);
         }
@@ -760,6 +765,6 @@ public class ReviewActivity extends AppCompatActivity {
     }
 
     private String formatHumanTaskMeta(StudyTask task) {
-        return HumanCopyFormatter.formatTaskMeta(task);
+        return HumanCopyFormatter.formatTaskMeta(this, task);
     }
 }

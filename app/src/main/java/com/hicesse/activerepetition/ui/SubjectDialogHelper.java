@@ -45,8 +45,10 @@ public final class SubjectDialogHelper {
         LinearLayout containerSwatches = view.findViewById(R.id.containerColorSwatches);
         MaterialButton btnSave = view.findViewById(R.id.btnSheetSaveSubject);
 
-        txtHeading.setText(editing == null ? "New subject" : "Edit subject");
-        btnSave.setText(editing == null ? "Create Subject" : "Save Changes");
+        txtHeading.setText(context.getString(
+                editing == null ? R.string.sheet_new_subject_title : R.string.sheet_edit_subject_title));
+        btnSave.setText(context.getString(
+                editing == null ? R.string.sheet_subject_create_cta : R.string.sheet_subject_save_cta));
 
         if (editing != null) {
             if (editing.getTitle() != null) edtName.setText(editing.getTitle());
@@ -79,11 +81,13 @@ public final class SubjectDialogHelper {
                     bg.setStroke((int) (2.5f * d), inkBorder);
                     swatchViews[i].setText("✓");
                     swatchViews[i].setTextColor(ColorUtils.contrastTextColor(color));
-                    swatchViews[i].setContentDescription("Color option " + (i + 1) + ", selected");
+                    swatchViews[i].setContentDescription(context.getString(
+                            R.string.sheet_subject_color_selected_cd, i + 1));
                 } else {
                     bg.setStroke(0, Color.TRANSPARENT);
                     swatchViews[i].setText("");
-                    swatchViews[i].setContentDescription("Color option " + (i + 1));
+                    swatchViews[i].setContentDescription(context.getString(
+                            R.string.sheet_subject_color_cd, i + 1));
                 }
                 swatchViews[i].setBackground(bg);
             }
@@ -102,7 +106,8 @@ public final class SubjectDialogHelper {
                 swatch.setGravity(Gravity.CENTER);
                 swatch.setTextSize(17f);
                 if (dmMedium != null) swatch.setTypeface(dmMedium);
-                swatch.setContentDescription("Color option " + (idx + 1));
+                swatch.setContentDescription(context.getString(
+                        R.string.sheet_subject_color_cd, idx + 1));
                 LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(
                         0, (int) (48 * d), 1f);
                 if (col < 3) sLp.rightMargin = (int) (10 * d);
@@ -121,7 +126,7 @@ public final class SubjectDialogHelper {
             String title = edtName.getText() != null ? edtName.getText().toString().trim() : "";
             String desc = edtDesc.getText() != null ? edtDesc.getText().toString().trim() : "";
             if (title.isEmpty()) {
-                tilName.setError("Subject name is required");
+                tilName.setError(context.getString(R.string.sheet_subject_name_required));
                 return;
             }
             tilName.setError(null);
@@ -133,7 +138,8 @@ public final class SubjectDialogHelper {
                     @Override
                     public void onSuccess(Subject data) {
                         sheet.dismiss();
-                        TaskDialogHelper.showStyledFeedback(context, "Subject created");
+                        TaskDialogHelper.showStyledFeedback(
+                                context, context.getString(R.string.sheet_subject_created_feedback));
                     }
 
                     @Override
@@ -147,7 +153,8 @@ public final class SubjectDialogHelper {
                     @Override
                     public void onSuccess(Void data) {
                         sheet.dismiss();
-                        TaskDialogHelper.showStyledFeedback(context, "Subject updated");
+                        TaskDialogHelper.showStyledFeedback(
+                                context, context.getString(R.string.sheet_subject_updated_feedback));
                     }
 
                     @Override

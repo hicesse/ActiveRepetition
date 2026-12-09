@@ -505,11 +505,12 @@ public class MainActivity extends AppCompatActivity {
         if (dueAndOverdue > 0) {
             txtNavReviewBadge.setVisibility(View.VISIBLE);
             txtNavReviewBadge.setText(dueAndOverdue > 99 ? "99+" : String.valueOf(dueAndOverdue));
-            tabNavReview.setContentDescription("Review, " + dueAndOverdue
-                    + (dueAndOverdue == 1 ? " card due" : " cards due"));
+            tabNavReview.setContentDescription(dueAndOverdue == 1
+                    ? getString(R.string.nav_review_due_one_cd)
+                    : getString(R.string.nav_review_due_cd, dueAndOverdue));
         } else {
             txtNavReviewBadge.setVisibility(View.GONE);
-            tabNavReview.setContentDescription("Review, no cards due");
+            tabNavReview.setContentDescription(getString(R.string.nav_review_none_cd));
         }
     }
 
