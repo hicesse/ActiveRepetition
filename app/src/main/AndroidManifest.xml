@@ -93,5 +93,17 @@
                 android:value="true" />
         </service>
 
+        <receiver
+            android:name=".widget.DueCardsWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_due_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/due_cards_widget_info" />
+        </receiver>
+
     </application>
 </manifest>

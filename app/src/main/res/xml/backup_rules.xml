@@ -3,5 +3,6 @@
     <!-- Study Lock passcode salt/hash/hint and Card #00 chat cache are strictly device-local -->
     <exclude domain="sharedpref" path="ar_study_lock_prefs.xml" />
     <exclude domain="sharedpref" path="ar_card00_chat_prefs.xml" />
+    <exclude domain="sharedpref" path="ar_widget_snapshot_prefs.xml" />
     <exclude domain="file" path="." />
 </full-backup-content>

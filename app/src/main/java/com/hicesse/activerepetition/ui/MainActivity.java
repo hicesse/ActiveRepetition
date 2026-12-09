@@ -33,6 +33,7 @@ import com.hicesse.activerepetition.notification.ReminderPreferences;
 import com.hicesse.activerepetition.ui.onboarding.OnboardingOverlayController;
 import com.hicesse.activerepetition.ui.onboarding.OnboardingPreferences;
 import com.hicesse.activerepetition.update.AppUpdateChecker;
+import com.hicesse.activerepetition.widget.DueCardsWidgetProvider;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -541,6 +542,9 @@ public class MainActivity extends AppCompatActivity {
             } else if (f instanceof TabRefreshable) {
                 ((TabRefreshable) f).onDataUpdated();
             }
+        }
+        if (isInitialSyncComplete() && repo != null && repo.getCurrentUser() != null) {
+            DueCardsWidgetProvider.syncAndRefresh(this, allTasks, allReviewDates, DateUtils.todayStr());
         }
         maybeTriggerPendingOnboarding(false);
     }

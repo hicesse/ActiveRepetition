@@ -44,6 +44,7 @@ import com.hicesse.activerepetition.domain.CsvCardCodec;
 import com.hicesse.activerepetition.lock.AppLockSessionTracker;
 import com.hicesse.activerepetition.lock.StudyLockPreferences;
 import com.hicesse.activerepetition.notification.ReminderPreferences;
+import com.hicesse.activerepetition.widget.DueCardsWidgetProvider;
 import com.hicesse.activerepetition.notification.ReminderScheduler;
 import com.hicesse.activerepetition.ui.auth.GoogleSignInHelper;
 import com.hicesse.activerepetition.ui.onboarding.OnboardingPreferences;
@@ -287,6 +288,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
             AppLockSessionTracker.resetSession();
             ReminderPreferences.clearTaskSchedule(requireContext());
             ReminderScheduler.cancel(requireContext());
+            DueCardsWidgetProvider.clearAndRefresh(requireContext());
             h.getRepo().signOut();
             GoogleSignInHelper.clearCredentialState(h, () -> {
                 if (!h.isFinishing() && !h.isDestroyed()) {
@@ -819,6 +821,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                             ChatCacheStore.clear(host, uid);
                             ChatCachePreferences.clearForUid(host, uid);
                             CardImageStore.clearAllForUser(host, uid);
+                            DueCardsWidgetProvider.clearAndRefresh(host);
                             // 3f. ClearCredentialStateRequest, then return to LoginActivity
                             GoogleSignInHelper.clearCredentialState(host, () -> {
                                 dismissDeleteProgressDialog();

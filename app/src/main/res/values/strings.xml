@@ -741,4 +741,16 @@
     <string name="card_image_preparing">Preparing image…</string>
     <string name="card_image_ready_feedback">Card image attached.</string>
     <string name="card_image_err_failed">Couldn\'t attach this image. Choose a valid JPEG, PNG, or WebP.</string>
+    <string name="widget_due_label">Active Repetition Due</string>
+    <string name="widget_due_description">Shows cards due today and your current study streak without opening the app.</string>
+    <string name="widget_due_one">1 card due today</string>
+    <string name="widget_due_many">%1$d cards due today</string>
+    <string name="widget_caught_up">All caught up today</string>
+    <string name="widget_signed_out_title">Sign in to sync cards</string>
+    <string name="widget_signed_out_sub">Tap to open Active Repetition</string>
+    <string name="widget_streak_pill">%1$dd streak</string>
+    <string name="widget_overdue_suffix">%1$d overdue</string>
+    <string name="widget_cta_review">Review</string>
+    <string name="widget_cta_open">Open</string>
+    <string name="widget_tap_open_hint">Active Recall · On-device snapshot</string>
 </resources>
