@@ -137,7 +137,9 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
         float d = holder.itemView.getResources().getDisplayMetrics().density;
 
         ColorUtils.styleSubjectBar(holder.viewSubjectBar, item.subjectColor);
-        holder.txtSubject.setText(item.subjectName != null ? item.subjectName : "SUBJECT");
+        holder.txtSubject.setText(item.subjectName != null
+                ? item.subjectName
+                : holder.itemView.getContext().getString(R.string.sheet_card_subject_label));
         if (item.editableTask != null) {
             holder.imgStar.setVisibility(item.editableTask.isStarred() ? View.VISIBLE : View.GONE);
             String diff = item.editableTask.getDifficulty();

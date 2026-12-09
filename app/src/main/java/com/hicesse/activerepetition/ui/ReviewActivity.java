@@ -59,6 +59,23 @@ public class ReviewActivity extends AppCompatActivity {
     public static final String MODE_OVERDUE = "overdue";
     public static final String MODE_SINGLE_DATE = "single_date";
 
+    private static final String STATE_ACTIVE_HUB_TAB = "state_review_hub_tab";
+    private static final String STATE_IN_SESSION = "state_review_in_session";
+    private static final String STATE_IS_COMPLETED = "state_review_is_completed";
+    private static final String STATE_AUTO_START = "state_review_auto_start";
+    private static final String STATE_CURRENT_INDEX = "state_review_current_index";
+    private static final String STATE_CARD_REVEALED = "state_review_card_revealed";
+    private static final String STATE_INFO_EXPANDED = "state_review_info_expanded";
+    private static final String STATE_QUEUE_IDS = "state_review_queue_ids";
+    private static final String STATE_HIST_IDS = "state_review_hist_ids";
+    private static final String STATE_HIST_TITLES = "state_review_hist_titles";
+    private static final String STATE_HIST_SUBJECTS = "state_review_hist_subjects";
+    private static final String STATE_HIST_QUALITIES = "state_review_hist_qualities";
+    private static final String STATE_HIST_EFS = "state_review_hist_efs";
+    private static final String STATE_HIST_INTERVALS = "state_review_hist_intervals";
+    private static final String STATE_HIST_REPS = "state_review_hist_reps";
+    private static final String STATE_HIST_NEXT_REVIEWS = "state_review_hist_next_reviews";
+
     private static final class HistoryItem {
         final StudyTask task;
         final int quality;
@@ -135,6 +152,9 @@ public class ReviewActivity extends AppCompatActivity {
     private final List<StudyTask> sessionQueue = new ArrayList<>();
     private final List<HistoryItem> sessionHistory = new ArrayList<>();
     private int currentIndex = 0;
+    private ArrayList<String> pendingRestoredQueueIds = null;
+    private boolean pendingRestoredReveal = false;
+    private boolean pendingRestoredInfo = false;
 
     private ListenerRegistration subjectsReg;
     private ListenerRegistration tasksReg;
@@ -157,6 +177,9 @@ public class ReviewActivity extends AppCompatActivity {
 
         if (MODE_OVERDUE.equals(mode)) {
             activeHubTab = MODE_OVERDUE;
+        }
+        if (savedInstanceState != null) {
+            restoreSessionFromState(savedInstanceState);
         }
 
         txtLoading = findViewById(R.id.txtReviewLoading);
@@ -332,6 +355,43 @@ public class ReviewActivity extends AppCompatActivity {
 
                 dataLoaded = true;
 
+                if (pendingRestoredQueueIds != null) {
+                    Map<String, StudyTask> byId = new HashMap<>(items.size());
+                    for (StudyTask t : items) {
+                        if (t.getId() != null) byId.put(t.getId(), t);
+                    }
+                    sessionQueue.clear();
+                    for (String qId : pendingRestoredQueueIds) {
+                        StudyTask match = byId.get(qId);
+                        if (match != null) {
+                            sessionQueue.add(match);
+                        }
+                    }
+                    pendingRestoredQueueIds = null;
+                    if (inSession && sessionQueue.isEmpty()) {
+                        inSession = false;
+                    }
+                    refreshView();
+                    if (inSession && currentIndex < sessionQueue.size()) {
+                        if (pendingRestoredReveal) {
+                            revealCurrentCard();
+                        }
+                        if (pendingRestoredInfo) {
+                            infoExpanded = true;
+                            txtCardMeta.setVisibility(View.VISIBLE);
+                            btnCardInfo.setAlpha(1.0f);
+                        }
+                    }
+                    pendingRestoredReveal = false;
+                    pendingRestoredInfo = false;
+                    return;
+                }
+
+                if (isCompleted) {
+                    renderSummary();
+                    return;
+                }
+
                 if (!inSession && !isCompleted) {
                     if (autoStartPending) {
                         autoStartPending = false;
@@ -357,6 +417,102 @@ public class ReviewActivity extends AppCompatActivity {
                 Toast.makeText(ReviewActivity.this, errorMessage, Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_ACTIVE_HUB_TAB, activeHubTab);
+        outState.putBoolean(STATE_IN_SESSION, inSession);
+        outState.putBoolean(STATE_IS_COMPLETED, isCompleted);
+        outState.putBoolean(STATE_AUTO_START, autoStartPending);
+        outState.putInt(STATE_CURRENT_INDEX, currentIndex);
+        outState.putBoolean(STATE_CARD_REVEALED, cardRevealed);
+        outState.putBoolean(STATE_INFO_EXPANDED, infoExpanded);
+
+        if (!sessionQueue.isEmpty()) {
+            ArrayList<String> queueIds = new ArrayList<>(sessionQueue.size());
+            for (StudyTask t : sessionQueue) {
+                if (t.getId() != null) queueIds.add(t.getId());
+            }
+            outState.putStringArrayList(STATE_QUEUE_IDS, queueIds);
+        } else if (pendingRestoredQueueIds != null) {
+            outState.putStringArrayList(STATE_QUEUE_IDS, pendingRestoredQueueIds);
+        }
+
+        if (!sessionHistory.isEmpty()) {
+            int n = sessionHistory.size();
+            ArrayList<String> hIds = new ArrayList<>(n);
+            ArrayList<String> hTitles = new ArrayList<>(n);
+            ArrayList<String> hSubjects = new ArrayList<>(n);
+            int[] hQualities = new int[n];
+            double[] hEfs = new double[n];
+            int[] hIntervals = new int[n];
+            int[] hReps = new int[n];
+            ArrayList<String> hNext = new ArrayList<>(n);
+            for (int i = 0; i < n; i++) {
+                HistoryItem h = sessionHistory.get(i);
+                hIds.add(h.task.getId() != null ? h.task.getId() : "");
+                hTitles.add(h.task.getTitle() != null ? h.task.getTitle() : "");
+                hSubjects.add(h.task.getSubjectId() != null ? h.task.getSubjectId() : "");
+                hQualities[i] = h.quality;
+                hEfs[i] = h.result.easeFactor;
+                hIntervals[i] = h.result.intervalDays;
+                hReps[i] = h.result.repetitions;
+                hNext.add(h.result.nextReview != null ? h.result.nextReview : todayStr);
+            }
+            outState.putStringArrayList(STATE_HIST_IDS, hIds);
+            outState.putStringArrayList(STATE_HIST_TITLES, hTitles);
+            outState.putStringArrayList(STATE_HIST_SUBJECTS, hSubjects);
+            outState.putIntArray(STATE_HIST_QUALITIES, hQualities);
+            outState.putDoubleArray(STATE_HIST_EFS, hEfs);
+            outState.putIntArray(STATE_HIST_INTERVALS, hIntervals);
+            outState.putIntArray(STATE_HIST_REPS, hReps);
+            outState.putStringArrayList(STATE_HIST_NEXT_REVIEWS, hNext);
+        }
+    }
+
+    private void restoreSessionFromState(@NonNull Bundle state) {
+        activeHubTab = state.getString(STATE_ACTIVE_HUB_TAB, activeHubTab);
+        inSession = state.getBoolean(STATE_IN_SESSION, false);
+        isCompleted = state.getBoolean(STATE_IS_COMPLETED, false);
+        autoStartPending = state.getBoolean(STATE_AUTO_START, autoStartPending);
+        if (inSession || isCompleted) {
+            autoStartPending = false;
+        }
+        currentIndex = Math.max(0, state.getInt(STATE_CURRENT_INDEX, 0));
+        pendingRestoredReveal = state.getBoolean(STATE_CARD_REVEALED, false);
+        pendingRestoredInfo = state.getBoolean(STATE_INFO_EXPANDED, false);
+        pendingRestoredQueueIds = state.getStringArrayList(STATE_QUEUE_IDS);
+
+        ArrayList<String> hIds = state.getStringArrayList(STATE_HIST_IDS);
+        ArrayList<String> hTitles = state.getStringArrayList(STATE_HIST_TITLES);
+        ArrayList<String> hSubjects = state.getStringArrayList(STATE_HIST_SUBJECTS);
+        int[] hQualities = state.getIntArray(STATE_HIST_QUALITIES);
+        double[] hEfs = state.getDoubleArray(STATE_HIST_EFS);
+        int[] hIntervals = state.getIntArray(STATE_HIST_INTERVALS);
+        int[] hReps = state.getIntArray(STATE_HIST_REPS);
+        ArrayList<String> hNext = state.getStringArrayList(STATE_HIST_NEXT_REVIEWS);
+
+        if (hIds != null && hQualities != null && hEfs != null
+                && hIntervals != null && hReps != null && hNext != null) {
+            int count = Math.min(hIds.size(), hQualities.length);
+            sessionHistory.clear();
+            for (int i = 0; i < count; i++) {
+                StudyTask snap = new StudyTask();
+                String id = hIds.get(i);
+                snap.setId(id != null && !id.isEmpty() ? id : null);
+                snap.setTitle(hTitles != null && i < hTitles.size() ? hTitles.get(i) : "");
+                snap.setSubjectId(hSubjects != null && i < hSubjects.size() ? hSubjects.get(i) : "");
+                Sm2Algorithm.Result res = new Sm2Algorithm.Result(
+                        i < hEfs.length ? hEfs[i] : Sm2Algorithm.INITIAL_EASE_FACTOR,
+                        i < hIntervals.length ? hIntervals[i] : 1,
+                        i < hReps.length ? hReps[i] : 0,
+                        i < hNext.size() ? hNext.get(i) : todayStr
+                );
+                sessionHistory.add(new HistoryItem(snap, hQualities[i], res));
+            }
+        }
     }
 
     @Override
@@ -505,7 +661,7 @@ public class ReviewActivity extends AppCompatActivity {
         scrollCardBody.scrollTo(0, 0);
 
         Subject sub = subjectMap.get(task.getSubjectId());
-        String subTitle = sub != null ? sub.getTitle() : "SUBJECT";
+        String subTitle = sub != null ? sub.getTitle() : getString(R.string.sheet_card_subject_label);
         String subColor = sub != null ? sub.getColor() : "#C07F5A";
         ColorUtils.styleTopBand(viewCardSubjectBand, subColor);
         txtCardSubjectLabel.setText(subTitle);

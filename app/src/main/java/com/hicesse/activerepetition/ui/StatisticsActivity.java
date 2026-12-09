@@ -78,6 +78,10 @@ public class StatisticsActivity extends AppCompatActivity {
         WindowInsetsHelper.setStatusBarColorAttr(this, R.attr.arBg);
 
         repo = new FirestoreRepository();
+        if (repo.getCurrentUid() == null) {
+            finish();
+            return;
+        }
         todayStr = DateUtils.todayStr();
 
         findViewById(R.id.btnStatsBack).setOnClickListener(v -> finish());

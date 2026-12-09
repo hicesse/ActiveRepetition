@@ -202,4 +202,41 @@ public class LocalizationParityTest {
         assertTrue("locales_config.xml must declare 'en'", declared.contains("en"));
         assertTrue("locales_config.xml must declare 'id'", declared.contains("id"));
     }
+
+    @Test
+    public void backupRulesExcludeStudyLockAndLocalChatCache() throws Exception {
+        File resDir = resolveResDir();
+        Document fullBackup = parseXml(new File(resDir, "xml/backup_rules.xml"));
+        NodeList fbExcludes = fullBackup.getElementsByTagName("exclude");
+        Set<String> fbEntries = new LinkedHashSet<>();
+        for (int i = 0; i < fbExcludes.getLength(); i++) {
+            Element el = (Element) fbExcludes.item(i);
+            fbEntries.add(el.getAttribute("domain") + ":" + el.getAttribute("path"));
+        }
+        assertTrue("backup_rules.xml must exclude ar_study_lock_prefs.xml",
+                fbEntries.contains("sharedpref:ar_study_lock_prefs.xml"));
+        assertTrue("backup_rules.xml must exclude ar_card00_chat_prefs.xml",
+                fbEntries.contains("sharedpref:ar_card00_chat_prefs.xml"));
+        assertTrue("backup_rules.xml must exclude app-private filesDir chat cache",
+                fbEntries.contains("file:."));
+
+        Document extraction = parseXml(new File(resDir, "xml/data_extraction_rules.xml"));
+        for (String sectionTag : new String[] { "cloud-backup", "device-transfer" }) {
+            NodeList sections = extraction.getElementsByTagName(sectionTag);
+            assertEquals("Expected one <" + sectionTag + "> block", 1, sections.getLength());
+            Element section = (Element) sections.item(0);
+            NodeList exNodes = section.getElementsByTagName("exclude");
+            Set<String> entries = new LinkedHashSet<>();
+            for (int i = 0; i < exNodes.getLength(); i++) {
+                Element el = (Element) exNodes.item(i);
+                entries.add(el.getAttribute("domain") + ":" + el.getAttribute("path"));
+            }
+            assertTrue(sectionTag + " must exclude ar_study_lock_prefs.xml",
+                    entries.contains("sharedpref:ar_study_lock_prefs.xml"));
+            assertTrue(sectionTag + " must exclude ar_card00_chat_prefs.xml",
+                    entries.contains("sharedpref:ar_card00_chat_prefs.xml"));
+            assertTrue(sectionTag + " must exclude filesDir chat cache",
+                    entries.contains("file:."));
+        }
+    }
 }

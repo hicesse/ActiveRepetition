@@ -50,6 +50,27 @@ public class FirestoreRepository {
         void onError(String errorMessage);
     }
 
+    public static final int MAX_DISPLAY_NAME_CHARS = 120;
+    public static final int MAX_SUBJECT_TITLE_CHARS = 120;
+    public static final int MAX_SUBJECT_DESC_CHARS = 500;
+    public static final int MAX_TASK_TITLE_CHARS = 500;
+    public static final int MAX_TASK_NOTES_CHARS = 5000;
+    public static final double MAX_EASE_FACTOR = 10.0;
+
+    @NonNull
+    private static String clipRequired(@NonNull String raw, int maxChars) {
+        String trimmed = raw.trim();
+        return trimmed.length() <= maxChars ? trimmed : trimmed.substring(0, maxChars);
+    }
+
+    @Nullable
+    private static String clipNullable(@Nullable String raw, int maxChars) {
+        if (raw == null) return null;
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty()) return null;
+        return trimmed.length() <= maxChars ? trimmed : trimmed.substring(0, maxChars);
+    }
+
     private final FirebaseAuth auth;
     private final FirebaseFirestore db;
 
@@ -101,8 +122,8 @@ public class FirestoreRepository {
             @NonNull Callback<Void> cb
     ) {
         Map<String, Object> profile = new HashMap<>();
-        profile.put("email", email);
-        profile.put("displayName", displayName != null && !displayName.trim().isEmpty() ? displayName.trim() : null);
+        profile.put("email", clipRequired(email, 254));
+        profile.put("displayName", clipNullable(displayName, MAX_DISPLAY_NAME_CHARS));
         profile.put("createdAt", System.currentTimeMillis());
 
         userDoc(uid).set(profile, SetOptions.merge())
@@ -136,7 +157,7 @@ public class FirestoreRepository {
             cb.onError("Not signed in");
             return;
         }
-        String trimmed = newName.trim();
+        String trimmed = clipRequired(newName, MAX_DISPLAY_NAME_CHARS);
         UserProfileChangeRequest req = new UserProfileChangeRequest.Builder()
                 .setDisplayName(trimmed)
                 .build();
@@ -192,7 +213,7 @@ public class FirestoreRepository {
             cb.onError("Not signed in");
             return;
         }
-        String trimmedTitle = title.trim();
+        String trimmedTitle = clipRequired(title, MAX_SUBJECT_TITLE_CHARS);
         if (trimmedTitle.isEmpty()) {
             cb.onError("Subject title is required.");
             return;
@@ -202,7 +223,7 @@ public class FirestoreRepository {
         Subject subject = new Subject(
                 ref.getId(),
                 trimmedTitle,
-                description != null && !description.trim().isEmpty() ? description.trim() : null,
+                clipNullable(description, MAX_SUBJECT_DESC_CHARS),
                 validColor,
                 System.currentTimeMillis()
         );
@@ -223,14 +244,14 @@ public class FirestoreRepository {
             cb.onError("Not signed in");
             return;
         }
-        String trimmedTitle = title.trim();
+        String trimmedTitle = clipRequired(title, MAX_SUBJECT_TITLE_CHARS);
         if (trimmedTitle.isEmpty()) {
             cb.onError("Subject title is required.");
             return;
         }
         Map<String, Object> updates = new HashMap<>();
         updates.put("title", trimmedTitle);
-        updates.put("description", description != null && !description.trim().isEmpty() ? description.trim() : null);
+        updates.put("description", clipNullable(description, MAX_SUBJECT_DESC_CHARS));
         if (color != null && color.matches("^#[0-9A-Fa-f]{6}$")) {
             updates.put("color", color);
         }
@@ -459,7 +480,7 @@ public class FirestoreRepository {
                             Math.abs(colorIdx++) % IMPORT_SUBJECT_COLORS.length];
                     Subject newSubject = new Subject(
                             resolvedSubjectId,
-                            card.subjectTitle.trim(),
+                            clipRequired(card.subjectTitle, MAX_SUBJECT_TITLE_CHARS),
                             null,
                             color,
                             baseNow + createdSubjectsCount
@@ -586,8 +607,8 @@ public class FirestoreRepository {
         StudyTask task = new StudyTask();
         task.setId(taskId);
         task.setSubjectId(subjectId);
-        task.setTitle(trimmedTitle);
-        task.setNotes(notes != null && !notes.trim().isEmpty() ? notes.trim() : null);
+        task.setTitle(clipRequired(trimmedTitle, MAX_TASK_TITLE_CHARS));
+        task.setNotes(clipNullable(notes, MAX_TASK_NOTES_CHARS));
         task.setNextReview(nextReview);
         task.setDifficulty(normDifficulty);
         task.setStarred(starred);
@@ -650,7 +671,7 @@ public class FirestoreRepository {
             cb.onError("Not signed in");
             return;
         }
-        String trimmedTitle = title.trim();
+        String trimmedTitle = clipRequired(title, MAX_TASK_TITLE_CHARS);
         if (trimmedTitle.isEmpty()) {
             cb.onError("Task title is required.");
             return;
@@ -658,7 +679,7 @@ public class FirestoreRepository {
         Map<String, Object> updates = new HashMap<>();
         updates.put("subjectId", subjectId);
         updates.put("title", trimmedTitle);
-        updates.put("notes", notes != null && !notes.trim().isEmpty() ? notes.trim() : null);
+        updates.put("notes", clipNullable(notes, MAX_TASK_NOTES_CHARS));
         if (DateUtils.isValidDate(scheduledDate)) {
             updates.put("nextReview", scheduledDate);
         }
@@ -712,6 +733,15 @@ public class FirestoreRepository {
         for (StudyTask snap : snapshots) {
             if (snap != null && snap.getId() != null && !snap.getId().trim().isEmpty()) {
                 StudyTask copy = snap.copy();
+                if (copy.getTitle() != null) {
+                    copy.setTitle(clipRequired(copy.getTitle(), MAX_TASK_TITLE_CHARS));
+                }
+                copy.setNotes(clipNullable(copy.getNotes(), MAX_TASK_NOTES_CHARS));
+                double ef = Math.max(Sm2Algorithm.MIN_EASE_FACTOR,
+                        Math.min(MAX_EASE_FACTOR, copy.getEaseFactor()));
+                copy.setEaseFactor(ef);
+                copy.setIntervalDays(Math.max(1, copy.getIntervalDays()));
+                copy.setRepetitions(Math.max(0, copy.getRepetitions()));
                 ops.add(batch -> batch.set(tasksCol(uid).document(copy.getId()), copy));
             }
         }
@@ -809,7 +839,7 @@ public class FirestoreRepository {
         ReviewLog logEntry = new ReviewLog();
         logEntry.setId(logRef.getId());
         logEntry.setTaskId(task.getId());
-        logEntry.setTaskTitle(task.getTitle());
+        logEntry.setTaskTitle(clipNullable(task.getTitle(), MAX_TASK_TITLE_CHARS));
         logEntry.setSubjectId(task.getSubjectId());
         logEntry.setReviewedDate(today);
         logEntry.setReviewedAt(System.currentTimeMillis());

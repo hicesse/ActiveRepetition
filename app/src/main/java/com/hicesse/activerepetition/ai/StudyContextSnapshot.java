@@ -199,19 +199,25 @@ public final class StudyContextSnapshot {
     }
 
     @NonNull
+    private static String clip(@NonNull String text, int maxChars) {
+        String trimmed = text.trim();
+        return trimmed.length() <= maxChars ? trimmed : trimmed.substring(0, maxChars);
+    }
+
+    @NonNull
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
             obj.put("screen", screen);
             if (activeSubjectTitle != null && !activeSubjectTitle.trim().isEmpty()) {
-                obj.put("activeSubject", activeSubjectTitle.trim());
+                obj.put("activeSubject", clip(activeSubjectTitle, 120));
             }
             JSONArray subArr = new JSONArray();
             int subLimit = Math.min(subjects.size(), 20);
             for (int i = 0; i < subLimit; i++) {
                 String s = subjects.get(i);
                 if (s != null && !s.trim().isEmpty()) {
-                    subArr.put(s.trim());
+                    subArr.put(clip(s, 120));
                 }
             }
             obj.put("subjects", subArr);
@@ -225,7 +231,7 @@ public final class StudyContextSnapshot {
             for (int i = 0; i < dueLimit; i++) {
                 String t = sampleDueTitles.get(i);
                 if (t != null && !t.trim().isEmpty()) {
-                    dueArr.put(t.trim());
+                    dueArr.put(clip(t, 120));
                 }
             }
             obj.put("sampleDueTitles", dueArr);

@@ -72,6 +72,7 @@
             android:id="@+id/edtSheetTaskTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:maxLength="500"
             android:inputType="textCapSentences" />
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -87,6 +88,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minLines="2"
+            android:maxLength="5000"
             android:inputType="textMultiLine|textCapSentences" />
     </com.google.android.material.textfield.TextInputLayout>
 

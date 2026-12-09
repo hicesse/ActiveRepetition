@@ -133,18 +133,22 @@ public final class CsvCardCodec {
     }
 
     /**
-     * Neutralizes spreadsheet DDE / formula injection vectors (=, +, -, @) by prefixing a
-     * leading apostrophe on export.
+     * Neutralizes spreadsheet DDE / formula injection vectors (=, +, -, @, |, and leading
+     * tab/CR or whitespace-prefixed formulas) by prefixing a leading apostrophe on export.
      */
     @Nullable
     public static String sanitizeForSpreadsheetExport(@Nullable String raw) {
         if (raw == null || raw.isEmpty()) {
             return raw;
         }
+        char firstChar = raw.charAt(0);
+        if (firstChar == '\t' || firstChar == '\r') {
+            return "'" + raw;
+        }
         int idx = 0;
         while (idx < raw.length()) {
             char c = raw.charAt(idx);
-            if (c == '\t' || c == '\r' || c == '\n') {
+            if (c <= ' ' || Character.isWhitespace(c)) {
                 idx++;
             } else {
                 break;
@@ -153,8 +157,9 @@ public final class CsvCardCodec {
         if (idx >= raw.length()) {
             return raw;
         }
-        char first = raw.charAt(idx);
-        if (first == '=' || first == '+' || first == '-' || first == '@') {
+        char firstNonWs = raw.charAt(idx);
+        if (firstNonWs == '=' || firstNonWs == '+' || firstNonWs == '-'
+                || firstNonWs == '@' || firstNonWs == '|') {
             return "'" + raw;
         }
         return raw;

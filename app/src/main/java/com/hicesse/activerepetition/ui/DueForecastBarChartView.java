@@ -15,7 +15,6 @@ import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
 
 import com.hicesse.activerepetition.R;
-import com.hicesse.activerepetition.domain.DateUtils;
 import com.hicesse.activerepetition.domain.StatsCalculator;
 
 /**
@@ -100,7 +99,7 @@ public class DueForecastBarChartView extends View {
             if (i == 0) {
                 labels[i] = getContext().getString(R.string.stats_forecast_today_label);
             } else if (forecastDates != null && i < forecastDates.length && forecastDates[i] != null) {
-                labels[i] = DateUtils.shortDayLabel(forecastDates[i]);
+                labels[i] = HumanCopyFormatter.formatShortWeekday(getContext(), forecastDates[i]);
             } else {
                 labels[i] = "";
             }
@@ -158,7 +157,15 @@ public class DueForecastBarChartView extends View {
                 canvas.drawText("0", cx, barBottom - 4f * d, countPaint);
             }
 
-            canvas.drawText(labels[i], cx, padT + h - 2f * d, labelPaint);
+            String label = labels[i];
+            float baseLabelSize = labelPaint.getTextSize();
+            float maxLabelW = Math.max(8f * d, slotW - 4f * d);
+            float measuredW = labelPaint.measureText(label);
+            if (measuredW > maxLabelW && measuredW > 0f) {
+                labelPaint.setTextSize(Math.max(8f * d, baseLabelSize * (maxLabelW / measuredW)));
+            }
+            canvas.drawText(label, cx, padT + h - 2f * d, labelPaint);
+            labelPaint.setTextSize(baseLabelSize);
         }
     }
 }
