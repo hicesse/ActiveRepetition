@@ -7,9 +7,11 @@ import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.LocaleList;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -26,6 +28,9 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.ComponentActivity;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -43,6 +48,8 @@ import com.hicesse.activerepetition.ai.ArchivistConfigPreferences;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.domain.CardDifficulty;
 import com.hicesse.activerepetition.domain.DateUtils;
+import com.hicesse.activerepetition.domain.DocumentTextExtractor;
+import com.hicesse.activerepetition.lock.AppLockSessionTracker;
 import com.hicesse.activerepetition.model.StudyTask;
 import com.hicesse.activerepetition.model.Subject;
 
@@ -50,6 +57,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /**
  * XML-backed BottomSheetDialog for creating and editing study cards.
@@ -91,7 +99,85 @@ public final class TaskDialogHelper {
         MaterialButton btnPickDate = view.findViewById(R.id.btnSheetPickDate);
         MaterialButton btnToday = view.findViewById(R.id.btnSheetToday);
         MaterialButton btnSave = view.findViewById(R.id.btnSheetSaveTask);
+        MaterialButton btnImportDoc = view.findViewById(R.id.btnSheetImportDoc);
         MaterialButton btnGenerateFromNotes = view.findViewById(R.id.btnSheetGenerateFromNotes);
+
+        ComponentActivity hostActivity = findComponentActivity(context);
+        @SuppressWarnings("unchecked")
+        final ActivityResultLauncher<Intent>[] docLauncherRef = new ActivityResultLauncher[1];
+        if (hostActivity != null && btnImportDoc != null) {
+            docLauncherRef[0] = hostActivity.getActivityResultRegistry().register(
+                    "sheet_doc_" + UUID.randomUUID(),
+                    new ActivityResultContracts.StartActivityForResult(),
+                    res -> {
+                        if (res.getResultCode() != Activity.RESULT_OK || res.getData() == null) {
+                            return;
+                        }
+                        Uri uri = res.getData().getData();
+                        if (uri == null || !sheet.isShowing()) return;
+                        btnImportDoc.setEnabled(false);
+                        btnImportDoc.setText(R.string.doc_reading_status);
+                        DocumentImportHelper.extractDocumentAsync(
+                                hostActivity,
+                                uri,
+                                DocumentTextExtractor.DEFAULT_MAX_CHARS,
+                                new DocumentImportHelper.Callback() {
+                                    @Override
+                                    public void onSuccess(
+                                            @NonNull String fileName,
+                                            @NonNull DocumentTextExtractor.ExtractionResult extraction
+                                    ) {
+                                        if (!sheet.isShowing()) return;
+                                        btnImportDoc.setEnabled(true);
+                                        btnImportDoc.setText(R.string.doc_upload_card_notes_cta);
+                                        String existing = edtNotes.getText() != null
+                                                ? edtNotes.getText().toString().trim()
+                                                : "";
+                                        String combined = existing.isEmpty()
+                                                ? extraction.getText()
+                                                : existing + "\n\n" + extraction.getText();
+                                        if (combined.length() > DocumentTextExtractor.DEFAULT_MAX_CHARS) {
+                                            combined = combined.substring(
+                                                    0, DocumentTextExtractor.DEFAULT_MAX_CHARS).trim();
+                                        }
+                                        edtNotes.setText(combined);
+                                        TactileFeedback.playSuccess(edtNotes);
+                                        String toastMsg = extraction.isTruncated()
+                                                ? hostActivity.getString(
+                                                        R.string.doc_loaded_truncated,
+                                                        fileName,
+                                                        combined.length())
+                                                : hostActivity.getString(
+                                                        R.string.doc_loaded_badge,
+                                                        fileName,
+                                                        extraction.getText().length());
+                                        showStyledFeedback(hostActivity, toastMsg);
+                                    }
+
+                                    @Override
+                                    public void onError(@NonNull String localizedMessage) {
+                                        if (!sheet.isShowing()) return;
+                                        btnImportDoc.setEnabled(true);
+                                        btnImportDoc.setText(R.string.doc_upload_card_notes_cta);
+                                        showStyledFeedback(hostActivity, localizedMessage);
+                                    }
+                                });
+                    });
+            TactileFeedback.attachPressSpring(btnImportDoc);
+            btnImportDoc.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
+                AppLockSessionTracker.suppressNextBackgroundLock();
+                docLauncherRef[0].launch(DocumentImportHelper.createOpenDocumentIntent());
+            });
+            sheet.setOnDismissListener(d -> {
+                if (docLauncherRef[0] != null) {
+                    docLauncherRef[0].unregister();
+                    docLauncherRef[0] = null;
+                }
+            });
+        } else if (btnImportDoc != null) {
+            btnImportDoc.setVisibility(View.GONE);
+        }
 
         txtTitle.setText(context.getString(
                 editingTask == null ? R.string.sheet_new_card_title : R.string.sheet_edit_card_title));
@@ -244,6 +330,18 @@ public final class TaskDialogHelper {
         sheet.setContentView(view);
         expandBottomSheet(sheet);
         sheet.show();
+    }
+
+    @Nullable
+    private static ComponentActivity findComponentActivity(@Nullable Context context) {
+        Context current = context;
+        while (current instanceof ContextWrapper) {
+            if (current instanceof ComponentActivity) {
+                return (ComponentActivity) current;
+            }
+            current = ((ContextWrapper) current).getBaseContext();
+        }
+        return null;
     }
 
     @NonNull
