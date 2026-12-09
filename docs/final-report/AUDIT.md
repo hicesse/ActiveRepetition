@@ -111,9 +111,9 @@
 ## Gate 5: Names, Student IDs & Links Exactness — `PASS`
 
 - **Group 1 Roster Verified Identical Across `REPORT.md` & `pitch-deck-v2.5.0.html`:**
-  - `Fhutka Hiban Dairoby` — `001202500055`
-  - `Muhammad Ghiffari` — `001202500212`
-  - `Radithia Ary Winata` — `001202500044` *(confirmed spelling)*
+  - `Fhutka Hiban Dairoby` (`@hicesse`) — `001202500055`
+  - `Muhammad Ghiffari` (`@muhammadghiffari`) — `001202500212`
+  - `Radithia Ary Winata` (`@Catalna`) — `001202500044` *(confirmed spelling & GitHub handle)*
 - **External & Relative Links:** Repository URL `https://github.com/hicesse/ActiveRepetition`, Releases URL `https://github.com/hicesse/ActiveRepetition/releases`, deployed Worker URL `https://active-repetition-card00.activerepetition.workers.dev`, and all relative Markdown paths (`../firestore.rules`, `../CHANGELOG.md`, `../RELEASE_NOTES_v2.5.0.md`, `../CSV_FORMAT.md`, `MANUAL_TEST_PLAN.md`, `SCREENSHOTS.md`, `USABILITY_KIT.md`, `AUDIT.md`) resolve cleanly.
 
 ---

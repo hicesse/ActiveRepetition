@@ -169,3 +169,13 @@ cd workers/card00-proxy && npm test
 - **`v2.0.1`** — Hardened Gregorian date and reminder scheduling for non-Gregorian device locales.
 - **`v2.0`** — Complete *The Card Catalog* UI redesign (Light/Dark themes, custom views, floating navigation dock).
 - **`v1.2`** — Initial baseline release with SM-2 reviews, subjects, streaks, calendar, and daily reminders.
+
+---
+
+## Team (Group 1)
+
+| Member | Student ID | GitHub | Role (Pitch Slide 12) |
+| --- | --- | --- | --- |
+| Radithia Ary Winata | `001202500044` | [@Catalna](https://github.com/Catalna) | Product & UX Lead |
+| Fhutka Hiban Dairoby | `001202500055` | [@hicesse](https://github.com/hicesse) | Lead Android Developer |
+| Muhammad Ghiffari | `001202500212` | [@muhammadghiffari](https://github.com/muhammadghiffari) | Backend & Data Lead *(+ `v2.5.0` integration & delivery)* |

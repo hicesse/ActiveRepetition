@@ -8,7 +8,7 @@
 | :--- | :--- |
 | **Project Title** | Active Repetition — Active Recall & SM-2 Spaced Repetition Android Application |
 | **Course & Semester** | Mobile Application Development — Semester `20261` |
-| **Group** | Group 1 (`Fhutka Hiban Dairoby — 001202500055`, `Muhammad Ghiffari — 001202500212`, `Radithia Ary Winata — 001202500044`) |
+| **Group** | Group 1 (`Fhutka Hiban Dairoby (@hicesse) — 001202500055`, `Muhammad Ghiffari (@muhammadghiffari) — 001202500212`, `Radithia Ary Winata (@Catalna) — 001202500044`) |
 | **Repository URL** | `https://github.com/hicesse/ActiveRepetition` |
 | **Release URL** | `https://github.com/hicesse/ActiveRepetition/releases` *(v2.5.0 tag/release pending user publish)* |
 | **Version Demonstrated at Pitch** | `v2.4.0` baseline commit `a3f9e2b` on `main` *(pitch slides reflected the `v2.3.5` pre-AI UI snapshot with `6` Activities and `53` unit tests; `v2.4.0` merged Card #00 AI Chat as the `7th` Activity and `68` Android + `12` Worker tests)* |
@@ -397,15 +397,15 @@ Executed directly on OpenJDK `17.0.21.1+2` / Gradle `9.1.0` / AGP `9.0.1` (`./gr
 
 ### 9.1 Roles and Responsibilities (Pitch Baseline)
 
-| Member Name | Student ID | Role | Slides Owned | Primary Responsibility Areas |
-| :--- | :--- | :--- | :--- | :--- |
-| **Radithia Ary Winata** | `001202500044` | Product & UX Lead | `1, 2, 3, 9, 10` | Led client framing, problem definition, design system, accessibility direction, onboarding narrative, and Today/Add Card presentation |
-| **Fhutka Hiban Dairoby** | `001202500055` | Lead Android Developer | `4, 5, 6, 11, 12` | Responsible for core Android architecture, Activities/Intents, forms, Study Lock, client test suite, and live pitch demo (`v2.3.5` / `v2.4.0`) |
-| **Muhammad Ghiffari** | `001202500212` | Backend & Data Lead | `7, 8` | Responsible for SM-2 scheduling logic, Cloud Firestore schema/rules, sync/offline data model, privacy guardrails, and backend/AI narrative |
+| Member Name | Student ID | GitHub | Role | Slides Owned | Primary Responsibility Areas |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Radithia Ary Winata** | `001202500044` | `@Catalna` | Product & UX Lead | `1, 2, 3, 9, 10` | Led client framing, problem definition, design system, accessibility direction, onboarding narrative, and Today/Add Card presentation |
+| **Fhutka Hiban Dairoby** | `001202500055` | `@hicesse` | Lead Android Developer | `4, 5, 6, 11, 12` | Responsible for core Android architecture, Activities/Intents, forms, Study Lock, client test suite, and live pitch demo (`v2.3.5` / `v2.4.0`) |
+| **Muhammad Ghiffari** | `001202500212` | `@muhammadghiffari` | Backend & Data Lead | `7, 8` | Responsible for SM-2 scheduling logic, Cloud Firestore schema/rules, sync/offline data model, privacy guardrails, and backend/AI narrative |
 
 ### 9.2 Post-Presentation Integration & Delivery (`v2.5.0`)
 
-- **Muhammad Ghiffari (`001202500212`) — Project integration and delivery (`v2.5.0`):** Feature completion (`F1` rubric card difficulty & starring, `F2` search/filter/bulk Undo, `F3` session summary & Statistics dashboard, `F4` AI Notes-to-Cards & bilingual Worker mode, `F5` SAF CSV import/export, `F6` Bahasa Indonesia localization, `F7` verified non-disposable Google sign-in guard, `S1` secure `.pdf`/`.pptx`/`.docx`/`.md` import, `S2` multimodal photo/scanned-PDF card generation, `S3` on-device Text-to-Speech, `S4` private on-device card illustrations, `S5` on-device home-screen widget), Modern Tactile UI/UX & Gradle `9.1.0` / SDK `36` modernization, self-managed `activerepetition` Firebase & Cloudflare Worker deployment, Phase 3 security/accessibility hardening, quality assurance (`130/130` Android unit tests, `18/18` Worker tests, `0` lint errors), release engineering (`versionCode 8`), technical documentation, and the final project report.
+- **Muhammad Ghiffari (`@muhammadghiffari`, `001202500212`) — Project integration and delivery (`v2.5.0`):** Feature completion (`F1` rubric card difficulty & starring, `F2` search/filter/bulk Undo, `F3` session summary & Statistics dashboard, `F4` AI Notes-to-Cards & bilingual Worker mode, `F5` SAF CSV import/export, `F6` Bahasa Indonesia localization, `F7` verified non-disposable Google sign-in guard, `S1` secure `.pdf`/`.pptx`/`.docx`/`.md` import, `S2` multimodal photo/scanned-PDF card generation, `S3` on-device Text-to-Speech, `S4` private on-device card illustrations, `S5` on-device home-screen widget), Modern Tactile UI/UX & Gradle `9.1.0` / SDK `36` modernization, self-managed `activerepetition` Firebase & Cloudflare Worker deployment, Phase 3 security/accessibility hardening, quality assurance (`130/130` Android unit tests, `18/18` Worker tests, `0` lint errors), release engineering (`versionCode 8`), technical documentation, and the final project report.
 - *Member confirmation note:* `TODO(user): member to confirm` *(any additional post-pitch contributions outside Git history).*
 
 ### 9.3 AI-Assisted Development Disclosure
@@ -450,7 +450,7 @@ Active Repetition `v2.5.0` delivers a complete, zero-cost (`$0`), privacy-consci
 
 ## Appendix B: Screenshot Capture Index Summary
 
-Complete exact-state descriptions, privacy steps, and ADB capture commands for `S01`–`S26` are maintained in [`docs/final-report/SCREENSHOTS.md`](SCREENSHOTS.md) (all currently `TODO(user)`).
+Complete exact-state descriptions, privacy steps, and ADB capture commands for `S01`–`S26` are maintained in [`docs/final-report/SCREENSHOTS.md`](SCREENSHOTS.md) (`S01`–`S22` **CAPTURED** on `Infinix_X6815B`; `S23`–`S26` `TODO(user)`).
 
 ---
 

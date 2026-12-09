@@ -46,8 +46,8 @@
 
 - **Pitch Deck `.pptx` (`v2.5.0`) — COMPLETE:** [`ActiveRepetition_PitchDeck_v2.5.0.pptx`](ActiveRepetition_PitchDeck_v2.5.0.pptx) (`14` widescreen slides, one key point per slide, 8 supersampled 300-DPI charts/diagrams, Modern Tactile palette, speaker notes, OOXML/bounds/content checks passing).
 - **User Actions (`TODO(user)`):**
-  1. Verify [`docs/firestore.rules`](../firestore.rules) is published in Firebase Console (`activerepetition`) and capture `S24`.
-  2. Run physical-device manual cases (`TC-01`–`TC-34`) in [`MANUAL_TEST_PLAN.md`](MANUAL_TEST_PLAN.md) and capture screenshots `S01`–`S26` ([`SCREENSHOTS.md`](SCREENSHOTS.md)).
+  1. Verify [`docs/firestore.rules`](../firestore.rules) is published in Firebase Console (`activerepetition`) and capture `S24` (plus `S23`, `S25`, `S26`). Device screenshots **`S01`–`S22` (`22/26`) are `CAPTURED`** on `Infinix_X6815B` (`docs/_inputs/screenshots/`).
+  2. Fill real physical-device results (`TC-01`–`TC-34`) in [`MANUAL_TEST_PLAN.md`](MANUAL_TEST_PLAN.md).
   3. Optionally run [`USABILITY_KIT.md`](USABILITY_KIT.md) (`3–5` participants) or keep the labelled Internal Team Heuristic Review fallback.
   4. Confirm member notes (`TODO(user): member to confirm` in `REPORT.md` Section `9.2`).
-  5. Push/tag/release `v2.5.0` on GitHub when ready (`S25`).
+  5. `release/2.5.0` pushed to `origin`; create tag & GitHub Release `v2.5.0` when ready (`S25`).

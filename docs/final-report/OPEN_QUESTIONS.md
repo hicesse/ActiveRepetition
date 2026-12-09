@@ -32,11 +32,11 @@ Tracks resolved Gate decisions and remaining `TODO(user)` items across phases.
 
 1. **`TODO(user)` — Verify Published Firestore Rules in Firebase Console (`S24`):**
    - Confirm [`docs/firestore.rules`](../firestore.rules) (matching [`RULES_CHANGES_NEEDED.md`](RULES_CHANGES_NEEDED.md)) is published in Firebase Console (`activerepetition` -> `Firestore Database -> Rules`) and capture screenshot `S24`.
-2. **`TODO(user)` — Physical Device Manual Test Execution (`MANUAL_TEST_PLAN.md`) & Screenshots (`S01`–`S26`):**
-   - Execute `TC-01`–`TC-34` on your Android phone using a demo Google account (hiding personal email/phone), fill real results in [`MANUAL_TEST_PLAN.md`](MANUAL_TEST_PLAN.md), and capture `S01`–`S26` per [`SCREENSHOTS.md`](SCREENSHOTS.md).
+2. **`TODO(user)` — Remaining Console/Repo Screenshots (`S23`–`S26`) & Manual Test Log (`MANUAL_TEST_PLAN.md`):**
+   - Device screenshots `S01`–`S22` (`22/26`) are **CAPTURED** on `Infinix_X6815B` (`docs/_inputs/screenshots/S01.png`–`S22.png`). Still needed: record `TC-01`–`TC-34` results in [`MANUAL_TEST_PLAN.md`](MANUAL_TEST_PLAN.md) and capture `S23`–`S26` (`Firebase Console`, `GitHub Release`, `Terminal`) per [`SCREENSHOTS.md`](SCREENSHOTS.md).
 3. **`TODO(user)` — External Usability Run (`USABILITY_KIT.md`):**
    - Either run the 15-minute task script + Brooke (1996) SUS questionnaire with `3–5` participants and enter real scores, or keep the plain statement in [`REPORT.md`](REPORT.md) that no external participant study was conducted (Internal Team Heuristic Review only).
 4. **`TODO(user)` — Team Member Confirmation (Section 2 Contribution Rules):**
    - Confirm whether any additional member-specific notes exist beyond the pitch roles table and `git shortlog -sne` facts (`REPORT.md` Section `9.2`).
-5. **`TODO(user)` — Git Push, Tag & GitHub Release (`v2.5.0`):**
-   - Push `release/2.5.0` / open PR or tag `v2.5.0` and upload `ActiveRepetition-v2.5.0.apk` with its verified SHA-256 (`adb4a9e51c9f4d4c419cd9a3322f1b98a7d92f2cdfedf5e00c4d5061f029367a`) when ready (`S25`).
+5. **Remote Branch Pushed (`release/2.5.0`) / Pending Tag (`v2.5.0`, `S25`):**
+   - `release/2.5.0` pushed to `origin`; creating git tag `v2.5.0` and uploading `ActiveRepetition-v2.5.0.apk` (`SHA-256: adb4a9e51c9f4d4c419cd9a3322f1b98a7d92f2cdfedf5e00c4d5061f029367a`) to GitHub Releases remain `TODO(user)` (`S25`).
