@@ -290,6 +290,53 @@
                 android:weightSum="7" />
         </LinearLayout>
 
+        <!-- Study Statistics Entry Card -->
+        <LinearLayout
+            android:id="@+id/cardHomeStatistics"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/button_primary_height"
+            android:layout_marginTop="@dimen/space_md"
+            android:background="@drawable/bg_soft_container"
+            android:foreground="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_lg"
+            android:paddingEnd="@dimen/space_md"
+            android:paddingTop="@dimen/space_md"
+            android:paddingBottom="@dimen/space_md">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_statistics_title"
+                    android:textAppearance="@style/TextAppearance.AR.Title" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/home_statistics_subtitle"
+                    android:textAppearance="@style/TextAppearance.AR.Meta" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="@dimen/space_sm"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/arTextMuted" />
+        </LinearLayout>
+
         <!-- Agenda Header & Lists -->
         <LinearLayout
             android:id="@+id/layoutHomeAgendaSection"

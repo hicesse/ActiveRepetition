@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_sm"
+    android:background="@drawable/bg_index_card"
+    android:orientation="vertical"
+    android:padding="@dimen/space_md">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <View
+            android:id="@+id/viewSubjectStatBar"
+            android:layout_width="@dimen/accent_bar_width"
+            android:layout_height="20dp"
+            android:layout_marginEnd="@dimen/space_sm"
+            android:background="?attr/arPrimary" />
+
+        <TextView
+            android:id="@+id/txtSubjectStatTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.AR.Title" />
+
+        <TextView
+            android:id="@+id/txtSubjectStatMeta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_sm"
+            android:textAppearance="@style/TextAppearance.AR.Supporting" />
+    </LinearLayout>
+
+    <com.hicesse.activerepetition.ui.StageDistributionBarView
+        android:id="@+id/viewSubjectStatStages"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="@dimen/space_sm" />
+
+    <TextView
+        android:id="@+id/txtSubjectStatCounts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:textAppearance="@style/TextAppearance.AR.Meta" />
+</LinearLayout>

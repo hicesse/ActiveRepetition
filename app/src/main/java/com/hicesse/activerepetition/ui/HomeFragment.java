@@ -204,6 +204,13 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             startActivity(intent);
         });
 
+        View cardStats = view.findViewById(R.id.cardHomeStatistics);
+        if (cardStats != null) {
+            cardStats.setClipToOutline(true);
+            cardStats.setOnClickListener(v ->
+                    startActivity(new Intent(requireContext(), StatisticsActivity.class)));
+        }
+
         view.findViewById(R.id.btnAgendaAddTask).setOnClickListener(v -> {
             MainActivity host = host();
             if (host == null) return;

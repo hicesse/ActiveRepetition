@@ -275,6 +275,48 @@
                             android:textAppearance="@style/TextAppearance.AR.Body"
                             android:textColor="?attr/arTextSecondary" />
 
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_md"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/txtSummaryStreak"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/space_sm"
+                                android:background="@drawable/bg_streak_tag"
+                                android:paddingStart="@dimen/space_sm"
+                                android:paddingTop="4dp"
+                                android:paddingEnd="@dimen/space_sm"
+                                android:paddingBottom="4dp"
+                                android:textAppearance="@style/TextAppearance.AR.Supporting"
+                                android:textColor="?attr/arStreakFg" />
+
+                            <TextView
+                                android:id="@+id/txtSummaryNextDue"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:textAppearance="@style/TextAppearance.AR.Meta"
+                                android:textColor="?attr/arTextSecondary" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_lg"
+                            android:text="@string/stats_rating_distribution_label"
+                            android:textAppearance="@style/TextAppearance.AR.Label" />
+
+                        <com.hicesse.activerepetition.ui.RatingDistributionBarView
+                            android:id="@+id/viewSummaryRatingDist"
+                            android:layout_width="match_parent"
+                            android:layout_height="96dp"
+                            android:layout_marginTop="@dimen/space_xs" />
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnSummaryDone"
                             style="@style/Widget.AR.PrimaryButton"
