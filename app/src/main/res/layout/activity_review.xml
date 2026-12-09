@@ -515,6 +515,15 @@
                             </LinearLayout>
 
                             <ImageButton
+                                android:id="@+id/btnCardSpeak"
+                                android:layout_width="@dimen/touch_target_min"
+                                android:layout_height="@dimen/touch_target_min"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:src="@drawable/ic_volume_up"
+                                app:tint="?attr/arTextSecondary"
+                                android:contentDescription="@string/review_speak_card_cd" />
+
+                            <ImageButton
                                 android:id="@+id/btnCardInfo"
                                 android:layout_width="@dimen/touch_target_min"
                                 android:layout_height="@dimen/touch_target_min"
