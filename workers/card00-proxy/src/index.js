@@ -105,7 +105,7 @@ export function createWorkerHandler({
       );
     }
 
-    const projectId = env.FIREBASE_PROJECT_ID || "active-repetition";
+    const projectId = env.FIREBASE_PROJECT_ID || "activerepetition";
     const idToken = extractBearerToken(request);
 
     let user;

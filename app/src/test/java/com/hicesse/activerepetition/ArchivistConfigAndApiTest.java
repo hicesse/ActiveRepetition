@@ -19,7 +19,7 @@ import static org.junit.Assert.assertTrue;
 
 public class ArchivistConfigAndApiTest {
 
-    private static final String DEFAULT_URL = "https://active-repetition-card00.fhutka3180.workers.dev";
+    private static final String DEFAULT_URL = "https://active-repetition-card00.activerepetition.workers.dev";
 
     @Test
     public void proxyUrlSanitizerAcceptsCustomHttpsDomainAndWorkersDev() {
