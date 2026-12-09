@@ -1,19 +1,25 @@
 package com.hicesse.activerepetition.ui;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -34,6 +40,7 @@ import com.hicesse.activerepetition.ai.StudyContextSnapshot;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.domain.CardFilterEngine;
 import com.hicesse.activerepetition.domain.CardFilterEngine.FilterMode;
+import com.hicesse.activerepetition.domain.CsvCardCodec;
 import com.hicesse.activerepetition.domain.DateUtils;
 import com.hicesse.activerepetition.model.StudyTask;
 import com.hicesse.activerepetition.model.Subject;
@@ -104,6 +111,80 @@ public class SubjectTasksActivity extends AppCompatActivity {
 
     private ListenerRegistration subjectsReg;
     private ListenerRegistration tasksReg;
+
+    private final ActivityResultLauncher<Intent> exportCsvLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
+                    return;
+                }
+                Uri uri = result.getData().getData();
+                if (uri == null) return;
+                List<Subject> subjectList = !allSubjects.isEmpty() ? allSubjects : buildFallbackSubjectList();
+                CsvTransferHelper.exportToUriAsync(
+                        this,
+                        uri,
+                        tasks,
+                        subjectList,
+                        new FirestoreRepository.Callback<Integer>() {
+                            @Override
+                            public void onSuccess(Integer count) {
+                                if (isFinishing() || isDestroyed()) return;
+                                int n = count != null ? count : 0;
+                                String msg = n == 1
+                                        ? getString(R.string.csv_exported_one_feedback)
+                                        : getString(R.string.csv_exported_feedback, n);
+                                TaskDialogHelper.showStyledFeedback(SubjectTasksActivity.this, msg);
+                            }
+
+                            @Override
+                            public void onError(String errorMessage) {
+                                if (isFinishing() || isDestroyed()) return;
+                                TaskDialogHelper.showStyledFeedback(
+                                        SubjectTasksActivity.this,
+                                        getString(R.string.csv_export_failed, errorMessage)
+                                );
+                            }
+                        }
+                );
+            });
+
+    private final ActivityResultLauncher<Intent> importCsvLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
+                    return;
+                }
+                Uri uri = result.getData().getData();
+                if (uri == null) return;
+                CsvTransferHelper.readAndParseImportUriAsync(
+                        this,
+                        uri,
+                        subjectTitle,
+                        new FirestoreRepository.Callback<CsvCardCodec.ParseResult>() {
+                            @Override
+                            public void onSuccess(CsvCardCodec.ParseResult parseResult) {
+                                if (isFinishing() || isDestroyed()) return;
+                                List<Subject> subjectList = !allSubjects.isEmpty()
+                                        ? allSubjects : buildFallbackSubjectList();
+                                CsvTransferHelper.showImportPreviewDialog(
+                                        SubjectTasksActivity.this,
+                                        parseResult,
+                                        subjectList,
+                                        subjectTitle,
+                                        () -> commitSubjectCsvImport(parseResult, subjectList)
+                                );
+                            }
+
+                            @Override
+                            public void onError(String errorMessage) {
+                                if (isFinishing() || isDestroyed()) return;
+                                TaskDialogHelper.showStyledFeedback(
+                                        SubjectTasksActivity.this,
+                                        getString(R.string.csv_import_failed, errorMessage)
+                                );
+                            }
+                        }
+                );
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -237,6 +318,10 @@ public class SubjectTasksActivity extends AppCompatActivity {
         };
         findViewById(R.id.btnAddSubjectTask).setOnClickListener(openAddCard);
         findViewById(R.id.btnEmptyAddFirstCard).setOnClickListener(openAddCard);
+        View btnSubjectMenu = findViewById(R.id.btnSubjectTasksMenu);
+        if (btnSubjectMenu != null) {
+            btnSubjectMenu.setOnClickListener(this::showSubjectOptionsMenu);
+        }
 
         View btnSubjectTasksCard00 = findViewById(R.id.btnSubjectTasksCard00);
         if (btnSubjectTasksCard00 != null) {
@@ -274,6 +359,58 @@ public class SubjectTasksActivity extends AppCompatActivity {
             attachListeners();
             renderState();
         });
+    }
+
+    private void showSubjectOptionsMenu(@NonNull View anchor) {
+        PopupMenu popup = new PopupMenu(this, anchor);
+        popup.getMenu().add(0, 1, 0, R.string.csv_menu_export_subject);
+        popup.getMenu().add(0, 2, 1, R.string.csv_menu_import_into_subject);
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 1) {
+                if (tasks.isEmpty()) {
+                    TaskDialogHelper.showStyledFeedback(this, getString(R.string.csv_export_empty));
+                    return true;
+                }
+                exportCsvLauncher.launch(CsvTransferHelper.createExportIntent(subjectTitle));
+                return true;
+            }
+            if (item.getItemId() == 2) {
+                importCsvLauncher.launch(CsvTransferHelper.createImportIntent());
+                return true;
+            }
+            return false;
+        });
+        popup.show();
+    }
+
+    private void commitSubjectCsvImport(
+            @NonNull CsvCardCodec.ParseResult parseResult,
+            @NonNull List<Subject> subjectList
+    ) {
+        repo.importCsvCardsBatch(
+                parseResult.validCards,
+                subjectList,
+                subjectId,
+                new FirestoreRepository.Callback<FirestoreRepository.CsvImportSummary>() {
+                    @Override
+                    public void onSuccess(FirestoreRepository.CsvImportSummary summary) {
+                        if (isFinishing() || isDestroyed() || summary == null) return;
+                        TaskDialogHelper.showStyledFeedback(
+                                SubjectTasksActivity.this,
+                                getString(R.string.csv_imported_feedback, summary.importedCards)
+                        );
+                    }
+
+                    @Override
+                    public void onError(String errorMessage) {
+                        if (isFinishing() || isDestroyed()) return;
+                        TaskDialogHelper.showStyledFeedback(
+                                SubjectTasksActivity.this,
+                                getString(R.string.csv_import_failed, errorMessage)
+                        );
+                    }
+                }
+        );
     }
 
     @Override

@@ -1,8 +1,11 @@
 package com.hicesse.activerepetition.ui;
 
 import android.Manifest;
+import android.app.Activity;
 import android.app.TimePickerDialog;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
@@ -34,6 +37,7 @@ import com.hicesse.activerepetition.ai.ChatCachePreferences;
 import com.hicesse.activerepetition.ai.ChatCacheStore;
 import com.hicesse.activerepetition.ai.ChatRetentionPolicy;
 import com.hicesse.activerepetition.data.FirestoreRepository;
+import com.hicesse.activerepetition.domain.CsvCardCodec;
 import com.hicesse.activerepetition.lock.AppLockSessionTracker;
 import com.hicesse.activerepetition.lock.StudyLockPreferences;
 import com.hicesse.activerepetition.notification.ReminderPreferences;
@@ -81,6 +85,83 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                     applyReminderTimeRowState(false);
                     TaskDialogHelper.showStyledFeedback(requireContext(), "Notification permission is needed for reminders.");
                 }
+            });
+
+    private final ActivityResultLauncher<Intent> exportCsvLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (!isAdded()) return;
+                MainActivity h = host();
+                if (h == null || result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
+                    return;
+                }
+                Uri uri = result.getData().getData();
+                if (uri == null) return;
+                CsvTransferHelper.exportToUriAsync(
+                        requireContext(),
+                        uri,
+                        h.getAllTasks(),
+                        h.getSubjects(),
+                        new FirestoreRepository.Callback<Integer>() {
+                            @Override
+                            public void onSuccess(Integer count) {
+                                if (!isAdded()) return;
+                                int n = count != null ? count : 0;
+                                String msg = n == 1
+                                        ? getString(R.string.csv_exported_one_feedback)
+                                        : getString(R.string.csv_exported_feedback, n);
+                                TaskDialogHelper.showStyledFeedback(requireContext(), msg);
+                            }
+
+                            @Override
+                            public void onError(String errorMessage) {
+                                if (!isAdded()) return;
+                                TaskDialogHelper.showStyledFeedback(
+                                        requireContext(),
+                                        getString(R.string.csv_export_failed, errorMessage)
+                                );
+                            }
+                        }
+                );
+            });
+
+    private final ActivityResultLauncher<Intent> importCsvLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (!isAdded()) return;
+                MainActivity h = host();
+                if (h == null || result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
+                    return;
+                }
+                Uri uri = result.getData().getData();
+                if (uri == null) return;
+                CsvTransferHelper.readAndParseImportUriAsync(
+                        requireContext(),
+                        uri,
+                        null,
+                        new FirestoreRepository.Callback<CsvCardCodec.ParseResult>() {
+                            @Override
+                            public void onSuccess(CsvCardCodec.ParseResult parseResult) {
+                                if (!isAdded()) return;
+                                MainActivity currentHost = host();
+                                if (currentHost == null) return;
+                                CsvTransferHelper.showImportPreviewDialog(
+                                        requireContext(),
+                                        parseResult,
+                                        currentHost.getSubjects(),
+                                        null,
+                                        () -> commitCsvImport(parseResult)
+                                );
+                            }
+
+                            @Override
+                            public void onError(String errorMessage) {
+                                if (!isAdded()) return;
+                                TaskDialogHelper.showStyledFeedback(
+                                        requireContext(),
+                                        getString(R.string.csv_import_failed, errorMessage)
+                                );
+                            }
+                        }
+                );
             });
 
     @Nullable
@@ -166,6 +247,21 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
 
         view.findViewById(R.id.rowClearChatCache).setOnClickListener(v -> confirmClearChatCache());
 
+        view.findViewById(R.id.rowExportAllCsv).setOnClickListener(v -> {
+            MainActivity h = host();
+            if (h == null || isDeletingAccount) return;
+            if (h.getAllTasks().isEmpty()) {
+                TaskDialogHelper.showStyledFeedback(requireContext(), getString(R.string.csv_export_empty));
+                return;
+            }
+            exportCsvLauncher.launch(CsvTransferHelper.createExportIntent(null));
+        });
+
+        view.findViewById(R.id.rowImportCsv).setOnClickListener(v -> {
+            if (!isAdded() || isDeletingAccount) return;
+            importCsvLauncher.launch(CsvTransferHelper.createImportIntent());
+        });
+
         view.findViewById(R.id.btnEditDisplayName).setOnClickListener(v -> showEditDisplayNameSheet());
 
         View btnLogout = view.findViewById(R.id.btnLogout);
@@ -209,6 +305,39 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
     @Nullable
     private MainActivity host() {
         return getActivity() instanceof MainActivity ? (MainActivity) getActivity() : null;
+    }
+
+    private void commitCsvImport(@NonNull CsvCardCodec.ParseResult parseResult) {
+        if (!isAdded()) return;
+        MainActivity h = host();
+        if (h == null) return;
+        h.getRepo().importCsvCardsBatch(
+                parseResult.validCards,
+                h.getSubjects(),
+                null,
+                new FirestoreRepository.Callback<FirestoreRepository.CsvImportSummary>() {
+                    @Override
+                    public void onSuccess(FirestoreRepository.CsvImportSummary summary) {
+                        if (!isAdded() || summary == null) return;
+                        String msg = summary.createdSubjects > 0
+                                ? getString(
+                                        R.string.csv_imported_with_subjects_feedback,
+                                        summary.importedCards,
+                                        summary.createdSubjects)
+                                : getString(R.string.csv_imported_feedback, summary.importedCards);
+                        TaskDialogHelper.showStyledFeedback(requireContext(), msg);
+                    }
+
+                    @Override
+                    public void onError(String errorMessage) {
+                        if (!isAdded()) return;
+                        TaskDialogHelper.showStyledFeedback(
+                                requireContext(),
+                                getString(R.string.csv_import_failed, errorMessage)
+                        );
+                    }
+                }
+        );
     }
 
     @Override

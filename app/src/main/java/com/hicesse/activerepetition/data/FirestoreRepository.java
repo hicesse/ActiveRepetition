@@ -19,6 +19,7 @@ import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.firestore.Source;
 import com.google.firebase.firestore.WriteBatch;
 import com.hicesse.activerepetition.domain.CardDifficulty;
+import com.hicesse.activerepetition.domain.CsvCardCodec;
 import com.hicesse.activerepetition.domain.DateUtils;
 import com.hicesse.activerepetition.domain.Sm2Algorithm;
 import com.hicesse.activerepetition.model.ReviewLog;
@@ -30,6 +31,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -245,14 +247,12 @@ public class FirestoreRepository {
         }
         tasksCol(uid).whereEqualTo("subjectId", subjectId).get()
                 .addOnSuccessListener(snap -> {
-                    WriteBatch batch = db.batch();
+                    List<DocumentReference> refs = new ArrayList<>(snap.size() + 1);
                     for (DocumentSnapshot doc : snap.getDocuments()) {
-                        batch.delete(doc.getReference());
+                        refs.add(doc.getReference());
                     }
-                    batch.delete(subjectsCol(uid).document(subjectId));
-                    batch.commit()
-                            .addOnSuccessListener(v -> cb.onSuccess(null))
-                            .addOnFailureListener(e -> cb.onError(readableError(e)));
+                    refs.add(subjectsCol(uid).document(subjectId));
+                    deleteReferencesSequentially(refs, 0, cb);
                 })
                 .addOnFailureListener(e -> cb.onError(readableError(e)));
     }
@@ -395,6 +395,121 @@ public class FirestoreRepository {
             this.difficulty = difficulty;
             this.starred = starred;
         }
+    }
+
+    private static final String[] IMPORT_SUBJECT_COLORS = new String[]{
+            "#3B6B82", "#52796F", "#C4622D", "#6C5B7B", "#8D6E4E", "#4A6D5E"
+    };
+
+    public static final class CsvImportSummary {
+        public final int importedCards;
+        public final int createdSubjects;
+
+        public CsvImportSummary(int importedCards, int createdSubjects) {
+            this.importedCards = importedCards;
+            this.createdSubjects = createdSubjects;
+        }
+    }
+
+    public void importCsvCardsBatch(
+            @NonNull List<CsvCardCodec.ParsedCard> cards,
+            @NonNull List<Subject> existingSubjects,
+            @Nullable String fixedSubjectId,
+            @NonNull Callback<CsvImportSummary> cb
+    ) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        if (cards.isEmpty()) {
+            cb.onSuccess(new CsvImportSummary(0, 0));
+            return;
+        }
+
+        Map<String, String> subjectIdsByLowerTitle = new HashMap<>();
+        for (Subject s : existingSubjects) {
+            if (s != null && s.getId() != null && s.getTitle() != null) {
+                subjectIdsByLowerTitle.put(
+                        s.getTitle().trim().toLowerCase(Locale.US),
+                        s.getId()
+                );
+            }
+        }
+
+        long baseNow = System.currentTimeMillis();
+        int createdSubjectsCount = 0;
+        int colorIdx = existingSubjects.size();
+        List<BatchOp> subjectOps = new ArrayList<>();
+        List<BatchOp> taskOps = new ArrayList<>();
+
+        for (int i = 0; i < cards.size(); i++) {
+            CsvCardCodec.ParsedCard card = cards.get(i);
+            if (card == null || card.title.trim().isEmpty()) {
+                continue;
+            }
+            String resolvedSubjectId = fixedSubjectId;
+            if (resolvedSubjectId == null || resolvedSubjectId.trim().isEmpty()) {
+                String lowerTitle = card.subjectTitle.trim().toLowerCase(Locale.US);
+                resolvedSubjectId = subjectIdsByLowerTitle.get(lowerTitle);
+                if (resolvedSubjectId == null) {
+                    DocumentReference subjRef = subjectsCol(uid).document();
+                    resolvedSubjectId = subjRef.getId();
+                    String color = IMPORT_SUBJECT_COLORS[
+                            Math.abs(colorIdx++) % IMPORT_SUBJECT_COLORS.length];
+                    Subject newSubject = new Subject(
+                            resolvedSubjectId,
+                            card.subjectTitle.trim(),
+                            null,
+                            color,
+                            baseNow + createdSubjectsCount
+                    );
+                    createdSubjectsCount++;
+                    subjectIdsByLowerTitle.put(lowerTitle, resolvedSubjectId);
+                    subjectOps.add(batch -> batch.set(subjRef, newSubject));
+                }
+            }
+
+            DocumentReference taskRef = tasksCol(uid).document();
+            StudyTask task = buildNewTask(
+                    taskRef.getId(),
+                    resolvedSubjectId,
+                    card.title.trim(),
+                    card.notes,
+                    card.nextReview,
+                    card.difficulty,
+                    card.starred,
+                    baseNow + i
+            );
+            task.setEaseFactor(card.easeFactor);
+            task.setIntervalDays(card.intervalDays);
+            task.setRepetitions(card.repetitions);
+            task.setLastReviewedDate(card.lastReviewedDate);
+            taskOps.add(batch -> batch.set(taskRef, task));
+        }
+
+        List<BatchOp> allOps = new ArrayList<>(subjectOps.size() + taskOps.size());
+        allOps.addAll(subjectOps);
+        allOps.addAll(taskOps);
+
+        final int finalCards = taskOps.size();
+        final int finalCreatedSubjects = createdSubjectsCount;
+        if (allOps.isEmpty()) {
+            cb.onSuccess(new CsvImportSummary(0, 0));
+            return;
+        }
+
+        commitBatchOpsSequentially(allOps, 0, new Callback<Void>() {
+            @Override
+            public void onSuccess(Void data) {
+                cb.onSuccess(new CsvImportSummary(finalCards, finalCreatedSubjects));
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                cb.onError(errorMessage);
+            }
+        });
     }
 
     public void createTasksBatch(

@@ -503,6 +503,132 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- DATA & BACKUP (F5 CSV Import & Export via SAF) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_xs"
+                android:textAppearance="@style/TextAppearance.AR.Label"
+                android:text="@string/settings_data_backup_label" />
+
+            <LinearLayout
+                android:id="@+id/cardCsvTransferContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_soft_container"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_md"
+                android:paddingTop="@dimen/space_xs"
+                android:paddingBottom="@dimen/space_xs">
+
+                <LinearLayout
+                    android:id="@+id/rowExportAllCsv"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingTop="@dimen/space_sm"
+                    android:paddingBottom="@dimen/space_sm">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.AR.Title"
+                            android:text="@string/settings_export_csv_title" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/TextAppearance.AR.Body"
+                            android:textSize="13sp"
+                            android:text="@string/settings_export_csv_subtitle" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_xs"
+                        android:background="@drawable/bg_pill_chip"
+                        android:paddingStart="@dimen/space_md"
+                        android:paddingEnd="@dimen/space_md"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:fontFamily="@font/jetbrains_mono_semibold"
+                        app:fontFamily="@font/jetbrains_mono_semibold"
+                        android:textSize="11sp"
+                        android:textColor="?attr/arPrimaryText"
+                        android:text="@string/settings_export_csv_badge" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_chevron_right"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/divider_thickness"
+                    android:layout_marginEnd="@dimen/space_xs"
+                    android:background="?attr/arDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowImportCsv"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingTop="@dimen/space_sm"
+                    android:paddingBottom="@dimen/space_sm">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.AR.Title"
+                            android:text="@string/settings_import_csv_title" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/TextAppearance.AR.Body"
+                            android:textSize="13sp"
+                            android:text="@string/settings_import_csv_subtitle" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_chevron_right"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+            </LinearLayout>
+
             <!-- ACCOUNT: Ordinary action clearly separated from destructive action -->
             <TextView
                 android:layout_width="wrap_content"
