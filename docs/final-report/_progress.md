@@ -1,9 +1,9 @@
 # Project Progress Checkpoint
 
-- **Current Phase:** Phase 3 (Hardening) — **COMPLETE (`782024b` merged on `release/2.5.0`); ready for Phase 4 (Device Testing)**
-- **Active Planner Guideline:** **Neon** next *(Phase 4 manual test plan >= 25 cases, usability kit, and optional ADB screenshot capture)*
+- **Current Phase:** Phase 4 (Device Testing) — **ARTIFACTS COMPLETE (`MANUAL_TEST_PLAN.md`, `USABILITY_KIT.md`; awaiting human device execution & optional interactive ADB screencap session); ready for Phase 5 (Release Preparation)**
+- **Active Planner Guideline:** **Neon** next *(Phase 5 version bump `2.5.0` / `versionCode 8`, `README.md`, `docs/CHANGELOG.md`, release notes, debug-signed APK + SHA-256, `docs/firestore.rules`)*
 - **Repository:** `https://github.com/hicesse/ActiveRepetition`
-- **Branch:** `release/2.5.0` (`HEAD` after Phase 3 hardening merge `782024b`; `main` untouched at `a3f9e2b`)
+- **Branch:** `release/2.5.0` (`HEAD` at `a0a7697` prior to Phase 4 docs commit; `main` untouched at `a3f9e2b`)
 - **Date Updated:** `2026-12-09`
 
 ## Artifacts Produced / Updated in Phase 1
@@ -40,9 +40,16 @@
   5. **Instrumented Main-Flow Suite (`NOT RUN`):** Added `MainFlowsInstrumentedTest.java` (`8` tests, `0` new external Maven dependencies); compiled via `assembleDebugAndroidTest` (`app-debug-androidTest.apk`) and explicitly marked **`NOT RUN`** (no emulator/device attached in WSL2).
 - **Verified Counts on `release/2.5.0`:** **`100/100` Android JUnit 4 unit tests (`17` suites)**, `assembleDebug` OK, `assembleDebugAndroidTest` OK (`NOT RUN`), `lint` **`0` errors** (`136` warnings), **`16/16` Worker tests** (not deployed), `Sm2Algorithm.java` untouched (`0`-byte diff vs `main`).
 
+## Phase 4 Device Testing Status: ARTIFACTS COMPLETE
+
+- **Artifacts Created:**
+  1. [`docs/final-report/MANUAL_TEST_PLAN.md`](MANUAL_TEST_PLAN.md) — `30` end-to-end manual device test cases (`TC-01`–`TC-30`) + Console/Repo screenshot index (`S01`–`S26`), privacy/demo-account instructions, blank `Actual Result` / `Status` / `Defect Log` fields for human execution.
+  2. [`docs/final-report/USABILITY_KIT.md`](USABILITY_KIT.md) — 15-minute `3–5`-participant protocol (`T1`–`T5` + EN/ID HTTP study excerpts + Brooke 1996 SUS questionnaire + blank `P1..P5` tables) and clearly labelled internal team heuristic review fallback.
+- **ADB Check Result:** `adb.exe devices -l` returned empty (`0` devices attached; WSL `adb` not installed). Interactive `adb exec-out screencap` remains ready whenever the user connects a phone with USB debugging enabled.
+
 ## Next Gate / Action
 
-- **User Gate:** Phase 3 (Hardening) is complete. Present Indonesian summary and **wait for user `"next"`** before beginning **Phase 4 (Device Testing)** with recommended Planner **Neon**.
+- **User Gate:** Phase 4 documentation is complete. Present Indonesian summary (including demo-account/privacy reminder and interactive ADB option if phone is connected) and **wait for user `"next"`** before beginning **Phase 5 (Release Preparation)** with recommended Planner **Neon**.
 
 ## Gate B Status: APPROVED (`2026-12-09`)
 
