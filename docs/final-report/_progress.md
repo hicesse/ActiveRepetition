@@ -1,7 +1,7 @@
 # Project Progress Checkpoint
 
-- **Current Phase:** Phase 5 (Release Preparation) — **COMPLETE (`v2.5.0` / `versionCode 8` ready on `release/2.5.0`); ready for Phase 6 (Report Package & Upgraded Pitch Deck)**
-- **Active Planner Guideline:** **Neon** *(Phase 6 writer for `REPORT.md`, `SCREENSHOTS.md`, and upgraded `v2.5.0` pitch deck)*; switch to **Carbon** for Phase 7 final audit
+- **Current Phase:** Phase 6 (Report Package & Upgraded `v2.5.0` Pitch Deck) — **COMPLETE on `release/2.5.0`; ready for Phase 7 (Final Audit — main session, NOT delegated)**
+- **Active Planner Guideline:** **Carbon** *(mandatory main-session Planner for Phase 7 final audit & verification against final code)*
 - **Repository:** `https://github.com/hicesse/ActiveRepetition`
 - **Branch:** `release/2.5.0` (`main` untouched at `a3f9e2b`)
 - **Date Updated:** `2026-12-09`
@@ -61,9 +61,16 @@
   - `app-debug-androidTest.apk`: `170,732` bytes (`8` UI tests compiled, **`NOT RUN`** without attached device/emulator).
   - `Sm2Algorithm.java`: `0`-byte diff vs `main` (`a3f9e2b`).
 
+## Phase 6 Report Package & Upgraded Pitch Deck Status: COMPLETE
+
+- **Artifacts Created:**
+  1. [`docs/final-report/SCREENSHOTS.md`](SCREENSHOTS.md) — `S01`–`S26` capture checklist matching [`MANUAL_TEST_PLAN.md`](MANUAL_TEST_PLAN.md) 1:1 (`TODO(user)` status, privacy steps, ADB capture commands).
+  2. [`docs/final-report/REPORT.md`](REPORT.md) — Complete course Final Project Report (Sections `0–11` + Appendices `A–D`): Executive Summary (`126` words, PASS), Conclusion (`85` words, PASS), `2` valid Mermaid diagrams (`flowchart TD`, `sequenceDiagram`), full `9`-Activity / Explicit & Implicit Intent / Rubric Form / 6-criteria Database compliance matrices, real OpenJDK 17 `Sm2Algorithm` 5-step proof, Section 2 contribution rules, and verified `100/100` unit / `16/16` Worker / `0` Lint counts.
+  3. [`docs/final-report/pitch-deck-v2.5.0.html`](pitch-deck-v2.5.0.html) — Offline self-contained `14`-slide interactive presentation (`0` external CDN requests) with 3D tilt stack, 3D clickable SM-2 simulator, animated Canvas charts (`Chart` regressions, Forgetting vs SM-2 curve, Forecast, Heatmap, DB matrix, Test progression), EN/ID preview toggle, Light/Dark theme, Slide Grid (`G`), and `@media print`.
+
 ## Next Gate / Action
 
-- **User Gate:** Phase 5 is complete (no push/tag/release performed). Present Indonesian summary and **wait for user `"next"`** before beginning **Phase 6 (Report Package & Upgraded Pitch Deck)** with recommended Planner **Neon**.
+- **User Gate:** Phase 6 is complete and committed locally on `release/2.5.0` (no push/tag/release performed). Switch Planner model to **Carbon** (`/model`) and reply **`"next"`** to start **Phase 7 (Final Audit in main session, NOT delegated)**.
 
 ## Gate B Status: APPROVED (`2026-12-09`)
 
