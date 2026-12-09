@@ -96,7 +96,7 @@ public final class ArchivistApiClient {
     ) {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            postError(callback, "Please sign in with your @gmail.com account to chat with Card #00.");
+            postError(callback, "Please sign in with your verified Google account to chat with Card #00.");
             return;
         }
 
@@ -115,7 +115,7 @@ public final class ArchivistApiClient {
     ) {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            postError(callback, "Please sign in with your @gmail.com account to chat with Card #00.");
+            postError(callback, "Please sign in with your verified Google account to chat with Card #00.");
             return;
         }
 
@@ -326,7 +326,7 @@ public final class ArchivistApiClient {
             }
         }
         if (httpStatus == 401 || httpStatus == 403) {
-            return "Sign-in verification failed. Try signing out and back in with your @gmail.com account.";
+            return "Sign-in verification failed. Try signing out and back in with your verified Google account.";
         }
         if (httpStatus == 429) {
             return "Card #00 is busy right now. Please wait a moment and try again.";

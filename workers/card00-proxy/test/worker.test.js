@@ -2,7 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { createWorkerHandler } from "../src/index.js";
-import { createFirebaseTokenVerifier, AuthError } from "../src/firebaseAuth.js";
+import {
+  createFirebaseTokenVerifier,
+  AuthError,
+  DISPOSABLE_EMAIL_DOMAINS,
+  isAllowedGoogleEmail,
+} from "../src/firebaseAuth.js";
 import { createRateLimiter } from "../src/rateLimit.js";
 import { parseChatRequest, buildGeminiRequestBody, normalizeArchivistOutput } from "../src/prompt.js";
 import {
@@ -80,7 +85,7 @@ function jsonHttpResponse(obj, status = 200, headers = {}) {
   });
 }
 
-test("Firebase ID Token verifier accepts valid Google @gmail.com token and rejects invalid ones", async () => {
+test("Firebase ID Token verifier accepts verified Google/Workspace tokens and rejects disposable or invalid ones", async () => {
   const nowSec = 1_800_000_000;
   const key1 = await generateTestKeyPair("kid-1");
   const key2 = await generateTestKeyPair("kid-2");
@@ -138,17 +143,27 @@ test("Firebase ID Token verifier accepts valid Google @gmail.com token and rejec
     return true;
   });
 
-  // 5. Non-gmail email rejected
-  const nonGmailToken = await signJwt(
+  // 5. Verified Workspace / university Google account accepted, disposable domain rejected
+  const workspaceToken = await signJwt(
     key1.privateKey,
     { alg: "RS256", kid: "kid-1" },
-    makeValidClaims(nowSec, { email: "alice@outlook.com" })
+    makeValidClaims(nowSec, { email: "Alice@Student.University.ac.id" })
   );
-  await assert.rejects(() => verifier.verify(nonGmailToken), (err) => {
-    assert.equal(err.code, "gmail_only");
-    assert.equal(err.status, 403);
-    return true;
-  });
+  const workspaceUser = await verifier.verify(workspaceToken);
+  assert.equal(workspaceUser.email, "alice@student.university.ac.id");
+
+  for (const blockedEmail of ["alice@mailinator.com", "alice@a.b.yopmail.com"]) {
+    const blockedToken = await signJwt(
+      key1.privateKey,
+      { alg: "RS256", kid: "kid-1" },
+      makeValidClaims(nowSec, { email: blockedEmail })
+    );
+    await assert.rejects(() => verifier.verify(blockedToken), (err) => {
+      assert.equal(err.code, "email_domain_blocked");
+      assert.equal(err.status, 403);
+      return true;
+    });
+  }
 
   // 6. Unverified email rejected
   const unverifiedToken = await signJwt(
@@ -977,6 +992,22 @@ test("F4 /v1/chat E2E supports generate_notes mode up to 12 cards while keeping 
   assert.equal(body.meta.provider, "gemini");
   assert.equal(capturedRequest.generationConfig.maxOutputTokens, 2600);
   assert.equal(capturedRequest.contents.length, 1);
+});
+
+test("F7 isAllowedGoogleEmail enforces syntax and blocks all 29 disposable domains + subdomains", () => {
+  assert.equal(DISPOSABLE_EMAIL_DOMAINS.size, 29);
+  assert.equal(isAllowedGoogleEmail("  Student@Kampus.ac.id "), true);
+  assert.equal(isAllowedGoogleEmail("alice@googlemail.com"), true);
+  assert.equal(isAllowedGoogleEmail("alice@cs.stanford.edu"), true);
+  assert.equal(isAllowedGoogleEmail("bad@localhost"), false);
+  assert.equal(isAllowedGoogleEmail("bad@domain..com"), false);
+  assert.equal(isAllowedGoogleEmail("bad@-hyphen.com"), false);
+  assert.equal(isAllowedGoogleEmail(""), false);
+
+  for (const domain of DISPOSABLE_EMAIL_DOMAINS) {
+    assert.equal(isAllowedGoogleEmail(`TEST@${domain.toUpperCase()}`), false);
+    assert.equal(isAllowedGoogleEmail(`test@sub.${domain}`), false);
+  }
 });
 
 

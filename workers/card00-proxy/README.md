@@ -5,7 +5,7 @@ Secure, zero-cost **multi-provider** proxy between the **Active Repetition** And
 ## What this Worker protects
 
 - Keeps all AI API keys out of the public GitHub repository and Android APK (stored only as encrypted Cloudflare Worker Secrets).
-- Verifies **Firebase ID Tokens** (`RS256` against Google's official JWKS) for project `active-repetition`, enforcing `google.com` Sign-In + `email_verified: true` + `@gmail.com` (matching `firestore.rules`).
+- Verifies **Firebase ID Tokens** (`RS256` against Google's official JWKS) for project `active-repetition`, enforcing `google.com` Sign-In + `email_verified: true` + non-disposable Google email denylist check (29 throwaway domains, matching `firestore.rules`).
 - Enforces per-UID sliding-minute (`6/min`) and daily (`40/day`) rate limits, input/history length caps, `maxOutputTokens: 700`, strict English-only + anti-coding role guardrails (`src/prompt.js`), and automatic failover between Primary and optional Secondary providers.
 - Always returns one consistent structured JSON shape (`{ reply, cards: [{ title, notes, suggestedSubject }], meta }`) so switching providers NEVER requires rebuilding the Android APK.
 

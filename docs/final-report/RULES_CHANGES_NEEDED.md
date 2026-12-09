@@ -48,7 +48,7 @@ service cloud.firestore {
         && email.size() <= 254
         && email.lower().matches('^[^@\\s]+@[^@\\s.]+(\\.[^@\\s.]+)+$')
         && !email.lower().matches(
-          '^.+@([a-z0-9-]+\\.)?(10minutemail\\.com|10minutemail\\.net|burnermail\\.io|discard\\.email|dispostable\\.com|fakeinbox\\.com|getairmail\\.com|getnada\\.com|guerrillamail\\.com|guerrillamail\\.net|guerrillamail\\.org|harakirimail\\.com|maildrop\\.cc|mailesia\\.com|mailinator\\.com|mailnesia\\.com|mohmal\\.com|mytemp\\.email|sharklasers\\.com|spam4\\.me|temp-mail\\.io|temp-mail\\.org|tempmail\\.com|tempmailo\\.com|throwawaymail\\.com|trashmail\\.com|yopmail\\.com|yopmail\\.fr|yopmail\\.net)$'
+          '^.+@([a-z0-9-]+\\.)*(10minutemail\\.com|10minutemail\\.net|burnermail\\.io|discard\\.email|dispostable\\.com|fakeinbox\\.com|getairmail\\.com|getnada\\.com|guerrillamail\\.com|guerrillamail\\.net|guerrillamail\\.org|harakirimail\\.com|maildrop\\.cc|mailesia\\.com|mailinator\\.com|mailnesia\\.com|mohmal\\.com|mytemp\\.email|sharklasers\\.com|spam4\\.me|temp-mail\\.io|temp-mail\\.org|tempmail\\.com|tempmailo\\.com|throwawaymail\\.com|trashmail\\.com|yopmail\\.com|yopmail\\.fr|yopmail\\.net)$'
         );
     }
 
