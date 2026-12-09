@@ -100,6 +100,60 @@
         android:layout_marginTop="@dimen/space_xs"
         android:text="@string/doc_upload_card_notes_cta" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSheetAttachImage"
+        style="@style/Widget.AR.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:text="@string/card_image_attach_cta" />
+
+    <LinearLayout
+        android:id="@+id/layoutSheetImagePreview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:background="@drawable/bg_soft_container"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/space_sm"
+        android:visibility="gone">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <ImageView
+                android:id="@+id/imgSheetCardPreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:contentDescription="@string/card_image_photo_cd" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/space_md"
+            android:layout_marginEnd="@dimen/space_xs"
+            android:textAppearance="@style/TextAppearance.AR.Meta"
+            android:textColor="?attr/arTextSecondary"
+            android:text="@string/card_image_local_hint" />
+
+        <ImageButton
+            android:id="@+id/btnSheetRemoveImage"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_close"
+            app:tint="?attr/arTextSecondary"
+            android:contentDescription="@string/card_image_remove_cd" />
+    </LinearLayout>
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

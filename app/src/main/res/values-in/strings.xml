@@ -727,4 +727,14 @@
     <string name="review_speak_card_cd">Bacakan kartu dengan suara</string>
     <string name="review_stop_speak_cd">Hentikan pembacaan suara</string>
     <string name="review_tts_unavailable">Mesin suara Text-to-Speech tidak tersedia di perangkat ini.</string>
+
+    <!-- Gambar Kartu Privat di Perangkat (S4) -->
+    <string name="card_image_attach_cta">Lampirkan Gambar Kartu</string>
+    <string name="card_image_change_cta">Ganti Gambar Kartu</string>
+    <string name="card_image_local_hint">Disimpan privat di perangkat ini (EXIF dihapus)</string>
+    <string name="card_image_remove_cd">Hapus gambar kartu</string>
+    <string name="card_image_photo_cd">Ilustrasi gambar kartu belajar</string>
+    <string name="card_image_preparing">Menyiapkan gambar…</string>
+    <string name="card_image_ready_feedback">Gambar kartu dilampirkan.</string>
+    <string name="card_image_err_failed">Tidak dapat melampirkan gambar ini. Pilih gambar JPEG, PNG, atau WebP yang valid.</string>
 </resources>

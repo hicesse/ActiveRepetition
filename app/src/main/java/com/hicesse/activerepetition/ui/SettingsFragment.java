@@ -38,6 +38,7 @@ import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.ai.ChatCachePreferences;
 import com.hicesse.activerepetition.ai.ChatCacheStore;
 import com.hicesse.activerepetition.ai.ChatRetentionPolicy;
+import com.hicesse.activerepetition.data.CardImageStore;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.domain.CsvCardCodec;
 import com.hicesse.activerepetition.lock.AppLockSessionTracker;
@@ -817,6 +818,7 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                             OnboardingPreferences.clearForUid(host, uid);
                             ChatCacheStore.clear(host, uid);
                             ChatCachePreferences.clearForUid(host, uid);
+                            CardImageStore.clearAllForUser(host, uid);
                             // 3f. ClearCredentialStateRequest, then return to LoginActivity
                             GoogleSignInHelper.clearCredentialState(host, () -> {
                                 dismissDeleteProgressDialog();

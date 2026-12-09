@@ -731,4 +731,14 @@
     <string name="review_speak_card_cd">Read card aloud</string>
     <string name="review_stop_speak_cd">Stop reading aloud</string>
     <string name="review_tts_unavailable">Text-to-speech voice engine is unavailable on this device.</string>
+
+    <!-- Private On-Device Card Images (S4) -->
+    <string name="card_image_attach_cta">Attach Card Image</string>
+    <string name="card_image_change_cta">Change Card Image</string>
+    <string name="card_image_local_hint">Stored privately on this device (EXIF removed)</string>
+    <string name="card_image_remove_cd">Remove card image</string>
+    <string name="card_image_photo_cd">Attached study card illustration</string>
+    <string name="card_image_preparing">Preparing image…</string>
+    <string name="card_image_ready_feedback">Card image attached.</string>
+    <string name="card_image_err_failed">Couldn\'t attach this image. Choose a valid JPEG, PNG, or WebP.</string>
 </resources>
