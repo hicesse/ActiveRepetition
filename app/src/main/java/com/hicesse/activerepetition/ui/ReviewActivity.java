@@ -16,6 +16,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -25,17 +26,22 @@ import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.domain.DateUtils;
 import com.hicesse.activerepetition.domain.Sm2Algorithm;
+import com.hicesse.activerepetition.domain.StatsCalculator;
 import com.hicesse.activerepetition.domain.StreakCalculator;
+import com.hicesse.activerepetition.model.ReviewLog;
 import com.hicesse.activerepetition.model.StudyTask;
 import com.hicesse.activerepetition.model.Subject;
 import com.hicesse.activerepetition.notification.ReminderPreferences;
 import com.hicesse.activerepetition.update.AppUpdateChecker;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The Card Catalog — Active Recall Desk.
@@ -107,6 +113,9 @@ public class ReviewActivity extends AppCompatActivity {
 
     private LinearLayout layoutSummary;
     private TextView txtSummaryStats;
+    private TextView txtSummaryStreak;
+    private TextView txtSummaryNextDue;
+    private RatingDistributionBarView viewSummaryRatingDist;
     private LedgerRowAdapter summaryAdapter;
 
     private final Map<String, Subject> subjectMap = new HashMap<>();
@@ -234,6 +243,9 @@ public class ReviewActivity extends AppCompatActivity {
 
         layoutSummary = findViewById(R.id.layoutReviewSummary);
         txtSummaryStats = findViewById(R.id.txtSummaryStats);
+        txtSummaryStreak = findViewById(R.id.txtSummaryStreak);
+        txtSummaryNextDue = findViewById(R.id.txtSummaryNextDue);
+        viewSummaryRatingDist = findViewById(R.id.viewSummaryRatingDist);
         RecyclerView rvSummary = findViewById(R.id.recyclerSummaryItems);
         rvSummary.setLayoutManager(new LinearLayoutManager(this));
         summaryAdapter = new LedgerRowAdapter(null);
@@ -662,16 +674,55 @@ public class ReviewActivity extends AppCompatActivity {
 
     private void renderSummary() {
         showOnly(layoutSummary);
-        int total = sessionHistory.size();
-        int correct = 0;
+        List<Integer> ratings = new ArrayList<>(sessionHistory.size());
+        Map<String, HistoryItem> updatedById = new HashMap<>();
         for (HistoryItem h : sessionHistory) {
-            if (h.quality >= 3) correct++;
+            ratings.add(h.quality);
+            if (h.task.getId() != null) {
+                updatedById.put(h.task.getId(), h);
+            }
         }
-        int accuracyPct = total > 0 ? Math.round((correct * 100f) / total) : 0;
+        List<StudyTask> effectiveTasks = new ArrayList<>(allTasks.size());
+        for (StudyTask t : allTasks) {
+            StudyTask copy = t.copy();
+            HistoryItem h = t.getId() != null ? updatedById.get(t.getId()) : null;
+            if (h != null) {
+                copy.setNextReview(h.result.nextReview);
+                copy.setEaseFactor(h.result.easeFactor);
+                copy.setIntervalDays(h.result.intervalDays);
+                copy.setRepetitions(h.result.repetitions);
+                copy.setLastReviewedDate(todayStr);
+            }
+            effectiveTasks.add(copy);
+        }
 
-        txtSummaryStats.setText(String.format(Locale.US,
-                "%d %s · %d%% recalled",
-                total, total == 1 ? "card" : "cards", accuracyPct));
+        StatsCalculator.SessionSummary immediateSummary = StatsCalculator.computeSessionSummary(
+                ratings,
+                effectiveTasks,
+                Collections.singletonList(todayStr),
+                todayStr
+        );
+        applySessionSummaryUi(immediateSummary);
+
+        String ninetyDaysAgo = DateUtils.addDays(todayStr, -90);
+        repo.getReviewLogsSince(ninetyDaysAgo, false, new FirestoreRepository.Callback<List<ReviewLog>>() {
+            @Override
+            public void onSuccess(List<ReviewLog> logs) {
+                if (isFinishing() || isDestroyed() || !isCompleted) return;
+                Set<String> dates = new HashSet<>();
+                for (ReviewLog l : logs) {
+                    if (l.getReviewedDate() != null) dates.add(l.getReviewedDate());
+                }
+                StatsCalculator.SessionSummary refined = StatsCalculator.computeSessionSummary(
+                        ratings, effectiveTasks, dates, todayStr);
+                applySessionSummaryUi(refined);
+            }
+
+            @Override
+            public void onError(String errorMessage) {
+                // Keep immediate streak >= 1 already displayed
+            }
+        });
 
         List<LedgerRowAdapter.RowItem> rows = new ArrayList<>();
         for (HistoryItem h : sessionHistory) {
@@ -690,6 +741,22 @@ public class ReviewActivity extends AppCompatActivity {
             ));
         }
         summaryAdapter.submitList(rows);
+    }
+
+    private void applySessionSummaryUi(@NonNull StatsCalculator.SessionSummary summary) {
+        txtSummaryStats.setText(String.format(Locale.US,
+                "%d %s · %d%% recalled",
+                summary.cardsReviewed,
+                summary.cardsReviewed == 1 ? "card" : "cards",
+                summary.accuracyPercent));
+        txtSummaryStreak.setText(getString(R.string.stats_summary_streak_value, summary.streakDays));
+        if (summary.nextDueDate != null) {
+            txtSummaryNextDue.setText(HumanCopyFormatter.formatNextDueProse(
+                    summary.nextDueDate, summary.nextDueCount, todayStr));
+        } else {
+            txtSummaryNextDue.setText(R.string.stats_summary_next_due_none);
+        }
+        viewSummaryRatingDist.setRatingCounts(summary.ratingCounts);
     }
 
     private String formatHumanTaskMeta(StudyTask task) {

@@ -225,4 +225,47 @@
     <string name="cards_restored_feedback">%1$d cards restored</string>
     <string name="cards_move_undone_feedback">Move undone</string>
     <string name="card_selected_cd">Selected</string>
+
+    <!-- Session Summary & Statistics (F3) -->
+    <string name="stats_rating_distribution_label">RATING DISTRIBUTION (0–5)</string>
+    <string name="stats_rating_dist_empty_cd">No ratings recorded</string>
+    <string name="stats_rating_dist_cd">Ratings: %1$d Blank, %2$d Wrong, %3$d Familiar, %4$d Hard, %5$d Good, %6$d Perfect</string>
+    <string name="stats_summary_streak_value">%1$d-day streak</string>
+    <string name="stats_summary_next_due_none">No upcoming due cards</string>
+    <string name="stats_forecast_today_label">Today</string>
+    <string name="stats_forecast_empty_cd">No upcoming cards due in the next 7 days</string>
+    <string name="stats_forecast_cd">%1$d due today, %2$d total due over the next 7 days</string>
+    <string name="stats_heatmap_cd">%1$d active study days and %2$d reviews in the last 12 weeks</string>
+    <string name="stats_screen_title">Statistics</string>
+    <string name="stats_back_cd">Back</string>
+    <string name="stats_refresh_action">Refresh</string>
+    <string name="stats_loading_message">Calculating your study stats…</string>
+    <string name="stats_offline_title">You\'re offline</string>
+    <string name="stats_offline_body">Showing locally cached study data where available.</string>
+    <string name="stats_error_title">Couldn\'t load review history</string>
+    <string name="stats_retry_action">Try again</string>
+    <string name="stats_empty_title">No study statistics yet.</string>
+    <string name="stats_empty_body">Add cards and finish your first active recall session to unlock retention charts and your 12-week heatmap.</string>
+    <string name="stats_kpi_total_cards">TOTAL CARDS</string>
+    <string name="stats_kpi_subjects">SUBJECTS</string>
+    <string name="stats_kpi_reviews_30d">30-DAY REVIEWS</string>
+    <string name="stats_kpi_retention_30d">30-DAY RETENTION</string>
+    <string name="stats_kpi_streak">CURRENT STREAK</string>
+    <string name="stats_kpi_starred">STARRED CARDS</string>
+    <string name="stats_retention_empty">—</string>
+    <string name="stats_percent_format">%1$d%%</string>
+    <string name="stats_streak_days_value">%1$d days</string>
+    <string name="stats_streak_one_day_value">1 day</string>
+    <string name="stats_section_mastery">DECK MASTERY</string>
+    <string name="stats_mastery_pct_format">%1$d%% mastered</string>
+    <string name="stats_stage_legend_format">%1$d new · %2$d learning · %3$d maturing · %4$d mastered</string>
+    <string name="stats_section_forecast">7-DAY DUE FORECAST</string>
+    <string name="stats_section_heatmap">12-WEEK ACTIVITY</string>
+    <string name="stats_heatmap_summary_format">%1$d active days · %2$d reviews in last 12 weeks</string>
+    <string name="stats_section_subjects">PER SUBJECT</string>
+    <string name="stats_subject_cards_count">%1$d cards</string>
+    <string name="stats_subject_one_card">1 card</string>
+    <string name="stats_subject_meta_format">%1$s · %2$s</string>
+    <string name="home_statistics_title">Study Statistics</string>
+    <string name="home_statistics_subtitle">30-day retention, 7-day due forecast &amp; 12-week heatmap</string>
 </resources>

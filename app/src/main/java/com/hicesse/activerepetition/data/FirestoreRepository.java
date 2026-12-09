@@ -68,6 +68,7 @@ public class FirestoreRepository {
     }
 
     public void signOut() {
+        ReviewLogStatsCache.invalidate();
         auth.signOut();
     }
 
@@ -598,7 +599,51 @@ public class FirestoreRepository {
         batch.set(logRef, logEntry);
 
         batch.commit().addOnFailureListener(e -> cb.onError(readableError(e)));
+        ReviewLogStatsCache.appendIfCached(uid, logEntry);
         cb.onSuccess(sm2);
+    }
+
+    private static final int STATS_REVIEW_LOG_LIMIT = 5000;
+
+    /**
+     * Fetches review logs on or after {@code startDateStr} (bounded by date range + limit)
+     * and caches the result in memory for the current user session.
+     */
+    public void getReviewLogsSince(
+            @NonNull String startDateStr,
+            boolean forceRefresh,
+            @NonNull Callback<List<ReviewLog>> cb
+    ) {
+        String uid = getCurrentUid();
+        if (uid == null) {
+            cb.onError("Not signed in");
+            return;
+        }
+        if (!forceRefresh) {
+            List<ReviewLog> hit = ReviewLogStatsCache.get(uid, startDateStr);
+            if (hit != null) {
+                cb.onSuccess(hit);
+                return;
+            }
+        }
+        reviewLogCol(uid)
+                .whereGreaterThanOrEqualTo("reviewedDate", startDateStr)
+                .orderBy("reviewedDate", Query.Direction.ASCENDING)
+                .limit(STATS_REVIEW_LOG_LIMIT)
+                .get()
+                .addOnSuccessListener(snap -> {
+                    List<ReviewLog> logs = new ArrayList<>();
+                    if (snap != null) {
+                        for (QueryDocumentSnapshot doc : snap) {
+                            ReviewLog log = doc.toObject(ReviewLog.class);
+                            log.setId(doc.getId());
+                            logs.add(log);
+                        }
+                    }
+                    ReviewLogStatsCache.put(uid, startDateStr, logs);
+                    cb.onSuccess(logs);
+                })
+                .addOnFailureListener(e -> cb.onError(readableError(e)));
     }
 
     @Nullable
@@ -678,6 +723,7 @@ public class FirestoreRepository {
             cb.onError("Account mismatch. Deletion aborted.");
             return;
         }
+        ReviewLogStatsCache.invalidate();
 
         reviewLogCol(uid).get(Source.SERVER)
                 .addOnSuccessListener(reviewLogSnap -> tasksCol(uid).get(Source.SERVER)
