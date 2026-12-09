@@ -4,6 +4,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -13,6 +14,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.hicesse.activerepetition.R;
+import com.hicesse.activerepetition.domain.CardDifficulty;
 import com.hicesse.activerepetition.model.StudyTask;
 
 import java.util.ArrayList;
@@ -111,6 +113,22 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
 
         ColorUtils.styleSubjectBar(holder.viewSubjectBar, item.subjectColor);
         holder.txtSubject.setText(item.subjectName != null ? item.subjectName : "SUBJECT");
+        if (item.editableTask != null) {
+            holder.imgStar.setVisibility(item.editableTask.isStarred() ? View.VISIBLE : View.GONE);
+            String diff = item.editableTask.getDifficulty();
+            if (CardDifficulty.EASY.equals(diff)) {
+                holder.txtDifficulty.setText(R.string.card_difficulty_easy_badge);
+                holder.txtDifficulty.setVisibility(View.VISIBLE);
+            } else if (CardDifficulty.HARD.equals(diff)) {
+                holder.txtDifficulty.setText(R.string.card_difficulty_hard_badge);
+                holder.txtDifficulty.setVisibility(View.VISIBLE);
+            } else {
+                holder.txtDifficulty.setVisibility(View.GONE);
+            }
+        } else {
+            holder.imgStar.setVisibility(View.GONE);
+            holder.txtDifficulty.setVisibility(View.GONE);
+        }
         holder.txtStatus.setText(item.statusLabel);
         holder.txtStatus.setTextColor(ThemeColors.resolve(holder.itemView.getContext(), item.statusColorAttr));
 
@@ -187,6 +205,8 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
         final View layoutRowContent;
         final View viewSubjectBar;
         final TextView txtSubject;
+        final ImageView imgStar;
+        final TextView txtDifficulty;
         final TextView txtStatus;
         final TextView txtTitle;
         final TextView txtNotes;
@@ -199,6 +219,8 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
             layoutRowContent = itemView.findViewById(R.id.layoutRowContent);
             viewSubjectBar = itemView.findViewById(R.id.viewSubjectBar);
             txtSubject = itemView.findViewById(R.id.txtRowSubject);
+            imgStar = itemView.findViewById(R.id.imgRowStar);
+            txtDifficulty = itemView.findViewById(R.id.txtRowDifficulty);
             txtStatus = itemView.findViewById(R.id.txtRowStatus);
             txtTitle = itemView.findViewById(R.id.txtRowTitle);
             txtNotes = itemView.findViewById(R.id.txtRowNotes);
