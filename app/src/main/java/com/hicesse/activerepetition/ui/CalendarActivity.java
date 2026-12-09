@@ -158,6 +158,7 @@ public class CalendarActivity extends AppCompatActivity {
         findViewById(R.id.btnCalendarBack).setOnClickListener(v -> finish());
 
         findViewById(R.id.btnPrevMonth).setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             displayMonthZero--;
             if (displayMonthZero < 0) {
                 displayMonthZero = 11;
@@ -167,6 +168,7 @@ public class CalendarActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnNextMonth).setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             displayMonthZero++;
             if (displayMonthZero > 11) {
                 displayMonthZero = 0;
@@ -176,12 +178,14 @@ public class CalendarActivity extends AppCompatActivity {
         });
 
         btnReviewDay.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             Intent intent = new Intent(this, ReviewActivity.class);
             intent.putExtra(ReviewActivity.EXTRA_MODE, ReviewActivity.MODE_SINGLE_DATE);
             intent.putExtra(ReviewActivity.EXTRA_DATE, selectedDate);
             intent.putExtra(ReviewActivity.EXTRA_AUTO_START, true);
             startActivity(intent);
         });
+        TactileFeedback.attachPressSpring(btnReviewDay);
 
         findViewById(R.id.btnCalendarAddTask).setOnClickListener(v -> {
             if (subjects.isEmpty()) {
@@ -442,9 +446,9 @@ public class CalendarActivity extends AppCompatActivity {
             cell.setPadding(0, (int) (5 * d), 0, (int) (5 * d));
 
             GradientDrawable bg = new GradientDrawable();
-            bg.setCornerRadius(10 * d);
+            bg.setCornerRadius(12 * d);
             if (isSelected) {
-                bg.setColor(ink);
+                bg.setColor(primary);
             } else if (isToday) {
                 bg.setColor(surface);
                 bg.setStroke((int) (1.5f * d), primary);
@@ -461,7 +465,7 @@ public class CalendarActivity extends AppCompatActivity {
             tvDay.setGravity(Gravity.CENTER);
             Typeface tf = (isSelected || isToday) ? monoSemiBold : monoRegular;
             if (tf != null) tvDay.setTypeface(tf);
-            tvDay.setTextColor(isSelected ? onInk : ink);
+            tvDay.setTextColor(isSelected ? Color.WHITE : ink);
             cell.addView(tvDay);
 
             LinearLayout dotsRow = new LinearLayout(this);
@@ -473,7 +477,7 @@ public class CalendarActivity extends AppCompatActivity {
                     View dot = new View(this);
                     GradientDrawable dotBg = new GradientDrawable();
                     dotBg.setShape(GradientDrawable.OVAL);
-                    dotBg.setColor(isSelected ? onInk : ColorUtils.resolveAccentColor(this, hex, primary));
+                    dotBg.setColor(isSelected ? Color.WHITE : ColorUtils.resolveAccentColor(this, hex, primary));
                     dot.setBackground(dotBg);
                     LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams((int) (5 * d), (int) (5 * d));
                     dlp.setMargins((int) (1.5f * d), (int) (2 * d), (int) (1.5f * d), 0);
@@ -485,7 +489,7 @@ public class CalendarActivity extends AppCompatActivity {
                 GradientDrawable tickBg = new GradientDrawable();
                 tickBg.setShape(GradientDrawable.RECTANGLE);
                 tickBg.setCornerRadius(2 * d);
-                tickBg.setColor(isSelected ? onInk : completedColor);
+                tickBg.setColor(isSelected ? Color.WHITE : completedColor);
                 tick.setBackground(tickBg);
                 LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams((int) (14 * d), (int) (2.5f * d));
                 tlp.setMargins(0, (int) (3 * d), 0, 0);
@@ -508,6 +512,7 @@ public class CalendarActivity extends AppCompatActivity {
             cell.setContentDescription(desc.toString());
 
             cell.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
                 selectedDate = dateStr;
                 attachDayLogsListener();
                 renderMonthGrid();

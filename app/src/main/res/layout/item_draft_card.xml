@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/space_sm"
     android:orientation="vertical"
-    android:background="@drawable/bg_soft_container"
+    android:background="@drawable/bg_index_card"
     android:padding="@dimen/space_md">
 
     <LinearLayout

@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="@dimen/space_sm"
     android:orientation="vertical"
-    android:background="@drawable/bg_index_card"
+    android:background="@drawable/bg_taupe_card"
     android:elevation="@dimen/card_elevation"
     android:padding="@dimen/space_md">
 

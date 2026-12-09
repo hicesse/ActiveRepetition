@@ -141,12 +141,12 @@
                         android:text="@string/common_try_again" />
                 </LinearLayout>
 
-                <!-- Paper Index Card Month Grid -->
+                <!-- Tactile Taupe Month Grid -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:background="@drawable/bg_index_card"
+                    android:background="@drawable/bg_taupe_card"
                     android:elevation="@dimen/card_elevation"
                     android:paddingStart="@dimen/space_md"
                     android:paddingEnd="@dimen/space_md"
@@ -204,12 +204,10 @@
                         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="@string/calendar_weekday_sat_short" android:textAppearance="@style/TextAppearance.AR.Label" />
                     </LinearLayout>
 
-                    <!-- Index Card Top Rule -->
+                    <!-- Subtle Spacer -->
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="@dimen/divider_thickness"
-                        android:layout_marginBottom="@dimen/space_xs"
-                        android:background="?attr/arCardRule" />
+                        android:layout_height="@dimen/space_xs" />
 
                     <LinearLayout
                         android:id="@+id/containerMonthGrid"
@@ -218,13 +216,13 @@
                         android:orientation="vertical" />
                 </LinearLayout>
 
-                <!-- Selected Day Soft Summary Container -->
+                <!-- Selected Day Tactile Summary Container -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_lg"
                     android:orientation="vertical"
-                    android:background="@drawable/bg_soft_container"
+                    android:background="@drawable/bg_index_card"
                     android:padding="@dimen/space_lg">
 
                     <TextView

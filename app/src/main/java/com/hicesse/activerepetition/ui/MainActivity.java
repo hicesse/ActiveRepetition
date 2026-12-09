@@ -138,6 +138,7 @@ public class MainActivity extends AppCompatActivity {
                     new ArchivistPresenceController.Listener() {
                         @Override
                         public void onOpenChat(int revealCenterX, int revealCenterY) {
+                            TactileFeedback.playTap(btnMainCard00Fab);
                             openArchivistChat(revealCenterX, revealCenterY);
                         }
 
@@ -169,10 +170,23 @@ public class MainActivity extends AppCompatActivity {
         labelNavSettings = findViewById(R.id.labelNavSettings);
         txtNavReviewBadge = findViewById(R.id.txtNavReviewBadge);
 
-        tabNavHome.setOnClickListener(v -> selectNavTab(R.id.nav_home));
-        tabNavReview.setOnClickListener(v -> selectNavTab(R.id.nav_review));
-        tabNavSubjects.setOnClickListener(v -> selectNavTab(R.id.nav_subjects));
-        tabNavSettings.setOnClickListener(v -> selectNavTab(R.id.nav_settings));
+        tabNavHome.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
+            selectNavTab(R.id.nav_home);
+        });
+        tabNavReview.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
+            selectNavTab(R.id.nav_review);
+        });
+        tabNavSubjects.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
+            selectNavTab(R.id.nav_subjects);
+        });
+        tabNavSettings.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
+            selectNavTab(R.id.nav_settings);
+        });
+        TactileFeedback.attachPressSpring(tabNavHome, tabNavReview, tabNavSubjects, tabNavSettings, btnMainCard00Fab);
 
         if (savedInstanceState != null) {
             activeNavId = savedInstanceState.getInt(STATE_ACTIVE_NAV_ID, R.id.nav_home);
@@ -430,6 +444,7 @@ public class MainActivity extends AppCompatActivity {
 
         getSupportFragmentManager()
                 .beginTransaction()
+                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
                 .replace(R.id.fragmentContainer, fragment)
                 .commit();
     }

@@ -5,58 +5,51 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Scaled and centered cleanly within the 66dp circular adaptive icon safe zone ([21..87]) -->
+    <!-- Modern Obsidian + Coral + Warm Cream 3-card tactile emblem inside 66dp safe zone ([21..87]) -->
     <group
         android:pivotX="54"
         android:pivotY="54"
-        android:scaleX="0.86"
-        android:scaleY="0.86"
-        android:translateY="-1">
+        android:scaleX="0.88"
+        android:scaleY="0.88">
 
-        <!-- Back peeking index card (tilted slightly right) -->
+        <!-- Back Charcoal card (+11 deg) -->
         <group
             android:pivotX="54"
             android:pivotY="56"
-            android:rotation="5">
+            android:rotation="11">
             <path
-                android:fillColor="#C07F5A"
-                android:pathData="M31,37 L77,37 C79.2,37 81,38.8 81,41 L81,71 C81,73.2 79.2,75 77,75 L31,75 C28.8,75 27,73.2 27,71 L27,41 C27,38.8 28.8,37 31,37 Z" />
+                android:fillColor="#2B2B30"
+                android:pathData="M31,34 L77,34 C80.3,34 83,36.7 83,40 L83,72 C83,75.3 80.3,78 77,78 L31,78 C27.7,78 25,75.3 25,72 L25,40 C25,36.7 27.7,34 31,34 Z" />
         </group>
 
-        <!-- Middle peeking index card (tilted slightly left) -->
+        <!-- Middle Vibrant Coral accent card (-8 deg) -->
         <group
             android:pivotX="54"
             android:pivotY="56"
-            android:rotation="-4">
+            android:rotation="-8">
             <path
-                android:fillColor="#F2DDC7"
-                android:pathData="M30,38 L78,38 C80.2,38 82,39.8 82,42 L82,72 C82,74.2 80.2,76 78,76 L30,76 C27.8,76 26,74.2 26,72 L26,42 C26,39.8 27.8,38 30,38 Z" />
+                android:fillColor="#FF6432"
+                android:pathData="M30,34 L76,34 C79.3,34 82,36.7 82,40 L82,72 C82,75.3 79.3,78 76,78 L30,78 C26.7,78 24,75.3 24,72 L24,40 C24,36.7 26.7,34 30,34 Z" />
         </group>
 
-        <!-- Vibrant Amber subject divider tab rising from the top-left of the front card -->
+        <!-- Crisp Warm Cream Hero Front Card -->
         <path
-            android:fillColor="#FFA800"
-            android:pathData="M29,34 L48,34 C50.2,34 51.6,35.6 52.5,37.5 L54,41 L26,41 L26,37 C26,35.3 27.3,34 29,34 Z" />
+            android:fillColor="#F6F1EA"
+            android:pathData="M31,36 L77,36 C80.3,36 83,38.7 83,42 L83,73 C83,76.3 80.3,79 77,79 L31,79 C27.7,79 25,76.3 25,73 L25,42 C25,38.7 27.7,36 31,36 Z" />
 
-        <!-- Crisp Front Paper Index Card -->
+        <!-- Coral capsule progress bar along card header -->
         <path
-            android:fillColor="#FFF2D8"
-            android:pathData="M30,40 L78,40 C80.2,40 82,41.8 82,44 L82,73 C82,75.2 80.2,77 78,77 L30,77 C27.8,77 26,75.2 26,73 L26,44 C26,41.8 27.8,40 30,40 Z" />
+            android:fillColor="#FF6432"
+            android:pathData="M32,42 L51,42 C52.7,42 54,43.3 54,45 C54,46.7 52.7,48 51,48 L32,48 C30.3,48 29,46.7 29,45 C29,43.3 30.3,42 32,42 Z" />
 
-        <!-- Classic Index Card Red-Ochre Top Rule -->
+        <!-- Warm Amber recall status pip top-right -->
         <path
-            android:fillColor="#C07F5A"
-            android:pathData="M26,48.5 L82,48.5 L82,50.2 L26,50.2 Z" />
+            android:fillColor="#F5B971"
+            android:pathData="M74,42 A3.5,3.5 0 1,0 74,49 A3.5,3.5 0 1,0 74,42 Z" />
 
-        <!-- Two quiet ruled study lines + amber progress pip -->
+        <!-- Bold Geometric Obsidian Recall Bolt / Peak Emblem -->
         <path
-            android:fillColor="#D2B08C"
-            android:pathData="M33,57 L68,57 C68.8,57 69.5,57.7 69.5,58.5 C69.5,59.3 68.8,60 68,60 L33,60 C32.2,60 31.5,59.3 31.5,58.5 C31.5,57.7 32.2,57 33,57 Z" />
-        <path
-            android:fillColor="#D2B08C"
-            android:pathData="M33,65 L58,65 C58.8,65 59.5,65.7 59.5,66.5 C59.5,67.3 58.8,68 58,68 L33,68 C32.2,68 31.5,67.3 31.5,66.5 C31.5,65.7 32.2,65 33,65 Z" />
-        <path
-            android:fillColor="#FFA800"
-            android:pathData="M72.5,63 A3.5,3.5 0 1,0 72.5,70 A3.5,3.5 0 1,0 72.5,63 Z" />
+            android:fillColor="#141416"
+            android:pathData="M56.5,52 L44.5,63 L52.5,63 L50.5,72.5 L63.5,60.5 L55.5,60.5 Z" />
     </group>
 </vector>

@@ -156,21 +156,25 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
         });
 
         tabTodayWrap.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             selectedTab = ReviewActivity.MODE_TODAY;
             onDataUpdated();
         });
 
         tabOverdueWrap.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             selectedTab = ReviewActivity.MODE_OVERDUE;
             onDataUpdated();
         });
 
         btnLaunch.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             Intent intent = new Intent(requireContext(), ReviewActivity.class);
             intent.putExtra(ReviewActivity.EXTRA_MODE, selectedTab);
             intent.putExtra(ReviewActivity.EXTRA_AUTO_START, true);
             startActivity(intent);
         });
+        TactileFeedback.attachPressSpring(btnLaunch, tabTodayWrap, tabOverdueWrap);
 
         MainActivity host = host();
         if (host != null) {

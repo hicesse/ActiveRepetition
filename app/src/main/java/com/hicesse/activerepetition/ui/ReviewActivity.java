@@ -255,14 +255,14 @@ public class ReviewActivity extends AppCompatActivity {
             final int rating = q;
             rateButtons[q].setOnClickListener(v -> {
                 if (!cardRevealed) {
-                    v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
                     revealCurrentCard();
                     return;
                 }
-                v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                TactileFeedback.playRating(v, rating);
                 submitRating(rating);
             });
         }
+        TactileFeedback.attachPressSpring(rateButtons);
 
         layoutSummary = findViewById(R.id.layoutReviewSummary);
         txtSummaryStats = findViewById(R.id.txtSummaryStats);
@@ -741,42 +741,27 @@ public class ReviewActivity extends AppCompatActivity {
     private void revealCurrentCard() {
         if (cardRevealed) return;
         cardRevealed = true;
+        TactileFeedback.playFlip(cardActiveFront);
 
-        txtTapToReveal.setVisibility(View.GONE);
-        layoutRevealedContent.setVisibility(View.VISIBLE);
-        txtRatingHint.setText(R.string.review_rate_your_recall);
-
-        for (int q = 0; q <= 5; q++) {
-            rateButtons[q].setText(HumanCopyFormatter.formatQualityLabel(this, q));
-        }
-
-        if (areAnimationsEnabled()) {
-            // Subtle tactile flip-tilt + crisp reveal fade
-            cardActiveFront.setScaleX(0.985f);
-            cardActiveFront.animate()
-                    .scaleX(1f)
-                    .setDuration(160)
-                    .setInterpolator(new DecelerateInterpolator())
-                    .start();
-
-            layoutRevealedContent.setAlpha(0f);
-            layoutRevealedContent.setTranslationY(8f * getResources().getDisplayMetrics().density);
-            layoutRevealedContent.animate()
-                    .alpha(1f)
-                    .translationY(0f)
-                    .setDuration(180)
-                    .setInterpolator(new DecelerateInterpolator())
-                    .start();
-
-            layoutSegmentedScale.animate()
-                    .alpha(1.0f)
-                    .setDuration(180)
-                    .start();
-        } else {
+        TactileFeedback.animateCardFlip3D(cardActiveFront, () -> {
+            txtTapToReveal.setVisibility(View.GONE);
+            layoutRevealedContent.setVisibility(View.VISIBLE);
             layoutRevealedContent.setAlpha(1f);
             layoutRevealedContent.setTranslationY(0f);
-            layoutSegmentedScale.setAlpha(1.0f);
-        }
+            txtRatingHint.setText(R.string.review_rate_your_recall);
+
+            for (int q = 0; q <= 5; q++) {
+                rateButtons[q].setText(HumanCopyFormatter.formatQualityLabel(this, q));
+            }
+            if (areAnimationsEnabled()) {
+                layoutSegmentedScale.animate()
+                        .alpha(1.0f)
+                        .setDuration(180)
+                        .start();
+            } else {
+                layoutSegmentedScale.setAlpha(1.0f);
+            }
+        });
     }
 
     private void setRateButtonsEnabled(boolean enabled) {
@@ -836,6 +821,8 @@ public class ReviewActivity extends AppCompatActivity {
 
     private void renderSummary() {
         showOnly(layoutSummary);
+        TactileFeedback.playSuccess(layoutSummary);
+        TactileFeedback.animateStaggeredEntrance(layoutSummary);
         List<Integer> ratings = new ArrayList<>(sessionHistory.size());
         Map<String, HistoryItem> updatedById = new HashMap<>();
         for (HistoryItem h : sessionHistory) {

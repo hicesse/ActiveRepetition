@@ -330,6 +330,7 @@ public class SubjectTasksActivity extends AppCompatActivity {
             btnSubjectTasksCard00.setVisibility(
                     ArchivistConfigPreferences.isAiEnabled(this) ? View.VISIBLE : View.GONE);
             btnSubjectTasksCard00.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
                 List<Subject> subjectList = !allSubjects.isEmpty() ? allSubjects : buildFallbackSubjectList();
                 StudyContextSnapshot snapshot = StudyContextSnapshot.fromAppData(
                         "subject_tasks",
@@ -665,18 +666,28 @@ public class SubjectTasksActivity extends AppCompatActivity {
             if (checkedIds.isEmpty()) return;
             FilterMode next = modeForChipId(checkedIds.get(0));
             if (next != activeFilterMode) {
+                TactileFeedback.playTap(group);
                 activeFilterMode = next;
                 renderState();
             }
         });
 
-        findViewById(R.id.btnResetFilters).setOnClickListener(v -> {
-            searchQuery = "";
-            activeFilterMode = FilterMode.ALL;
-            edtSearch.setText("");
-            chipGroupFilters.check(R.id.chipFilterAll);
-            renderState();
-        });
+        View btnResetFilters = findViewById(R.id.btnResetFilters);
+        TactileFeedback.attachPressSpring(
+                chipAll, chipDue, chipOverdue, chipNew, chipStarred,
+                btnBulkSelectAll, btnBulkMove, btnBulkDelete, btnResetFilters,
+                findViewById(R.id.btnSubjectTasksCard00),
+                findViewById(R.id.btnEmptyAddFirstCard));
+        if (btnResetFilters != null) {
+            btnResetFilters.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
+                searchQuery = "";
+                activeFilterMode = FilterMode.ALL;
+                edtSearch.setText("");
+                chipGroupFilters.check(R.id.chipFilterAll);
+                renderState();
+            });
+        }
     }
 
     private void setupBulkActionBar() {
@@ -826,6 +837,7 @@ public class SubjectTasksActivity extends AppCompatActivity {
                         () -> repo.restoreTasksBatch(snapshots, new FirestoreRepository.Callback<Void>() {
                             @Override
                             public void onSuccess(Void restored) {
+                                TactileFeedback.playSuccess(recycler);
                                 String restoreMsg = snapshots.size() == 1
                                         ? getString(R.string.card_restored_feedback)
                                         : getString(R.string.cards_restored_feedback, snapshots.size());
@@ -890,6 +902,7 @@ public class SubjectTasksActivity extends AppCompatActivity {
                                     () -> repo.restoreTaskSubjectsBatch(snapshots, new FirestoreRepository.Callback<Void>() {
                                         @Override
                                         public void onSuccess(Void restored) {
+                                            TactileFeedback.playSuccess(recycler);
                                             TaskDialogHelper.showStyledFeedback(
                                                     SubjectTasksActivity.this,
                                                     getString(R.string.cards_move_undone_feedback));

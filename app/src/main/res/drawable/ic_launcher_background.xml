@@ -4,11 +4,14 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Deep Espresso base with subtle warm inner vignette -->
+    <!-- Deep Obsidian base with subtle warm tactile aura matching Active Repetition UI -->
     <path
-        android:fillColor="#1F1301"
+        android:fillColor="#101012"
         android:pathData="M0,0h108v108h-108z" />
     <path
-        android:fillColor="#2A1A04"
-        android:pathData="M54,14 A40,40 0 1,0 54,94 A40,40 0 1,0 54,14 Z" />
+        android:fillColor="#1E1815"
+        android:pathData="M54,10 A44,44 0 1,0 54,98 A44,44 0 1,0 54,10 Z" />
+    <path
+        android:fillColor="#2B1C14"
+        android:pathData="M54,22 A32,32 0 1,0 54,86 A32,32 0 1,0 54,22 Z" />
 </vector>
