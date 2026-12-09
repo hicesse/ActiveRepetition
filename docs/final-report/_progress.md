@@ -1,9 +1,9 @@
 # Project Progress Checkpoint
 
-- **Current Phase:** Phase 2 (Implementation) — **IN PROGRESS (`F1`, `F2`, `F3` merged; planning `F4` & `F5` next)**
+- **Current Phase:** Phase 2 (Implementation) — **IN PROGRESS (`F1`–`F4` merged; `F5` CSV import/export in progress)**
 - **Active Planner Guideline:** Neon *(consider Carbon review for F4/F5/F7 security boundaries)*
 - **Repository:** `https://github.com/hicesse/ActiveRepetition`
-- **Branch:** `release/2.5.0` (`HEAD` after F3 merge `1d1a8f0`; `main` untouched at `a3f9e2b`)
+- **Branch:** `release/2.5.0` (`HEAD` after F4 merge `f170e27`; `main` untouched at `a3f9e2b`)
 - **Date Updated:** `2026-12-09`
 
 ## Artifacts Produced / Updated in Phase 1
@@ -24,8 +24,8 @@
 1. **DONE (`93f170b`) — `feat/f1-card-attributes` (F1):** `CardDifficulty` pure domain EF initializer (`Easy=2.70`, `Normal=2.50`, `Hard=2.10`), optional `difficulty` & `starred` on `StudyTask`, always-visible Subject `Spinner` + Difficulty `RadioGroup` + Star `MaterialCheckBox` in `bottom_sheet_task.xml`, star/difficulty cues in `LedgerRowAdapter`. Verified: `74/74` Android unit tests (`12` suites), `assembleDebug` OK, `lint` 0 errors (`333` warnings, 0 new).
 2. **DONE (`c349617`) — `feat/f2-search-filter-bulk-undo` (F2):** `CardFilterEngine` pure domain search/filter (`All`, `Due`, `Overdue`, `New`, `Starred`), live search + filter chips + long-press multi-select (move to subject / bulk delete) in `SubjectTasksActivity`, chunked `<= 450`-op batch mutations, and exact-ID + SM-2 state Snackbar **Undo**. Verified: `78/78` Android unit tests (`13` suites), `assembleDebug` OK, `lint` 0 errors (`340` warnings).
 3. **DONE (`1d1a8f0`) — `feat/f3-summary-and-statistics` (F3):** `StatsCalculator` pure domain engine, enriched end-of-review summary (`RatingDistributionBarView`, streak, next due), and `StatisticsActivity` reachable from `HomeFragment` (`DueForecastBarChartView`, 12-week `ReviewHeatmapView`, reused `StageDistributionBarView`, bounded 12-week `review_log` read + session cache). Verified: `83/83` Android unit tests (`14` suites), `assembleDebug` OK, `lint` 0 errors (`349` warnings).
-4. **NEXT — `feat/f4-ai-notes-cards` (F4):** Pasted-notes flashcard generator (`<= 4,000` chars, `3–15` cards, pre-send privacy notice, draft review/inline-edit/deselect + single `WriteBatch` save, graceful manual fallback) + backward-compatible Worker `generate_notes` mode & EN/ID language matching (`npm test` green, not deployed).
-5. **PENDING — `feat/f5-csv-import-export` (F5):** Pure RFC-4180 `CsvCardCodec` with formula-injection escaping (`=`, `+`, `-`, `@` -> leading `'`), `1 MiB` / `1,000`-row limits, SAF `ACTION_CREATE_DOCUMENT` & `ACTION_OPEN_DOCUMENT` implicit Intents, import validation preview, `<= 450`-op chunked batch writes (plus chunking fix on `deleteSubjectCascade`), and `docs/CSV_FORMAT.md`.
+4. **DONE (`f170e27`) — `feat/f4-ai-notes-cards` (F4):** `NotesGenerationPolicy` pure validator (`30..4,000` chars, `3–15` cards), `EditableDraftCard` + `EditableDraftAdapter`, `NotesToCardsActivity` with explicit pre-send privacy notice (`null` deck snapshot), draft edit/deselect + atomic `createTasksBatch`, manual fallback, dual entry points (`ArchivistChatActivity` & `TaskDialogHelper`), and backward-compatible EN/ID `generate_notes` Worker mode (not deployed). Verified: `89/89` Android unit tests (`15` suites), `assembleDebug` OK, `lint` 0 errors (`356` warnings), `15/15` Worker tests passing.
+5. **NEXT — `feat/f5-csv-import-export` (F5):** Pure RFC-4180 `CsvCardCodec` with formula-injection escaping (`=`, `+`, `-`, `@` -> leading `'`), `1 MiB` / `1,000`-row limits, SAF `ACTION_CREATE_DOCUMENT` & `ACTION_OPEN_DOCUMENT` implicit Intents, import validation preview, `<= 450`-op chunked batch writes (plus chunking fix on `deleteSubjectCascade`), and `docs/CSV_FORMAT.md`.
 6. **PENDING — `feat/f7-signin-policy` (F7):** Verified Google account validator (`Locale.US`) with 29-domain disposable/spam denylist across Android sign-in, account-deletion re-auth, and Worker `firebaseAuth.js` (paired with `RULES_CHANGES_NEEDED.md`; implemented before F6 so its new error strings are localized in F6).
 7. **PENDING — `feat/f6-indonesian-localization` (F6):** Externalize all hardcoded XML (`177`) & Java (`315`) UI strings + F1–F5/F7 strings to `values/strings.xml`, full Indonesian `values-in/strings.xml` + `LocalizationParityTest`, Settings language picker via `AppCompatDelegate.setApplicationLocales`, `Locale.US` date math preserved, `1.3x` font-scale layout verification.
 
