@@ -11,8 +11,8 @@ android {
         applicationId "com.hicesse.activerepetition"
         minSdk 24
         targetSdk 34
-        versionCode 7
-        versionName "2.4.0"
+        versionCode 8
+        versionName "2.5.0"
         testInstrumentationRunner "android.test.InstrumentationTestRunner"
         buildConfigField "String", "CARD00_PROXY_URL", "\"https://active-repetition-card00.fhutka3180.workers.dev\""
     }

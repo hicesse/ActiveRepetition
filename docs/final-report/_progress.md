@@ -1,9 +1,9 @@
 # Project Progress Checkpoint
 
-- **Current Phase:** Phase 4 (Device Testing) — **ARTIFACTS COMPLETE (`MANUAL_TEST_PLAN.md`, `USABILITY_KIT.md`; awaiting human device execution & optional interactive ADB screencap session); ready for Phase 5 (Release Preparation)**
-- **Active Planner Guideline:** **Neon** next *(Phase 5 version bump `2.5.0` / `versionCode 8`, `README.md`, `docs/CHANGELOG.md`, release notes, debug-signed APK + SHA-256, `docs/firestore.rules`)*
+- **Current Phase:** Phase 5 (Release Preparation) — **COMPLETE (`v2.5.0` / `versionCode 8` ready on `release/2.5.0`); ready for Phase 6 (Report Package & Upgraded Pitch Deck)**
+- **Active Planner Guideline:** **Neon** *(Phase 6 writer for `REPORT.md`, `SCREENSHOTS.md`, and upgraded `v2.5.0` pitch deck)*; switch to **Carbon** for Phase 7 final audit
 - **Repository:** `https://github.com/hicesse/ActiveRepetition`
-- **Branch:** `release/2.5.0` (`HEAD` at `a0a7697` prior to Phase 4 docs commit; `main` untouched at `a3f9e2b`)
+- **Branch:** `release/2.5.0` (`main` untouched at `a3f9e2b`)
 - **Date Updated:** `2026-12-09`
 
 ## Artifacts Produced / Updated in Phase 1
@@ -47,9 +47,23 @@
   2. [`docs/final-report/USABILITY_KIT.md`](USABILITY_KIT.md) — 15-minute `3–5`-participant protocol (`T1`–`T5` + EN/ID HTTP study excerpts + Brooke 1996 SUS questionnaire + blank `P1..P5` tables) and clearly labelled internal team heuristic review fallback.
 - **ADB Check Result:** `adb.exe devices -l` returned empty (`0` devices attached; WSL `adb` not installed). Interactive `adb exec-out screencap` remains ready whenever the user connects a phone with USB debugging enabled.
 
+## Phase 5 Release Preparation Status: COMPLETE (`v2.5.0`, `versionCode 8`)
+
+- **Version Bump:** [`app/build.gradle`](../../app/build.gradle#L14-L15) updated to `versionCode 8`, `versionName "2.5.0"` (still unsigned for Play Store; release build uses local debug keystore as configured).
+- **Documentation & Rules Prepared:**
+  - [`docs/firestore.rules`](../firestore.rules) — proposed `v2.5.0` ruleset copied verbatim from [`RULES_CHANGES_NEEDED.md`](RULES_CHANGES_NEEDED.md), clearly marked **PROPOSED — NOT YET DEPLOYED**.
+  - [`docs/CHANGELOG.md`](../CHANGELOG.md) & [`docs/RELEASE_NOTES_v2.5.0.md`](../RELEASE_NOTES_v2.5.0.md) & [`README.md`](../../README.md) updated with verified features, test counts, privacy boundaries, and checksums.
+- **Verified `v2.5.0` Build & Checksums (`release/2.5.0`):**
+  - `./gradlew testDebugUnitTest`: **`100/100` passing across `17` suites** (`0` fail, `0` skipped)
+  - `./gradlew lint`: **`0` errors**, `136` warnings
+  - `cd workers/card00-proxy && npm test`: **`16/16` passing** (not deployed)
+  - `app-release.apk` (`9,507,279` bytes / `9.07 MiB`, compile-only `google-services.json` placeholder): `SHA-256 = 2bcc6c034abdad81eb9f156a33739fb35b948cb3c1aa82d713dc7a3bfab71bcb`; `app-debug.apk` (`11,557,972` bytes / `11.02 MiB`): `SHA-256 = 8bd24424858f377546ff5ffb2dbc253a315d46e856e2325af84037a73db5dcfc` *(recompute after final local build with real `app/google-services.json` before GitHub release upload)*.
+  - `app-debug-androidTest.apk`: `170,732` bytes (`8` UI tests compiled, **`NOT RUN`** without attached device/emulator).
+  - `Sm2Algorithm.java`: `0`-byte diff vs `main` (`a3f9e2b`).
+
 ## Next Gate / Action
 
-- **User Gate:** Phase 4 documentation is complete. Present Indonesian summary (including demo-account/privacy reminder and interactive ADB option if phone is connected) and **wait for user `"next"`** before beginning **Phase 5 (Release Preparation)** with recommended Planner **Neon**.
+- **User Gate:** Phase 5 is complete (no push/tag/release performed). Present Indonesian summary and **wait for user `"next"`** before beginning **Phase 6 (Report Package & Upgraded Pitch Deck)** with recommended Planner **Neon**.
 
 ## Gate B Status: APPROVED (`2026-12-09`)
 
