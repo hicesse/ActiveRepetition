@@ -23,7 +23,7 @@
         android:gravity="center_vertical"
         android:background="?attr/arBg"
         android:paddingStart="@dimen/space_xs"
-        android:paddingEnd="@dimen/space_screen_h"
+        android:paddingEnd="@dimen/space_xs"
         android:paddingTop="@dimen/space_xs"
         android:paddingBottom="@dimen/space_xs">
 
@@ -88,6 +88,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="+ New" />
+
+        <ImageButton
+            android:id="@+id/btnSubjectTasksMenu"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_more_vert"
+            android:contentDescription="@string/csv_subject_menu_cd" />
     </LinearLayout>
 
     <TextView

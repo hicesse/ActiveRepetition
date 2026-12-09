@@ -307,4 +307,35 @@
     <string name="notes_saved_batch_feedback">Saved %1$d cards to %2$s</string>
     <string name="notes_need_subject_first">Create a subject first before generating flashcards.</string>
     <string name="notes_ai_paused_error">Card #00 AI assistant is currently paused in Settings. You can still add cards manually.</string>
+
+    <!-- CSV Import / Export (F5) -->
+    <string name="settings_data_backup_label">DATA &amp; BACKUP</string>
+    <string name="settings_export_csv_title">Export all cards (CSV)</string>
+    <string name="settings_export_csv_subtitle">Save a standard spreadsheet backup via Files</string>
+    <string name="settings_export_csv_badge" translatable="false">CSV</string>
+    <string name="settings_import_csv_title">Import cards from CSV</string>
+    <string name="settings_import_csv_subtitle">Preview and import cards from a .csv file</string>
+    <string name="csv_subject_menu_cd">Subject options</string>
+    <string name="csv_menu_export_subject">Export this subject (CSV)</string>
+    <string name="csv_menu_import_into_subject">Import CSV into subject</string>
+    <string name="csv_export_empty">No cards to export yet.</string>
+    <string name="csv_exported_feedback">Exported %1$d cards to CSV</string>
+    <string name="csv_exported_one_feedback">Exported 1 card to CSV</string>
+    <string name="csv_export_failed">Could not export CSV: %1$s</string>
+    <string name="csv_import_failed">Could not import CSV: %1$s</string>
+    <string name="csv_preview_title">Import CSV Preview</string>
+    <string name="csv_preview_valid_summary">Ready to import %1$d cards into %2$s.</string>
+    <string name="csv_preview_one_valid_summary">Ready to import 1 card into %1$s.</string>
+    <string name="csv_preview_subjects_existing">%1$d subject(s)</string>
+    <string name="csv_preview_subjects_with_new">%1$d subject(s) (%2$d new to create)</string>
+    <string name="csv_preview_sample_header">Sample cards:</string>
+    <string name="csv_preview_warnings_header">Notices (%1$d):</string>
+    <string name="csv_preview_skipped_header">Skipped rows (%1$d):</string>
+    <string name="csv_preview_more_items">… and %1$d more</string>
+    <string name="csv_preview_no_valid_cards">No valid cards could be found in this CSV file.</string>
+    <string name="csv_preview_row_error_format">Line %1$d: %2$s</string>
+    <string name="csv_preview_confirm_format">Import %1$d cards</string>
+    <string name="csv_preview_confirm_one">Import 1 card</string>
+    <string name="csv_imported_feedback">Imported %1$d cards</string>
+    <string name="csv_imported_with_subjects_feedback">Imported %1$d cards across %2$d new subject(s)</string>
 </resources>
