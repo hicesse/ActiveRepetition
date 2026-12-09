@@ -8,127 +8,123 @@
     android:clipToPadding="false"
     android:paddingBottom="@dimen/space_md">
 
-    <!-- Card Catalog Divider-Tab Row -->
+    <!-- Tactile Subject Bento Tile (Featured Warm Cream or Warm Taupe Glass) -->
     <LinearLayout
         android:id="@+id/cardSubjectTab"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="@drawable/bg_index_card"
+        android:orientation="vertical"
+        android:background="@drawable/bg_taupe_card"
         android:foreground="?attr/selectableItemBackground"
-        android:elevation="3dp">
+        android:elevation="@dimen/card_elevation"
+        android:paddingStart="@dimen/space_lg"
+        android:paddingEnd="@dimen/space_md"
+        android:paddingTop="@dimen/space_lg"
+        android:paddingBottom="@dimen/space_lg">
 
-        <!-- Colored Divider Tab Edge -->
-        <View
-            android:id="@+id/viewIndexColorBar"
-            android:layout_width="@dimen/subject_tab_edge_width"
-            android:layout_height="match_parent"
-            android:background="?attr/arPrimary" />
-
-        <!-- Tab Interior -->
+        <!-- Top Row: Rounded Color Squircle Icon + Due Pill + Overflow -->
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:paddingStart="@dimen/space_lg"
-            android:paddingEnd="@dimen/space_sm"
-            android:paddingTop="@dimen/space_lg"
-            android:paddingBottom="@dimen/space_lg">
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-            <!-- Top Row: Title + "N due" Badge + Overflow -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+            <View
+                android:id="@+id/viewIndexColorBar"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="?attr/arPrimary" />
 
-                <TextView
-                    android:id="@+id/txtIndexTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="@dimen/space_sm"
-                    android:textAppearance="@style/TextAppearance.AR.Headline"
-                    android:textSize="19sp"
-                    android:maxLines="2"
-                    android:ellipsize="end"
-                    tools:text="Subject Name" />
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
-                <TextView
-                    android:id="@+id/txtSubjectDueBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/space_xs"
-                    android:background="@drawable/bg_pill_chip"
-                    android:paddingStart="@dimen/space_sm"
-                    android:paddingEnd="@dimen/space_sm"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp"
-                    android:fontFamily="@font/dm_sans_medium"
-        app:fontFamily="@font/dm_sans_medium"
-                    android:textSize="11sp"
-                    android:textColor="?attr/arAccent"
-                    tools:text="2 due"
-                    android:visibility="gone" />
-
-                <ImageButton
-                    android:id="@+id/btnIndexMore"
-                    android:layout_width="@dimen/touch_target_min"
-                    android:layout_height="@dimen/touch_target_min"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/ic_more_vert"
-                    android:contentDescription="@string/subject_options_cd" />
-            </LinearLayout>
-
-            <!-- Optional Description -->
             <TextView
-                android:id="@+id/txtIndexDesc"
-                android:layout_width="match_parent"
+                android:id="@+id/txtSubjectDueBadge"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/space_md"
-                android:layout_marginBottom="@dimen/space_sm"
-                android:textAppearance="@style/TextAppearance.AR.Body"
-                android:textSize="13sp"
-                android:maxLines="2"
-                android:ellipsize="end"
+                android:layout_marginEnd="@dimen/space_xs"
+                android:background="@drawable/bg_pill_chip"
+                android:paddingStart="@dimen/space_md"
+                android:paddingEnd="@dimen/space_md"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
+                android:fontFamily="@font/jetbrains_mono_semibold"
+        app:fontFamily="@font/jetbrains_mono_semibold"
+                android:textSize="11sp"
+                android:textColor="?attr/arCompletedFg"
+                tools:text="2 due"
                 android:visibility="gone" />
 
-            <!-- Bottom Metadata: Card Count + Mastery Percentage -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:layout_marginEnd="@dimen/space_md"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:id="@+id/txtIndexCount"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textAppearance="@style/TextAppearance.AR.Meta"
-                    android:textColor="?attr/arTextSecondary"
-                    tools:text="0 cards" />
-
-                <TextView
-                    android:id="@+id/txtSubjectMastery"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.AR.Meta"
-                    android:textColor="?attr/arTextMuted"
-                    tools:text="0% mastered" />
-            </LinearLayout>
-
-            <!-- 4-Stage Distribution Bar (New / Learning / Maturing / Mastered) -->
-            <com.hicesse.activerepetition.ui.StageDistributionBarView
-                android:id="@+id/viewStageDistribution"
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:layout_marginTop="@dimen/space_sm"
-                android:layout_marginEnd="@dimen/space_md" />
+            <ImageButton
+                android:id="@+id/btnIndexMore"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_more_vert"
+                android:contentDescription="@string/subject_options_cd" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/txtIndexTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:layout_marginEnd="@dimen/space_sm"
+            android:textAppearance="@style/TextAppearance.AR.Headline"
+            android:textSize="20sp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            tools:text="Subject Name" />
+
+        <!-- Optional Description -->
+        <TextView
+            android:id="@+id/txtIndexDesc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="@dimen/space_md"
+            android:textAppearance="@style/TextAppearance.AR.Body"
+            android:textSize="13sp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:visibility="gone" />
+
+        <!-- Bottom Metadata: Card Count + Mastery Percentage -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:layout_marginEnd="@dimen/space_sm"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/txtIndexCount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.AR.Meta"
+                android:textColor="?attr/arTextSecondary"
+                tools:text="0 cards" />
+
+            <TextView
+                android:id="@+id/txtSubjectMastery"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.AR.Supporting"
+                android:textColor="?attr/arTextMuted"
+                tools:text="0% mastered" />
+        </LinearLayout>
+
+        <!-- 4-Stage Distribution Bar (New / Learning / Maturing / Mastered) -->
+        <com.hicesse.activerepetition.ui.StageDistributionBarView
+            android:id="@+id/viewStageDistribution"
+            android:layout_width="match_parent"
+            android:layout_height="8dp"
+            android:layout_marginTop="@dimen/space_sm"
+            android:layout_marginEnd="@dimen/space_sm" />
     </LinearLayout>
 
 </FrameLayout>

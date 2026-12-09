@@ -28,6 +28,7 @@ public class DailyProgressArcView extends View {
     private final Paint captionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF arcBounds = new RectF();
 
+    private boolean onDarkHero = false;
     private float baseNumeralSizePx;
     private int doneCount = 0;
     private int totalCount = 0;
@@ -92,6 +93,24 @@ public class DailyProgressArcView extends View {
         } catch (RuntimeException e) {
             return fallback;
         }
+    }
+
+    public void setOnDarkHero(boolean onDarkHero) {
+        if (this.onDarkHero == onDarkHero) return;
+        this.onDarkHero = onDarkHero;
+        if (onDarkHero) {
+            trackPaint.setColor(0x55FFFFFF);
+            fillPaint.setColor(0xFFFF6432);
+            numeralPaint.setColor(0xFFFFFFFF);
+            captionPaint.setColor(0xCCFFFFFF);
+        } else {
+            trackPaint.setColor(ThemeColors.resolve(getContext(), R.attr.arDividerStrong));
+            trackPaint.setAlpha(140);
+            fillPaint.setColor(ThemeColors.resolve(getContext(), R.attr.arPrimary));
+            numeralPaint.setColor(ThemeColors.resolve(getContext(), R.attr.arTextPrimary));
+            captionPaint.setColor(ThemeColors.resolve(getContext(), R.attr.arTextMuted));
+        }
+        invalidate();
     }
 
     public void setProgress(int done, int total) {

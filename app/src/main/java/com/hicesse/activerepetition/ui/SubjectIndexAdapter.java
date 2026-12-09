@@ -101,8 +101,26 @@ public class SubjectIndexAdapter extends RecyclerView.Adapter<SubjectIndexAdapte
             stats = new SubjectStats(0, 0, 0, 0, 0, 0);
         }
 
+        Context ctx = holder.itemView.getContext();
+        boolean featured = (position == 0 && ColorUtils.isNightMode(ctx));
         holder.cardSubjectTab.setClipToOutline(true);
-        ColorUtils.styleTabEdge(holder.viewColorBar, subject.getColor());
+        holder.cardSubjectTab.setBackgroundResource(
+                featured ? R.drawable.bg_featured_cream_card : R.drawable.bg_taupe_card);
+        ColorUtils.styleRoundedPillFill(holder.viewColorBar, subject.getColor(), 13f);
+
+        int titleColor = featured ? android.graphics.Color.parseColor("#141416")
+                : ThemeColors.resolve(ctx, R.attr.arTextPrimary);
+        int subColor = featured ? android.graphics.Color.parseColor("#5C564D")
+                : ThemeColors.resolve(ctx, R.attr.arTextSecondary);
+        int mutedColor = featured ? android.graphics.Color.parseColor("#76726C")
+                : ThemeColors.resolve(ctx, R.attr.arTextMuted);
+
+        holder.txtTitle.setTextColor(titleColor);
+        holder.txtDesc.setTextColor(subColor);
+        holder.txtCount.setTextColor(subColor);
+        holder.txtMastery.setTextColor(mutedColor);
+        androidx.core.widget.ImageViewCompat.setImageTintList(
+                holder.btnMore, android.content.res.ColorStateList.valueOf(subColor));
 
         holder.txtTitle.setText(subject.getTitle());
 
@@ -113,7 +131,6 @@ public class SubjectIndexAdapter extends RecyclerView.Adapter<SubjectIndexAdapte
             holder.txtDesc.setVisibility(View.GONE);
         }
 
-        Context ctx = holder.itemView.getContext();
         if (stats.dueCards > 0) {
             holder.txtDueBadge.setVisibility(View.VISIBLE);
             holder.txtDueBadge.setText(ctx.getString(R.string.subject_due_badge_format, stats.dueCards));

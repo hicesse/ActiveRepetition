@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/rootStatistics"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -345,7 +346,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
-                android:background="@drawable/bg_hero_surface"
+                android:background="@drawable/bg_taupe_card"
                 android:orientation="vertical"
                 android:padding="@dimen/space_lg">
 
@@ -384,7 +385,7 @@
                     android:textAppearance="@style/TextAppearance.AR.Meta" />
             </LinearLayout>
 
-            <!-- 7-Day Due Forecast -->
+            <!-- 7-Day Due Forecast with White Bolt Circle Header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -393,25 +394,47 @@
                 android:orientation="vertical"
                 android:padding="@dimen/space_lg">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/stats_section_forecast"
-                    android:textAppearance="@style/TextAppearance.AR.Label" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="@dimen/space_md"
+                        android:background="@drawable/bg_white_circle">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_ember"
+                            app:tint="#FF6432" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/stats_section_forecast"
+                        android:textAppearance="@style/TextAppearance.AR.Label" />
+                </LinearLayout>
 
                 <com.hicesse.activerepetition.ui.DueForecastBarChartView
                     android:id="@+id/viewStatsDueForecast"
                     android:layout_width="match_parent"
-                    android:layout_height="168dp"
+                    android:layout_height="172dp"
                     android:layout_marginTop="@dimen/space_md" />
             </LinearLayout>
 
-            <!-- 12-Week Activity Heatmap -->
+            <!-- 12-Week Activity Heatmap in Deep #141310 Obsidian Shell -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
-                android:background="@drawable/bg_index_card"
+                android:background="@drawable/bg_taupe_card"
                 android:orientation="vertical"
                 android:padding="@dimen/space_lg">
 
@@ -421,11 +444,18 @@
                     android:text="@string/stats_section_heatmap"
                     android:textAppearance="@style/TextAppearance.AR.Label" />
 
-                <com.hicesse.activerepetition.ui.ReviewHeatmapView
-                    android:id="@+id/viewStatsHeatmap"
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="148dp"
-                    android:layout_marginTop="@dimen/space_md" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:background="@drawable/bg_heatmap_shell"
+                    android:padding="@dimen/space_md">
+
+                    <com.hicesse.activerepetition.ui.ReviewHeatmapView
+                        android:id="@+id/viewStatsHeatmap"
+                        android:layout_width="match_parent"
+                        android:layout_height="148dp" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/txtStatsHeatmapSummary"

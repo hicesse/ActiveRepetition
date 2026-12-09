@@ -23,9 +23,9 @@ public final class ThemePreferences {
 
     public static int getThemeMode(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        int mode = prefs.getInt(KEY_THEME_MODE, MODE_SYSTEM);
-        if (mode != MODE_LIGHT && mode != MODE_DARK) {
-            return MODE_SYSTEM;
+        int mode = prefs.getInt(KEY_THEME_MODE, MODE_DARK);
+        if (mode != MODE_LIGHT && mode != MODE_DARK && mode != MODE_SYSTEM) {
+            return MODE_DARK;
         }
         return mode;
     }
