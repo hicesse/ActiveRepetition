@@ -737,4 +737,16 @@
     <string name="card_image_preparing">Menyiapkan gambar…</string>
     <string name="card_image_ready_feedback">Gambar kartu dilampirkan.</string>
     <string name="card_image_err_failed">Tidak dapat melampirkan gambar ini. Pilih gambar JPEG, PNG, atau WebP yang valid.</string>
+    <string name="widget_due_label">Kartu Jatuh Tempo</string>
+    <string name="widget_due_description">Menampilkan jumlah kartu hari ini dan streak belajarmu tanpa membuka aplikasi.</string>
+    <string name="widget_due_one">1 kartu jatuh tempo hari ini</string>
+    <string name="widget_due_many">%1$d kartu jatuh tempo hari ini</string>
+    <string name="widget_caught_up">Semua kartu hari ini selesai</string>
+    <string name="widget_signed_out_title">Masuk untuk sinkronisasi kartu</string>
+    <string name="widget_signed_out_sub">Ketuk untuk membuka Active Repetition</string>
+    <string name="widget_streak_pill">%1$d hari streak</string>
+    <string name="widget_overdue_suffix">%1$d terlambat</string>
+    <string name="widget_cta_review">Ulas</string>
+    <string name="widget_cta_open">Buka</string>
+    <string name="widget_tap_open_hint">Active Recall · Data lokal perangkat</string>
 </resources>
