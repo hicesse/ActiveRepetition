@@ -286,13 +286,13 @@
                 android:textColor="?attr/arTextPrimary" />
         </LinearLayout>
 
-        <!-- Minimalist 48dp #00 Floating Trigger -->
+        <!-- Tactile Amber Ring 52dp #00 Trigger -->
         <TextView
             android:id="@+id/btnMainCard00Fab"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
             android:gravity="center"
-            android:background="@drawable/bg_floating_dock"
+            android:background="@drawable/bg_avatar_ring"
             android:foreground="?attr/selectableItemBackground"
             android:elevation="5dp"
             android:outlineSpotShadowColor="?attr/arCardRim"
@@ -304,7 +304,7 @@
             android:fontFamily="@font/jetbrains_mono_semibold"
             app:fontFamily="@font/jetbrains_mono_semibold"
             android:textSize="13sp"
-            android:textColor="?attr/arPrimaryText"
+            android:textColor="#141416"
             android:text="@string/archivist_badge_code" />
     </LinearLayout>
 

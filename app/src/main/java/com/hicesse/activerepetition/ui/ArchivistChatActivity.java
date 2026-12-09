@@ -186,6 +186,7 @@ public class ArchivistChatActivity extends AppCompatActivity {
         recyclerMessages.setAdapter(adapter);
 
         btnSend.setOnClickListener(v -> sendCurrentPrompt());
+        TactileFeedback.attachPressSpring(btnSend, btnFromNotes);
         edtPrompt.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEND) {
                 sendCurrentPrompt();
@@ -375,6 +376,7 @@ public class ArchivistChatActivity extends AppCompatActivity {
     private void sendCurrentPrompt() {
         String text = edtPrompt.getText() != null ? edtPrompt.getText().toString().trim() : "";
         if (text.isEmpty() || isSending) return;
+        TactileFeedback.playTap(btnSend);
         edtPrompt.setText("");
         sendPrompt(text);
     }

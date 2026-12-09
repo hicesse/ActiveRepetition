@@ -84,9 +84,22 @@ public class StatisticsActivity extends AppCompatActivity {
         }
         todayStr = DateUtils.todayStr();
 
+        View btnRefresh = findViewById(R.id.btnStatsRefresh);
+        View btnRetry = findViewById(R.id.btnStatsRetry);
         findViewById(R.id.btnStatsBack).setOnClickListener(v -> finish());
-        findViewById(R.id.btnStatsRefresh).setOnClickListener(v -> loadLogs(true));
-        findViewById(R.id.btnStatsRetry).setOnClickListener(v -> loadLogs(true));
+        if (btnRefresh != null) {
+            btnRefresh.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
+                loadLogs(true);
+            });
+        }
+        if (btnRetry != null) {
+            btnRetry.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
+                loadLogs(true);
+            });
+        }
+        TactileFeedback.attachPressSpring(btnRefresh, btnRetry);
 
         layoutLoading = findViewById(R.id.layoutStatsLoading);
         layoutStatusBanner = findViewById(R.id.layoutStatsStatusBanner);

@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/space_sm"
-    android:background="@drawable/bg_index_card"
+    android:background="@drawable/bg_taupe_card"
     android:orientation="vertical"
     android:padding="@dimen/space_md">
 
@@ -40,7 +40,7 @@
     <com.hicesse.activerepetition.ui.StageDistributionBarView
         android:id="@+id/viewSubjectStatStages"
         android:layout_width="match_parent"
-        android:layout_height="6dp"
+        android:layout_height="8dp"
         android:layout_marginTop="@dimen/space_sm" />
 
     <TextView

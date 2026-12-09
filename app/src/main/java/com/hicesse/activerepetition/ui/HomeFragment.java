@@ -179,6 +179,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         btnStatusRetry.setOnClickListener(v -> handleRetry());
 
         btnHeroStartReview.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             MainActivity host = host();
             if (host == null) return;
             if (heroAction == HERO_ACTION_CREATE_SUBJECT) {
@@ -195,6 +196,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         });
 
         view.findViewById(R.id.btnOpenFullCalendar).setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             Intent intent = new Intent(requireContext(), CalendarActivity.class);
             MainActivity host = host();
             if (host != null) {
@@ -208,9 +210,13 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         View cardStats = view.findViewById(R.id.cardHomeStatistics);
         if (cardStats != null) {
             cardStats.setClipToOutline(true);
-            cardStats.setOnClickListener(v ->
-                    startActivity(new Intent(requireContext(), StatisticsActivity.class)));
+            cardStats.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
+                startActivity(new Intent(requireContext(), StatisticsActivity.class));
+            });
         }
+        TactileFeedback.attachPressSpring(btnHeroStartReview, cardStats, layoutStreakBadge);
+        TactileFeedback.animateStaggeredEntrance(cardHero, layoutWeekStrip, cardStats);
 
         view.findViewById(R.id.btnAgendaAddTask).setOnClickListener(v -> {
             MainActivity host = host();
@@ -654,6 +660,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             cell.addView(dotsRow);
 
             cell.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
                 selectedDate = day;
                 doneExpanded = false;
                 attachSelectedDayLogsListener();

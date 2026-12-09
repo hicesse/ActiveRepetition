@@ -12,12 +12,12 @@
         android:id="@+id/txtChatUserMessage"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_streak_tag"
+        android:background="@drawable/bg_chat_user_bubble"
         android:paddingStart="@dimen/space_md"
         android:paddingEnd="@dimen/space_md"
         android:paddingTop="10dp"
         android:paddingBottom="10dp"
         android:textAppearance="@style/TextAppearance.AR.Body"
-        android:textColor="?attr/arTextPrimary"
+        android:textColor="#FFFFFF"
         android:textIsSelectable="true" />
 </LinearLayout>

@@ -71,7 +71,7 @@
             android:minHeight="@dimen/touch_target_min"
             android:minWidth="@dimen/touch_target_min"
             android:gravity="center"
-            android:background="@drawable/bg_pill_chip"
+            android:background="@drawable/bg_avatar_ring"
             android:foreground="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
@@ -80,7 +80,7 @@
             android:paddingEnd="12dp"
             android:fontFamily="@font/jetbrains_mono_semibold"
             android:textSize="12sp"
-            android:textColor="?attr/arPrimaryText"
+            android:textColor="#141416"
             android:text="@string/archivist_badge_code" />
 
         <com.google.android.material.button.MaterialButton
@@ -117,7 +117,9 @@
         android:id="@+id/layoutBulkActionBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/arPrimaryTint"
+        android:layout_marginHorizontal="@dimen/space_md"
+        android:layout_marginBottom="@dimen/space_xs"
+        android:background="@drawable/bg_taupe_card"
         android:orientation="vertical"
         android:paddingStart="@dimen/space_xs"
         android:paddingEnd="@dimen/space_screen_h"

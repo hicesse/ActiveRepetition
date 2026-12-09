@@ -163,6 +163,7 @@ public class NotesToCardsActivity extends AppCompatActivity {
 
         adapter = new EditableDraftAdapter(this::updateDraftSummaryUi);
         recyclerDrafts.setLayoutManager(new LinearLayoutManager(this));
+        TactileFeedback.attachPressSpring(btnGenerate, btnSaveSelected, btnRetry, btnAddManually);
         recyclerDrafts.setAdapter(adapter);
 
         btnGenerate.setOnClickListener(v -> submitNotesGeneration());
@@ -470,6 +471,7 @@ public class NotesToCardsActivity extends AppCompatActivity {
             public void onSuccess(Integer savedCount) {
                 if (isFinishing() || isDestroyed()) return;
                 isSaving = false;
+                TactileFeedback.playSuccess(btnSaveSelected);
                 int count = savedCount != null ? savedCount : batch.size();
                 TaskDialogHelper.showStyledFeedback(
                         NotesToCardsActivity.this,
