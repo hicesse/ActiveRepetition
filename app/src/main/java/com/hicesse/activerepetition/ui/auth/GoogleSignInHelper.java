@@ -26,6 +26,7 @@ import androidx.credentials.exceptions.GetCredentialProviderConfigurationExcepti
 import androidx.credentials.exceptions.NoCredentialException;
 
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.FirebaseTooManyRequestsException;
@@ -46,6 +47,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class GoogleSignInHelper {
 
+    private static final String TAG_SIGN_IN = "GoogleSignIn";
     private static final String TAG_ACCOUNT_DELETION = "AccountDeletion";
 
     public interface Callback {
@@ -92,26 +94,25 @@ public final class GoogleSignInHelper {
             return;
         }
 
-        GetCredentialRequest request = buildGoogleIdRequest(serverClientId);
-        CredentialManager credentialManager = CredentialManager.create(activity);
-        credentialManager.getCredentialAsync(
+        requestGoogleCredentialWithFallback(
                 activity,
-                request,
+                serverClientId,
                 cancellationSignal,
-                ContextCompat.getMainExecutor(activity),
-                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                TAG_SIGN_IN,
+                new CredentialResultHandler() {
                     @Override
-                    public void onResult(@NonNull GetCredentialResponse result) {
+                    public void onCredential(@NonNull GetCredentialResponse result) {
                         handleCredentialResponse(result, callback);
                     }
 
                     @Override
-                    public void onError(@NonNull GetCredentialException e) {
-                        if (e instanceof GetCredentialCancellationException) {
-                            callback.onCancelled();
-                            return;
-                        }
-                        callback.onError(mapCredentialException(e));
+                    public void onCancelled() {
+                        callback.onCancelled();
+                    }
+
+                    @Override
+                    public void onError(@NonNull String message) {
+                        callback.onError(message);
                     }
                 }
         );
@@ -141,31 +142,112 @@ public final class GoogleSignInHelper {
         final String expectedUid = currentUser.getUid();
         final String currentEmail = currentUser.getEmail();
 
-        GetCredentialRequest request = buildGoogleIdRequest(serverClientId);
-        CredentialManager credentialManager = CredentialManager.create(activity);
-        credentialManager.getCredentialAsync(
+        requestGoogleCredentialWithFallback(
                 activity,
-                request,
+                serverClientId,
                 cancellationSignal,
-                ContextCompat.getMainExecutor(activity),
-                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                TAG_ACCOUNT_DELETION,
+                new CredentialResultHandler() {
                     @Override
-                    public void onResult(@NonNull GetCredentialResponse result) {
+                    public void onCredential(@NonNull GetCredentialResponse result) {
                         handleReauthCredentialResponse(
                                 currentUser, expectedUid, currentEmail, result, callback);
                     }
 
                     @Override
-                    public void onError(@NonNull GetCredentialException e) {
-                        if (e instanceof GetCredentialCancellationException) {
-                            Log.i(TAG_ACCOUNT_DELETION, "Reauth picker cancelled; deletion aborted.");
-                            callback.onCancelled();
-                            return;
-                        }
-                        callback.onError(mapCredentialException(e));
+                    public void onCancelled() {
+                        Log.i(TAG_ACCOUNT_DELETION, "Reauth picker cancelled; deletion aborted.");
+                        callback.onCancelled();
+                    }
+
+                    @Override
+                    public void onError(@NonNull String message) {
+                        callback.onError(message);
                     }
                 }
         );
+    }
+
+    private interface CredentialResultHandler {
+        void onCredential(@NonNull GetCredentialResponse result);
+        void onCancelled();
+        void onError(@NonNull String message);
+    }
+
+    /**
+     * Launches Google's explicit button Sign-In picker first ({@link GetSignInWithGoogleOption}),
+     * falling back once to {@link GetGoogleIdOption} on {@link NoCredentialException}.
+     */
+    private static void requestGoogleCredentialWithFallback(
+            @NonNull Activity activity,
+            @NonNull String serverClientId,
+            @Nullable CancellationSignal cancellationSignal,
+            @NonNull String logTag,
+            @NonNull CredentialResultHandler handler
+    ) {
+        CredentialManager credentialManager = CredentialManager.create(activity);
+        GetCredentialRequest primaryRequest = buildSignInWithGoogleRequest(serverClientId);
+        credentialManager.getCredentialAsync(
+                activity,
+                primaryRequest,
+                cancellationSignal,
+                ContextCompat.getMainExecutor(activity),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(@NonNull GetCredentialResponse result) {
+                        handler.onCredential(result);
+                    }
+
+                    @Override
+                    public void onError(@NonNull GetCredentialException primaryError) {
+                        if (primaryError instanceof GetCredentialCancellationException) {
+                            handler.onCancelled();
+                            return;
+                        }
+                        if (primaryError instanceof NoCredentialException) {
+                            Log.w(logTag, "Primary Sign-In with Google picker returned NoCredentialException; retrying GetGoogleIdOption fallback.");
+                            GetCredentialRequest fallbackRequest = buildGoogleIdRequest(serverClientId);
+                            credentialManager.getCredentialAsync(
+                                    activity,
+                                    fallbackRequest,
+                                    cancellationSignal,
+                                    ContextCompat.getMainExecutor(activity),
+                                    new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                                        @Override
+                                        public void onResult(@NonNull GetCredentialResponse fallbackResult) {
+                                            handler.onCredential(fallbackResult);
+                                        }
+
+                                        @Override
+                                        public void onError(@NonNull GetCredentialException fallbackError) {
+                                            if (fallbackError instanceof GetCredentialCancellationException) {
+                                                handler.onCancelled();
+                                                return;
+                                            }
+                                            Log.w(logTag, "Fallback Google ID picker failed: "
+                                                    + fallbackError.getClass().getSimpleName());
+                                            handler.onError(mapCredentialException(fallbackError));
+                                        }
+                                    }
+                            );
+                            return;
+                        }
+                        Log.w(logTag, "Google credential request failed: "
+                                + primaryError.getClass().getSimpleName());
+                        handler.onError(mapCredentialException(primaryError));
+                    }
+                }
+        );
+    }
+
+    @NonNull
+    private static GetCredentialRequest buildSignInWithGoogleRequest(@NonNull String serverClientId) {
+        GetSignInWithGoogleOption signInWithGoogleOption =
+                new GetSignInWithGoogleOption.Builder(serverClientId).build();
+
+        return new GetCredentialRequest.Builder()
+                .addCredentialOption(signInWithGoogleOption)
+                .build();
     }
 
     @NonNull
@@ -349,8 +431,19 @@ public final class GoogleSignInHelper {
 
     @NonNull
     public static String mapCredentialException(@Nullable GetCredentialException e) {
+        String raw = e != null && e.getMessage() != null ? e.getMessage() : "";
+        String lower = raw.toLowerCase(Locale.US);
         if (e instanceof NoCredentialException) {
-            return "No Google account found on this device. Add a Google account in Android Settings and try again.";
+            if (lower.contains("28436")
+                    || lower.contains("developer")
+                    || lower.contains("caller")
+                    || lower.contains("sha")
+                    || lower.contains("fingerprint")
+                    || lower.contains("client")
+                    || lower.contains("10:")) {
+                return "Google sign-in configuration mismatch (SHA-1 / OAuth client). Verify your Firebase SHA-1 fingerprint and google-services.json.";
+            }
+            return "Could not open Google account picker. Make sure a Google account is active on this phone, Google Play services is updated, and your Firebase SHA-1 is registered.";
         }
         if (e instanceof GetCredentialInterruptedException) {
             return "Sign-in was interrupted. Please try again.";
@@ -358,8 +451,6 @@ public final class GoogleSignInHelper {
         if (e instanceof GetCredentialProviderConfigurationException) {
             return "Google Play services is unavailable or needs an update to sign in.";
         }
-        String raw = e != null && e.getMessage() != null ? e.getMessage() : "";
-        String lower = raw.toLowerCase(Locale.US);
         if (lower.contains("network") || lower.contains("offline") || lower.contains("internet")) {
             return "You appear to be offline. Check your connection and try again.";
         }
