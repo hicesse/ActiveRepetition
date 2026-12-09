@@ -189,13 +189,38 @@
                         android:buttonTint="?attr/arPrimary" />
                 </RadioGroup>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnNotesUploadFile"
-                    style="@style/Widget.AR.OutlinedButton"
+                <!-- Side-by-Side Document Upload & Multimodal Study Photo Scan -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_sm"
-                    android:text="@string/doc_upload_lecture_cta" />
+                    android:orientation="horizontal"
+                    android:weightSum="2"
+                    android:clipChildren="true"
+                    android:clipToPadding="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnNotesUploadFile"
+                        style="@style/Widget.AR.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="@dimen/space_xs"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="@string/notes_upload_file_short" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnNotesAttachPhoto"
+                        style="@style/Widget.AR.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="@dimen/space_xs"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="@string/notes_attach_photo_cta" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/txtNotesFileStatus"
@@ -207,6 +232,70 @@
                     android:maxLines="2"
                     android:ellipsize="end"
                     android:visibility="gone" />
+
+                <!-- Attached Study Photo / Scanned PDF Page Preview -->
+                <LinearLayout
+                    android:id="@+id/layoutNotesImagePreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:background="@drawable/bg_soft_container"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/space_sm"
+                    android:visibility="gone">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
+
+                        <ImageView
+                            android:id="@+id/imgNotesPreview"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="@dimen/space_md"
+                        android:layout_marginEnd="@dimen/space_xs"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/txtNotesImageMeta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:maxLines="2"
+                            android:ellipsize="end"
+                            android:textAppearance="@style/TextAppearance.AR.Body"
+                            android:textSize="13sp"
+                            android:textColor="?attr/arTextPrimary" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/TextAppearance.AR.Meta"
+                            android:text="@string/notes_photo_privacy_hint" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/btnNotesRemoveImage"
+                        android:layout_width="@dimen/touch_target_min"
+                        android:layout_height="@dimen/touch_target_min"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_close"
+                        app:tint="?attr/arTextSecondary"
+                        android:contentDescription="@string/notes_photo_remove_cd" />
+                </LinearLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilStudyNotes"

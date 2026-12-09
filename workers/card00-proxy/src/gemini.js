@@ -239,6 +239,7 @@ export async function generateArchivistReply({
   primaryModel = "auto",
   fallbackModel = "",
   message,
+  image = null,
   history,
   context,
   mode = "chat",
@@ -255,6 +256,7 @@ export async function generateArchivistReply({
 
   const requestBody = buildGeminiRequestBody({
     message,
+    image,
     history,
     context,
     mode,

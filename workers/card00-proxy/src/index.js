@@ -183,6 +183,7 @@ export function createWorkerHandler({
       const rawResult = await generateWithFailover({
         env,
         message: chatInput.message,
+        image: chatInput.image,
         history: safeHistory,
         context: chatInput.context,
         mode: chatInput.mode,

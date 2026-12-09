@@ -712,4 +712,14 @@
     <string name="doc_err_encrypted_pdf">PDF yang dilindungi kata sandi belum didukung.</string>
     <string name="doc_err_no_text">Tidak ditemukan teks yang dapat dipilih di file ini (PDF hasil pindai memerlukan teks).</string>
     <string name="doc_err_parse_failed">Tidak dapat membaca dokumen ini. Coba file lain atau tempel teks secara langsung.</string>
+
+    <!-- Foto Multimodal & PDF Hasil Pindai ke Kartu (S2) -->
+    <string name="notes_upload_file_short">Unggah File</string>
+    <string name="notes_attach_photo_cta">Foto Catatan</string>
+    <string name="notes_photo_processing">Menyiapkan foto secara aman…</string>
+    <string name="notes_photo_attached_meta">%1$s · %2$d KB (EXIF dihapus)</string>
+    <string name="notes_photo_remove_cd">Hapus foto terlampir</string>
+    <string name="notes_photo_privacy_hint">Foto diperkecil di perangkat (EXIF dihapus), dikirim hanya untuk membuat draf kartu, dan tidak disimpan di server kami.</string>
+    <string name="notes_scanned_pdf_attached">PDF hasil pindai terdeteksi — Halaman 1 dilampirkan sebagai gambar untuk AI.</string>
+    <string name="notes_photo_err_failed">Tidak dapat memproses gambar ini. Coba foto JPEG/PNG yang lebih jelas.</string>
 </resources>

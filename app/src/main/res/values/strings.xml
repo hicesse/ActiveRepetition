@@ -716,4 +716,14 @@
     <string name="doc_err_encrypted_pdf">Password-protected PDFs are not supported.</string>
     <string name="doc_err_no_text">No selectable text was found in this file (scanned images need OCR/text first).</string>
     <string name="doc_err_parse_failed">Couldn\'t read this document. Try another file or paste the text directly.</string>
+
+    <!-- Multimodal Photo & Scanned PDF to Cards (S2) -->
+    <string name="notes_upload_file_short">Upload File</string>
+    <string name="notes_attach_photo_cta">Scan Photo</string>
+    <string name="notes_photo_processing">Preparing photo securely…</string>
+    <string name="notes_photo_attached_meta">%1$s · %2$d KB (EXIF removed)</string>
+    <string name="notes_photo_remove_cd">Remove attached photo</string>
+    <string name="notes_photo_privacy_hint">Photo is resized on-device (EXIF removed), sent only to draft cards, and never stored on our server.</string>
+    <string name="notes_scanned_pdf_attached">Scanned PDF detected — Page 1 attached as an image for AI.</string>
+    <string name="notes_photo_err_failed">Couldn\'t prepare this image. Try a clearer JPEG/PNG photo.</string>
 </resources>

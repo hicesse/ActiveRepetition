@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class ArchivistConfigAndApiTest {
@@ -127,5 +128,22 @@ public class ArchivistConfigAndApiTest {
         );
         assertTrue(ArchivistApiClient.parseErrorMessage(429, "plain text").toLowerCase().contains("busy"));
         assertTrue(ArchivistApiClient.parseErrorMessage(503, "").toLowerCase().contains("paused"));
+    }
+
+    @Test
+    public void buildNotesOrImageRequestJsonIncludesOptionalImagePayload() throws Exception {
+        String plainJson = ArchivistApiClient.buildNotesOrImageRequestJson(
+                "Some notes about TCP", null, null, 7, "Networks", null);
+        JSONObject plainObj = new JSONObject(plainJson);
+        assertEquals(ArchivistApiClient.MODE_GENERATE_NOTES, plainObj.getString("mode"));
+        assertFalse(plainObj.has("imageBase64"));
+
+        String photoJson = ArchivistApiClient.buildNotesOrImageRequestJson(
+                "", "/9j/4AAQ", "image/jpeg", 20, "Biology", null);
+        JSONObject photoObj = new JSONObject(photoJson);
+        assertEquals("/9j/4AAQ", photoObj.getString("imageBase64"));
+        assertEquals("image/jpeg", photoObj.getString("imageMimeType"));
+        assertEquals(15, photoObj.getInt("targetCardCount"));
+        assertEquals("Biology", photoObj.getString("targetSubject"));
     }
 }
