@@ -185,25 +185,33 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
             holder.txtMeta.setVisibility(View.GONE);
         }
 
-        int padStart = flushHorizontal
+        int sideMargin = flushHorizontal
                 ? 0
                 : holder.itemView.getResources().getDimensionPixelSize(R.dimen.space_screen_h);
+        int padLg = holder.itemView.getResources().getDimensionPixelSize(R.dimen.space_lg);
         int padSmall = holder.itemView.getResources().getDimensionPixelSize(R.dimen.space_xs);
-        int padV = holder.itemView.getResources().getDimensionPixelSize(R.dimen.space_md);
 
-        ViewGroup.MarginLayoutParams divLp = (ViewGroup.MarginLayoutParams) holder.viewRowDivider.getLayoutParams();
-        divLp.setMarginStart(padStart);
-        holder.viewRowDivider.setLayoutParams(divLp);
-        holder.viewRowDivider.setVisibility(position == items.size() - 1 ? View.GONE : View.VISIBLE);
+        ViewGroup.MarginLayoutParams rowLp = (ViewGroup.MarginLayoutParams) holder.layoutRowContent.getLayoutParams();
+        rowLp.setMarginStart(sideMargin);
+        rowLp.setMarginEnd(sideMargin);
+        holder.layoutRowContent.setLayoutParams(rowLp);
+        holder.viewRowDivider.setVisibility(View.GONE);
+        holder.layoutRowContent.setClipToOutline(true);
 
         if (selectionListener != null && item.editableTask != null) {
             String taskId = item.editableTask.getId();
             boolean isSelected = selectionMode && taskId != null && selectedTaskIds.contains(taskId);
             holder.cbSelect.setVisibility(selectionMode ? View.VISIBLE : View.GONE);
             holder.cbSelect.setChecked(isSelected);
-            holder.layoutRowContent.setBackgroundColor(isSelected
-                    ? ThemeColors.resolve(holder.itemView.getContext(), R.attr.arPrimaryTint)
-                    : Color.TRANSPARENT);
+            if (isSelected) {
+                android.graphics.drawable.GradientDrawable selBg = new android.graphics.drawable.GradientDrawable();
+                selBg.setColor(ThemeColors.resolve(holder.itemView.getContext(), R.attr.arPrimaryTint));
+                selBg.setCornerRadius(holder.itemView.getResources().getDimension(R.dimen.radius_card));
+                selBg.setStroke((int) (1.5f * d), ThemeColors.resolve(holder.itemView.getContext(), R.attr.arPrimary));
+                holder.layoutRowContent.setBackground(selBg);
+            } else {
+                holder.layoutRowContent.setBackgroundResource(R.drawable.bg_index_card);
+            }
             ViewCompat.setStateDescription(holder.itemView, isSelected
                     ? holder.itemView.getContext().getString(R.string.card_selected_cd)
                     : null);
@@ -219,7 +227,7 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
         } else {
             holder.cbSelect.setVisibility(View.GONE);
             holder.cbSelect.setChecked(false);
-            holder.layoutRowContent.setBackgroundColor(Color.TRANSPARENT);
+            holder.layoutRowContent.setBackgroundResource(R.drawable.bg_index_card);
             ViewCompat.setStateDescription(holder.itemView, null);
             holder.itemView.setOnLongClickListener(null);
             holder.itemView.setOnClickListener(null);
@@ -227,7 +235,7 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
         }
 
         if (actionListener != null && item.editableTask != null && !selectionMode) {
-            holder.layoutRowContent.setPadding(padStart, padV, padSmall, padV);
+            holder.layoutRowContent.setPadding(padLg, padLg, padSmall, padLg);
             holder.btnMore.setVisibility(View.VISIBLE);
             holder.btnMore.setOnClickListener(v -> {
                 PopupMenu menu = new PopupMenu(v.getContext(), v);
@@ -246,8 +254,7 @@ public class LedgerRowAdapter extends RecyclerView.Adapter<LedgerRowAdapter.RowV
                 menu.show();
             });
         } else {
-            int padEnd = flushHorizontal ? 0 : padStart;
-            holder.layoutRowContent.setPadding(padStart, padV, padEnd, padV);
+            holder.layoutRowContent.setPadding(padLg, padLg, padLg, padLg);
             holder.btnMore.setVisibility(View.GONE);
             holder.btnMore.setOnClickListener(null);
         }

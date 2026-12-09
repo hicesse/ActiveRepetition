@@ -29,15 +29,16 @@
             android:contentDescription="@string/notes_back_cd" />
 
         <TextView
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:layout_marginStart="2dp"
-            android:background="@drawable/bg_streak_tag"
+            android:background="@drawable/bg_avatar_ring"
             android:gravity="center"
             android:fontFamily="@font/jetbrains_mono_semibold"
             app:fontFamily="@font/jetbrains_mono_semibold"
+            android:textStyle="bold"
             android:textSize="12sp"
-            android:textColor="?attr/arStreakFg"
+            android:textColor="#141416"
             android:text="@string/archivist_badge_code" />
 
         <LinearLayout
@@ -88,7 +89,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="@drawable/bg_index_card"
+                android:background="@drawable/bg_taupe_card"
                 android:elevation="@dimen/card_elevation"
                 android:padding="@dimen/space_lg">
 

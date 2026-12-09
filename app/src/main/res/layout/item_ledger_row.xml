@@ -5,17 +5,21 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="?attr/selectableItemBackground">
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:paddingBottom="10dp">
 
     <LinearLayout
         android:id="@+id/layoutRowContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
+        android:background="@drawable/bg_index_card"
+        android:foreground="?attr/selectableItemBackground"
         android:paddingTop="@dimen/space_lg"
         android:paddingBottom="@dimen/space_lg"
-        android:paddingStart="@dimen/space_screen_h"
-        android:paddingEnd="@dimen/space_screen_h"
+        android:paddingStart="@dimen/space_lg"
+        android:paddingEnd="@dimen/space_lg"
         android:gravity="top">
 
         <!-- Multi-select checkbox (visible only in selection mode) -->
@@ -132,8 +136,8 @@
     <View
         android:id="@+id/viewRowDivider"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/divider_thickness"
-        android:layout_marginStart="@dimen/space_screen_h"
+        android:layout_height="0dp"
+        android:visibility="gone"
         android:background="?attr/arDivider" />
 
 </LinearLayout>

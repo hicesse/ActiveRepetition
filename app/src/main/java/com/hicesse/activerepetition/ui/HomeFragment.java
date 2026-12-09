@@ -148,6 +148,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         txtDueHeadline = view.findViewById(R.id.txtDueHeadline);
         txtOverdueSubline = view.findViewById(R.id.txtOverdueSubline);
         progressArcView = view.findViewById(R.id.viewDailyProgressArc);
+        progressArcView.setOnDarkHero(true);
         btnHeroStartReview = view.findViewById(R.id.btnHeroStartReview);
         containerWeekStrip = view.findViewById(R.id.containerWeekStrip);
         txtAgendaTitle = view.findViewById(R.id.txtAgendaTitle);
@@ -480,7 +481,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             imgHeroCaughtUpGlyph.setContentDescription(getString(R.string.home_hero_empty_box_cd));
             txtDueHeadline.setText(R.string.home_empty_box_headline);
             txtOverdueSubline.setVisibility(View.VISIBLE);
-            txtOverdueSubline.setTextColor(ThemeColors.resolve(requireContext(), R.attr.arTextSecondary));
+            txtOverdueSubline.setTextColor(Color.parseColor("#D6D2CB"));
             txtOverdueSubline.setText(R.string.home_empty_box_sub);
             btnHeroStartReview.setVisibility(View.VISIBLE);
             btnHeroStartReview.setText(R.string.common_create_first_subject);
@@ -497,7 +498,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             imgHeroCaughtUpGlyph.setContentDescription(getString(R.string.home_hero_no_cards_cd));
             txtDueHeadline.setText(R.string.home_ready_first_headline);
             txtOverdueSubline.setVisibility(View.VISIBLE);
-            txtOverdueSubline.setTextColor(ThemeColors.resolve(requireContext(), R.attr.arTextSecondary));
+            txtOverdueSubline.setTextColor(Color.parseColor("#D6D2CB"));
             txtOverdueSubline.setText(R.string.home_ready_first_sub);
             btnHeroStartReview.setVisibility(View.VISIBLE);
             btnHeroStartReview.setText(R.string.home_cta_add_first_card);
@@ -507,6 +508,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         HomeDailyProgress progress = computeDailyProgress(allTasks);
         if (progress.isRingVisible()) {
             progressArcView.setVisibility(View.VISIBLE);
+            progressArcView.setOnDarkHero(true);
             progressArcView.setProgress(progress);
         } else {
             progressArcView.setVisibility(View.GONE);
@@ -520,9 +522,9 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             txtDueBigNumber.setVisibility(View.VISIBLE);
             imgHeroCaughtUpGlyph.setVisibility(View.GONE);
             txtDueBigNumber.setText(progress.getHeroBigNumber());
-            txtDueBigNumber.setTextColor(ThemeColors.resolve(
-                    requireContext(),
-                    progress.isOverdueOnly() ? R.attr.arAccent : R.attr.arTextPrimary));
+            txtDueBigNumber.setTextColor(progress.isOverdueOnly()
+                    ? Color.parseColor("#F5B971")
+                    : Color.WHITE);
             txtDueHeadline.setText(progress.getHeroHeadline(requireContext()));
             txtOverdueSubline.setVisibility(View.GONE);
             btnHeroStartReview.setVisibility(View.VISIBLE);
@@ -536,7 +538,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             txtDueHeadline.setText(progress.getHeroHeadline(requireContext()));
             if (progress.done > 0) {
                 txtOverdueSubline.setVisibility(View.VISIBLE);
-                txtOverdueSubline.setTextColor(ThemeColors.resolve(requireContext(), R.attr.arTextSecondary));
+                txtOverdueSubline.setTextColor(Color.parseColor("#D6D2CB"));
                 txtOverdueSubline.setText(progress.done == 1
                         ? getString(R.string.home_cards_reviewed_one)
                         : getString(R.string.home_cards_reviewed_many, progress.done));
@@ -544,7 +546,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
                 StreakCalculator.NextUpcoming next = StreakCalculator.findNextUpcoming(allTasks, todayStr);
                 if (next != null) {
                     txtOverdueSubline.setVisibility(View.VISIBLE);
-                    txtOverdueSubline.setTextColor(ThemeColors.resolve(requireContext(), R.attr.arTextSecondary));
+                    txtOverdueSubline.setTextColor(Color.parseColor("#D6D2CB"));
                     txtOverdueSubline.setText(HumanCopyFormatter.formatNextDueProse(
                             requireContext(), next.date, next.count, todayStr));
                 } else {
@@ -597,9 +599,9 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             cell.setPadding((int) (2 * d), (int) (8 * d), (int) (2 * d), (int) (8 * d));
 
             GradientDrawable bg = new GradientDrawable();
-            bg.setCornerRadius(12 * d);
+            bg.setCornerRadius(14 * d);
             if (isSelected) {
-                bg.setColor(ink);
+                bg.setColor(primary);
             } else if (isToday) {
                 bg.setColor(surface);
                 bg.setStroke((int) (1.5f * d), primary);
@@ -614,7 +616,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             tvDow.setTextSize(10f);
             tvDow.setGravity(Gravity.CENTER);
             if (sansMed != null) tvDow.setTypeface(sansMed);
-            tvDow.setTextColor(isSelected ? onInkMuted : secondary);
+            tvDow.setTextColor(isSelected ? 0xD9FFFFFF : secondary);
             cell.addView(tvDow);
 
             TextView tvNum = new TextView(requireContext());
@@ -623,14 +625,14 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             if (mono != null) tvNum.setTypeface(mono);
             tvNum.setGravity(Gravity.CENTER);
             tvNum.setPadding(0, (int) (3 * d), 0, (int) (5 * d));
-            tvNum.setTextColor(isSelected ? onInk : ink);
+            tvNum.setTextColor(isSelected ? Color.WHITE : ink);
             cell.addView(tvNum);
 
             Set<String> dotColors = new LinkedHashSet<>();
             for (StudyTask t : tasks) {
                 if (day.equals(t.getNextReview())) {
                     Subject s = subjectMap.get(t.getSubjectId());
-                    dotColors.add(s != null ? s.getColor() : "#C07F5A");
+                    dotColors.add(s != null ? s.getColor() : "#FF6432");
                     if (dotColors.size() >= 3) break;
                 }
             }
@@ -643,7 +645,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
                 View dot = new View(requireContext());
                 GradientDrawable dotBg = new GradientDrawable();
                 dotBg.setShape(GradientDrawable.OVAL);
-                dotBg.setColor(isSelected ? onInk : ColorUtils.resolveAccentColor(requireContext(), hex, primary));
+                dotBg.setColor(isSelected ? Color.WHITE : ColorUtils.resolveAccentColor(requireContext(), hex, primary));
                 dot.setBackground(dotBg);
                 LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams((int) (5 * d), (int) (5 * d));
                 dLp.setMargins((int) (1.5f * d), 0, (int) (1.5f * d), 0);

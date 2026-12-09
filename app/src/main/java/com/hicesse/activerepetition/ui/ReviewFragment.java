@@ -352,15 +352,14 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
         tabOverdue.setText(getString(R.string.review_overdue_count_format, overdueList.size()));
 
         boolean isToday = ReviewActivity.MODE_TODAY.equals(selectedTab);
-        int activeInk = ThemeColors.resolve(requireContext(), R.attr.arTextPrimary);
-        int accentInk = ThemeColors.resolve(requireContext(), R.attr.arAccent);
+        int activeOnPillInk = ThemeColors.resolve(requireContext(), R.attr.arOnInk);
         int mutedInk = ThemeColors.resolve(requireContext(), R.attr.arTextMuted);
 
-        tabTodayWrap.setBackgroundResource(isToday ? R.drawable.bg_index_card : 0);
-        tabToday.setTextColor(isToday ? activeInk : mutedInk);
+        tabTodayWrap.setBackgroundResource(isToday ? R.drawable.bg_dock_active_pill : 0);
+        tabToday.setTextColor(isToday ? activeOnPillInk : mutedInk);
 
-        tabOverdueWrap.setBackgroundResource(!isToday ? R.drawable.bg_index_card : 0);
-        tabOverdue.setTextColor(!isToday ? accentInk : mutedInk);
+        tabOverdueWrap.setBackgroundResource(!isToday ? R.drawable.bg_dock_active_pill : 0);
+        tabOverdue.setTextColor(!isToday ? activeOnPillInk : mutedInk);
 
         List<StudyTask> activeList = isToday ? todayList : overdueList;
         Map<String, Subject> subjectMap = host.getSubjectMap();

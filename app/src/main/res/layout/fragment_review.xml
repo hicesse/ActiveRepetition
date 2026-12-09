@@ -141,21 +141,38 @@
                 android:text="@string/common_create_first_subject" />
         </LinearLayout>
 
-        <!-- Card Catalog Caught-Up Queue State (Cards exist, none due today) -->
+        <!-- Caught-Up Card with Studio Sculpture Banner -->
         <LinearLayout
             android:id="@+id/layoutHubCaughtUp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
             android:orientation="vertical"
-            android:background="@drawable/bg_index_card"
+            android:background="@drawable/bg_taupe_card"
             android:elevation="@dimen/card_elevation"
             android:padding="@dimen/space_xl"
             android:visibility="gone">
 
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="128dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="?attr/arCardRim">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/img_review_sculpture"
+                    android:contentDescription="@null" />
+            </com.google.android.material.card.MaterialCardView>
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
                 android:background="@drawable/bg_pill_chip"
                 android:paddingStart="@dimen/space_md"
                 android:paddingEnd="@dimen/space_md"
@@ -227,14 +244,14 @@
                 android:textAppearance="@style/TextAppearance.AR.Headline"
                 android:text="@string/review_queue_title" />
 
-            <!-- Soft Stationery Segmented Pill Tabs -->
+            <!-- Tactile Segmented Capsule Tabs -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
                 android:orientation="horizontal"
-                android:background="@drawable/bg_soft_container"
-                android:padding="4dp"
+                android:background="@drawable/bg_floating_dock"
+                android:padding="5dp"
                 android:weightSum="2">
 
                 <LinearLayout
@@ -319,12 +336,13 @@
                     app:layout_constraintStart_toStartOf="@id/cardPreviewFront"
                     app:layout_constraintEnd_toEndOf="@id/cardPreviewFront" />
 
+                <!-- Signature Coral-Orange Gradient Active Recall Player Card -->
                 <LinearLayout
                     android:id="@+id/cardPreviewFront"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:background="@drawable/bg_index_card"
+                    android:background="@drawable/bg_coral_player_card"
                     android:elevation="@dimen/card_elevation"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -334,7 +352,8 @@
                     <View
                         android:id="@+id/viewPreviewSubjectBand"
                         android:layout_width="match_parent"
-                        android:layout_height="@dimen/subject_band_height"
+                        android:layout_height="0dp"
+                        android:visibility="gone"
                         android:background="?attr/arPrimary" />
 
                     <LinearLayout
@@ -344,7 +363,7 @@
                         android:gravity="center_vertical"
                         android:paddingStart="@dimen/space_xl"
                         android:paddingEnd="@dimen/space_xl"
-                        android:paddingTop="@dimen/space_md"
+                        android:paddingTop="@dimen/space_xl"
                         android:paddingBottom="@dimen/space_sm">
 
                         <TextView
@@ -353,6 +372,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:textAppearance="@style/TextAppearance.AR.Label"
+                            android:textColor="#E6FFFFFF"
                             android:singleLine="true"
                             android:ellipsize="end"
                             tools:text="SUBJECT" />
@@ -361,34 +381,33 @@
                             android:id="@+id/txtHubEstimate"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:background="@drawable/bg_pill_chip"
+                            android:background="@drawable/bg_glass_pill"
                             android:paddingStart="@dimen/space_md"
                             android:paddingEnd="@dimen/space_md"
-                            android:paddingTop="4dp"
-                            android:paddingBottom="4dp"
-                            android:fontFamily="@font/dm_sans_medium"
-        app:fontFamily="@font/dm_sans_medium"
-                            android:textSize="12sp"
-                            android:textColor="?attr/arCompletedFg"
+                            android:paddingTop="5dp"
+                            android:paddingBottom="5dp"
+                            android:fontFamily="@font/jetbrains_mono_semibold"
+        app:fontFamily="@font/jetbrains_mono_semibold"
+                            android:textSize="11sp"
+                            android:textColor="#FFFFFF"
                             tools:text="3 cards · ~5 min" />
                     </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/divider_thickness"
-                        android:background="?attr/arCardRule" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="@dimen/space_xl">
+                        android:paddingStart="@dimen/space_xl"
+                        android:paddingEnd="@dimen/space_xl"
+                        android:paddingTop="@dimen/space_xs"
+                        android:paddingBottom="@dimen/space_xl">
 
                         <TextView
                             android:id="@+id/txtPreviewTitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.AR.CardTitle"
+                            android:textColor="#FFFFFF"
                             android:textSize="24sp"
                             android:maxLines="2"
                             android:ellipsize="end"
@@ -400,6 +419,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_sm"
                             android:textAppearance="@style/TextAppearance.AR.Body"
+                            android:textColor="#D9FFFFFF"
                             tools:text="2 more cards waiting in this stack" />
 
                         <com.google.android.material.button.MaterialButton
@@ -408,6 +428,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_lg"
+                            android:textColor="#141416"
+                            app:backgroundTint="@android:color/white"
                             android:text="@string/common_begin_review" />
                     </LinearLayout>
                 </LinearLayout>

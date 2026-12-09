@@ -52,13 +52,13 @@
                     android:id="@+id/txtSettingsAvatar"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:background="@drawable/bg_circle_badge"
+                    android:background="@drawable/bg_avatar_ring"
                     android:gravity="center"
                     android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"
                     android:textStyle="bold"
                     android:textSize="17sp"
-                    android:textColor="?attr/arPrimaryText"
+                    android:textColor="#141416"
                     android:text="@string/common_initials_fallback" />
 
                 <LinearLayout
