@@ -328,7 +328,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateFloatingDockState() {
-        int activeTint = ThemeColors.resolve(this, R.attr.arOnPrimary);
+        int activeTint = ThemeColors.resolve(this, R.attr.arOnInk);
         int mutedTint = ThemeColors.resolve(this, R.attr.arTextMuted);
 
         styleNavItem(tabNavHome, iconNavHome, labelNavHome,

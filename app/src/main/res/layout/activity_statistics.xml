@@ -345,7 +345,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
-                android:background="@drawable/bg_index_card"
+                android:background="@drawable/bg_hero_surface"
                 android:orientation="vertical"
                 android:padding="@dimen/space_lg">
 
@@ -402,7 +402,7 @@
                 <com.hicesse.activerepetition.ui.DueForecastBarChartView
                     android:id="@+id/viewStatsDueForecast"
                     android:layout_width="match_parent"
-                    android:layout_height="140dp"
+                    android:layout_height="168dp"
                     android:layout_marginTop="@dimen/space_md" />
             </LinearLayout>
 
@@ -424,7 +424,7 @@
                 <com.hicesse.activerepetition.ui.ReviewHeatmapView
                     android:id="@+id/viewStatsHeatmap"
                     android:layout_width="match_parent"
-                    android:layout_height="136dp"
+                    android:layout_height="148dp"
                     android:layout_marginTop="@dimen/space_md" />
 
                 <TextView

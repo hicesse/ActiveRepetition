@@ -32,8 +32,8 @@
             android:layout_weight="1"
             android:orientation="vertical"
             android:paddingStart="@dimen/space_lg"
-            android:paddingEnd="@dimen/space_xs"
-            android:paddingTop="@dimen/space_md"
+            android:paddingEnd="@dimen/space_sm"
+            android:paddingTop="@dimen/space_lg"
             android:paddingBottom="@dimen/space_lg">
 
             <!-- Top Row: Title + "N due" Badge + Overflow -->
@@ -125,8 +125,8 @@
             <com.hicesse.activerepetition.ui.StageDistributionBarView
                 android:id="@+id/viewStageDistribution"
                 android:layout_width="match_parent"
-                android:layout_height="6dp"
-                android:layout_marginTop="6dp"
+                android:layout_height="8dp"
+                android:layout_marginTop="@dimen/space_sm"
                 android:layout_marginEnd="@dimen/space_md" />
         </LinearLayout>
     </LinearLayout>

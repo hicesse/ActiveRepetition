@@ -126,8 +126,8 @@ public class RatingDistributionBarView extends View {
         }
 
         float slotW = w / 6f;
-        float barW = Math.min(28f * d, slotW * 0.56f);
-        float radius = Math.min(6f * d, barW / 2f);
+        float barW = Math.min(34f * d, slotW * 0.62f);
+        float radius = Math.min(10f * d, barW / 2f);
 
         for (int i = 0; i < 6; i++) {
             float cx = padL + slotW * (i + 0.5f);
@@ -138,7 +138,7 @@ public class RatingDistributionBarView extends View {
             canvas.drawRoundRect(rect, radius, radius, trackPaint);
 
             if (counts[i] > 0) {
-                float fillH = Math.max(6f * d, maxBarH * (counts[i] / (float) maxCount));
+                float fillH = Math.max(8f * d, maxBarH * (counts[i] / (float) maxCount));
                 rect.set(left, barBottom - fillH, right, barBottom);
                 canvas.drawRoundRect(rect, radius, radius, ratePaints[i]);
                 canvas.drawText(String.valueOf(counts[i]), cx, barBottom - fillH - 4f * d, countPaint);

@@ -1,74 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Default Theme Semantic Aliases (Light — Card Catalog Parchment)
-         Mapped strictly from Layer 1 primitives in palette_colors.xml.
-         UI layouts/drawables should use Layer 2 theme attributes (?attr/ar*) so future
-         themes (Peach, Sage, etc.) swap cleanly without touching layouts. -->
-    <color name="ar_bg">@color/palette_parchment_100</color>
-    <color name="ar_bg_transparent">@color/palette_parchment_100_00</color>
-    <color name="ar_surface">@color/palette_parchment_50</color>
-    <color name="ar_surface_secondary">@color/palette_parchment_250</color>
-    <color name="ar_container_soft">@color/palette_parchment_150</color>
+    <!-- Modern Tactile Light Theme Semantic Aliases (Warm Stone + White Cards + Obsidian Ink + Coral)
+         Mapped strictly from Layer 1 primitives in palette_colors.xml. -->
+    <color name="ar_bg">@color/palette_stone_50</color>
+    <color name="ar_bg_transparent">@color/palette_stone_50_00</color>
+    <color name="ar_surface">@color/palette_stone_0</color>
+    <color name="ar_surface_secondary">@color/palette_stone_100</color>
+    <color name="ar_container_soft">@color/palette_stone_100</color>
 
-    <!-- Index Card Stack & Rim -->
-    <color name="ar_card_back_1">@color/palette_parchment_200</color>
-    <color name="ar_card_back_2">@color/palette_parchment_300</color>
-    <color name="ar_card_rim">@color/palette_parchment_650</color>
-    <color name="ar_card_rule">@color/palette_parchment_450</color>
+    <!-- Card Stack & Rim -->
+    <color name="ar_card_back_1">@color/palette_stone_100</color>
+    <color name="ar_card_back_2">@color/palette_stone_150</color>
+    <color name="ar_card_rim">@color/palette_stone_200</color>
+    <color name="ar_card_rule">@color/palette_stone_150</color>
 
     <!-- Brand & Accents -->
-    <color name="ar_primary">@color/palette_terracotta_500</color>
-    <color name="ar_primary_text">@color/palette_terracotta_800</color>
-    <color name="ar_primary_pressed">@color/palette_amber_600</color>
-    <color name="ar_primary_tint">@color/palette_parchment_250</color>
-    <color name="ar_on_primary">@color/palette_parchment_950</color>
+    <color name="ar_primary">@color/palette_coral_500</color>
+    <color name="ar_primary_text">@color/palette_coral_600</color>
+    <color name="ar_primary_pressed">@color/palette_coral_700</color>
+    <color name="ar_primary_tint">@color/palette_coral_100</color>
+    <color name="ar_on_primary">@color/palette_stone_0</color>
 
-    <color name="ar_accent">@color/palette_amber_600</color>
-    <color name="ar_accent_tint">@color/palette_parchment_250</color>
-    <color name="ar_on_accent">@color/palette_parchment_100</color>
+    <color name="ar_accent">@color/palette_coral_600</color>
+    <color name="ar_accent_tint">@color/palette_coral_100</color>
+    <color name="ar_on_accent">@color/palette_stone_0</color>
 
-    <!-- Ink Hierarchy (all >= 4.5:1 on ar_bg and ar_surface) -->
-    <color name="ar_text_primary">@color/palette_parchment_950</color>
-    <color name="ar_text_secondary">@color/palette_parchment_800</color>
-    <color name="ar_text_muted">@color/palette_parchment_750</color>
-    <color name="ar_on_ink">@color/palette_parchment_100</color>
-    <color name="ar_on_ink_muted">@color/palette_parchment_450</color>
+    <!-- Ink Hierarchy -->
+    <color name="ar_text_primary">@color/palette_stone_900</color>
+    <color name="ar_text_secondary">@color/palette_stone_600</color>
+    <color name="ar_text_muted">@color/palette_stone_500</color>
+    <color name="ar_on_ink">@color/palette_stone_0</color>
+    <color name="ar_on_ink_muted">@color/palette_stone_300</color>
 
-    <!-- Hairlines & Borders (>= 3:1 UI border contrast) -->
-    <color name="ar_divider">@color/palette_parchment_400</color>
-    <color name="ar_divider_strong">@color/palette_parchment_600</color>
-    <color name="ar_input_stroke">@color/palette_parchment_700</color>
+    <!-- Hairlines & Borders -->
+    <color name="ar_divider">@color/palette_stone_200</color>
+    <color name="ar_divider_strong">@color/palette_stone_300</color>
+    <color name="ar_input_stroke">@color/palette_stone_300</color>
 
-    <!-- Semantic & Card Catalog Cues -->
-    <color name="ar_success">@color/palette_amber_725</color>
-    <color name="ar_success_tint">@color/palette_amber_200</color>
-    <color name="ar_completed_bg">@color/palette_amber_150</color>
-    <color name="ar_completed_fg">@color/palette_amber_775</color>
-    <color name="ar_streak_bg">@color/palette_amber_100</color>
-    <color name="ar_streak_fg">@color/palette_amber_650</color>
-    <color name="ar_pip_active">@color/palette_terracotta_700</color>
-    <color name="ar_pip_inactive">@color/palette_parchment_550</color>
-    <color name="ar_dock_bg">@color/palette_parchment_50</color>
-    <color name="ar_dock_rim">@color/palette_parchment_600</color>
-    <color name="ar_dock_pill">@color/palette_parchment_250</color>
+    <!-- Semantic & Status Cues -->
+    <color name="ar_success">@color/palette_sage_700</color>
+    <color name="ar_success_tint">@color/palette_sage_100</color>
+    <color name="ar_completed_bg">@color/palette_sage_100</color>
+    <color name="ar_completed_fg">@color/palette_sage_700</color>
+    <color name="ar_streak_bg">@color/palette_amber_warm_100</color>
+    <color name="ar_streak_fg">@color/palette_amber_warm_700</color>
+    <color name="ar_pip_active">@color/palette_coral_500</color>
+    <color name="ar_pip_inactive">@color/palette_stone_300</color>
+    <color name="ar_dock_bg">@color/palette_stone_0</color>
+    <color name="ar_dock_rim">@color/palette_stone_200</color>
+    <color name="ar_dock_pill">@color/palette_stone_900</color>
 
-    <!-- 4-Stage Subject Distribution Bar Tones (New / Learning / Maturing / Mastered) -->
-    <color name="ar_stage_new">@color/palette_parchment_350</color>
-    <color name="ar_stage_learning">@color/palette_terracotta_400</color>
-    <color name="ar_stage_maturing">@color/palette_terracotta_550</color>
-    <color name="ar_stage_mastered">@color/palette_terracotta_750</color>
+    <!-- 4-Stage Subject Distribution Bar Tones -->
+    <color name="ar_stage_new">@color/palette_stone_200</color>
+    <color name="ar_stage_learning">@color/palette_amber_warm_400</color>
+    <color name="ar_stage_maturing">@color/palette_coral_400</color>
+    <color name="ar_stage_mastered">@color/palette_sage_700</color>
 
     <color name="ar_error">@color/palette_vermilion_700</color>
     <color name="ar_error_surface">@color/palette_vermilion_100</color>
 
-    <!-- Monotonic Warm-to-Deep SM-2 Rating Ramp (0..5, all >= 5.2:1 with #1F1301) -->
-    <color name="ar_rate_0">@color/palette_terracotta_100</color>
-    <color name="ar_rate_1">@color/palette_terracotta_200</color>
-    <color name="ar_rate_2">@color/palette_terracotta_300</color>
-    <color name="ar_rate_3">@color/palette_terracotta_350</color>
-    <color name="ar_rate_4">@color/palette_terracotta_450</color>
-    <color name="ar_rate_5">@color/palette_terracotta_600</color>
+    <!-- Semantic SM-2 Rating Ramp (all >= 5.5:1 with #141416) -->
+    <color name="ar_rate_0">@color/palette_rate_light_0</color>
+    <color name="ar_rate_1">@color/palette_rate_light_1</color>
+    <color name="ar_rate_2">@color/palette_rate_light_2</color>
+    <color name="ar_rate_3">@color/palette_rate_light_3</color>
+    <color name="ar_rate_4">@color/palette_rate_light_4</color>
+    <color name="ar_rate_5">@color/palette_rate_light_5</color>
 
-    <!-- Onboarding Dialogue Scrim (~70% warm espresso) -->
-    <color name="ar_scrim">@color/palette_parchment_950_70</color>
+    <!-- Scrim -->
+    <color name="ar_scrim">@color/palette_stone_900_70</color>
 </resources>

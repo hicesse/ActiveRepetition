@@ -8,11 +8,11 @@
     android:orientation="vertical"
     android:background="?attr/arBg">
 
-    <!-- Subject Divider Tab Accent Strip -->
+    <!-- Subject Accent Top Strip -->
     <View
         android:id="@+id/viewSubjectTopBand"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/subject_band_height"
+        android:layout_height="4dp"
         android:background="?attr/arPrimary" />
 
     <!-- Header with Back, Title (max 2 lines), and + New Pill -->

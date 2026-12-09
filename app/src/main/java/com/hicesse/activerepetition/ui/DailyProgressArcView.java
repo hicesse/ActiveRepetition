@@ -53,18 +53,18 @@ public class DailyProgressArcView extends View {
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
         android.util.DisplayMetrics dm = context.getResources().getDisplayMetrics();
         float d = dm.density;
-        float numSp = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, dm);
+        float numSp = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, dm);
         float capSp = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 10f, dm);
 
         trackPaint.setStyle(Paint.Style.STROKE);
         trackPaint.setStrokeCap(Paint.Cap.ROUND);
-        trackPaint.setStrokeWidth(7f * d);
+        trackPaint.setStrokeWidth(8.5f * d);
         trackPaint.setColor(ThemeColors.resolve(context, R.attr.arDividerStrong));
-        trackPaint.setAlpha(110);
+        trackPaint.setAlpha(140);
 
         fillPaint.setStyle(Paint.Style.STROKE);
         fillPaint.setStrokeCap(Paint.Cap.ROUND);
-        fillPaint.setStrokeWidth(7f * d);
+        fillPaint.setStrokeWidth(8.5f * d);
         fillPaint.setColor(ThemeColors.resolve(context, R.attr.arPrimary));
 
         baseNumeralSizePx = Math.min(18f * d, numSp);

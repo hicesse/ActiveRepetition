@@ -163,14 +163,14 @@
                 android:text="@string/common_try_again" />
         </LinearLayout>
 
-        <!-- Two-Block Card Catalog Hero: Due Count + Daily Progress Arc + Review/Onboarding Pill -->
+        <!-- Modern Tactile Hero Card: Due Count + Progress Arc + Quick Launch -->
         <LinearLayout
             android:id="@+id/cardHomeHero"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
             android:orientation="vertical"
-            android:background="@drawable/bg_index_card"
+            android:background="@drawable/bg_hero_surface"
             android:elevation="@dimen/card_elevation"
             android:padding="@dimen/space_xl">
 
@@ -227,8 +227,8 @@
                 <!-- Right Block: Daily Progress Arc ("3/4 done") -->
                 <com.hicesse.activerepetition.ui.DailyProgressArcView
                     android:id="@+id/viewDailyProgressArc"
-                    android:layout_width="86dp"
-                    android:layout_height="86dp" />
+                    android:layout_width="96dp"
+                    android:layout_height="96dp" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
@@ -291,7 +291,7 @@
                 android:weightSum="7" />
         </LinearLayout>
 
-        <!-- Study Statistics Entry Card -->
+        <!-- Study Statistics Bento Entry Card -->
         <LinearLayout
             android:id="@+id/cardHomeStatistics"
             android:layout_width="match_parent"
@@ -308,6 +308,21 @@
             android:paddingEnd="@dimen/space_md"
             android:paddingTop="@dimen/space_md"
             android:paddingBottom="@dimen/space_md">
+
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="@dimen/space_md"
+                android:background="@drawable/bg_circle_badge">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_ember"
+                    app:tint="?attr/arPrimary" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"

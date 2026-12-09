@@ -12,8 +12,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingTop="@dimen/space_md"
-        android:paddingBottom="@dimen/space_md"
+        android:paddingTop="@dimen/space_lg"
+        android:paddingBottom="@dimen/space_lg"
         android:paddingStart="@dimen/space_screen_h"
         android:paddingEnd="@dimen/space_screen_h"
         android:gravity="top">

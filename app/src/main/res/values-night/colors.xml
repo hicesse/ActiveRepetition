@@ -1,72 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Default Theme Semantic Aliases (Dark — Deep Espresso & Vibrant Amber)
+    <!-- Modern Tactile Dark Theme Semantic Aliases (Obsidian #101012 + Charcoal #18181B + Coral #FF6432 + Amber #F5B971)
          Mapped strictly from Layer 1 primitives in palette_colors.xml. -->
-    <color name="ar_bg">@color/palette_espresso_900</color>
-    <color name="ar_bg_transparent">@color/palette_espresso_900_00</color>
-    <color name="ar_surface">@color/palette_espresso_825</color>
-    <color name="ar_surface_secondary">@color/palette_espresso_950</color>
-    <color name="ar_container_soft">@color/palette_espresso_875</color>
+    <color name="ar_bg">@color/palette_obsidian_900</color>
+    <color name="ar_bg_transparent">@color/palette_obsidian_900_00</color>
+    <color name="ar_surface">@color/palette_obsidian_800</color>
+    <color name="ar_surface_secondary">@color/palette_obsidian_850</color>
+    <color name="ar_container_soft">@color/palette_obsidian_700</color>
 
-    <!-- Index Card Stack & Amber Rim-Glow -->
-    <color name="ar_card_back_1">@color/palette_espresso_800</color>
-    <color name="ar_card_back_2">@color/palette_espresso_850</color>
-    <color name="ar_card_rim">@color/palette_amber_550</color>
-    <color name="ar_card_rule">@color/palette_espresso_650</color>
+    <!-- Card Stack & Rim -->
+    <color name="ar_card_back_1">@color/palette_obsidian_750</color>
+    <color name="ar_card_back_2">@color/palette_obsidian_700</color>
+    <color name="ar_card_rim">@color/palette_obsidian_600</color>
+    <color name="ar_card_rule">@color/palette_obsidian_650</color>
 
     <!-- Brand & Accents -->
-    <color name="ar_primary">@color/palette_amber_400</color>
-    <color name="ar_primary_text">@color/palette_amber_400</color>
-    <color name="ar_primary_pressed">@color/palette_amber_600</color>
-    <color name="ar_primary_tint">@color/palette_amber_900</color>
-    <color name="ar_on_primary">@color/palette_espresso_900</color>
+    <color name="ar_primary">@color/palette_coral_500</color>
+    <color name="ar_primary_text">@color/palette_coral_400</color>
+    <color name="ar_primary_pressed">@color/palette_coral_600</color>
+    <color name="ar_primary_tint">@color/palette_coral_900</color>
+    <color name="ar_on_primary">@color/palette_obsidian_50</color>
 
-    <color name="ar_accent">@color/palette_amber_450</color>
-    <color name="ar_accent_tint">@color/palette_amber_950</color>
-    <color name="ar_on_accent">@color/palette_espresso_900</color>
+    <color name="ar_accent">@color/palette_amber_warm_400</color>
+    <color name="ar_accent_tint">@color/palette_amber_warm_900</color>
+    <color name="ar_on_accent">@color/palette_obsidian_850</color>
 
-    <!-- Ink Hierarchy (all >= 5.3:1 on ar_bg and ar_surface) -->
-    <color name="ar_text_primary">@color/palette_espresso_50</color>
-    <color name="ar_text_secondary">@color/palette_parchment_450</color>
-    <color name="ar_text_muted">@color/palette_parchment_500</color>
-    <color name="ar_on_ink">@color/palette_espresso_900</color>
-    <color name="ar_on_ink_muted">@color/palette_espresso_700</color>
+    <!-- Ink Hierarchy -->
+    <color name="ar_text_primary">@color/palette_obsidian_50</color>
+    <color name="ar_text_secondary">@color/palette_obsidian_300</color>
+    <color name="ar_text_muted">@color/palette_obsidian_400</color>
+    <color name="ar_on_ink">@color/palette_obsidian_850</color>
+    <color name="ar_on_ink_muted">@color/palette_obsidian_500</color>
 
-    <!-- Hairlines & Raised Dark Borders (>= 3.2:1 UI border contrast) -->
-    <color name="ar_divider">@color/palette_espresso_750</color>
-    <color name="ar_divider_strong">@color/palette_espresso_600</color>
-    <color name="ar_input_stroke">@color/palette_espresso_500</color>
+    <!-- Hairlines & Raised Dark Borders -->
+    <color name="ar_divider">@color/palette_obsidian_650</color>
+    <color name="ar_divider_strong">@color/palette_obsidian_550</color>
+    <color name="ar_input_stroke">@color/palette_obsidian_550</color>
 
-    <!-- Semantic & Card Catalog Cues -->
-    <color name="ar_success">@color/palette_amber_400</color>
-    <color name="ar_success_tint">@color/palette_amber_900</color>
-    <color name="ar_completed_bg">@color/palette_amber_975</color>
-    <color name="ar_completed_fg">@color/palette_amber_350</color>
-    <color name="ar_streak_bg">@color/palette_amber_915</color>
-    <color name="ar_streak_fg">@color/palette_amber_400</color>
-    <color name="ar_pip_active">@color/palette_amber_400</color>
-    <color name="ar_pip_inactive">@color/palette_espresso_550</color>
-    <color name="ar_dock_bg">@color/palette_espresso_860</color>
-    <color name="ar_dock_rim">@color/palette_espresso_600</color>
-    <color name="ar_dock_pill">@color/palette_amber_400</color>
+    <!-- Semantic & Status Cues -->
+    <color name="ar_success">@color/palette_sage_400</color>
+    <color name="ar_success_tint">@color/palette_sage_900</color>
+    <color name="ar_completed_bg">@color/palette_sage_900</color>
+    <color name="ar_completed_fg">@color/palette_sage_400</color>
+    <color name="ar_streak_bg">@color/palette_amber_warm_900</color>
+    <color name="ar_streak_fg">@color/palette_amber_warm_400</color>
+    <color name="ar_pip_active">@color/palette_coral_500</color>
+    <color name="ar_pip_inactive">@color/palette_obsidian_550</color>
+    <color name="ar_dock_bg">@color/palette_obsidian_750</color>
+    <color name="ar_dock_rim">@color/palette_obsidian_600</color>
+    <color name="ar_dock_pill">@color/palette_obsidian_50</color>
 
-    <!-- 4-Stage Subject Distribution Bar Tones (New / Learning / Maturing / Mastered) -->
-    <color name="ar_stage_new">@color/palette_amber_850</color>
-    <color name="ar_stage_learning">@color/palette_amber_750</color>
-    <color name="ar_stage_maturing">@color/palette_amber_500</color>
-    <color name="ar_stage_mastered">@color/palette_amber_400</color>
+    <!-- 4-Stage Subject Distribution Bar Tones -->
+    <color name="ar_stage_new">@color/palette_obsidian_650</color>
+    <color name="ar_stage_learning">@color/palette_amber_warm_400</color>
+    <color name="ar_stage_maturing">@color/palette_coral_500</color>
+    <color name="ar_stage_mastered">@color/palette_sage_400</color>
 
     <color name="ar_error">@color/palette_vermilion_400</color>
     <color name="ar_error_surface">@color/palette_vermilion_950</color>
 
-    <!-- Distinct Espresso-to-Burnt-Amber SM-2 Rating Ramp (0..5, all >= 4.8:1 with #FFF2D8) -->
-    <color name="ar_rate_0">@color/palette_amber_925</color>
-    <color name="ar_rate_1">@color/palette_amber_875</color>
-    <color name="ar_rate_2">@color/palette_amber_825</color>
-    <color name="ar_rate_3">@color/palette_amber_800</color>
-    <color name="ar_rate_4">@color/palette_amber_700</color>
-    <color name="ar_rate_5">@color/palette_amber_600</color>
+    <!-- Semantic SM-2 Rating Ramp (all >= 4.8:1 with #FFFFFF) -->
+    <color name="ar_rate_0">@color/palette_rate_dark_0</color>
+    <color name="ar_rate_1">@color/palette_rate_dark_1</color>
+    <color name="ar_rate_2">@color/palette_rate_dark_2</color>
+    <color name="ar_rate_3">@color/palette_rate_dark_3</color>
+    <color name="ar_rate_4">@color/palette_rate_dark_4</color>
+    <color name="ar_rate_5">@color/palette_rate_dark_5</color>
 
-    <!-- Onboarding Dialogue Scrim (~80% deep espresso) -->
-    <color name="ar_scrim">@color/palette_espresso_950_80</color>
+    <!-- Scrim -->
+    <color name="ar_scrim">@color/palette_obsidian_950_80</color>
 </resources>
