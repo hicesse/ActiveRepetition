@@ -169,7 +169,7 @@
     <string name="archivist_screen_subtitle_subject">Focused on %1$s</string>
     <string name="archivist_welcome_headline">Ask me anything about your card box.</string>
     <string name="archivist_welcome_body">I can draft flashcards from your study notes, explain how Active Repetition works, or suggest what to review next.</string>
-    <string name="archivist_local_cache_note">Chat history stays cached locally on this device only.</string>
+    <string name="archivist_local_cache_note">Messages you send and a compact subject/due summary go to the Card #00 AI proxy (Gemini) and are never stored server-side. Chat history stays cached locally on this device only.</string>
     <string name="archivist_try_asking_label">TRY ASKING</string>
     <string name="archivist_starter_draft_generic">Draft 3 flashcards about spaced repetition</string>
     <string name="archivist_starter_draft_subject">Draft 3 flashcards for %1$s</string>
@@ -692,4 +692,14 @@
     <string name="calendar_cell_many_scheduled">, %1$d cards scheduled</string>
     <string name="calendar_cell_has_completed">, has completed reviews</string>
     <string name="calendar_reviewed_card_fallback">Reviewed card</string>
+    <string name="csv_error_open_output">Unable to open destination file.</string>
+    <string name="csv_error_write_failed">File write failed.</string>
+    <string name="csv_error_open_input">Unable to open selected file.</string>
+    <string name="csv_error_read_failed">File read failed.</string>
+    <string name="sync_still_offline_feedback">Still offline. Check your connection and try again.</string>
+    <string name="sync_error_offline_cards">You\'re offline. Reconnect to sync your cards.</string>
+    <string name="sync_error_session_expired">Your session expired. Sign in again to load your cards.</string>
+    <string name="sync_error_permission">We couldn\'t verify access to this subject. Try again shortly.</string>
+    <string name="sync_error_unreachable">Couldn\'t reach the server. Check your connection and try again.</string>
+    <string name="sync_error_generic_cards">Couldn\'t load cards right now. Check your connection and try again.</string>
 </resources>

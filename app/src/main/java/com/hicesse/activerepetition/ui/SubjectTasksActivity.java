@@ -42,6 +42,7 @@ import com.hicesse.activerepetition.domain.CardFilterEngine;
 import com.hicesse.activerepetition.domain.CardFilterEngine.FilterMode;
 import com.hicesse.activerepetition.domain.CsvCardCodec;
 import com.hicesse.activerepetition.domain.DateUtils;
+import com.hicesse.activerepetition.lock.AppLockSessionTracker;
 import com.hicesse.activerepetition.model.StudyTask;
 import com.hicesse.activerepetition.model.Subject;
 
@@ -211,7 +212,7 @@ public class SubjectTasksActivity extends AppCompatActivity {
 
         findViewById(R.id.btnSubjectTasksBack).setOnClickListener(v -> finish());
         TextView txtTitle = findViewById(R.id.txtSubjectTasksTitle);
-        txtTitle.setText(subjectTitle != null ? subjectTitle : "Subject");
+        txtTitle.setText(subjectTitle != null ? subjectTitle : getString(R.string.subject_cards_default_title));
 
         txtCount = findViewById(R.id.txtSubjectTaskCount);
         TextView desc = findViewById(R.id.txtSubjectHeaderDesc);
@@ -350,7 +351,7 @@ public class SubjectTasksActivity extends AppCompatActivity {
         btnStatusRetry.setOnClickListener(v -> {
             if (isDeviceOffline(this)) {
                 TaskDialogHelper.showStyledFeedback(
-                        this, "Still offline. Check your connection and try again.");
+                        this, getString(R.string.sync_still_offline_feedback));
                 renderState();
                 return;
             }
@@ -371,10 +372,12 @@ public class SubjectTasksActivity extends AppCompatActivity {
                     TaskDialogHelper.showStyledFeedback(this, getString(R.string.csv_export_empty));
                     return true;
                 }
+                AppLockSessionTracker.suppressNextBackgroundLock();
                 exportCsvLauncher.launch(CsvTransferHelper.createExportIntent(subjectTitle));
                 return true;
             }
             if (item.getItemId() == 2) {
+                AppLockSessionTracker.suppressNextBackgroundLock();
                 importCsvLauncher.launch(CsvTransferHelper.createImportIntent());
                 return true;
             }
@@ -937,24 +940,24 @@ public class SubjectTasksActivity extends AppCompatActivity {
         }
     }
 
-    private static String friendlySyncError(@Nullable String rawError, boolean offline) {
+    private String friendlySyncError(@Nullable String rawError, boolean offline) {
         if (offline) {
-            return "You're offline. Reconnect to sync your cards.";
+            return getString(R.string.sync_error_offline_cards);
         }
         if (rawError != null) {
             String lower = rawError.toLowerCase(Locale.US);
             if (lower.contains("not signed in") || lower.contains("unauthenticated")) {
-                return "Your session expired. Sign in again to load your cards.";
+                return getString(R.string.sync_error_session_expired);
             }
             if (lower.contains("permission")) {
-                return "We couldn't verify access to this subject. Try again shortly.";
+                return getString(R.string.sync_error_permission);
             }
             if (lower.contains("unavailable") || lower.contains("network")
                     || lower.contains("offline") || lower.contains("timeout")
                     || lower.contains("resolve host")) {
-                return "Couldn't reach the server. Check your connection and try again.";
+                return getString(R.string.sync_error_unreachable);
             }
         }
-        return "Couldn't load cards right now. Check your connection and try again.";
+        return getString(R.string.sync_error_generic_cards);
     }
 }

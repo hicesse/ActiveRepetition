@@ -265,11 +265,13 @@ public class SettingsFragment extends Fragment implements MainActivity.TabRefres
                 TaskDialogHelper.showStyledFeedback(requireContext(), getString(R.string.csv_export_empty));
                 return;
             }
+            AppLockSessionTracker.suppressNextBackgroundLock();
             exportCsvLauncher.launch(CsvTransferHelper.createExportIntent(null));
         });
 
         view.findViewById(R.id.rowImportCsv).setOnClickListener(v -> {
             if (!isAdded() || isDeletingAccount) return;
+            AppLockSessionTracker.suppressNextBackgroundLock();
             importCsvLauncher.launch(CsvTransferHelper.createImportIntent());
         });
 

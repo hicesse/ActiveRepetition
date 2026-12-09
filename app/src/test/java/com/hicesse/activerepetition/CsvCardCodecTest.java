@@ -102,6 +102,12 @@ public class CsvCardCodecTest {
         assertEquals("'@SUM(A1)", CsvCardCodec.sanitizeForSpreadsheetExport("@SUM(A1)"));
         assertEquals("'\t=1+1", CsvCardCodec.sanitizeForSpreadsheetExport("\t=1+1"));
         assertEquals("'\n@A1", CsvCardCodec.sanitizeForSpreadsheetExport("\n@A1"));
+        assertEquals("' =SUM(A1:A5)", CsvCardCodec.sanitizeForSpreadsheetExport(" =SUM(A1:A5)"));
+        assertEquals("'  +cmd", CsvCardCodec.sanitizeForSpreadsheetExport("  +cmd"));
+        assertEquals("'|calc", CsvCardCodec.sanitizeForSpreadsheetExport("|calc"));
+        assertEquals("'\u000B-1+2", CsvCardCodec.sanitizeForSpreadsheetExport("\u000B-1+2"));
+        assertEquals("'\tplain-tab-shift", CsvCardCodec.sanitizeForSpreadsheetExport("\tplain-tab-shift"));
+        assertEquals("'\rplain-cr-shift", CsvCardCodec.sanitizeForSpreadsheetExport("\rplain-cr-shift"));
 
         // Safe academic strings must remain untouched
         assertEquals("What is O(n log n)?", CsvCardCodec.sanitizeForSpreadsheetExport("What is O(n log n)?"));

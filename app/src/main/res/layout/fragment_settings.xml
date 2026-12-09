@@ -94,7 +94,7 @@
                     android:id="@+id/btnEditDisplayName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/touch_target_min"
                     android:minWidth="48dp"
                     android:gravity="center"
                     android:background="@drawable/bg_pill_chip"

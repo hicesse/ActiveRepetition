@@ -1,6 +1,6 @@
 package com.hicesse.activerepetition.ui;
 
-import android.app.AlertDialog;
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -9,6 +9,7 @@ import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.data.FirestoreRepository;
@@ -96,7 +97,7 @@ public final class CsvTransferHelper {
                 byte[] utf8 = csv.getBytes(StandardCharsets.UTF_8);
                 try (OutputStream os = appCtx.getContentResolver().openOutputStream(uri, "wt")) {
                     if (os == null) {
-                        postError(callback, "Unable to open destination file.");
+                        postError(callback, appCtx.getString(R.string.csv_error_open_output));
                         return;
                     }
                     os.write(utf8);
@@ -105,7 +106,9 @@ public final class CsvTransferHelper {
                 int count = taskSnapshot.size();
                 MAIN_HANDLER.post(() -> callback.onSuccess(count));
             } catch (IOException | SecurityException e) {
-                String msg = e.getMessage() != null ? e.getMessage() : "File write failed.";
+                String msg = e.getMessage() != null
+                        ? e.getMessage()
+                        : appCtx.getString(R.string.csv_error_write_failed);
                 postError(callback, msg);
             }
         });
@@ -122,7 +125,7 @@ public final class CsvTransferHelper {
         IO_EXECUTOR.execute(() -> {
             try (InputStream is = appCtx.getContentResolver().openInputStream(uri)) {
                 if (is == null) {
-                    postError(callback, "Unable to open selected file.");
+                    postError(callback, appCtx.getString(R.string.csv_error_open_input));
                     return;
                 }
                 byte[] rawBytes = readBoundedBytes(is, CsvCardCodec.MAX_FILE_BYTES + 1);
@@ -130,7 +133,9 @@ public final class CsvTransferHelper {
                         rawBytes, fixedSubjectTitle, defaultNextReview);
                 MAIN_HANDLER.post(() -> callback.onSuccess(result));
             } catch (IOException | SecurityException e) {
-                String msg = e.getMessage() != null ? e.getMessage() : "File read failed.";
+                String msg = e.getMessage() != null
+                        ? e.getMessage()
+                        : appCtx.getString(R.string.csv_error_read_failed);
                 postError(callback, msg);
             }
         });
@@ -143,6 +148,12 @@ public final class CsvTransferHelper {
             @Nullable String fixedSubjectTitle,
             @NonNull Runnable onConfirm
     ) {
+        if (context instanceof Activity) {
+            Activity act = (Activity) context;
+            if (act.isFinishing() || act.isDestroyed()) {
+                return;
+            }
+        }
         if (parseResult.hasFatalError()) {
             new AlertDialog.Builder(context)
                     .setTitle(R.string.csv_preview_title)

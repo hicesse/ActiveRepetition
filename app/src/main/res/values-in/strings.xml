@@ -169,7 +169,7 @@
     <string name="archivist_screen_subtitle_subject">Fokus pada %1$s</string>
     <string name="archivist_welcome_headline">Tanyakan apa saja tentang kotak kartu Anda.</string>
     <string name="archivist_welcome_body">Saya bisa menyusun kartu belajar dari catatan Anda, menjelaskan cara kerja Active Repetition, atau menyarankan ulasan berikutnya.</string>
-    <string name="archivist_local_cache_note">Riwayat chat hanya tersimpan secara lokal di perangkat ini.</string>
+    <string name="archivist_local_cache_note">Pesan yang Anda kirim beserta ringkasan singkat subjek/jatuh tempo dikirim ke proksi AI Card #00 (Gemini) dan tidak pernah disimpan di server. Riwayat chat hanya tersimpan lokal di perangkat ini.</string>
     <string name="archivist_try_asking_label">COBA TANYAKAN</string>
     <string name="archivist_starter_draft_generic">Buat 3 kartu tentang pengulangan berjarak</string>
     <string name="archivist_starter_draft_subject">Buat 3 kartu untuk %1$s</string>
@@ -688,4 +688,14 @@
     <string name="calendar_cell_many_scheduled">, %1$d kartu dijadwalkan</string>
     <string name="calendar_cell_has_completed">, ada ulasan selesai</string>
     <string name="calendar_reviewed_card_fallback">Kartu diulas</string>
+    <string name="csv_error_open_output">Tidak dapat membuka berkas tujuan.</string>
+    <string name="csv_error_write_failed">Gagal menulis berkas.</string>
+    <string name="csv_error_open_input">Tidak dapat membuka berkas terpilih.</string>
+    <string name="csv_error_read_failed">Gagal membaca berkas.</string>
+    <string name="sync_still_offline_feedback">Masih luring. Periksa koneksi Anda lalu coba lagi.</string>
+    <string name="sync_error_offline_cards">Anda sedang luring. Hubungkan kembali untuk menyinkronkan kartu.</string>
+    <string name="sync_error_session_expired">Sesi Anda berakhir. Masuk kembali untuk memuat kartu Anda.</string>
+    <string name="sync_error_permission">Kami tidak dapat memverifikasi akses ke subjek ini. Coba lagi sebentar.</string>
+    <string name="sync_error_unreachable">Tidak dapat menjangkau server. Periksa koneksi Anda lalu coba lagi.</string>
+    <string name="sync_error_generic_cards">Tidak dapat memuat kartu saat ini. Periksa koneksi Anda lalu coba lagi.</string>
 </resources>

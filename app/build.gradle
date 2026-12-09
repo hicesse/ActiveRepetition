@@ -13,8 +13,12 @@ android {
         targetSdk 34
         versionCode 7
         versionName "2.4.0"
+        testInstrumentationRunner "android.test.InstrumentationTestRunner"
         buildConfigField "String", "CARD00_PROXY_URL", "\"https://active-repetition-card00.fhutka3180.workers.dev\""
     }
+
+    useLibrary 'android.test.runner'
+    useLibrary 'android.test.base'
 
     buildFeatures {
         buildConfig true
@@ -57,4 +61,5 @@ dependencies {
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303'
+    androidTestImplementation 'junit:junit:4.13.2'
 }

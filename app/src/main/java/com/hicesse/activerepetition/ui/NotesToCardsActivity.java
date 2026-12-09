@@ -44,6 +44,14 @@ public class NotesToCardsActivity extends AppCompatActivity {
     public static final String EXTRA_SUBJECT_ID = "notes_subject_id";
     public static final String EXTRA_SUBJECT_TITLE = "notes_subject_title";
 
+    private static final String STATE_CARD_COUNT = "state_notes_card_count";
+    private static final String STATE_PREFERRED_SUBJECT_ID = "state_notes_subject_id";
+    private static final String STATE_AI_REPLY = "state_notes_ai_reply";
+    private static final String STATE_DRAFT_TITLES = "state_notes_draft_titles";
+    private static final String STATE_DRAFT_NOTES = "state_notes_draft_notes";
+    private static final String STATE_DRAFT_SUBJECTS = "state_notes_draft_subjects";
+    private static final String STATE_DRAFT_SELECTED = "state_notes_draft_selected";
+
     @NonNull
     public static Intent createIntent(
             @NonNull Context context,
@@ -115,6 +123,14 @@ public class NotesToCardsActivity extends AppCompatActivity {
 
         preferredSubjectId = getIntent().getStringExtra(EXTRA_SUBJECT_ID);
         preferredSubjectTitle = getIntent().getStringExtra(EXTRA_SUBJECT_TITLE);
+        if (savedInstanceState != null) {
+            desiredCardCount = NotesGenerationPolicy.clampCardCount(
+                    savedInstanceState.getInt(STATE_CARD_COUNT, NotesGenerationPolicy.DEFAULT_CARD_COUNT));
+            String savedSubId = savedInstanceState.getString(STATE_PREFERRED_SUBJECT_ID);
+            if (savedSubId != null && !savedSubId.isEmpty()) {
+                preferredSubjectId = savedSubId;
+            }
+        }
 
         findViewById(R.id.btnNotesBack).setOnClickListener(v -> finish());
 
@@ -163,7 +179,67 @@ public class NotesToCardsActivity extends AppCompatActivity {
             showUnavailableError(getString(R.string.notes_ai_paused_error));
         }
 
+        if (savedInstanceState != null) {
+            restoreDraftsFromState(savedInstanceState);
+        }
+
         listenSubjects();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_CARD_COUNT, desiredCardCount);
+        Subject selectedSubject = getSelectedSubject();
+        if (selectedSubject != null && selectedSubject.getId() != null) {
+            outState.putString(STATE_PREFERRED_SUBJECT_ID, selectedSubject.getId());
+        } else if (preferredSubjectId != null) {
+            outState.putString(STATE_PREFERRED_SUBJECT_ID, preferredSubjectId);
+        }
+        List<EditableDraftCard> drafts = adapter != null ? adapter.getDrafts() : null;
+        if (drafts != null && !drafts.isEmpty()
+                && layoutDraftsSection.getVisibility() == View.VISIBLE) {
+            outState.putString(STATE_AI_REPLY,
+                    txtAiReply.getText() != null ? txtAiReply.getText().toString() : "");
+            ArrayList<String> titles = new ArrayList<>(drafts.size());
+            ArrayList<String> notes = new ArrayList<>(drafts.size());
+            ArrayList<String> suggested = new ArrayList<>(drafts.size());
+            boolean[] selectedFlags = new boolean[drafts.size()];
+            for (int i = 0; i < drafts.size(); i++) {
+                EditableDraftCard d = drafts.get(i);
+                titles.add(d.getTitle());
+                notes.add(d.getNotes());
+                suggested.add(d.getSuggestedSubject());
+                selectedFlags[i] = d.isSelected();
+            }
+            outState.putStringArrayList(STATE_DRAFT_TITLES, titles);
+            outState.putStringArrayList(STATE_DRAFT_NOTES, notes);
+            outState.putStringArrayList(STATE_DRAFT_SUBJECTS, suggested);
+            outState.putBooleanArray(STATE_DRAFT_SELECTED, selectedFlags);
+        }
+    }
+
+    private void restoreDraftsFromState(@NonNull Bundle state) {
+        ArrayList<String> titles = state.getStringArrayList(STATE_DRAFT_TITLES);
+        ArrayList<String> notes = state.getStringArrayList(STATE_DRAFT_NOTES);
+        ArrayList<String> suggested = state.getStringArrayList(STATE_DRAFT_SUBJECTS);
+        boolean[] selectedFlags = state.getBooleanArray(STATE_DRAFT_SELECTED);
+        if (titles == null || titles.isEmpty()) {
+            return;
+        }
+        List<EditableDraftCard> restored = new ArrayList<>(titles.size());
+        for (int i = 0; i < titles.size(); i++) {
+            String t = titles.get(i) != null ? titles.get(i) : "";
+            String n = (notes != null && i < notes.size() && notes.get(i) != null) ? notes.get(i) : "";
+            String s = (suggested != null && i < suggested.size() && suggested.get(i) != null) ? suggested.get(i) : "";
+            boolean sel = selectedFlags == null || i >= selectedFlags.length || selectedFlags[i];
+            EditableDraftCard card = new EditableDraftCard(t, n, s, sel);
+            restored.add(card);
+        }
+        layoutError.setVisibility(View.GONE);
+        layoutDraftsSection.setVisibility(View.VISIBLE);
+        txtAiReply.setText(state.getString(STATE_AI_REPLY, ""));
+        adapter.setDrafts(restored);
     }
 
     @Override

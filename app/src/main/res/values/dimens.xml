@@ -38,4 +38,7 @@
     <dimen name="pip_size">7dp</dimen>
     <dimen name="dock_height">64dp</dimen>
     <dimen name="floating_dock_clearance">124dp</dimen>
+    <dimen name="review_card_min_height">410dp</dimen>
+    <dimen name="review_card_body_min_height">346dp</dimen>
+    <dimen name="review_deck_bottom_margin">32dp</dimen>
 </resources>

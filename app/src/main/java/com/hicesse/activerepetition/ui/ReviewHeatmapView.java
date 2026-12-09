@@ -26,8 +26,8 @@ import java.util.List;
 public class ReviewHeatmapView extends View {
 
     private static final int[] MARKER_ROWS = new int[] { 0, 2, 4 };
-    private static final String[] MARKER_LETTERS = new String[] { "M", "W", "F" };
 
+    private final String[] markerLetters = new String[] { "M", "W", "F" };
     private final Paint[] levelPaints = new Paint[5];
     private final Paint futurePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint todayStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -77,6 +77,10 @@ public class ReviewHeatmapView extends View {
         dayLabelPaint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 10f, dm));
         dayLabelPaint.setColor(ThemeColors.resolve(context, R.attr.arTextMuted));
         dayLabelPaint.setTypeface(loadFontSafe(context, R.font.dm_sans_medium, Typeface.SANS_SERIF));
+
+        markerLetters[0] = context.getString(R.string.calendar_weekday_mon_short);
+        markerLetters[1] = context.getString(R.string.calendar_weekday_wed_short);
+        markerLetters[2] = context.getString(R.string.calendar_weekday_fri_short);
 
         setContentDescription(context.getString(R.string.stats_heatmap_cd, 0, 0));
     }
@@ -134,7 +138,7 @@ public class ReviewHeatmapView extends View {
         float textOffset = -(fm.ascent + fm.descent) / 2f;
         for (int m = 0; m < MARKER_ROWS.length; m++) {
             float cy = startY + MARKER_ROWS[m] * (cellSize + gap) + cellSize / 2f;
-            canvas.drawText(MARKER_LETTERS[m], padL, cy + textOffset, dayLabelPaint);
+            canvas.drawText(markerLetters[m], padL, cy + textOffset, dayLabelPaint);
         }
 
         for (int c = 0; c < cols; c++) {
