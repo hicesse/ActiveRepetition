@@ -7,14 +7,14 @@
     <string name="auth_headline">Sign in to your card box.</string>
     <string name="auth_subtitle">Your spaced repetition schedule syncs automatically across devices.</string>
     <string name="auth_card_strip">GOOGLE SIGN IN</string>
-    <string name="auth_card_description">Continue with your personal @gmail.com account to sync your subjects, cards, and daily streaks.</string>
+    <string name="auth_card_description">Continue with a verified Google account to sync your subjects, cards, and daily streaks.</string>
     <string name="auth_continue_google">Continue with Google</string>
     <string name="auth_signing_in">Signing in…</string>
     <string name="auth_loading_status">Connecting to your Google account…</string>
     <string name="auth_offline_title">You\'re offline</string>
     <string name="auth_offline_message">Connect to the internet to sign in with Google.</string>
-    <string name="auth_error_gmail_only">Only @gmail.com accounts are supported. Choose a personal Gmail address to continue.</string>
-    <string name="auth_footer_note">Personal @gmail.com accounts only.</string>
+    <string name="auth_error_gmail_only">Disposable or unverified email domains are not allowed. Choose a verified Google account to continue.</string>
+    <string name="auth_footer_note">Verified Google accounts (disposable/spam domains blocked).</string>
 
     <!-- Google-only Delete Account Flow -->
     <string name="delete_account_dialog_title">Delete account</string>
@@ -128,7 +128,7 @@
     <string name="app_lock_wrong_passcode">Incorrect passcode. Try again.</string>
     <string name="app_lock_forgot_action">Forgot passcode? Sign out</string>
     <string name="app_lock_forgot_title">Sign out to reset lock?</string>
-    <string name="app_lock_forgot_message">Signing out clears the local Study Lock on this device. Sign back in with your @gmail.com account to access your synced cards.</string>
+    <string name="app_lock_forgot_message">Signing out clears the local Study Lock on this device. Sign back in with your verified Google account to access your synced cards.</string>
     <string name="app_lock_forgot_confirm">Sign out</string>
 
     <!-- Card #00 Local Chat Cache & Auto-Clean -->

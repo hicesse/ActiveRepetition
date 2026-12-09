@@ -208,7 +208,7 @@ public final class GoogleSignInHelper {
         }
 
         String email = googleCredential.getId();
-        if (!GmailValidator.isAllowedGmail(email)) {
+        if (!GmailValidator.isAllowedGoogleEmail(email)) {
             callback.onRejectedNonGmail(email);
             return;
         }
@@ -226,6 +226,11 @@ public final class GoogleSignInHelper {
                     FirebaseUser user = authResult.getUser();
                     if (user == null) {
                         callback.onError("Sign-in succeeded, but your user session is missing.");
+                        return;
+                    }
+                    if (!user.isEmailVerified()) {
+                        FirebaseAuth.getInstance().signOut();
+                        callback.onError("Please verify your Google account email before signing in.");
                         return;
                     }
                     boolean isNewUser = authResult.getAdditionalUserInfo() != null
@@ -249,10 +254,10 @@ public final class GoogleSignInHelper {
         }
 
         String chosenEmail = googleCredential.getId();
-        if (!GmailValidator.isAllowedGmail(chosenEmail)) {
-            Log.w(TAG_ACCOUNT_DELETION, "Reauth rejected non-@gmail.com account; nothing deleted.");
+        if (!GmailValidator.isAllowedGoogleEmail(chosenEmail)) {
+            Log.w(TAG_ACCOUNT_DELETION, "Reauth rejected blocked/invalid Google account; nothing deleted.");
             callback.onWrongAccount(
-                    "Only @gmail.com accounts are supported. Account deletion was cancelled.");
+                    "This Google account domain is not supported. Account deletion was cancelled.");
             return;
         }
 
@@ -345,7 +350,7 @@ public final class GoogleSignInHelper {
     @NonNull
     public static String mapCredentialException(@Nullable GetCredentialException e) {
         if (e instanceof NoCredentialException) {
-            return "No Google account found on this device. Add a @gmail.com account in Android Settings and try again.";
+            return "No Google account found on this device. Add a Google account in Android Settings and try again.";
         }
         if (e instanceof GetCredentialInterruptedException) {
             return "Sign-in was interrupted. Please try again.";
