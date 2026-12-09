@@ -187,6 +187,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:text="@string/stats_kpi_total_cards"
                         android:textAppearance="@style/TextAppearance.AR.Label" />
 
@@ -195,6 +197,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="15sp"
+                        app:autoSizeMaxTextSize="26sp"
                         android:fontFamily="@font/jetbrains_mono_semibold"
                         android:textColor="?attr/arTextPrimary"
                         android:textSize="26sp" />
@@ -211,6 +217,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:text="@string/stats_kpi_subjects"
                         android:textAppearance="@style/TextAppearance.AR.Label" />
 
@@ -219,6 +227,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="15sp"
+                        app:autoSizeMaxTextSize="26sp"
                         android:fontFamily="@font/jetbrains_mono_semibold"
                         android:textColor="?attr/arTextPrimary"
                         android:textSize="26sp" />
@@ -245,6 +257,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:text="@string/stats_kpi_reviews_30d"
                         android:textAppearance="@style/TextAppearance.AR.Label" />
 
@@ -253,6 +267,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="15sp"
+                        app:autoSizeMaxTextSize="26sp"
                         android:fontFamily="@font/jetbrains_mono_semibold"
                         android:textColor="?attr/arTextPrimary"
                         android:textSize="26sp" />
@@ -269,6 +287,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:text="@string/stats_kpi_retention_30d"
                         android:textAppearance="@style/TextAppearance.AR.Label" />
 
@@ -277,6 +297,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="15sp"
+                        app:autoSizeMaxTextSize="26sp"
                         android:fontFamily="@font/jetbrains_mono_semibold"
                         android:textColor="?attr/arPrimaryText"
                         android:textSize="26sp" />
@@ -303,6 +327,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:text="@string/stats_kpi_streak"
                         android:textAppearance="@style/TextAppearance.AR.Label" />
 
@@ -311,6 +337,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="15sp"
+                        app:autoSizeMaxTextSize="22sp"
                         android:fontFamily="@font/jetbrains_mono_semibold"
                         android:textColor="?attr/arTextPrimary"
                         android:textSize="22sp" />
@@ -327,6 +357,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:text="@string/stats_kpi_starred"
                         android:textAppearance="@style/TextAppearance.AR.Label" />
 
@@ -335,6 +367,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="15sp"
+                        app:autoSizeMaxTextSize="22sp"
                         android:fontFamily="@font/jetbrains_mono_semibold"
                         android:textColor="?attr/arTextPrimary"
                         android:textSize="22sp" />

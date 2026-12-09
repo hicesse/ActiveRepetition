@@ -2,9 +2,11 @@ package com.hicesse.activerepetition.ui;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.view.View;
@@ -15,7 +17,11 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseAuth;
@@ -57,11 +63,32 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (controller != null) {
+            controller.setAppearanceLightStatusBars(false);
+            controller.setAppearanceLightNavigationBars(false);
+        }
+
         setContentView(R.layout.activity_login);
 
         rootScroll = findViewById(R.id.rootLogin);
-        WindowInsetsHelper.applyTopBottomInsets(rootScroll);
-        WindowInsetsHelper.setStatusBarColorAttr(this, R.attr.arBg);
+        final int padL = rootScroll.getPaddingLeft();
+        final int padT = rootScroll.getPaddingTop();
+        final int padR = rootScroll.getPaddingRight();
+        final int padB = rootScroll.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(rootScroll, (v, insets) -> {
+            Insets sys = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(padL + sys.left, padT + sys.top, padR + sys.right, padB + sys.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(rootScroll);
 
         ViewCompat.setAccessibilityHeading(findViewById(R.id.txtLoginHeadline), true);
 
@@ -72,7 +99,11 @@ public class LoginActivity extends AppCompatActivity {
 
         connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
 
-        btnContinueGoogle.setOnClickListener(v -> startGoogleSignIn());
+        TactileFeedback.attachPressSpring(btnContinueGoogle);
+        btnContinueGoogle.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
+            startGoogleSignIn();
+        });
         updateConnectivityUi(isOnline());
     }
 

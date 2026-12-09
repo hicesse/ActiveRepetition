@@ -148,7 +148,7 @@
             android:id="@+id/scrollSubjectsEmpty"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipChildren="false"
+            android:clipChildren="true"
             android:clipToPadding="false"
             android:visibility="gone">
 
@@ -226,7 +226,7 @@
             android:id="@+id/recyclerSubjects"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipChildren="false"
+            android:clipChildren="true"
             android:clipToPadding="false"
             android:paddingStart="@dimen/space_screen_h"
             android:paddingEnd="@dimen/space_screen_h"

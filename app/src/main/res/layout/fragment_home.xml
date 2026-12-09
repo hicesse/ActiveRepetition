@@ -5,42 +5,35 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/arBg"
-    android:clipChildren="false"
-    android:clipToPadding="false"
+    android:clipChildren="true"
+    android:clipToPadding="true"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:clipChildren="false"
-        android:clipToPadding="false"
+        android:clipChildren="true"
+        android:clipToPadding="true"
         android:paddingStart="@dimen/space_screen_h"
         android:paddingEnd="@dimen/space_screen_h"
         android:paddingTop="@dimen/space_xl"
         android:paddingBottom="@dimen/floating_dock_clearance">
 
-        <!-- Tactile Header Cluster: Avatar Ring + Greeting + Ember Streak Pill -->
+        <!-- Tactile Header Cluster: Transparent Brand Logo + Greeting + Ember Streak Pill -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
-            <FrameLayout
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+            <ImageView
+                android:layout_width="42dp"
+                android:layout_height="42dp"
                 android:layout_marginEnd="@dimen/space_md"
-                android:background="@drawable/bg_avatar_ring">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_nav_review_filled"
-                    app:tint="#141416"
-                    android:contentDescription="@null" />
-            </FrameLayout>
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_brand_logo"
+                android:contentDescription="@null" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -53,6 +46,8 @@
                     android:id="@+id/txtGreetingLine"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     android:textAppearance="@style/TextAppearance.AR.Title"
                     android:textSize="17sp"
                     android:textStyle="bold"
@@ -63,6 +58,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     android:textAppearance="@style/TextAppearance.AR.Meta"
                     tools:text="FRI, NOV 27" />
             </LinearLayout>
@@ -199,28 +196,40 @@
             app:strokeWidth="1dp"
             app:strokeColor="?attr/arCardRim">
 
-            <FrameLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="220dp">
+                android:minHeight="196dp">
 
                 <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
                     android:scaleType="centerCrop"
                     android:src="@drawable/img_hero_ambient"
-                    android:contentDescription="@null" />
+                    android:contentDescription="@null"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
 
                 <View
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_hero_photo_scrim" />
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:background="@drawable/bg_hero_photo_scrim"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="@dimen/space_xl">
+                    android:padding="@dimen/space_lg"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -278,8 +287,8 @@
                         <!-- Right Block: Daily Progress Arc ("3/4 done") -->
                         <com.hicesse.activerepetition.ui.DailyProgressArcView
                             android:id="@+id/viewDailyProgressArc"
-                            android:layout_width="96dp"
-                            android:layout_height="96dp" />
+                            android:layout_width="84dp"
+                            android:layout_height="84dp" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
@@ -293,7 +302,7 @@
                         android:text="@string/common_begin_review"
                         android:visibility="gone" />
                 </LinearLayout>
-            </FrameLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Tactile Warm Taupe 7-Day Week Strip Bento Container -->
@@ -304,7 +313,7 @@
             android:layout_marginTop="@dimen/space_lg"
             android:orientation="vertical"
             android:background="@drawable/bg_taupe_card"
-            android:paddingStart="@dimen/space_lg"
+            android:paddingStart="@dimen/space_md"
             android:paddingEnd="@dimen/space_md"
             android:paddingTop="@dimen/space_xs"
             android:paddingBottom="@dimen/space_md">
@@ -329,6 +338,8 @@
                     android:gravity="center"
                     android:paddingStart="@dimen/space_md"
                     android:paddingEnd="@dimen/space_md"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     android:background="?attr/selectableItemBackground"
                     android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"
@@ -341,7 +352,6 @@
                 android:id="@+id/containerWeekStrip"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/space_md"
                 android:orientation="horizontal"
                 android:weightSum="7" />
         </LinearLayout>
@@ -437,6 +447,8 @@
                     android:gravity="center"
                     android:paddingStart="@dimen/space_md"
                     android:paddingEnd="@dimen/space_xs"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     android:background="?attr/selectableItemBackground"
                     android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"

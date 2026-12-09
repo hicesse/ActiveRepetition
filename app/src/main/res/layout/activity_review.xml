@@ -367,8 +367,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:clipChildren="false"
-            android:clipToPadding="false"
+            android:clipChildren="true"
+            android:clipToPadding="true"
             android:visibility="gone">
 
             <!-- Vertically Centered Card Deck Stage -->
@@ -376,8 +376,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:clipChildren="false"
-                android:clipToPadding="false"
+                android:clipChildren="true"
+                android:clipToPadding="true"
                 android:paddingStart="@dimen/space_screen_h"
                 android:paddingEnd="@dimen/space_screen_h"
                 android:paddingTop="@dimen/space_md"
@@ -389,8 +389,9 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:layout_marginBottom="@dimen/review_deck_bottom_margin"
-                    android:clipChildren="false"
-                    android:clipToPadding="false">
+                    android:paddingBottom="22dp"
+                    android:clipChildren="true"
+                    android:clipToPadding="true">
 
                     <!-- Back Card 2 (visible when >= 2 cards remain behind) -->
                     <View
@@ -399,8 +400,8 @@
                         android:layout_height="0dp"
                         android:layout_marginStart="24dp"
                         android:layout_marginEnd="24dp"
-                        android:translationY="@dimen/card_stack_offset_2"
-                        android:rotation="1.8"
+                        android:translationY="18dp"
+                        android:rotation="0"
                         android:importantForAccessibility="no"
                         android:background="@drawable/bg_card_stack_2"
                         app:layout_constraintTop_toTopOf="@id/cardActiveFront"
@@ -415,8 +416,8 @@
                         android:layout_height="0dp"
                         android:layout_marginStart="12dp"
                         android:layout_marginEnd="12dp"
-                        android:translationY="@dimen/card_stack_offset_1"
-                        android:rotation="-1.4"
+                        android:translationY="10dp"
+                        android:rotation="0"
                         android:importantForAccessibility="no"
                         android:background="@drawable/bg_card_stack_1"
                         app:layout_constraintTop_toTopOf="@id/cardActiveFront"
@@ -665,8 +666,8 @@
                     android:layout_height="60dp"
                     android:orientation="horizontal"
                     android:background="@android:color/transparent"
-                    android:clipChildren="false"
-                    android:clipToPadding="false"
+                    android:clipChildren="true"
+                    android:clipToPadding="true"
                     android:weightSum="6">
 
                     <TextView
