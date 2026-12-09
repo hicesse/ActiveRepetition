@@ -39,6 +39,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.hicesse.activerepetition.R;
+import com.hicesse.activerepetition.ai.ArchivistConfigPreferences;
 import com.hicesse.activerepetition.data.FirestoreRepository;
 import com.hicesse.activerepetition.domain.CardDifficulty;
 import com.hicesse.activerepetition.domain.DateUtils;
@@ -90,9 +91,28 @@ public final class TaskDialogHelper {
         MaterialButton btnPickDate = view.findViewById(R.id.btnSheetPickDate);
         MaterialButton btnToday = view.findViewById(R.id.btnSheetToday);
         MaterialButton btnSave = view.findViewById(R.id.btnSheetSaveTask);
+        MaterialButton btnGenerateFromNotes = view.findViewById(R.id.btnSheetGenerateFromNotes);
 
         txtTitle.setText(editingTask == null ? "New card" : "Edit card");
         btnSave.setText(editingTask == null ? "Add Card" : "Save Changes");
+
+        if (editingTask == null && ArchivistConfigPreferences.isAiEnabled(context)) {
+            btnGenerateFromNotes.setVisibility(View.VISIBLE);
+            btnGenerateFromNotes.setOnClickListener(v -> {
+                Subject selected = (Subject) subjectSpinner.getSelectedItem();
+                String chosenSubjectId = selected != null
+                        ? selected.getId()
+                        : (fixedSubjectId != null ? fixedSubjectId : subjects.get(0).getId());
+                String chosenSubjectTitle = selected != null
+                        ? selected.getTitle()
+                        : subjects.get(0).getTitle();
+                sheet.dismiss();
+                context.startActivity(NotesToCardsActivity.createIntent(
+                        context, chosenSubjectId, chosenSubjectTitle));
+            });
+        } else {
+            btnGenerateFromNotes.setVisibility(View.GONE);
+        }
 
         ArrayAdapter<Subject> adapter = new ArrayAdapter<>(
                 context, R.layout.item_spinner_subject, subjects);

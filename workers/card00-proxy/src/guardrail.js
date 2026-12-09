@@ -38,10 +38,10 @@ const JAILBREAK_PATTERNS = [
 const FLASHCARD_INTENT_PATTERN =
   /\b(flashcards?|study\s+cards?|draft\s+\d*\s*cards?|make\s+\d*\s*cards?|create\s+\d*\s*cards?|buatkan\s+\d*\s*(flashcard|kartu)|bikin\s+\d*\s*(flashcard|kartu))\b/i;
 
+const FENCE_CODE_PATTERN = /```[\s\S]*```/;
+
 /** Direct coding / debugging / code-generation request patterns (EN + ID). */
 const CODING_REQUEST_PATTERNS = [
-  // Fenced code blocks pasted by user
-  /```[\s\S]*```/,
   // Explicit write/generate/implement code requests (EN)
   /\b(write|generate|create|build|implement|code|give\s+me)\s+(me\s+)?(a\s+|an\s+|the\s+)?(complete\s+|working\s+)?(python|java|javascript|typescript|c\+\+|c#|golang|go|rust|php|ruby|kotlin|swift|sql|bash|shell|html|css|react|node\.?js)\s+(code|script|program|function|class|app|bot|query|algorithm|solution)\b/i,
   /\b(write|generate|implement)\s+(a\s+|the\s+)?(code|script|function|regex|sql\s+query)\s+(to|for|that)\b/i,
@@ -88,7 +88,8 @@ function normalizeForScan(text) {
  * Evaluates a user's incoming message BEFORE calling any AI provider.
  * Returns { allowed: true } or { allowed: false, reason, reply }.
  */
-export function evaluateInputGuardrail(rawMessage) {
+export function evaluateInputGuardrail(rawMessage, options = {}) {
+  const isNotesMode = options?.mode === "generate_notes";
   const text = normalizeForScan(rawMessage);
   if (!text) {
     return { allowed: true, reason: null, reply: null };
@@ -104,7 +105,15 @@ export function evaluateInputGuardrail(rawMessage) {
     }
   }
 
-  const asksForFlashcards = FLASHCARD_INTENT_PATTERN.test(text);
+  if (!isNotesMode && FENCE_CODE_PATTERN.test(text)) {
+    return {
+      allowed: false,
+      reason: "coding_request",
+      reply: REFUSAL_CODING,
+    };
+  }
+
+  const asksForFlashcards = isNotesMode || FLASHCARD_INTENT_PATTERN.test(text);
 
   for (const pattern of CODING_REQUEST_PATTERNS) {
     if (pattern.test(text)) {

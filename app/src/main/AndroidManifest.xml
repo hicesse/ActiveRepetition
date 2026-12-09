@@ -51,6 +51,11 @@
             android:windowSoftInputMode="adjustResize|stateHidden" />
 
         <activity
+            android:name=".ui.NotesToCardsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+
+        <activity
             android:name=".ui.AppLockActivity"
             android:exported="false"
             android:launchMode="singleTop"

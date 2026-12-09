@@ -147,6 +147,16 @@ public class ArchivistChatActivity extends AppCompatActivity {
 
         findViewById(R.id.btnArchivistBack).setOnClickListener(v -> finishWithReveal());
         findViewById(R.id.btnArchivistMenu).setOnClickListener(this::showOverflowMenu);
+        View layoutNotesEntry = findViewById(R.id.layoutArchivistNotesEntry);
+        View btnFromNotes = findViewById(R.id.btnArchivistFromNotes);
+        if (ArchivistConfigPreferences.isAiEnabled(this)) {
+            if (layoutNotesEntry != null) layoutNotesEntry.setVisibility(View.VISIBLE);
+            if (btnFromNotes != null) {
+                btnFromNotes.setOnClickListener(v -> openNotesToCards());
+            }
+        } else {
+            if (layoutNotesEntry != null) layoutNotesEntry.setVisibility(View.GONE);
+        }
 
         TextView txtSubtitle = findViewById(R.id.txtArchivistSubtitle);
         if (!TextUtils.isEmpty(snapshot.getActiveSubjectTitle())) {
@@ -616,11 +626,26 @@ public class ArchivistChatActivity extends AppCompatActivity {
         );
     }
 
+    private void openNotesToCards() {
+        startActivity(NotesToCardsActivity.createIntent(
+                this,
+                snapshot.getActiveSubjectId(),
+                snapshot.getActiveSubjectTitle()
+        ));
+    }
+
     private void showOverflowMenu(@NonNull View anchor) {
         PopupMenu popup = new PopupMenu(this, anchor);
-        popup.getMenu().add(0, 1, 0, R.string.archivist_menu_auto_delete);
-        popup.getMenu().add(0, 2, 1, R.string.archivist_menu_clear_cache);
+        if (ArchivistConfigPreferences.isAiEnabled(this)) {
+            popup.getMenu().add(0, 3, 0, R.string.archivist_menu_generate_notes);
+        }
+        popup.getMenu().add(0, 1, 1, R.string.archivist_menu_auto_delete);
+        popup.getMenu().add(0, 2, 2, R.string.archivist_menu_clear_cache);
         popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 3) {
+                openNotesToCards();
+                return true;
+            }
             if (item.getItemId() == 1) {
                 ChatCacheSheetHelper.showRetentionSheet(this, currentUid, retentionDays -> {
                     loadLocalHistory();
