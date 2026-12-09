@@ -122,3 +122,17 @@
 | **7 Core Client Needs (`CN-1`..`CN-7`):** `CN-1` Color-coded course organization & mastery tracking; `CN-2` Automatic SM-2 0–5 scheduling; `CN-3` Daily Today dashboard with progress arc & streak; `CN-4` Distraction-free physical index card active-recall desk; `CN-5` Cross-device cloud sync + instant offline reviews; `CN-6` Interactive first-run onboarding with playable sample card; `CN-7` Daily reminder alarms + optional local Study Lock passcode | `docs/_inputs/ActiveRepetition_Presentation.pdf.pdf` (Slides 02/12 & 03/12) | High |
 | **Pitch Snapshot vs `v2.4.0` Commit `a3f9e2b`:** Slides 01, 03, 04, 05, 11 reflect `v2.3.5` numbers (`6 Activities`, `53/53 JUnit 4 Unit Tests across 8 Suites`), while Slide 12 lists Muhammad Ghiffari as `Backend | AI System`; `v2.4.0` (`a3f9e2b`) subsequently landed Card #00 AI (`ArchivistChatActivity` = 7th Activity, `+15` Android unit tests = `68`, `+12` Worker unit tests) | `docs/_inputs/ActiveRepetition_Presentation.pdf.pdf` (Slides 01, 04, 05, 11, 12), `README.md:110,127,133` | High |
 | **Pitch Future Roadmap Continuity:** Slide 12 Future Roadmap explicitly listed *"Deck Import & Widgets: CSV / Anki .apkg import"*, which **F5 (CSV Import/Export)** delivers directly in `v2.5.0` | `docs/_inputs/ActiveRepetition_Presentation.pdf.pdf` (Slide 12/12) | High |
+
+---
+
+## 5. Phase 2 Feature Implementation Evidence (`release/2.5.0`)
+
+### 5.1 F1 — Visible Rubric Form & Card Attributes (Merged at `93f170b`)
+
+| Claim | file:line | Confidence |
+| :--- | :--- | :--- |
+| `CardDifficulty` maps `"easy"` -> `2.70`, `"normal"` -> `2.50`, `"hard"` -> `2.10` (`Locale.US` normalized) and blocks recalculating Ease Factor on previously reviewed cards (`shouldRecalculateInitialEaseFactor`), leaving `Sm2Algorithm` (`0` diff lines) untouched | `app/src/main/java/com/hicesse/activerepetition/domain/CardDifficulty.java:16-58` | High |
+| `StudyTask` adds backward-compatible optional fields `difficulty` (default `"normal"`) and boxed `starred` (`Boolean.FALSE`) with null-safe getters/setters and `@Exclude isStarred()` | `app/src/main/java/com/hicesse/activerepetition/model/StudyTask.java:24-25`, `app/src/main/java/com/hicesse/activerepetition/model/StudyTask.java:59-72` | High |
+| `FirestoreRepository` preserves 5-arg `createTask` and 6-arg `updateTask` signatures while adding F1 overloads setting initial EF on create and conditionally recalculating EF only on unreviewed cards | `app/src/main/java/com/hicesse/activerepetition/data/FirestoreRepository.java:320-449` | High |
+| `bottom_sheet_task.xml` & `TaskDialogHelper` always display Subject `Spinner` alongside text inputs, `rgSheetDifficulty` (`MaterialRadioButton` Easy/Normal/Hard), `cbSheetStarred` (`MaterialCheckBox`), and `MaterialButton`s; `item_ledger_row.xml` & `LedgerRowAdapter` display star icon + `EASY`/`HARD` badges | `app/src/main/res/layout/bottom_sheet_task.xml:31-160`, `app/src/main/java/com/hicesse/activerepetition/ui/TaskDialogHelper.java:88-237`, `app/src/main/res/layout/item_ledger_row.xml:52-68`, `app/src/main/java/com/hicesse/activerepetition/ui/LedgerRowAdapter.java:116-132`, `app/src/main/res/drawable/ic_star.xml:1-10` | High |
+| F1 Verification: `./gradlew testDebugUnitTest assembleDebug lint` passed — **`74/74` JUnit 4 tests across `12` suites** (`+6` in `CardDifficultyTest`), debug APK built, `0` lint errors (`333` baseline warnings, `0` new) | `app/src/test/java/com/hicesse/activerepetition/CardDifficultyTest.java:16-135` | High |
