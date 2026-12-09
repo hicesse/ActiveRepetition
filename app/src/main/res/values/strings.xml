@@ -726,4 +726,9 @@
     <string name="notes_photo_privacy_hint">Photo is resized on-device (EXIF removed), sent only to draft cards, and never stored on our server.</string>
     <string name="notes_scanned_pdf_attached">Scanned PDF detected — Page 1 attached as an image for AI.</string>
     <string name="notes_photo_err_failed">Couldn\'t prepare this image. Try a clearer JPEG/PNG photo.</string>
+
+    <!-- Text-to-Speech Card Playback (S3) -->
+    <string name="review_speak_card_cd">Read card aloud</string>
+    <string name="review_stop_speak_cd">Stop reading aloud</string>
+    <string name="review_tts_unavailable">Text-to-speech voice engine is unavailable on this device.</string>
 </resources>

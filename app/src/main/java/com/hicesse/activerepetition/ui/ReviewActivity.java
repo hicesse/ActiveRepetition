@@ -6,6 +6,8 @@ import android.animation.ValueAnimator;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
@@ -17,6 +19,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -24,6 +27,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.hicesse.activerepetition.R;
 import com.hicesse.activerepetition.data.FirestoreRepository;
+import com.hicesse.activerepetition.domain.CardSpeechFormatter;
 import com.hicesse.activerepetition.domain.DateUtils;
 import com.hicesse.activerepetition.domain.Sm2Algorithm;
 import com.hicesse.activerepetition.domain.StatsCalculator;
@@ -116,7 +120,11 @@ public class ReviewActivity extends AppCompatActivity {
     private View viewCardSubjectBand;
     private TextView txtCardSubjectLabel;
     private final View[] stagePips = new View[5];
+    private ImageButton btnCardSpeak;
     private ImageButton btnCardInfo;
+    @Nullable private TextToSpeech tts;
+    private boolean ttsReady = false;
+    private boolean isSpeaking = false;
     private ScrollView scrollCardBody;
     private TextView txtCardTitle;
     private View layoutRevealedContent;
@@ -212,6 +220,7 @@ public class ReviewActivity extends AppCompatActivity {
         stagePips[2] = findViewById(R.id.pipStage3);
         stagePips[3] = findViewById(R.id.pipStage4);
         stagePips[4] = findViewById(R.id.pipStage5);
+        btnCardSpeak = findViewById(R.id.btnCardSpeak);
         btnCardInfo = findViewById(R.id.btnCardInfo);
         scrollCardBody = findViewById(R.id.scrollCardBody);
         txtCardTitle = findViewById(R.id.txtCardTitle);
@@ -237,6 +246,16 @@ public class ReviewActivity extends AppCompatActivity {
         findViewById(R.id.layoutCardBodyTapTarget).setOnClickListener(revealTrigger);
         txtTapToReveal.setOnClickListener(revealTrigger);
         txtRatingHint.setOnClickListener(revealTrigger);
+
+        if (btnCardSpeak != null) {
+            TactileFeedback.attachPressSpring(btnCardSpeak);
+            btnCardSpeak.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
+                toggleSpeakCurrentCard();
+            });
+            updateSpeakButtonUi();
+        }
+        initTextToSpeech();
 
         btnCardInfo.setOnClickListener(v -> {
             infoExpanded = !infoExpanded;
@@ -518,6 +537,7 @@ public class ReviewActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         super.onStop();
+        stopSpeech();
         if (subjectsReg != null) { subjectsReg.remove(); subjectsReg = null; }
         if (tasksReg != null) { tasksReg.remove(); tasksReg = null; }
     }
@@ -526,6 +546,116 @@ public class ReviewActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         appUpdateChecker.dismiss();
+        if (tts != null) {
+            try {
+                tts.stop();
+                tts.shutdown();
+            } catch (Exception ignored) {
+                // Ignore teardown race
+            }
+            tts = null;
+        }
+        ttsReady = false;
+        isSpeaking = false;
+    }
+
+    private void initTextToSpeech() {
+        try {
+            tts = new TextToSpeech(getApplicationContext(), status -> {
+                if (isFinishing() || isDestroyed() || tts == null) {
+                    return;
+                }
+                if (status != TextToSpeech.SUCCESS) {
+                    ttsReady = false;
+                    return;
+                }
+                Locale preferred = HumanCopyFormatter.activeDisplayLocale(this);
+                int langResult = tts.setLanguage(preferred);
+                if (langResult == TextToSpeech.LANG_MISSING_DATA
+                        || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    langResult = tts.setLanguage(Locale.US);
+                }
+                ttsReady = langResult != TextToSpeech.LANG_MISSING_DATA
+                        && langResult != TextToSpeech.LANG_NOT_SUPPORTED;
+                tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override
+                    public void onStart(String utteranceId) {
+                        runOnUiThread(() -> {
+                            isSpeaking = true;
+                            updateSpeakButtonUi();
+                        });
+                    }
+
+                    @Override
+                    public void onDone(String utteranceId) {
+                        runOnUiThread(() -> {
+                            isSpeaking = false;
+                            updateSpeakButtonUi();
+                        });
+                    }
+
+                    @Override
+                    public void onError(String utteranceId) {
+                        runOnUiThread(() -> {
+                            isSpeaking = false;
+                            updateSpeakButtonUi();
+                        });
+                    }
+                });
+            });
+        } catch (Exception ignored) {
+            ttsReady = false;
+        }
+    }
+
+    private void toggleSpeakCurrentCard() {
+        if (tts == null || !ttsReady) {
+            TaskDialogHelper.showStyledFeedback(this, getString(R.string.review_tts_unavailable));
+            return;
+        }
+        if (isSpeaking) {
+            stopSpeech();
+            return;
+        }
+        if (!inSession || currentIndex < 0 || currentIndex >= sessionQueue.size()) {
+            return;
+        }
+        StudyTask task = sessionQueue.get(currentIndex);
+        String spoken = CardSpeechFormatter.buildSpokenText(
+                task.getTitle(), task.getNotes(), cardRevealed);
+        if (spoken.isEmpty()) {
+            return;
+        }
+        isSpeaking = true;
+        updateSpeakButtonUi();
+        String utteranceId = "card_" + currentIndex + "_" + System.currentTimeMillis();
+        int res = tts.speak(spoken, TextToSpeech.QUEUE_FLUSH, null, utteranceId);
+        if (res != TextToSpeech.SUCCESS) {
+            isSpeaking = false;
+            updateSpeakButtonUi();
+            TaskDialogHelper.showStyledFeedback(this, getString(R.string.review_tts_unavailable));
+        }
+    }
+
+    private void stopSpeech() {
+        isSpeaking = false;
+        if (tts != null) {
+            try {
+                tts.stop();
+            } catch (Exception ignored) {
+                // Ignore shutdown race
+            }
+        }
+        updateSpeakButtonUi();
+    }
+
+    private void updateSpeakButtonUi() {
+        if (btnCardSpeak == null) return;
+        btnCardSpeak.setColorFilter(ThemeColors.resolve(
+                this, isSpeaking ? R.attr.arPrimaryText : R.attr.arTextSecondary));
+        btnCardSpeak.setAlpha(isSpeaking ? 1.0f : 0.78f);
+        btnCardSpeak.setContentDescription(getString(
+                isSpeaking ? R.string.review_stop_speak_cd : R.string.review_speak_card_cd));
     }
 
     private boolean areAnimationsEnabled() {
@@ -655,7 +785,8 @@ public class ReviewActivity extends AppCompatActivity {
         viewDeckBack1.setVisibility(remainingBehind >= 1 ? View.VISIBLE : View.GONE);
         viewDeckBack2.setVisibility(remainingBehind >= 2 ? View.VISIBLE : View.GONE);
 
-        // Reset card reveal & info drawer state
+        // Reset card reveal, speech & info drawer state
+        stopSpeech();
         cardRevealed = false;
         infoExpanded = false;
         scrollCardBody.scrollTo(0, 0);
@@ -772,6 +903,7 @@ public class ReviewActivity extends AppCompatActivity {
 
     private void submitRating(int quality) {
         if (submitting || currentIndex >= sessionQueue.size()) return;
+        stopSpeech();
         submitting = true;
         setRateButtonsEnabled(false);
 

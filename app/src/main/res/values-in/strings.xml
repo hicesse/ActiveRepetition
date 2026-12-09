@@ -722,4 +722,9 @@
     <string name="notes_photo_privacy_hint">Foto diperkecil di perangkat (EXIF dihapus), dikirim hanya untuk membuat draf kartu, dan tidak disimpan di server kami.</string>
     <string name="notes_scanned_pdf_attached">PDF hasil pindai terdeteksi — Halaman 1 dilampirkan sebagai gambar untuk AI.</string>
     <string name="notes_photo_err_failed">Tidak dapat memproses gambar ini. Coba foto JPEG/PNG yang lebih jelas.</string>
+
+    <!-- Pembacaan Kartu Text-to-Speech (S3) -->
+    <string name="review_speak_card_cd">Bacakan kartu dengan suara</string>
+    <string name="review_stop_speak_cd">Hentikan pembacaan suara</string>
+    <string name="review_tts_unavailable">Mesin suara Text-to-Speech tidak tersedia di perangkat ini.</string>
 </resources>
