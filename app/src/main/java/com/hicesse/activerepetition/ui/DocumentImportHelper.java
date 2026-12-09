@@ -34,6 +34,20 @@ public final class DocumentImportHelper {
         void onError(@NonNull String localizedMessage);
     }
 
+    public interface DetailedCallback {
+        void onSuccess(
+                @NonNull String fileName,
+                @NonNull DocumentTextExtractor.ExtractionResult result
+        );
+
+        void onError(
+                @NonNull String fileName,
+                @NonNull DocumentTextExtractor.FileKind fileKind,
+                @NonNull DocumentTextExtractor.ErrorCode errorCode,
+                @NonNull String localizedMessage
+        );
+    }
+
     private static final ExecutorService IO_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "ar-doc-import-io");
         t.setDaemon(true);
@@ -67,34 +81,81 @@ public final class DocumentImportHelper {
             int maxChars,
             @NonNull Callback callback
     ) {
+        extractDocumentDetailedAsync(context, uri, maxChars, new DetailedCallback() {
+            @Override
+            public void onSuccess(
+                    @NonNull String fileName,
+                    @NonNull DocumentTextExtractor.ExtractionResult result
+            ) {
+                callback.onSuccess(fileName, result);
+            }
+
+            @Override
+            public void onError(
+                    @NonNull String fileName,
+                    @NonNull DocumentTextExtractor.FileKind fileKind,
+                    @NonNull DocumentTextExtractor.ErrorCode errorCode,
+                    @NonNull String localizedMessage
+            ) {
+                callback.onError(localizedMessage);
+            }
+        });
+    }
+
+    public static void extractDocumentDetailedAsync(
+            @NonNull Context context,
+            @NonNull Uri uri,
+            int maxChars,
+            @NonNull DetailedCallback callback
+    ) {
         Context appCtx = context.getApplicationContext();
         IO_EXECUTOR.execute(() -> {
             ContentResolver cr = appCtx.getContentResolver();
             String fileName = queryDisplayName(cr, uri);
+            String safeName = fileName != null && !fileName.trim().isEmpty()
+                    ? fileName.trim()
+                    : "document";
             long declaredSize = queryDeclaredSize(cr, uri);
             if (declaredSize > DocumentTextExtractor.MAX_RAW_FILE_BYTES) {
-                postError(callback, appCtx.getString(R.string.doc_err_too_large));
+                postDetailedError(
+                        callback,
+                        safeName,
+                        DocumentTextExtractor.FileKind.UNSUPPORTED,
+                        DocumentTextExtractor.ErrorCode.FILE_TOO_LARGE,
+                        appCtx.getString(R.string.doc_err_too_large));
                 return;
             }
             String mimeType = cr.getType(uri);
 
             try (InputStream is = cr.openInputStream(uri)) {
                 if (is == null) {
-                    postError(callback, appCtx.getString(R.string.csv_error_open_input));
+                    postDetailedError(
+                            callback,
+                            safeName,
+                            DocumentTextExtractor.FileKind.UNSUPPORTED,
+                            DocumentTextExtractor.ErrorCode.PARSE_FAILED,
+                            appCtx.getString(R.string.csv_error_open_input));
                     return;
                 }
                 DocumentTextExtractor.ExtractionResult res =
                         DocumentTextExtractor.extract(is, fileName, mimeType, maxChars);
                 if (res.isSuccess()) {
-                    String safeName = fileName != null && !fileName.trim().isEmpty()
-                            ? fileName.trim()
-                            : "document";
                     MAIN_HANDLER.post(() -> callback.onSuccess(safeName, res));
                 } else {
-                    postError(callback, mapErrorMessage(appCtx, res.getErrorCode()));
+                    postDetailedError(
+                            callback,
+                            safeName,
+                            res.getFileKind(),
+                            res.getErrorCode(),
+                            mapErrorMessage(appCtx, res.getErrorCode()));
                 }
             } catch (Exception e) {
-                postError(callback, appCtx.getString(R.string.doc_err_parse_failed));
+                postDetailedError(
+                        callback,
+                        safeName,
+                        DocumentTextExtractor.FileKind.UNSUPPORTED,
+                        DocumentTextExtractor.ErrorCode.PARSE_FAILED,
+                        appCtx.getString(R.string.doc_err_parse_failed));
             }
         });
     }
@@ -154,7 +215,13 @@ public final class DocumentImportHelper {
         }
     }
 
-    private static void postError(@NonNull Callback callback, @NonNull String message) {
-        MAIN_HANDLER.post(() -> callback.onError(message));
+    private static void postDetailedError(
+            @NonNull DetailedCallback callback,
+            @NonNull String fileName,
+            @NonNull DocumentTextExtractor.FileKind fileKind,
+            @NonNull DocumentTextExtractor.ErrorCode errorCode,
+            @NonNull String message
+    ) {
+        MAIN_HANDLER.post(() -> callback.onError(fileName, fileKind, errorCode, message));
     }
 }

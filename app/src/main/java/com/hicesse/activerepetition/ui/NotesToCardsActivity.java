@@ -7,6 +7,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -92,7 +94,12 @@ public class NotesToCardsActivity extends AppCompatActivity {
     private Slider sliderCardCount;
     private RadioGroup rgDifficulty;
     private MaterialButton btnUploadFile;
+    private MaterialButton btnAttachPhoto;
     private TextView txtFileStatus;
+    private View layoutImagePreview;
+    private ImageView imgPreview;
+    private TextView txtImageMeta;
+    private ImageButton btnRemoveImage;
     private TextInputLayout tilStudyNotes;
     private TextInputEditText edtStudyNotes;
     private MaterialButton btnGenerate;
@@ -112,6 +119,7 @@ public class NotesToCardsActivity extends AppCompatActivity {
     private int desiredCardCount = NotesGenerationPolicy.DEFAULT_CARD_COUNT;
     private boolean isGenerating = false;
     private boolean isSaving = false;
+    @Nullable private StudyImageHelper.PreparedImage attachedImage;
 
     private final ActivityResultLauncher<Intent> uploadDocLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -122,23 +130,23 @@ public class NotesToCardsActivity extends AppCompatActivity {
                 if (uri == null || isFinishing() || isDestroyed()) {
                     return;
                 }
-                if (btnUploadFile != null) btnUploadFile.setEnabled(false);
+                setUploadButtonsEnabled(false);
                 if (txtFileStatus != null) {
                     txtFileStatus.setVisibility(View.VISIBLE);
                     txtFileStatus.setText(R.string.doc_reading_status);
                 }
-                DocumentImportHelper.extractDocumentAsync(
+                DocumentImportHelper.extractDocumentDetailedAsync(
                         this,
                         uri,
                         NotesGenerationPolicy.MAX_NOTES_CHARS,
-                        new DocumentImportHelper.Callback() {
+                        new DocumentImportHelper.DetailedCallback() {
                             @Override
                             public void onSuccess(
                                     @NonNull String fileName,
                                     @NonNull DocumentTextExtractor.ExtractionResult res
                             ) {
                                 if (isFinishing() || isDestroyed()) return;
-                                if (btnUploadFile != null) btnUploadFile.setEnabled(true);
+                                setUploadButtonsEnabled(true);
                                 edtStudyNotes.setText(res.getText());
                                 tilStudyNotes.setError(null);
                                 if (txtFileStatus != null) {
@@ -160,9 +168,87 @@ public class NotesToCardsActivity extends AppCompatActivity {
                             }
 
                             @Override
+                            public void onError(
+                                    @NonNull String fileName,
+                                    @NonNull DocumentTextExtractor.FileKind fileKind,
+                                    @NonNull DocumentTextExtractor.ErrorCode errorCode,
+                                    @NonNull String localizedMessage
+                            ) {
+                                if (isFinishing() || isDestroyed()) return;
+                                // Seamless multimodal fallback for scanned PDFs with no embedded text
+                                if (fileKind == DocumentTextExtractor.FileKind.PDF
+                                        && errorCode == DocumentTextExtractor.ErrorCode.NO_EXTRACTABLE_TEXT) {
+                                    if (txtFileStatus != null) {
+                                        txtFileStatus.setVisibility(View.VISIBLE);
+                                        txtFileStatus.setText(R.string.notes_photo_processing);
+                                    }
+                                    StudyImageHelper.renderScannedPdfFirstPageAsync(
+                                            NotesToCardsActivity.this,
+                                            uri,
+                                            fileName,
+                                            new StudyImageHelper.Callback() {
+                                                @Override
+                                                public void onSuccess(@NonNull StudyImageHelper.PreparedImage image) {
+                                                    if (isFinishing() || isDestroyed()) return;
+                                                    setUploadButtonsEnabled(true);
+                                                    attachPreparedImage(
+                                                            image,
+                                                            getString(R.string.notes_scanned_pdf_attached));
+                                                }
+
+                                                @Override
+                                                public void onError(@NonNull String imgErr) {
+                                                    if (isFinishing() || isDestroyed()) return;
+                                                    setUploadButtonsEnabled(true);
+                                                    if (txtFileStatus != null) {
+                                                        txtFileStatus.setVisibility(View.GONE);
+                                                    }
+                                                    TaskDialogHelper.showStyledFeedback(
+                                                            NotesToCardsActivity.this, localizedMessage);
+                                                }
+                                            });
+                                    return;
+                                }
+
+                                setUploadButtonsEnabled(true);
+                                if (txtFileStatus != null) {
+                                    txtFileStatus.setVisibility(View.GONE);
+                                }
+                                TaskDialogHelper.showStyledFeedback(
+                                        NotesToCardsActivity.this, localizedMessage);
+                            }
+                        });
+            });
+
+    private final ActivityResultLauncher<Intent> pickPhotoLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
+                    return;
+                }
+                Uri uri = result.getData().getData();
+                if (uri == null || isFinishing() || isDestroyed()) {
+                    return;
+                }
+                setUploadButtonsEnabled(false);
+                if (txtFileStatus != null) {
+                    txtFileStatus.setVisibility(View.VISIBLE);
+                    txtFileStatus.setText(R.string.notes_photo_processing);
+                }
+                StudyImageHelper.prepareImageFromUriAsync(
+                        this,
+                        uri,
+                        new StudyImageHelper.Callback() {
+                            @Override
+                            public void onSuccess(@NonNull StudyImageHelper.PreparedImage image) {
+                                if (isFinishing() || isDestroyed()) return;
+                                setUploadButtonsEnabled(true);
+                                attachPreparedImage(image, null);
+                            }
+
+                            @Override
                             public void onError(@NonNull String localizedMessage) {
                                 if (isFinishing() || isDestroyed()) return;
-                                if (btnUploadFile != null) btnUploadFile.setEnabled(true);
+                                setUploadButtonsEnabled(true);
                                 if (txtFileStatus != null) {
                                     txtFileStatus.setVisibility(View.GONE);
                                 }
@@ -206,7 +292,12 @@ public class NotesToCardsActivity extends AppCompatActivity {
         sliderCardCount = findViewById(R.id.sliderNotesCardCount);
         rgDifficulty = findViewById(R.id.rgNotesDifficulty);
         btnUploadFile = findViewById(R.id.btnNotesUploadFile);
+        btnAttachPhoto = findViewById(R.id.btnNotesAttachPhoto);
         txtFileStatus = findViewById(R.id.txtNotesFileStatus);
+        layoutImagePreview = findViewById(R.id.layoutNotesImagePreview);
+        imgPreview = findViewById(R.id.imgNotesPreview);
+        txtImageMeta = findViewById(R.id.txtNotesImageMeta);
+        btnRemoveImage = findViewById(R.id.btnNotesRemoveImage);
         tilStudyNotes = findViewById(R.id.tilStudyNotes);
         edtStudyNotes = findViewById(R.id.edtStudyNotes);
         btnGenerate = findViewById(R.id.btnGenerateFromNotes);
@@ -231,7 +322,8 @@ public class NotesToCardsActivity extends AppCompatActivity {
 
         adapter = new EditableDraftAdapter(this::updateDraftSummaryUi);
         recyclerDrafts.setLayoutManager(new LinearLayoutManager(this));
-        TactileFeedback.attachPressSpring(btnGenerate, btnSaveSelected, btnRetry, btnAddManually, btnUploadFile);
+        TactileFeedback.attachPressSpring(
+                btnGenerate, btnSaveSelected, btnRetry, btnAddManually, btnUploadFile, btnAttachPhoto);
         recyclerDrafts.setAdapter(adapter);
 
         if (btnUploadFile != null) {
@@ -240,6 +332,20 @@ public class NotesToCardsActivity extends AppCompatActivity {
                 TactileFeedback.playTap(v);
                 AppLockSessionTracker.suppressNextBackgroundLock();
                 uploadDocLauncher.launch(DocumentImportHelper.createOpenDocumentIntent());
+            });
+        }
+        if (btnAttachPhoto != null) {
+            btnAttachPhoto.setOnClickListener(v -> {
+                if (isGenerating || isSaving) return;
+                TactileFeedback.playTap(v);
+                AppLockSessionTracker.suppressNextBackgroundLock();
+                pickPhotoLauncher.launch(StudyImageHelper.createPickImageIntent());
+            });
+        }
+        if (btnRemoveImage != null) {
+            btnRemoveImage.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
+                clearAttachedImage();
             });
         }
 
@@ -330,6 +436,57 @@ public class NotesToCardsActivity extends AppCompatActivity {
         if (apiClient != null) {
             apiClient.shutdown();
         }
+        clearAttachedImage();
+    }
+
+    private void setUploadButtonsEnabled(boolean enabled) {
+        if (btnUploadFile != null) btnUploadFile.setEnabled(enabled);
+        if (btnAttachPhoto != null) btnAttachPhoto.setEnabled(enabled);
+    }
+
+    private void attachPreparedImage(
+            @NonNull StudyImageHelper.PreparedImage prepared,
+            @Nullable String optionalFeedbackMsg
+    ) {
+        clearAttachedImage();
+        attachedImage = prepared;
+        tilStudyNotes.setError(null);
+        if (txtFileStatus != null) {
+            txtFileStatus.setVisibility(View.GONE);
+        }
+        if (layoutImagePreview != null) {
+            layoutImagePreview.setVisibility(View.VISIBLE);
+        }
+        if (imgPreview != null) {
+            imgPreview.setImageBitmap(prepared.getPreviewBitmap());
+        }
+        if (txtImageMeta != null) {
+            int kb = Math.max(1, (prepared.getByteLength() + 512) / 1024);
+            txtImageMeta.setText(getString(
+                    R.string.notes_photo_attached_meta,
+                    prepared.getDisplayName(),
+                    kb));
+        }
+        TactileFeedback.playSuccess(layoutImagePreview != null ? layoutImagePreview : btnAttachPhoto);
+        if (optionalFeedbackMsg != null && !optionalFeedbackMsg.isEmpty()) {
+            TaskDialogHelper.showStyledFeedback(this, optionalFeedbackMsg);
+        }
+    }
+
+    private void clearAttachedImage() {
+        if (imgPreview != null) {
+            imgPreview.setImageDrawable(null);
+        }
+        if (attachedImage != null) {
+            android.graphics.Bitmap bmp = attachedImage.getPreviewBitmap();
+            if (!bmp.isRecycled()) {
+                bmp.recycle();
+            }
+            attachedImage = null;
+        }
+        if (layoutImagePreview != null) {
+            layoutImagePreview.setVisibility(View.GONE);
+        }
     }
 
     private void listenSubjects() {
@@ -398,15 +555,25 @@ public class NotesToCardsActivity extends AppCompatActivity {
         }
 
         String rawNotes = edtStudyNotes.getText() != null ? edtStudyNotes.getText().toString() : "";
-        NotesGenerationPolicy.NotesValidationResult validation =
-                NotesGenerationPolicy.validateNotes(rawNotes);
-        if (validation.getStatus() == NotesGenerationPolicy.ValidationStatus.TOO_SHORT) {
-            tilStudyNotes.setError(getString(R.string.notes_too_short_error));
-            return;
-        }
-        if (validation.getStatus() == NotesGenerationPolicy.ValidationStatus.TOO_LONG) {
-            tilStudyNotes.setError(getString(R.string.notes_too_long_error));
-            return;
+        String normalizedNotes;
+        if (attachedImage != null) {
+            normalizedNotes = rawNotes.trim();
+            if (normalizedNotes.length() > NotesGenerationPolicy.MAX_NOTES_CHARS) {
+                tilStudyNotes.setError(getString(R.string.notes_too_long_error));
+                return;
+            }
+        } else {
+            NotesGenerationPolicy.NotesValidationResult validation =
+                    NotesGenerationPolicy.validateNotes(rawNotes);
+            if (validation.getStatus() == NotesGenerationPolicy.ValidationStatus.TOO_SHORT) {
+                tilStudyNotes.setError(getString(R.string.notes_too_short_error));
+                return;
+            }
+            if (validation.getStatus() == NotesGenerationPolicy.ValidationStatus.TOO_LONG) {
+                tilStudyNotes.setError(getString(R.string.notes_too_long_error));
+                return;
+            }
+            normalizedNotes = validation.getNormalizedNotes();
         }
         tilStudyNotes.setError(null);
 
@@ -420,10 +587,15 @@ public class NotesToCardsActivity extends AppCompatActivity {
                 ? targetSubject.getTitle()
                 : preferredSubjectTitle;
 
+        String imgBase64 = attachedImage != null ? attachedImage.getBase64() : null;
+        String imgMime = attachedImage != null ? attachedImage.getMimeType() : null;
+
         // Hard Rule 7: pass null StudyContextSnapshot so existing cards never leave the device.
-        apiClient.generateCardsFromNotes(
+        apiClient.generateCardsFromNotesOrImage(
                 this,
-                validation.getNormalizedNotes(),
+                normalizedNotes,
+                imgBase64,
+                imgMime,
                 desiredCardCount,
                 subjectName,
                 null,

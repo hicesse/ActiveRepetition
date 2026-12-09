@@ -60,7 +60,7 @@ export function resolveProviderConfigs(env = {}) {
 
 async function invokeSlot(
   slot,
-  { message, history, context, mode, targetCardCount, targetSubject, maxCards, maxOutputTokens, fetchFn }
+  { message, image = null, history, context, mode, targetCardCount, targetSubject, maxCards, maxOutputTokens, fetchFn }
 ) {
   if (slot.provider === "gemini") {
     const result = await generateGeminiReply({
@@ -68,6 +68,7 @@ async function invokeSlot(
       primaryModel: slot.model || "auto",
       fallbackModel: slot.geminiFallbackModel,
       message,
+      image,
       history,
       context,
       mode,
@@ -112,6 +113,7 @@ async function invokeSlot(
 export async function generateWithFailover({
   env,
   message,
+  image = null,
   history,
   context,
   mode = "chat",
@@ -127,6 +129,7 @@ export async function generateWithFailover({
     if (fallback) {
       const fb = await invokeSlot(fallback, {
         message,
+        image,
         history,
         context,
         mode,
@@ -148,6 +151,7 @@ export async function generateWithFailover({
   try {
     const res = await invokeSlot(primary, {
       message,
+      image,
       history,
       context,
       mode,
@@ -171,6 +175,7 @@ export async function generateWithFailover({
 
     const fb = await invokeSlot(fallback, {
       message,
+      image,
       history,
       context,
       mode,

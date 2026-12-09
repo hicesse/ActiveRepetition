@@ -1010,6 +1010,152 @@ test("F7 isAllowedGoogleEmail enforces syntax and blocks all 29 disposable domai
   }
 });
 
+test("S2 parseChatRequest and buildGeminiRequestBody validate imageBase64 and embed inlineData", () => {
+  const sampleB64 = "/9j/4AAQSkZJRgABAQEASABIAAD/";
+  const parsed = parseChatRequest({
+    mode: "generate_notes",
+    message: "",
+    imageBase64: ` ${sampleB64}\n`,
+    imageMimeType: "image/jpeg",
+    targetCardCount: 6,
+    targetSubject: "Biology",
+  });
+
+  assert.equal(parsed.mode, "generate_notes");
+  assert.ok(parsed.message.length > 10);
+  assert.equal(parsed.image.mimeType, "image/jpeg");
+  assert.equal(parsed.image.base64, sampleB64);
+
+  const geminiBody = buildGeminiRequestBody({
+    message: parsed.message,
+    image: parsed.image,
+    history: [],
+    context: null,
+    mode: "generate_notes",
+    targetCardCount: 6,
+    targetSubject: "Biology",
+    maxOutputTokens: 2600,
+  });
+
+  assert.equal(geminiBody.contents[0].parts.length, 2);
+  assert.equal(geminiBody.contents[0].parts[1].inlineData.mimeType, "image/jpeg");
+  assert.equal(geminiBody.contents[0].parts[1].inlineData.data, sampleB64);
+  assert.ok(geminiBody.systemInstruction.parts[0].text.includes("PHOTO-TO-CARDS TASK"));
+
+  assert.throws(
+    () =>
+      parseChatRequest({
+        mode: "generate_notes",
+        message: "test",
+        imageBase64: sampleB64,
+        imageMimeType: "application/pdf",
+      }),
+    { name: "ValidationError", code: "invalid_image_mime" }
+  );
+
+  assert.throws(
+    () =>
+      parseChatRequest({
+        mode: "generate_notes",
+        message: "test",
+        imageBase64: "A".repeat(1_200_000),
+        imageMimeType: "image/jpeg",
+      }),
+    { name: "ValidationError", code: "image_too_large" }
+  );
+});
+
+test("S2 /v1/chat E2E supports multimodal imageBase64 in generate_notes mode and sends inlineData to Gemini", async () => {
+  const nowSec = 1_800_000_000;
+  const nowMs = nowSec * 1000;
+  const key = await generateTestKeyPair("kid-s2");
+  const validToken = await signJwt(
+    key.privateKey,
+    { alg: "RS256", kid: "kid-s2" },
+    makeValidClaims(nowSec, {
+      sub: "uid-s2-photo",
+      email: "student@gmail.com",
+    })
+  );
+
+  let capturedRequest = null;
+  const fakeFetch = async (url, init = {}) => {
+    const u = String(url);
+    if (u.includes("googleapis.com/service_accounts")) {
+      return jsonHttpResponse({ keys: [key.publicJwk] });
+    }
+    capturedRequest = JSON.parse(init.body);
+    return jsonHttpResponse({
+      candidates: [
+        {
+          finishReason: "STOP",
+          content: {
+            parts: [
+              {
+                text: JSON.stringify({
+                  reply: "Extracted 2 cards from your study photo.",
+                  cards: [
+                    {
+                      title: "What is Mitosis?",
+                      notes: "Cell division yielding two genetically identical diploid daughter cells.",
+                      suggestedSubject: "Biology",
+                    },
+                    {
+                      title: "Prophase key event",
+                      notes: "Chromatin condenses into visible chromosomes and mitotic spindle forms.",
+                      suggestedSubject: "Biology",
+                    },
+                  ],
+                }),
+              },
+            ],
+          },
+        },
+      ],
+    });
+  };
+
+  const worker = createWorkerHandler({
+    fetchFn: fakeFetch,
+    nowSecFn: () => nowSec,
+    nowMsFn: () => nowMs,
+  });
+
+  const sampleB64 = "/9j/4AAQSkZJRgABAQAAAQABAAD/";
+  const res = await worker.fetch(
+    new Request("https://worker.test/v1/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${validToken}`,
+      },
+      body: JSON.stringify({
+        mode: "generate_notes",
+        message: "",
+        imageBase64: sampleB64,
+        imageMimeType: "image/jpeg",
+        targetCardCount: 5,
+        targetSubject: "Biology",
+      }),
+    }),
+    {
+      FIREBASE_PROJECT_ID: "active-repetition",
+      GEMINI_API_KEY: "AIzaFakeTestKeyForUnitTestsOnly_99",
+      GEMINI_MODEL: "gemini-2.5-flash",
+      AI_ENABLED: "true",
+    }
+  );
+
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.reply, "Extracted 2 cards from your study photo.");
+  assert.equal(body.cards.length, 2);
+  assert.equal(body.meta.provider, "gemini");
+  assert.equal(capturedRequest.contents[0].parts.length, 2);
+  assert.equal(capturedRequest.contents[0].parts[1].inlineData.mimeType, "image/jpeg");
+  assert.equal(capturedRequest.contents[0].parts[1].inlineData.data, sampleB64);
+});
+
 
 
 
