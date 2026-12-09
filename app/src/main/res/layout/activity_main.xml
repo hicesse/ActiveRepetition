@@ -137,7 +137,7 @@
                     app:fontFamily="@font/jetbrains_mono_semibold"
                     android:textSize="9sp"
                     android:includeFontPadding="false"
-                    android:textColor="?attr/arOnAccent"
+                    android:textColor="?attr/arOnPrimary"
                     tools:text="0"
                     android:visibility="gone" />
             </FrameLayout>

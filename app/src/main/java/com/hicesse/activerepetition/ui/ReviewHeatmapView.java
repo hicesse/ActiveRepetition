@@ -55,14 +55,19 @@ public class ReviewHeatmapView extends View {
         DisplayMetrics dm = context.getResources().getDisplayMetrics();
 
         int bgSoft = ThemeColors.resolve(context, R.attr.arContainerSoft);
-        int primary = ThemeColors.resolve(context, R.attr.arPrimary);
-        float[] weights = new float[] { 0f, 0.28f, 0.52f, 0.76f, 1.0f };
+        int amber = ThemeColors.resolve(context, R.attr.arAccent);
+        int coral = ThemeColors.resolve(context, R.attr.arPrimary);
+        int[] levelColors = new int[] {
+                bgSoft,
+                androidx.core.graphics.ColorUtils.blendARGB(bgSoft, amber, 0.34f),
+                androidx.core.graphics.ColorUtils.blendARGB(bgSoft, amber, 0.62f),
+                androidx.core.graphics.ColorUtils.blendARGB(amber, coral, 0.72f),
+                coral
+        };
         for (int i = 0; i < 5; i++) {
             levelPaints[i] = new Paint(Paint.ANTI_ALIAS_FLAG);
             levelPaints[i].setStyle(Paint.Style.FILL);
-            levelPaints[i].setColor(i == 0
-                    ? bgSoft
-                    : androidx.core.graphics.ColorUtils.blendARGB(bgSoft, primary, weights[i]));
+            levelPaints[i].setColor(levelColors[i]);
         }
 
         futurePaint.setStyle(Paint.Style.FILL);
@@ -131,7 +136,7 @@ public class ReviewHeatmapView extends View {
         float startX = padL + labelColW + Math.max(0f, (gridW - usedGridW) / 2f);
         float usedGridH = rows * cellSize + (rows - 1) * gap;
         float startY = padT + Math.max(0f, (h - usedGridH) / 2f);
-        float radius = Math.min(3f * d, cellSize * 0.25f);
+        float radius = Math.min(5f * d, cellSize * 0.30f);
 
         // Draw M, W, F row markers for orientation
         Paint.FontMetrics fm = dayLabelPaint.getFontMetrics();

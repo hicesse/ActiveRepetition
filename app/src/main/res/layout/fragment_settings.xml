@@ -52,12 +52,13 @@
                     android:id="@+id/txtSettingsAvatar"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:background="@drawable/bg_streak_tag"
+                    android:background="@drawable/bg_circle_badge"
                     android:gravity="center"
-                    android:fontFamily="@font/fraunces_semibold"
-        app:fontFamily="@font/fraunces_semibold"
+                    android:fontFamily="@font/dm_sans_medium"
+        app:fontFamily="@font/dm_sans_medium"
+                    android:textStyle="bold"
                     android:textSize="17sp"
-                    android:textColor="?attr/arStreakFg"
+                    android:textColor="?attr/arPrimaryText"
                     android:text="@string/common_initials_fallback" />
 
                 <LinearLayout

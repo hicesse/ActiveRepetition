@@ -58,7 +58,7 @@ public class DueForecastBarChartView extends View {
         todayBarPaint.setColor(ThemeColors.resolve(context, R.attr.arPrimary));
 
         upcomingBarPaint.setStyle(Paint.Style.FILL);
-        upcomingBarPaint.setColor(ThemeColors.resolve(context, R.attr.arPrimaryText));
+        upcomingBarPaint.setColor(ThemeColors.resolve(context, R.attr.arDividerStrong));
 
         Typeface mono = loadFontSafe(context, R.font.jetbrains_mono_semibold, Typeface.MONOSPACE);
         Typeface dmMed = loadFontSafe(context, R.font.dm_sans_medium, Typeface.SANS_SERIF);
@@ -131,14 +131,19 @@ public class DueForecastBarChartView extends View {
         float maxBarH = Math.max(10f * d, barBottom - barTop);
 
         int maxCount = 1;
-        for (int c : counts) {
-            if (c > maxCount) maxCount = c;
+        int peakIdx = 0;
+        for (int i = 0; i < counts.length; i++) {
+            if (counts[i] > maxCount) {
+                maxCount = counts[i];
+                peakIdx = i;
+            }
         }
+        int highlightIdx = counts[0] > 0 ? 0 : peakIdx;
 
         int n = StatsCalculator.FORECAST_DAYS;
         float slotW = w / (float) n;
-        float barW = Math.min(26f * d, slotW * 0.56f);
-        float radius = Math.min(6f * d, barW / 2f);
+        float barW = Math.min(34f * d, slotW * 0.62f);
+        float radius = Math.min(14f * d, barW / 2f);
 
         for (int i = 0; i < n; i++) {
             float cx = padL + slotW * (i + 0.5f);
@@ -149,9 +154,9 @@ public class DueForecastBarChartView extends View {
             canvas.drawRoundRect(rect, radius, radius, trackPaint);
 
             if (counts[i] > 0) {
-                float fillH = Math.max(6f * d, maxBarH * (counts[i] / (float) maxCount));
+                float fillH = Math.max(10f * d, maxBarH * (counts[i] / (float) maxCount));
                 rect.set(left, barBottom - fillH, right, barBottom);
-                canvas.drawRoundRect(rect, radius, radius, i == 0 ? todayBarPaint : upcomingBarPaint);
+                canvas.drawRoundRect(rect, radius, radius, i == highlightIdx ? todayBarPaint : upcomingBarPaint);
                 canvas.drawText(String.valueOf(counts[i]), cx, barBottom - fillH - 4f * d, countPaint);
             } else {
                 canvas.drawText("0", cx, barBottom - 4f * d, countPaint);

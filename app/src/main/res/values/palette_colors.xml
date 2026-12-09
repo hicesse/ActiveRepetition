@@ -98,4 +98,70 @@
     <color name="palette_vermilion_950">#35170B</color>
 
     <!-- Future Theme Palettes go below (e.g., palette_peach_50..950, palette_sage_50..950) -->
+
+    <!-- ========================================================================
+         MODERN TACTILE DESIGN SYSTEM SCALES (Obsidian Dark / Warm Stone Light)
+         ======================================================================== -->
+    <!-- Obsidian Dark Neutrals -->
+    <color name="palette_obsidian_950">#0A0A0C</color>
+    <color name="palette_obsidian_950_80">#CC0A0A0C</color>
+    <color name="palette_obsidian_900">#101012</color>
+    <color name="palette_obsidian_900_00">#00101012</color>
+    <color name="palette_obsidian_850">#141416</color>
+    <color name="palette_obsidian_800">#18181B</color>
+    <color name="palette_obsidian_750">#1C1C20</color>
+    <color name="palette_obsidian_700">#222226</color>
+    <color name="palette_obsidian_650">#2B2B30</color>
+    <color name="palette_obsidian_600">#33333A</color>
+    <color name="palette_obsidian_550">#3F3F46</color>
+    <color name="palette_obsidian_500">#52525B</color>
+    <color name="palette_obsidian_400">#76726C</color>
+    <color name="palette_obsidian_300">#A6A29B</color>
+    <color name="palette_obsidian_50">#FFFFFF</color>
+
+    <!-- Warm Stone Light Neutrals -->
+    <color name="palette_stone_0">#FFFFFF</color>
+    <color name="palette_stone_50">#F6F1EA</color>
+    <color name="palette_stone_50_00">#00F6F1EA</color>
+    <color name="palette_stone_100">#EFE9E0</color>
+    <color name="palette_stone_150">#E6DFD5</color>
+    <color name="palette_stone_200">#DDD6CB</color>
+    <color name="palette_stone_300">#C7BFB3</color>
+    <color name="palette_stone_500">#76726C</color>
+    <color name="palette_stone_600">#5C564D</color>
+    <color name="palette_stone_900">#141416</color>
+    <color name="palette_stone_900_70">#B3141416</color>
+
+    <!-- Vibrant Coral, Warm Amber & Sage Accents -->
+    <color name="palette_coral_100">#FFE8DF</color>
+    <color name="palette_coral_400">#FF784D</color>
+    <color name="palette_coral_500">#FF6432</color>
+    <color name="palette_coral_600">#D94518</color>
+    <color name="palette_coral_700">#C23A10</color>
+    <color name="palette_coral_900">#3A1A10</color>
+
+    <color name="palette_amber_warm_100">#FDF0DE</color>
+    <color name="palette_amber_warm_400">#F5B971</color>
+    <color name="palette_amber_warm_700">#9A5B13</color>
+    <color name="palette_amber_warm_900">#332515</color>
+
+    <color name="palette_sage_100">#E6F2E8</color>
+    <color name="palette_sage_400">#8BB88B</color>
+    <color name="palette_sage_700">#2E6B3E</color>
+    <color name="palette_sage_900">#18291C</color>
+
+    <!-- Semantic SM-2 Rating Ramps -->
+    <color name="palette_rate_light_0">#FDE2DA</color>
+    <color name="palette_rate_light_1">#FBD0C2</color>
+    <color name="palette_rate_light_2">#FAE5CC</color>
+    <color name="palette_rate_light_3">#F4EED6</color>
+    <color name="palette_rate_light_4">#E2F1E5</color>
+    <color name="palette_rate_light_5">#C8E6CE</color>
+
+    <color name="palette_rate_dark_0">#4A1F1A</color>
+    <color name="palette_rate_dark_1">#5E281F</color>
+    <color name="palette_rate_dark_2">#573C1E</color>
+    <color name="palette_rate_dark_3">#3D3822</color>
+    <color name="palette_rate_dark_4">#21402B</color>
+    <color name="palette_rate_dark_5">#1D5C36</color>
 </resources>

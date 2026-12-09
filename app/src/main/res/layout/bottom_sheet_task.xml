@@ -99,47 +99,54 @@
         android:textAppearance="@style/TextAppearance.AR.Label"
         android:text="@string/card_difficulty_label" />
 
-    <RadioGroup
-        android:id="@+id/rgSheetDifficulty"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_xs"
-        android:orientation="horizontal">
+        android:background="@drawable/bg_soft_container"
+        android:padding="@dimen/space_xs">
 
-        <com.google.android.material.radiobutton.MaterialRadioButton
-            android:id="@+id/rbDifficultyEasy"
-            android:layout_width="0dp"
+        <RadioGroup
+            android:id="@+id/rgSheetDifficulty"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:minHeight="@dimen/touch_target_min"
-            android:text="@string/card_difficulty_easy"
-            android:textAppearance="@style/TextAppearance.AR.Body"
-            android:textColor="?attr/arTextPrimary"
-            app:buttonTint="?attr/arPrimary" />
+            android:orientation="horizontal">
 
-        <com.google.android.material.radiobutton.MaterialRadioButton
-            android:id="@+id/rbDifficultyNormal"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:minHeight="@dimen/touch_target_min"
-            android:checked="true"
-            android:text="@string/card_difficulty_normal"
-            android:textAppearance="@style/TextAppearance.AR.Body"
-            android:textColor="?attr/arTextPrimary"
-            app:buttonTint="?attr/arPrimary" />
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/rbDifficultyEasy"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/card_difficulty_easy"
+                android:textAppearance="@style/TextAppearance.AR.Body"
+                android:textColor="?attr/arTextPrimary"
+                app:buttonTint="?attr/arPrimary" />
 
-        <com.google.android.material.radiobutton.MaterialRadioButton
-            android:id="@+id/rbDifficultyHard"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:minHeight="@dimen/touch_target_min"
-            android:text="@string/card_difficulty_hard"
-            android:textAppearance="@style/TextAppearance.AR.Body"
-            android:textColor="?attr/arTextPrimary"
-            app:buttonTint="?attr/arPrimary" />
-    </RadioGroup>
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/rbDifficultyNormal"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="@dimen/touch_target_min"
+                android:checked="true"
+                android:text="@string/card_difficulty_normal"
+                android:textAppearance="@style/TextAppearance.AR.Body"
+                android:textColor="?attr/arTextPrimary"
+                app:buttonTint="?attr/arPrimary" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/rbDifficultyHard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/card_difficulty_hard"
+                android:textAppearance="@style/TextAppearance.AR.Body"
+                android:textColor="?attr/arTextPrimary"
+                app:buttonTint="?attr/arPrimary" />
+        </RadioGroup>
+    </FrameLayout>
 
     <TextView
         android:id="@+id/txtSheetDifficultyHint"
