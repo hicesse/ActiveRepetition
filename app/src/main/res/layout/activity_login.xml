@@ -1,182 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/rootLogin"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/arBg"
-    android:clipChildren="false"
-    android:clipToPadding="false"
-    android:fillViewport="true"
-    android:overScrollMode="ifContentScrolls"
-    android:scrollbars="none">
+    android:background="#101012"
+    android:clipChildren="true"
+    android:clipToPadding="true">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:paddingStart="@dimen/space_screen_h"
-        android:paddingEnd="@dimen/space_screen_h"
-        android:paddingTop="@dimen/space_lg"
-        android:paddingBottom="@dimen/space_xl">
+    <!-- Full-Bleed Edge-to-Edge Studio Hero Backdrop -->
+    <ImageView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/img_hero_ambient"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
-        <!-- Signature Studio Ambient Photo Hero Card (Matches HTML Reference) -->
-        <com.google.android.material.card.MaterialCardView
+    <View
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_login_fullscreen_scrim"
+        android:importantForAccessibility="no"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Safe-Area Foreground Content Container -->
+    <ScrollView
+        android:id="@+id/rootLogin"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:clipChildren="true"
+        android:clipToPadding="true"
+        android:overScrollMode="ifContentScrolls"
+        android:scrollbars="none"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="32dp"
-            app:cardElevation="6dp"
-            app:cardBackgroundColor="#18181B"
-            app:strokeWidth="1dp"
-            app:strokeColor="?attr/arCardRim">
+            android:paddingStart="@dimen/space_screen_h"
+            android:paddingEnd="@dimen/space_screen_h"
+            android:paddingTop="@dimen/space_lg"
+            android:paddingBottom="@dimen/space_lg"
+            android:clipChildren="true"
+            android:clipToPadding="true">
 
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="316dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/img_hero_ambient"
-                    android:contentDescription="@null"
-                    android:importantForAccessibility="no" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_hero_photo_scrim" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:minHeight="316dp"
-                    android:orientation="vertical"
-                    android:padding="@dimen/space_xl">
-
-                    <!-- Brand Row -->
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-
-                        <FrameLayout
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:background="@drawable/bg_avatar_ring"
-                            android:padding="7dp">
-
-                            <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:src="@mipmap/ic_launcher"
-                                android:contentDescription="@null"
-                                android:importantForAccessibility="no" />
-                        </FrameLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_md"
-                            android:textAppearance="@style/TextAppearance.AR.Label"
-                            android:textColor="#E6FFFFFF"
-                            android:text="@string/auth_brand_label" />
-                    </LinearLayout>
-
-                    <!-- Signature Tilted Floating White Highlight Pill -->
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_xl"
-                        android:layout_marginBottom="@dimen/space_md"
-                        android:rotation="-2.5"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:background="@drawable/bg_white_pill"
-                        android:paddingStart="6dp"
-                        android:paddingEnd="14dp"
-                        android:paddingTop="6dp"
-                        android:paddingBottom="6dp">
-
-                        <FrameLayout
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:layout_marginEnd="@dimen/space_sm"
-                            android:background="@drawable/bg_circle_badge">
-
-                            <ImageView
-                                android:layout_width="15dp"
-                                android:layout_height="15dp"
-                                android:layout_gravity="center"
-                                android:src="@drawable/ic_ember"
-                                app:tint="#FF6432"
-                                android:contentDescription="@null"
-                                android:importantForAccessibility="no" />
-                        </FrameLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textAppearance="@style/TextAppearance.AR.Label"
-                            android:textColor="#141416"
-                            android:text="@string/auth_card_strip" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:minHeight="@dimen/space_lg" />
-
-                    <TextView
-                        android:id="@+id/txtLoginHeadline"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.AR.Display"
-                        android:textColor="#FFFFFF"
-                        android:textSize="32sp"
-                        android:lineSpacingMultiplier="1.12"
-                        android:breakStrategy="balanced"
-                        android:text="@string/auth_headline" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_xs"
-                        android:textAppearance="@style/TextAppearance.AR.Body"
-                        android:textColor="#CCFFFFFF"
-                        android:text="@string/auth_subtitle" />
-                </LinearLayout>
-            </FrameLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Tactile Warm Taupe Auth Action Sheet Card -->
-        <LinearLayout
-            android:id="@+id/cardLoginForm"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:orientation="vertical"
-            android:background="@drawable/bg_taupe_card"
-            android:elevation="@dimen/card_elevation"
-            android:padding="@dimen/space_xl">
-
-            <!-- Offline State Banner -->
             <LinearLayout
-                android:id="@+id/bannerAuthOffline"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_lg"
                 android:orientation="vertical"
-                android:background="@drawable/bg_soft_container"
-                android:padding="@dimen/space_md"
-                android:accessibilityLiveRegion="polite"
-                android:visibility="gone">
+                android:clipChildren="true"
+                android:clipToPadding="true"
+                app:layout_constraintWidth_max="480dp"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintVertical_bias="1.0">
 
+                <!-- Top Transparent Brand Logo + Wordmark -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -184,10 +76,10 @@
                     android:gravity="center_vertical">
 
                     <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:layout_marginEnd="@dimen/space_sm"
-                        android:src="@drawable/ic_info"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_brand_logo"
                         android:contentDescription="@null"
                         android:importantForAccessibility="no" />
 
@@ -195,93 +87,168 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:textAppearance="@style/TextAppearance.AR.Title"
-                        android:textSize="15sp"
-                        android:text="@string/auth_offline_title" />
+                        android:layout_marginStart="@dimen/space_md"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:textAppearance="@style/TextAppearance.AR.Label"
+                        android:textColor="#FFFFFF"
+                        android:text="@string/auth_brand_label" />
+                </LinearLayout>
+
+                <!-- Hero Headline & Subtitle -->
+                <TextView
+                    android:id="@+id/txtLoginHeadline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2xl"
+                    android:textAppearance="@style/TextAppearance.AR.Display"
+                    android:textColor="#FFFFFF"
+                    android:textSize="28sp"
+                    android:maxLines="3"
+                    android:lineSpacingMultiplier="1.12"
+                    android:breakStrategy="balanced"
+                    android:text="@string/auth_headline" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textAppearance="@style/TextAppearance.AR.Body"
+                    android:textColor="#D9FFFFFF"
+                    android:text="@string/auth_subtitle" />
+
+                <!-- Tactile Action Card with Unmistakable Coral Google CTA -->
+                <LinearLayout
+                    android:id="@+id/cardLoginForm"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xl"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_taupe_card"
+                    android:elevation="@dimen/card_elevation"
+                    android:padding="@dimen/space_lg">
+
+                    <!-- Offline State Banner -->
+                    <LinearLayout
+                        android:id="@+id/bannerAuthOffline"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/space_md"
+                        android:orientation="vertical"
+                        android:background="@drawable/bg_soft_container"
+                        android:padding="@dimen/space_md"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_marginEnd="@dimen/space_sm"
+                                android:src="@drawable/ic_info"
+                                android:contentDescription="@null"
+                                android:importantForAccessibility="no" />
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:textAppearance="@style/TextAppearance.AR.Title"
+                                android:textColor="?attr/arTextPrimary"
+                                android:textSize="15sp"
+                                android:text="@string/auth_offline_title" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_xs"
+                            android:textAppearance="@style/TextAppearance.AR.Body"
+                            android:textColor="?attr/arTextSecondary"
+                            android:text="@string/auth_offline_message" />
+                    </LinearLayout>
+
+                    <!-- Error Banner -->
+                    <TextView
+                        android:id="@+id/txtLoginError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/space_md"
+                        android:background="@drawable/bg_error_banner"
+                        android:padding="@dimen/space_md"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:textColor="?attr/arError"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:textColor="?attr/arTextSecondary"
+                        android:text="@string/auth_card_description" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnContinueWithGoogle"
+                        style="@style/Widget.AR.PrimaryButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="56dp"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:textColor="#FFFFFF"
+                        android:text="@string/auth_continue_google"
+                        app:backgroundTint="#FF6432"
+                        app:icon="@drawable/ic_google_g"
+                        app:iconGravity="textStart"
+                        app:iconPadding="12dp"
+                        app:iconSize="18dp"
+                        app:iconTint="#FFFFFF" />
+
+                    <!-- Loading Row -->
+                    <LinearLayout
+                        android:id="@+id/layoutAuthLoading"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone">
+
+                        <ProgressBar
+                            android:id="@+id/progressLogin"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:indeterminateTint="?attr/arPrimaryText"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:id="@+id/txtAuthLoadingLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_sm"
+                            android:textAppearance="@style/TextAppearance.AR.Meta"
+                            android:textColor="?attr/arTextSecondary"
+                            android:text="@string/auth_loading_status" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_xs"
-                    android:textAppearance="@style/TextAppearance.AR.Body"
-                    android:text="@string/auth_offline_message" />
-            </LinearLayout>
-
-            <!-- Error Banner -->
-            <TextView
-                android:id="@+id/txtLoginError"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_lg"
-                android:background="@drawable/bg_error_banner"
-                android:padding="@dimen/space_md"
-                android:textAppearance="@style/TextAppearance.AR.Body"
-                android:textColor="?attr/arError"
-                android:accessibilityLiveRegion="polite"
-                android:visibility="gone" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.AR.Body"
-                android:text="@string/auth_card_description" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnContinueWithGoogle"
-                style="@style/Widget.AR.PrimaryButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_lg"
-                android:text="@string/auth_continue_google"
-                app:icon="@drawable/ic_google_g"
-                app:iconGravity="textStart"
-                app:iconPadding="12dp"
-                app:iconSize="18dp"
-                app:iconTint="?attr/arOnPrimary" />
-
-            <!-- Loading Row -->
-            <LinearLayout
-                android:id="@+id/layoutAuthLoading"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="@dimen/space_md"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:accessibilityLiveRegion="polite"
-                android:visibility="gone">
-
-                <ProgressBar
-                    android:id="@+id/progressLogin"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:indeterminateTint="?attr/arPrimaryText"
-                    android:importantForAccessibility="no" />
-
-                <TextView
-                    android:id="@+id/txtAuthLoadingLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_sm"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:gravity="center"
+                    android:textSize="12sp"
                     android:textAppearance="@style/TextAppearance.AR.Meta"
-                    android:textColor="?attr/arTextSecondary"
-                    android:text="@string/auth_loading_status" />
+                    android:textColor="#B3FFFFFF"
+                    android:text="@string/auth_footer_note" />
             </LinearLayout>
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:minHeight="@dimen/space_lg" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textAppearance="@style/TextAppearance.AR.Meta"
-            android:text="@string/auth_footer_note" />
-
-    </LinearLayout>
-</ScrollView>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

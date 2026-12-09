@@ -5,8 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/arBg"
-    android:clipChildren="false"
-    android:clipToPadding="false"
+    android:clipChildren="true"
+    android:clipToPadding="true"
     android:fillViewport="true"
     android:overScrollMode="ifContentScrolls"
     android:scrollbars="none">
@@ -15,8 +15,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:clipChildren="false"
-        android:clipToPadding="false"
+        android:clipChildren="true"
+        android:clipToPadding="true"
         android:paddingStart="@dimen/space_screen_h"
         android:paddingEnd="@dimen/space_screen_h"
         android:paddingTop="@dimen/space_xl"
@@ -30,29 +30,41 @@
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
-            <FrameLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="156dp">
+                android:layout_height="144dp">
 
                 <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
                     android:scaleType="centerCrop"
                     android:src="@drawable/img_review_sculpture"
                     android:contentDescription="@null"
-                    android:importantForAccessibility="no" />
+                    android:importantForAccessibility="no"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
 
                 <View
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_hero_photo_scrim" />
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:background="@drawable/bg_hero_photo_scrim"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
 
                 <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
                     android:orientation="vertical"
                     android:gravity="bottom"
-                    android:padding="@dimen/space_lg">
+                    android:padding="@dimen/space_lg"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent">
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -60,19 +72,13 @@
                         android:orientation="horizontal"
                         android:gravity="center_vertical">
 
-                        <FrameLayout
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:background="@drawable/bg_avatar_ring"
-                            android:padding="4dp">
-
-                            <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:src="@mipmap/ic_launcher"
-                                android:contentDescription="@null"
-                                android:importantForAccessibility="no" />
-                        </FrameLayout>
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_brand_logo"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -83,7 +89,7 @@
                             android:text="@string/auth_brand_label" />
                     </LinearLayout>
                 </LinearLayout>
-            </FrameLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
@@ -112,8 +118,8 @@
             android:orientation="vertical"
             android:background="@drawable/bg_taupe_card"
             android:elevation="0dp"
-            android:clipChildren="false"
-            android:clipToPadding="false">
+            android:clipChildren="true"
+            android:clipToPadding="true">
 
             <TextView
                 android:layout_width="match_parent"

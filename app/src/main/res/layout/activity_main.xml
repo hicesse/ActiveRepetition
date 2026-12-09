@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/arBg"
-    android:clipChildren="false"
+    android:clipChildren="true"
     android:clipToPadding="false">
 
     <FrameLayout
@@ -40,7 +40,7 @@
         tools:targetApi="p"
         android:orientation="horizontal"
         android:baselineAligned="false"
-        android:clipChildren="false"
+        android:clipChildren="true"
         android:gravity="center_vertical"
         android:paddingStart="6dp"
         android:paddingEnd="6dp"
@@ -96,7 +96,7 @@
             android:paddingEnd="2dp"
             android:paddingTop="5dp"
             android:paddingBottom="5dp"
-            android:clipChildren="false"
+            android:clipChildren="true"
             android:clipToPadding="false"
             android:gravity="center"
             android:orientation="vertical"
@@ -108,8 +108,8 @@
                 android:layout_width="wrap_content"
                 android:minWidth="44dp"
                 android:layout_height="wrap_content"
-                android:minHeight="24dp"
-                android:clipChildren="false"
+                android:minHeight="28dp"
+                android:clipChildren="true"
                 android:clipToPadding="false">
 
                 <ImageView
@@ -238,9 +238,10 @@
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="@dimen/space_lg"
         android:layout_marginBottom="96dp"
+        android:padding="2dp"
         android:gravity="end"
         android:orientation="vertical"
-        android:clipChildren="false"
+        android:clipChildren="true"
         android:clipToPadding="false">
 
         <!-- Speech Bubble from Card #00 (tappable pop-dismiss; independent of #00 FAB below) -->
