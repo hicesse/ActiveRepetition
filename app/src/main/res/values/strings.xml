@@ -196,4 +196,33 @@
     <string name="card_starred_cd">Starred card</string>
     <string name="card_difficulty_easy_badge">EASY</string>
     <string name="card_difficulty_hard_badge">HARD</string>
+
+    <!-- Search, Filter, Bulk Actions & Undo (F2) -->
+    <string name="search_cards_hint">Search cards or notes…</string>
+    <string name="filter_all">All</string>
+    <string name="filter_due">Due</string>
+    <string name="filter_overdue">Overdue</string>
+    <string name="filter_new">New</string>
+    <string name="filter_starred">Starred</string>
+    <string name="filter_count_format">%1$s (%2$d)</string>
+    <string name="filter_no_matches_title">No matching cards.</string>
+    <string name="filter_no_matches_body">Try clearing your search or switching to another filter chip.</string>
+    <string name="filter_reset_action">Reset filters</string>
+    <string name="bulk_selected_count">%1$d selected</string>
+    <string name="bulk_select_all">Select all</string>
+    <string name="bulk_move_action">Move</string>
+    <string name="bulk_delete_action">Delete</string>
+    <string name="bulk_close_cd">Exit selection</string>
+    <string name="bulk_move_dialog_title">Move %1$d cards to subject</string>
+    <string name="bulk_move_no_other_subjects">Create another subject first before moving cards.</string>
+    <string name="bulk_delete_confirm_title">Delete %1$d cards?</string>
+    <string name="bulk_delete_confirm_message">You can tap Undo right after deleting to restore their scheduling history.</string>
+    <string name="card_deleted_feedback">Card deleted</string>
+    <string name="cards_deleted_feedback">%1$d cards deleted</string>
+    <string name="cards_moved_feedback">%1$d cards moved to %2$s</string>
+    <string name="action_undo">Undo</string>
+    <string name="card_restored_feedback">Card restored</string>
+    <string name="cards_restored_feedback">%1$d cards restored</string>
+    <string name="cards_move_undone_feedback">Move undone</string>
+    <string name="card_selected_cd">Selected</string>
 </resources>

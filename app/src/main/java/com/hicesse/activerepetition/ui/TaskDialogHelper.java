@@ -526,6 +526,15 @@ public final class TaskDialogHelper {
     }
 
     public static void showStyledFeedback(@NonNull Context context, @NonNull String message) {
+        showStyledFeedbackWithAction(context, message, null, null);
+    }
+
+    public static void showStyledFeedbackWithAction(
+            @NonNull Context context,
+            @NonNull String message,
+            @Nullable String actionLabel,
+            @Nullable Runnable onAction
+    ) {
         Activity activity = findActivity(context);
         if (activity == null) {
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
@@ -536,9 +545,14 @@ public final class TaskDialogHelper {
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
             return;
         }
-        Snackbar bar = Snackbar.make(root, message, Snackbar.LENGTH_SHORT);
+        int duration = (actionLabel != null && onAction != null) ? 6000 : Snackbar.LENGTH_SHORT;
+        Snackbar bar = Snackbar.make(root, message, duration);
         bar.setBackgroundTint(ThemeColors.resolve(activity, R.attr.arTextPrimary));
         bar.setTextColor(ThemeColors.resolve(activity, R.attr.arOnInk));
+        if (actionLabel != null && onAction != null) {
+            bar.setActionTextColor(ThemeColors.resolve(activity, R.attr.arPrimary));
+            bar.setAction(actionLabel, v -> onAction.run());
+        }
         TextView snackText = bar.getView().findViewById(com.google.android.material.R.id.snackbar_text);
         if (snackText != null) {
             try {
