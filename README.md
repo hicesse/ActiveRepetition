@@ -102,6 +102,7 @@ and confirm it matches the APK SHA-256 in the corresponding release notes.
 - **Final Project Report (`v2.5.0`):** [docs/final-report/REPORT.md](docs/final-report/REPORT.md)
 - **Final Audit (`v2.5.0`):** [docs/final-report/AUDIT.md](docs/final-report/AUDIT.md)
 - **Interactive Pitch Deck (`v2.5.0` HTML):** [docs/final-report/pitch-deck-v2.5.0.html](docs/final-report/pitch-deck-v2.5.0.html)
+- **Presentation Pitch Deck (`v2.5.0` PowerPoint `.pptx`):** [docs/final-report/ActiveRepetition_PitchDeck_v2.5.0.pptx](docs/final-report/ActiveRepetition_PitchDeck_v2.5.0.pptx) *(14 slides, 16:9, presenter notes & 300-DPI charts)*
 - **Changelog:** [docs/CHANGELOG.md](docs/CHANGELOG.md)
 - **Release Notes (`v2.5.0`):** [docs/RELEASE_NOTES_v2.5.0.md](docs/RELEASE_NOTES_v2.5.0.md)
 - **Firestore Security Rules (`v2.5.0`):** [docs/firestore.rules](docs/firestore.rules) *(see also [docs/final-report/RULES_CHANGES_NEEDED.md](docs/final-report/RULES_CHANGES_NEEDED.md))*

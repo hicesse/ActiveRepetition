@@ -42,12 +42,12 @@
   - `app-debug.apk`: `14,819,897` bytes (`14.13 MiB`), `SHA-256 = 3dd1ace6857991958b08362d5789e868a577497f2df84a120ae291b02b07b424`
 - **`Sm2Algorithm.java` Diff vs `main` (`a3f9e2b`):** `0` bytes
 
-## Remaining User Actions & Optional Post-Audit `.pptx` Deck
+## Remaining User Actions & Completed Post-Audit `.pptx` Deck
 
+- **Pitch Deck `.pptx` (`v2.5.0`) — COMPLETE:** [`ActiveRepetition_PitchDeck_v2.5.0.pptx`](ActiveRepetition_PitchDeck_v2.5.0.pptx) (`14` widescreen slides, one key point per slide, 8 supersampled 300-DPI charts/diagrams, Modern Tactile palette, speaker notes, OOXML/bounds/content checks passing).
 - **User Actions (`TODO(user)`):**
   1. Verify [`docs/firestore.rules`](../firestore.rules) is published in Firebase Console (`activerepetition`) and capture `S24`.
   2. Run physical-device manual cases (`TC-01`–`TC-34`) in [`MANUAL_TEST_PLAN.md`](MANUAL_TEST_PLAN.md) and capture screenshots `S01`–`S26` ([`SCREENSHOTS.md`](SCREENSHOTS.md)).
   3. Optionally run [`USABILITY_KIT.md`](USABILITY_KIT.md) (`3–5` participants) or keep the labelled Internal Team Heuristic Review fallback.
   4. Confirm member notes (`TODO(user): member to confirm` in `REPORT.md` Section `9.2`).
   5. Push/tag/release `v2.5.0` on GitHub when ready (`S25`).
-- **Requested `.pptx` Presentation Deck:** Ready to generate the clean, professional `.pptx` pitch deck (one key point per slide, crisp charts & diagrams) whenever the user says **`next`** / requests `.pptx` generation.
