@@ -42,11 +42,12 @@
   - `app-debug.apk`: `14,819,897` bytes (`14.13 MiB`), `SHA-256 = 3dd1ace6857991958b08362d5789e868a577497f2df84a120ae291b02b07b424`
 - **`Sm2Algorithm.java` Diff vs `main` (`a3f9e2b`):** `0` bytes
 
-## Remaining User Actions & Completed Post-Audit `.pptx` Deck
+## Completed Final Deliverables & Remaining User Actions
 
+- **Final Project Report PDF (`v2.5.0`) — COMPLETE:** [`ActiveRepetition_Final_Report_v2.5.0.pdf`](ActiveRepetition_Final_Report_v2.5.0.pdf) (`18` pages A4, `5,500,765` bytes, `26/26` real screenshots embedded, visual QA passed).
 - **Pitch Deck `.pptx` (`v2.5.0`) — COMPLETE:** [`ActiveRepetition_PitchDeck_v2.5.0.pptx`](ActiveRepetition_PitchDeck_v2.5.0.pptx) (`14` widescreen slides, one key point per slide, 8 supersampled 300-DPI charts/diagrams, Modern Tactile palette, speaker notes, OOXML/bounds/content checks passing).
-- **User Actions (`TODO(user)`):**
-  1. Screenshots **`S01`–`S24` (`24/26`) are `CAPTURED`**, and [`MANUAL_TEST_PLAN.md`](MANUAL_TEST_PLAN.md) is **DONE (`34/34 PASS` on `Infinix_X6815B`)**. Only **`S25`** (live Release page `https://github.com/muhammadghiffari/ActiveRepetition/releases/tag/v2.5.0`) and **`S26`** (terminal output) remain.
-  2. Optionally run [`USABILITY_KIT.md`](USABILITY_KIT.md) (`3–5` participants) or keep the labelled Internal Team Heuristic Review fallback.
-  3. Confirm member notes (`TODO(user): member to confirm` in `REPORT.md` Section `9.2`).
-  4. Fork `muhammadghiffari/ActiveRepetition` (`v2.5.0` Release + metadata) is live, and PR `#2` (`https://github.com/hicesse/ActiveRepetition/pull/2`) awaits `@hicesse` merge.
+- **Screenshots (`26/26`) & Device QA (`34/34`) — COMPLETE:** All **`26/26` (`S01`–`S26`) are `CAPTURED`** (see [`SCREENSHOTS.md`](SCREENSHOTS.md)), and [`MANUAL_TEST_PLAN.md`](MANUAL_TEST_PLAN.md) is **DONE (`34/34 PASS` on `Infinix_X6815B`)**.
+- **Optional / Pending Confirmation:**
+  1. Optionally run [`USABILITY_KIT.md`](USABILITY_KIT.md) (`3–5` participants) or keep the labelled Internal Team Heuristic Review fallback.
+  2. Confirm member notes (`TODO(user): member to confirm` in `REPORT.md` Section `9.2`).
+  3. Fork `muhammadghiffari/ActiveRepetition` (`v2.5.0` Release with `.apk`, `.pdf`, `.pptx` + metadata) is live, and PR `#2` (`https://github.com/hicesse/ActiveRepetition/pull/2`) awaits `@hicesse` merge into `main`.

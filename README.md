@@ -99,16 +99,17 @@ and confirm it matches the APK SHA-256 in the corresponding release notes.
 
 ## Documentation & Final Project Report
 
-- **Final Project Report (`v2.5.0`):** [docs/final-report/REPORT.md](docs/final-report/REPORT.md)
-- **Final Audit (`v2.5.0`):** [docs/final-report/AUDIT.md](docs/final-report/AUDIT.md)
+- **Final Project Report PDF (`v2.5.0`, 18 pages A4, `26/26` screenshots):** [docs/final-report/ActiveRepetition_Final_Report_v2.5.0.pdf](docs/final-report/ActiveRepetition_Final_Report_v2.5.0.pdf) *(renders inline directly on GitHub)* · [Download from v2.5.0 Release](https://github.com/muhammadghiffari/ActiveRepetition/releases/download/v2.5.0/ActiveRepetition_Final_Report_v2.5.0.pdf)
+- **Presentation Pitch Deck (`.pptx`, 14 slides 16:9, 300-DPI charts & speaker notes):** [docs/final-report/ActiveRepetition_PitchDeck_v2.5.0.pptx](docs/final-report/ActiveRepetition_PitchDeck_v2.5.0.pptx) · **[View Slides in Browser (Office Online)](https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fraw.githubusercontent.com%2Fmuhammadghiffari%2FActiveRepetition%2Fmain%2Fdocs%2Ffinal-report%2FActiveRepetition_PitchDeck_v2.5.0.pptx)** · [Download from v2.5.0 Release](https://github.com/muhammadghiffari/ActiveRepetition/releases/download/v2.5.0/ActiveRepetition_PitchDeck_v2.5.0.pptx)
+- **Final Project Report Markdown Source:** [docs/final-report/REPORT.md](docs/final-report/REPORT.md)
 - **Interactive Pitch Deck (`v2.5.0` HTML):** [docs/final-report/pitch-deck-v2.5.0.html](docs/final-report/pitch-deck-v2.5.0.html)
-- **Presentation Pitch Deck (`v2.5.0` PowerPoint `.pptx`):** [docs/final-report/ActiveRepetition_PitchDeck_v2.5.0.pptx](docs/final-report/ActiveRepetition_PitchDeck_v2.5.0.pptx) *(14 slides, 16:9, presenter notes & 300-DPI charts)*
+- **Final Audit (`v2.5.0`):** [docs/final-report/AUDIT.md](docs/final-report/AUDIT.md)
 - **Changelog:** [docs/CHANGELOG.md](docs/CHANGELOG.md)
 - **Release Notes (`v2.5.0`):** [docs/RELEASE_NOTES_v2.5.0.md](docs/RELEASE_NOTES_v2.5.0.md)
 - **Firestore Security Rules (`v2.5.0`):** [docs/firestore.rules](docs/firestore.rules) *(see also [docs/final-report/RULES_CHANGES_NEEDED.md](docs/final-report/RULES_CHANGES_NEEDED.md))*
 - **CSV Import/Export Specification:** [docs/CSV_FORMAT.md](docs/CSV_FORMAT.md)
-- **Manual Device Test Plan (`34` cases):** [docs/final-report/MANUAL_TEST_PLAN.md](docs/final-report/MANUAL_TEST_PLAN.md)
-- **Screenshot Checklist (`S01`–`S26`):** [docs/final-report/SCREENSHOTS.md](docs/final-report/SCREENSHOTS.md)
+- **Manual Device Test Plan (`34/34 PASS`):** [docs/final-report/MANUAL_TEST_PLAN.md](docs/final-report/MANUAL_TEST_PLAN.md)
+- **Screenshot Checklist (`26/26 CAPTURED`):** [docs/final-report/SCREENSHOTS.md](docs/final-report/SCREENSHOTS.md)
 - **Usability Evaluation Kit (`15-min` + SUS):** [docs/final-report/USABILITY_KIT.md](docs/final-report/USABILITY_KIT.md)
 
 ---

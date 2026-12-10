@@ -1,6 +1,6 @@
 # Screenshot Capture Checklist — Active Repetition (`v2.5.0`)
 
-> **Capture & Privacy Policy:** **`S01`–`S24` (`24/26`) are `CAPTURED`** in gitignored `docs/_inputs/screenshots/` (`S01`–`S22` on physical `Infinix_X6815B` via ADB Wireless Debugging; `S23`–`S24` in Firebase Console for `activerepetition`). Only **`S25`–`S26` (`2/26`)** remain **`TODO(user)`** (live Release web capture + terminal run capture). Use a demo Google account with **Do Not Disturb** enabled and zero personal email/phone visible.
+> **Capture & Privacy Policy:** **All `26/26` screenshots (`S01`–`S26`) are `CAPTURED`** in gitignored `docs/_inputs/screenshots/` (`S01`–`S22` on physical `Infinix_X6815B` via ADB Wireless Debugging; `S23`–`S24` in Firebase Console for `activerepetition`; `S25` on GitHub Release `v2.5.0`; `S26` terminal verification output) and embedded in [ActiveRepetition_Final_Report_v2.5.0.pdf](ActiveRepetition_Final_Report_v2.5.0.pdf). Use a demo Google account with **Do Not Disturb** enabled and zero personal email/phone visible.
 
 ---
 
@@ -34,8 +34,8 @@ Each ID below corresponds 1:1 with [`MANUAL_TEST_PLAN.md`](MANUAL_TEST_PLAN.md) 
 | **`S22`** | **Dark Mode & Landscape Resilience (`ReviewActivity` / `HomeFragment`)**: Obsidian Dark theme (`values-night/colors.xml`) and landscape orientation (`values-land/dimens.xml`) (`TC-25`, `TC-27`). | Sec 7 | Android Device (`adb`) | **CAPTURED** (`2460×1080`) |
 | **`S23`** | **Firebase Console — Firestore Collections & Document**: Firestore Database console showing `users/{uid}/subjects`, `tasks`, and `review_log`, with an expanded `tasks` document containing `difficulty`, `starred`, `easeFactor`, `intervalDays`, `repetitions`, `nextReview` *(redact personal UID/email if needed)*. | Sec 5, Sec 6 | Firebase Console | **CAPTURED** (`158,394` B) |
 | **`S24`** | **Firebase Console — Published Rules**: Firestore Rules tab displaying the published `v2.5.0` ruleset (matching `docs/firestore.rules`, including F1/F2/F5 field bounds & F7 29-domain disposable email denylist). | Sec 5 | Firebase Console | **CAPTURED** (`180,392` B) |
-| **`S25`** | **GitHub Repository & `v2.5.0` Release**: `https://github.com/hicesse/ActiveRepetition` PR (`release/2.5.0`) and published `v2.5.0` Release (`https://github.com/muhammadghiffari/ActiveRepetition/releases/tag/v2.5.0`) with attached `ActiveRepetition-v2.5.0.apk` & SHA-256 notes. | Sec 0, Sec 6 | GitHub Web UI | `TODO(user)` |
-| **`S26`** | **Automated Verification Terminal Output**: Terminal run showing `./gradlew testDebugUnitTest` (`130/130` passing across `23` suites), `./gradlew lint` (`0` errors), and `npm test` in `workers/card00-proxy` (`18/18` passing). | Sec 8 | Terminal Capture | `TODO(user)` |
+| **`S25`** | **GitHub Repository & `v2.5.0` Release**: `https://github.com/hicesse/ActiveRepetition` PR (`release/2.5.0`) and published `v2.5.0` Release (`https://github.com/muhammadghiffari/ActiveRepetition/releases/tag/v2.5.0`) with attached `ActiveRepetition-v2.5.0.apk` & SHA-256 notes. | Sec 0, Sec 6 | GitHub Web UI | `CAPTURED` (`S25.png`, `77,281` B) |
+| **`S26`** | **Automated Verification Terminal Output**: Terminal run showing `./gradlew testDebugUnitTest` (`130/130` passing across `23` suites), `./gradlew lint` (`0` errors), and `npm test` in `workers/card00-proxy` (`18/18` passing). | Sec 8 | Terminal Capture | `CAPTURED` (`S26.png`, `253,084` B) |
 
 ---
 
