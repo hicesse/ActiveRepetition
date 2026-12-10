@@ -442,7 +442,7 @@ Active Repetition `v2.5.0` delivers a complete, zero-cost (`$0`), privacy-consci
 
 | Artifact | Size | SHA-256 Digest | Notes |
 | :--- | :---: | :--- | :--- |
-| `app-release.apk` | `12,228,480` bytes (`11.66 MiB`) | `adb4a9e51c9f4d4c419cd9a3322f1b98a7d92f2cdfedf5e00c4d5061f029367a` | Signed by `CN=Android Debug` (`SHA-256: f558ed922d6e3de1d2d7a620aa7bce2993fb7f1c3a6d35bed189eb3555275357`) |
+| `app-release.apk` | `12,217,650` bytes (`11.65 MiB`) | `1eab30d40be594389e0a0f13b443de494a68faaa3cf5861fb4ceabf7649c6b92` | Signed by `CN=Android Debug` (`SHA-256: a0d928fd87d0bd382e84b8a5493d0e5438662e508c4f96c3335240fa16a42e62`) |
 | `app-debug.apk` | `14,819,897` bytes (`14.13 MiB`) | `3dd1ace6857991958b08362d5789e868a577497f2df84a120ae291b02b07b424` | Debuggable APK for physical device testing |
 | `app-debug-androidTest.apk` | `171,086` bytes (`0.16 MiB`) | `73644dc81ede2be32a46107576a3bdf8d0567ab08e73ee14afb52e41d9daeb60` | **`8/8 PASS`** on `Infinix X6815B` (`Android 12`, API `31`, `6.845s`) |
 

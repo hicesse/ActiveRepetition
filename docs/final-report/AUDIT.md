@@ -91,7 +91,7 @@
 | **Android Activities** | `9` (`+ 3` Receivers, `1` Service) | `9` (`+ 3`, `1`) | — | — | — | — | `9` |
 | **Manual Test Cases** | `34` (`TC-01`–`TC-34`) | `34` | `34` | `34` | — | `34` | `34` |
 | **Screenshot Targets** | `26` (`S01`–`S26`) | `26` | `S01`–`S26` | `S01`–`S26` | `S24` | `26` (`S01`–`S26`) | `S01`–`S26` |
-| **`app-release.apk` SHA-256** | `adb4a9e5...029367a` (`12,228,480` B) | Exact match | `12,228,480` B | — | Exact match | — | — |
+| **`app-release.apk` SHA-256** | `1eab30d4...49c6b92` (`12,217,650` B) | Exact match | `12,217,650` B | — | Exact match | — | — |
 | **`app-debug.apk` SHA-256** | `3dd1ace6...07b424` (`14,819,897` B) | Exact match | — | — | Exact match | — | — |
 
 ---

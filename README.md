@@ -16,7 +16,7 @@
 ## Download (`v2.5.0`)
 
 - **GitHub Releases:** [Active Repetition Releases](https://github.com/hicesse/ActiveRepetition/releases) *(maintainer publishes the signed `ActiveRepetition-v2.5.0.apk` asset on tag/release)*
-- **Release Notes & Local Build Checksums:** See [docs/RELEASE_NOTES_v2.5.0.md](docs/RELEASE_NOTES_v2.5.0.md) (`versionCode 8`, `app-release.apk` `11.66 MiB` / `12,228,480` bytes) and [docs/CHANGELOG.md](docs/CHANGELOG.md).
+- **Release Notes & Local Build Checksums:** See [docs/RELEASE_NOTES_v2.5.0.md](docs/RELEASE_NOTES_v2.5.0.md) (`versionCode 8`, `app-release.apk` `11.65 MiB` / `12,217,650` bytes) and [docs/CHANGELOG.md](docs/CHANGELOG.md).
 - **Previous Published Release:** [Active Repetition v2.4.0](https://github.com/hicesse/ActiveRepetition/releases/tag/v2.4.0)
 - **Checksums:** Always verify the downloaded APK SHA-256 and signer certificate SHA-256 against the corresponding GitHub Release notes before installing.
 

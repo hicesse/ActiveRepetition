@@ -38,7 +38,7 @@
 - **Android Lint:** **`0` errors**, `228` warnings (`0` `HardcodedText`, `0` `MissingTranslation`, `0` `StringFormatMatches`, `0` `FullBackupContent`)
 - **Instrumented Tests:** **`8 / 8` PASS** in `6.845s` on physical **`Infinix X6815B` (Android 12 / API 31)** (`MainFlowsInstrumentedTest`, `0` fail, `0` skipped)
 - **APKs (`versionCode 8`, `versionName "2.5.0"`):**
-  - `app-release.apk`: `12,228,480` bytes (`11.66 MiB`), `SHA-256 = adb4a9e51c9f4d4c419cd9a3322f1b98a7d92f2cdfedf5e00c4d5061f029367a`
+  - `app-release.apk`: `12,217,650` bytes (`11.65 MiB`), `SHA-256 = 1eab30d40be594389e0a0f13b443de494a68faaa3cf5861fb4ceabf7649c6b92`
   - `app-debug.apk`: `14,819,897` bytes (`14.13 MiB`), `SHA-256 = 3dd1ace6857991958b08362d5789e868a577497f2df84a120ae291b02b07b424`
 - **`Sm2Algorithm.java` Diff vs `main` (`a3f9e2b`):** `0` bytes
 

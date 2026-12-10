@@ -42,9 +42,9 @@
 ## Verification (Build Artifacts & Checksums)
 
 - **Local Workspace `app-release.apk` (`v2.5.0`, `versionCode 8`, commit `562c18f`):**
-  - **Size:** `12,228,480` bytes (`11.66 MiB`)
-  - **APK SHA-256:** `adb4a9e51c9f4d4c419cd9a3322f1b98a7d92f2cdfedf5e00c4d5061f029367a`
-  - **Signer Certificate (`CN=Android Debug`) SHA-256:** `f558ed922d6e3de1d2d7a620aa7bce2993fb7f1c3a6d35bed189eb3555275357`
+  - **Size:** `12,217,650` bytes (`11.65 MiB`)
+  - **APK SHA-256:** `1eab30d40be594389e0a0f13b443de494a68faaa3cf5861fb4ceabf7649c6b92`
+  - **Signer Certificate (`CN=Android Debug`) SHA-256:** `a0d928fd87d0bd382e84b8a5493d0e5438662e508c4f96c3335240fa16a42e62`
 - **Local Workspace `app-debug.apk` (`v2.5.0`, `versionCode 8`, commit `562c18f`):**
   - **Size:** `14,819,897` bytes (`14.13 MiB`)
   - **APK SHA-256:** `3dd1ace6857991958b08362d5789e868a577497f2df84a120ae291b02b07b424`
