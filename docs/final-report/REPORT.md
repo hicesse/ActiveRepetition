@@ -10,10 +10,10 @@
 | **Course & Semester** | Mobile Application Development — Semester `20261` |
 | **Group** | Group 1 (`Fhutka Hiban Dairoby (@hicesse) — 001202500055`, `Muhammad Ghiffari (@muhammadghiffari) — 001202500212`, `Radithia Ary Winata (@Catalna) — 001202500044`) |
 | **Repository URL** | `https://github.com/hicesse/ActiveRepetition` |
-| **Release URL** | `https://github.com/hicesse/ActiveRepetition/releases` *(v2.5.0 tag/release pending user publish)* |
+| **Release URL** | `https://github.com/muhammadghiffari/ActiveRepetition/releases/tag/v2.5.0` *(published on `@muhammadghiffari` fork with `ActiveRepetition-v2.5.0.apk`; PR opened to `hicesse/ActiveRepetition:main`)* |
 | **Version Demonstrated at Pitch** | `v2.4.0` baseline commit `a3f9e2b` on `main` *(pitch slides reflected the `v2.3.5` pre-AI UI snapshot with `6` Activities and `53` unit tests; `v2.4.0` merged Card #00 AI Chat as the `7th` Activity and `68` Android + `12` Worker tests)* |
 | **Version Submitted** | **`v2.5.0`** (`versionCode 8`, release branch `release/2.5.0`, code commit `562c18f`) |
-| **Live Infrastructure Status** | Self-managed Firebase project (`activerepetition`) configured locally and Cloudflare Worker `active-repetition-card00` deployed at `https://active-repetition-card00.activerepetition.workers.dev` (Version ID `325a7a35-7aec-4440-8551-4c46efc1a462`); publishing/verifying [`docs/firestore.rules`](../firestore.rules) in Firebase Console (`[SCREENSHOT S24]`) and GitHub Release upload (`[SCREENSHOT S25]`) remain `TODO(user)`. |
+| **Live Infrastructure Status** | Self-managed Firebase project (`activerepetition`) rules published & Console screenshots captured (`S23`–`S24`), Cloudflare Worker `active-repetition-card00` live at `https://active-repetition-card00.activerepetition.workers.dev` (Version `325a7a35-7aec-4440-8551-4c46efc1a462`), and `v2.5.0` Release live on `muhammadghiffari/ActiveRepetition` (`S25`–`S26` captures remain `TODO(user)`). |
 
 ### What Changed After the Pitch (`v2.4.0` `a3f9e2b` -> `v2.5.0`)
 
@@ -450,7 +450,7 @@ Active Repetition `v2.5.0` delivers a complete, zero-cost (`$0`), privacy-consci
 
 ## Appendix B: Screenshot Capture Index Summary
 
-Complete exact-state descriptions, privacy steps, and ADB capture commands for `S01`–`S26` are maintained in [`docs/final-report/SCREENSHOTS.md`](SCREENSHOTS.md) (`S01`–`S22` **CAPTURED** on `Infinix_X6815B`; `S23`–`S26` `TODO(user)`).
+Complete exact-state descriptions, privacy steps, and ADB capture commands for `S01`–`S26` are maintained in [`docs/final-report/SCREENSHOTS.md`](SCREENSHOTS.md) (`S01`–`S22` **CAPTURED** on `Infinix_X6815B`; `S23`–`S24` **CAPTURED** in Firebase Console; `S25`–`S26` `TODO(user)`).
 
 ---
 

@@ -46,8 +46,8 @@
 
 - **Pitch Deck `.pptx` (`v2.5.0`) — COMPLETE:** [`ActiveRepetition_PitchDeck_v2.5.0.pptx`](ActiveRepetition_PitchDeck_v2.5.0.pptx) (`14` widescreen slides, one key point per slide, 8 supersampled 300-DPI charts/diagrams, Modern Tactile palette, speaker notes, OOXML/bounds/content checks passing).
 - **User Actions (`TODO(user)`):**
-  1. Verify [`docs/firestore.rules`](../firestore.rules) is published in Firebase Console (`activerepetition`) and capture `S24` (plus `S23`, `S25`, `S26`). Device screenshots **`S01`–`S22` (`22/26`) are `CAPTURED`** on `Infinix_X6815B` (`docs/_inputs/screenshots/`).
+  1. Screenshots **`S01`–`S24` (`24/26`) are `CAPTURED`** (`docs/_inputs/screenshots/S01.png`–`S24.png`). Only **`S25`** (live Release page `https://github.com/muhammadghiffari/ActiveRepetition/releases/tag/v2.5.0`) and **`S26`** (terminal test summary) remain.
   2. Fill real physical-device results (`TC-01`–`TC-34`) in [`MANUAL_TEST_PLAN.md`](MANUAL_TEST_PLAN.md).
   3. Optionally run [`USABILITY_KIT.md`](USABILITY_KIT.md) (`3–5` participants) or keep the labelled Internal Team Heuristic Review fallback.
   4. Confirm member notes (`TODO(user): member to confirm` in `REPORT.md` Section `9.2`).
-  5. `release/2.5.0` pushed to `origin`; create tag & GitHub Release `v2.5.0` when ready (`S25`).
+  5. `release/2.5.0` pushed to `origin` (with open PR `release/2.5.0 -> main` on `hicesse/ActiveRepetition`) and tagged `v2.5.0` on fork `muhammadghiffari/ActiveRepetition` with APK Release published.
