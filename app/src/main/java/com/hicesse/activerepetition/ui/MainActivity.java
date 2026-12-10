@@ -33,6 +33,7 @@ import com.hicesse.activerepetition.notification.ReminderPreferences;
 import com.hicesse.activerepetition.ui.onboarding.OnboardingOverlayController;
 import com.hicesse.activerepetition.ui.onboarding.OnboardingPreferences;
 import com.hicesse.activerepetition.update.AppUpdateChecker;
+import com.hicesse.activerepetition.widget.DueCardsWidgetProvider;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -138,6 +139,7 @@ public class MainActivity extends AppCompatActivity {
                     new ArchivistPresenceController.Listener() {
                         @Override
                         public void onOpenChat(int revealCenterX, int revealCenterY) {
+                            TactileFeedback.playTap(btnMainCard00Fab);
                             openArchivistChat(revealCenterX, revealCenterY);
                         }
 
@@ -169,10 +171,23 @@ public class MainActivity extends AppCompatActivity {
         labelNavSettings = findViewById(R.id.labelNavSettings);
         txtNavReviewBadge = findViewById(R.id.txtNavReviewBadge);
 
-        tabNavHome.setOnClickListener(v -> selectNavTab(R.id.nav_home));
-        tabNavReview.setOnClickListener(v -> selectNavTab(R.id.nav_review));
-        tabNavSubjects.setOnClickListener(v -> selectNavTab(R.id.nav_subjects));
-        tabNavSettings.setOnClickListener(v -> selectNavTab(R.id.nav_settings));
+        tabNavHome.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
+            selectNavTab(R.id.nav_home);
+        });
+        tabNavReview.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
+            selectNavTab(R.id.nav_review);
+        });
+        tabNavSubjects.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
+            selectNavTab(R.id.nav_subjects);
+        });
+        tabNavSettings.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
+            selectNavTab(R.id.nav_settings);
+        });
+        TactileFeedback.attachPressSpring(tabNavHome, tabNavReview, tabNavSubjects, tabNavSettings, btnMainCard00Fab);
 
         if (savedInstanceState != null) {
             activeNavId = savedInstanceState.getInt(STATE_ACTIVE_NAV_ID, R.id.nav_home);
@@ -328,7 +343,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateFloatingDockState() {
-        int activeTint = ThemeColors.resolve(this, R.attr.arOnPrimary);
+        int activeTint = ThemeColors.resolve(this, R.attr.arOnInk);
         int mutedTint = ThemeColors.resolve(this, R.attr.arTextMuted);
 
         styleNavItem(tabNavHome, iconNavHome, labelNavHome,
@@ -430,6 +445,7 @@ public class MainActivity extends AppCompatActivity {
 
         getSupportFragmentManager()
                 .beginTransaction()
+                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
                 .replace(R.id.fragmentContainer, fragment)
                 .commit();
     }
@@ -505,11 +521,12 @@ public class MainActivity extends AppCompatActivity {
         if (dueAndOverdue > 0) {
             txtNavReviewBadge.setVisibility(View.VISIBLE);
             txtNavReviewBadge.setText(dueAndOverdue > 99 ? "99+" : String.valueOf(dueAndOverdue));
-            tabNavReview.setContentDescription("Review, " + dueAndOverdue
-                    + (dueAndOverdue == 1 ? " card due" : " cards due"));
+            tabNavReview.setContentDescription(dueAndOverdue == 1
+                    ? getString(R.string.nav_review_due_one_cd)
+                    : getString(R.string.nav_review_due_cd, dueAndOverdue));
         } else {
             txtNavReviewBadge.setVisibility(View.GONE);
-            tabNavReview.setContentDescription("Review, no cards due");
+            tabNavReview.setContentDescription(getString(R.string.nav_review_none_cd));
         }
     }
 
@@ -525,6 +542,9 @@ public class MainActivity extends AppCompatActivity {
             } else if (f instanceof TabRefreshable) {
                 ((TabRefreshable) f).onDataUpdated();
             }
+        }
+        if (isInitialSyncComplete() && repo != null && repo.getCurrentUser() != null) {
+            DueCardsWidgetProvider.syncAndRefresh(this, allTasks, allReviewDates, DateUtils.todayStr());
         }
         maybeTriggerPendingOnboarding(false);
     }

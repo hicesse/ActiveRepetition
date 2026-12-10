@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compact vertical deck sizing so active recall cards fit and scroll cleanly in landscape -->
+    <dimen name="review_card_min_height">160dp</dimen>
+    <dimen name="review_card_body_min_height">112dp</dimen>
+    <dimen name="review_deck_bottom_margin">8dp</dimen>
+</resources>

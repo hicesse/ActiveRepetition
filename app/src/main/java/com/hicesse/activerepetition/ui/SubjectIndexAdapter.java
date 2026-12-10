@@ -1,5 +1,6 @@
 package com.hicesse.activerepetition.ui;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -100,8 +101,26 @@ public class SubjectIndexAdapter extends RecyclerView.Adapter<SubjectIndexAdapte
             stats = new SubjectStats(0, 0, 0, 0, 0, 0);
         }
 
+        Context ctx = holder.itemView.getContext();
+        boolean featured = (position == 0 && ColorUtils.isNightMode(ctx));
         holder.cardSubjectTab.setClipToOutline(true);
-        ColorUtils.styleTabEdge(holder.viewColorBar, subject.getColor());
+        holder.cardSubjectTab.setBackgroundResource(
+                featured ? R.drawable.bg_featured_cream_card : R.drawable.bg_taupe_card);
+        ColorUtils.styleRoundedPillFill(holder.viewColorBar, subject.getColor(), 13f);
+
+        int titleColor = featured ? android.graphics.Color.parseColor("#141416")
+                : ThemeColors.resolve(ctx, R.attr.arTextPrimary);
+        int subColor = featured ? android.graphics.Color.parseColor("#5C564D")
+                : ThemeColors.resolve(ctx, R.attr.arTextSecondary);
+        int mutedColor = featured ? android.graphics.Color.parseColor("#76726C")
+                : ThemeColors.resolve(ctx, R.attr.arTextMuted);
+
+        holder.txtTitle.setTextColor(titleColor);
+        holder.txtDesc.setTextColor(subColor);
+        holder.txtCount.setTextColor(subColor);
+        holder.txtMastery.setTextColor(mutedColor);
+        androidx.core.widget.ImageViewCompat.setImageTintList(
+                holder.btnMore, android.content.res.ColorStateList.valueOf(subColor));
 
         holder.txtTitle.setText(subject.getTitle());
 
@@ -114,22 +133,24 @@ public class SubjectIndexAdapter extends RecyclerView.Adapter<SubjectIndexAdapte
 
         if (stats.dueCards > 0) {
             holder.txtDueBadge.setVisibility(View.VISIBLE);
-            holder.txtDueBadge.setText(stats.dueCards + " due");
+            holder.txtDueBadge.setText(ctx.getString(R.string.subject_due_badge_format, stats.dueCards));
         } else {
             holder.txtDueBadge.setVisibility(View.GONE);
         }
 
         if (stats.totalCards == 0) {
-            holder.txtCount.setText("No cards yet");
+            holder.txtCount.setText(R.string.subject_cards_count_zero);
+        } else if (stats.totalCards == 1) {
+            holder.txtCount.setText(R.string.subject_cards_count_one);
         } else {
-            holder.txtCount.setText(stats.totalCards + (stats.totalCards == 1 ? " card" : " cards"));
+            holder.txtCount.setText(ctx.getString(R.string.stats_subject_cards_count, stats.totalCards));
         }
 
         // Hide mastery percentage text when 0%
         int pct = stats.masteryPercent();
         if (pct > 0) {
             holder.txtMastery.setVisibility(View.VISIBLE);
-            holder.txtMastery.setText(pct + "% mastered");
+            holder.txtMastery.setText(ctx.getString(R.string.subject_mastery_pct_format, pct));
         } else {
             holder.txtMastery.setVisibility(View.GONE);
         }
@@ -140,8 +161,8 @@ public class SubjectIndexAdapter extends RecyclerView.Adapter<SubjectIndexAdapte
         holder.cardSubjectTab.setOnClickListener(v -> listener.onSubjectClick(subject));
         holder.btnMore.setOnClickListener(v -> {
             PopupMenu menu = new PopupMenu(v.getContext(), v);
-            menu.getMenu().add(0, 1, 0, "Edit subject");
-            menu.getMenu().add(0, 2, 1, "Delete subject");
+            menu.getMenu().add(0, 1, 0, R.string.menu_edit_subject);
+            menu.getMenu().add(0, 2, 1, R.string.menu_delete_subject);
             menu.setOnMenuItemClickListener(menuItem -> {
                 if (menuItem.getItemId() == 1) {
                     listener.onEditSubject(subject);

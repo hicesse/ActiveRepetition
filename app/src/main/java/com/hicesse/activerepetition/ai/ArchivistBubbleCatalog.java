@@ -69,14 +69,26 @@ public final class ArchivistBubbleCatalog {
             @NonNull ArchivistBubbleEvent event,
             @Nullable Payload payload
     ) {
+        return buildMessage(event, payload, OVERDUE_SINGULAR, OVERDUE_PLURAL);
+    }
+
+    @Nullable
+    public ArchivistBubbleMessage buildMessage(
+            @NonNull ArchivistBubbleEvent event,
+            @Nullable Payload payload,
+            @NonNull String[] singularPool,
+            @NonNull String[] pluralPool
+    ) {
         if (event == ArchivistBubbleEvent.OVERDUE_ON_LAUNCH) {
             int count = payload != null ? payload.getOverdueCount() : 0;
             if (count <= 0) return null;
 
-            int idx = pickNonRepeatingIndex(event, OVERDUE_SINGULAR.length);
+            int poolSize = Math.min(singularPool.length, pluralPool.length);
+            if (poolSize <= 0) return null;
+            int idx = pickNonRepeatingIndex(event, poolSize);
             String text = (count == 1)
-                    ? OVERDUE_SINGULAR[idx]
-                    : String.format(Locale.US, OVERDUE_PLURAL[idx], count);
+                    ? singularPool[idx]
+                    : String.format(Locale.US, pluralPool[idx], count);
 
             return new ArchivistBubbleMessage(
                     event,

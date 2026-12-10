@@ -13,7 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="@drawable/bg_index_card"
+        android:background="@drawable/bg_taupe_card"
         android:elevation="1dp"
         android:padding="@dimen/space_md">
 

@@ -19,13 +19,16 @@ public class AccountDeletionGuardTest {
         assertTrue(AccountDeletionGuard.isSameAccountEmail("user@gmail.com", "user@gmail.com"));
         assertTrue(AccountDeletionGuard.isSameAccountEmail("User@Gmail.com", "  USER@GMAIL.COM  "));
         assertTrue(AccountDeletionGuard.isSameAccountEmail("user+tag@gmail.com", "USER+TAG@gmail.com"));
+        assertTrue(AccountDeletionGuard.isSameAccountEmail("student@kampus.ac.id", "STUDENT@KAMPUS.AC.ID"));
+        assertTrue(AccountDeletionGuard.isSameAccountEmail("user@googlemail.com", "user@googlemail.com"));
     }
 
     @Test
     public void isSameAccountEmail_rejectsDifferentOrInvalidAccounts() {
         assertFalse(AccountDeletionGuard.isSameAccountEmail("a@gmail.com", "b@gmail.com"));
         assertFalse(AccountDeletionGuard.isSameAccountEmail("user@gmail.com", "user@googlemail.com"));
-        assertFalse(AccountDeletionGuard.isSameAccountEmail("user@example.com", "user@example.com"));
+        assertFalse(AccountDeletionGuard.isSameAccountEmail("user@mailinator.com", "user@mailinator.com"));
+        assertFalse(AccountDeletionGuard.isSameAccountEmail("user@sub.yopmail.com", "user@sub.yopmail.com"));
         assertFalse(AccountDeletionGuard.isSameAccountEmail(null, "user@gmail.com"));
         assertFalse(AccountDeletionGuard.isSameAccountEmail("user@gmail.com", null));
         assertFalse(AccountDeletionGuard.isSameAccountEmail("", ""));

@@ -105,7 +105,7 @@ export function createWorkerHandler({
       );
     }
 
-    const projectId = env.FIREBASE_PROJECT_ID || "active-repetition";
+    const projectId = env.FIREBASE_PROJECT_ID || "activerepetition";
     const idToken = extractBearerToken(request);
 
     let user;
@@ -143,6 +143,7 @@ export function createWorkerHandler({
     try {
       chatInput = parseChatRequest(rawBody, {
         maxUserMessageChars: parseIntEnv(env.MAX_USER_MESSAGE_CHARS, 1200),
+        maxNotesChars: parseIntEnv(env.MAX_NOTES_MODE_CHARS, 4000),
         maxHistoryTurns: parseIntEnv(env.MAX_HISTORY_TURNS, 8),
       });
     } catch (err) {
@@ -153,7 +154,7 @@ export function createWorkerHandler({
     }
 
     // Pre-LLM Guardrail Gate: block jailbreaks & direct coding requests locally (0 tokens, 0 AI calls)
-    const inputGuard = evaluateInputGuardrail(chatInput.message);
+    const inputGuard = evaluateInputGuardrail(chatInput.message, { mode: chatInput.mode });
     if (!inputGuard.allowed) {
       return jsonResponse({
         reply: inputGuard.reply,
@@ -172,13 +173,24 @@ export function createWorkerHandler({
 
     const safeHistory = sanitizeHistoryTurns(chatInput.history);
 
+    const isNotesMode = chatInput.mode === "generate_notes";
+    const maxOutputTokens = isNotesMode
+      ? parseIntEnv(env.MAX_NOTES_OUTPUT_TOKENS, 2600)
+      : parseIntEnv(env.MAX_OUTPUT_TOKENS, 700);
+    const maxCards = isNotesMode ? (chatInput.targetCardCount || 15) : 6;
+
     try {
       const rawResult = await generateWithFailover({
         env,
         message: chatInput.message,
+        image: chatInput.image,
         history: safeHistory,
         context: chatInput.context,
-        maxOutputTokens: parseIntEnv(env.MAX_OUTPUT_TOKENS, 700),
+        mode: chatInput.mode,
+        targetCardCount: chatInput.targetCardCount,
+        targetSubject: chatInput.targetSubject,
+        maxCards,
+        maxOutputTokens,
         fetchFn,
       });
 

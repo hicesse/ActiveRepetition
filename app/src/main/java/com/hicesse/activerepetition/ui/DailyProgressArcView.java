@@ -28,10 +28,12 @@ public class DailyProgressArcView extends View {
     private final Paint captionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF arcBounds = new RectF();
 
+    private boolean onDarkHero = false;
     private float baseNumeralSizePx;
     private int doneCount = 0;
     private int totalCount = 0;
     private String ratioText = "0";
+    private String captionText = "done";
 
     public DailyProgressArcView(Context context) {
         super(context);
@@ -52,18 +54,18 @@ public class DailyProgressArcView extends View {
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
         android.util.DisplayMetrics dm = context.getResources().getDisplayMetrics();
         float d = dm.density;
-        float numSp = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, dm);
+        float numSp = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, dm);
         float capSp = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 10f, dm);
 
         trackPaint.setStyle(Paint.Style.STROKE);
         trackPaint.setStrokeCap(Paint.Cap.ROUND);
-        trackPaint.setStrokeWidth(7f * d);
+        trackPaint.setStrokeWidth(8.5f * d);
         trackPaint.setColor(ThemeColors.resolve(context, R.attr.arDividerStrong));
-        trackPaint.setAlpha(110);
+        trackPaint.setAlpha(140);
 
         fillPaint.setStyle(Paint.Style.STROKE);
         fillPaint.setStrokeCap(Paint.Cap.ROUND);
-        fillPaint.setStrokeWidth(7f * d);
+        fillPaint.setStrokeWidth(8.5f * d);
         fillPaint.setColor(ThemeColors.resolve(context, R.attr.arPrimary));
 
         baseNumeralSizePx = Math.min(18f * d, numSp);
@@ -77,7 +79,8 @@ public class DailyProgressArcView extends View {
         captionPaint.setColor(ThemeColors.resolve(context, R.attr.arTextMuted));
         captionPaint.setTypeface(loadFontSafe(context, R.font.dm_sans_regular, Typeface.SANS_SERIF));
 
-        setContentDescription("No cards scheduled today");
+        captionText = context.getString(R.string.home_ring_caption_done);
+        setContentDescription(context.getString(R.string.home_ring_empty_cd));
     }
 
     private Typeface loadFontSafe(Context context, @FontRes int fontRes, Typeface fallback) {
@@ -92,6 +95,24 @@ public class DailyProgressArcView extends View {
         }
     }
 
+    public void setOnDarkHero(boolean onDarkHero) {
+        if (this.onDarkHero == onDarkHero) return;
+        this.onDarkHero = onDarkHero;
+        if (onDarkHero) {
+            trackPaint.setColor(0x55FFFFFF);
+            fillPaint.setColor(0xFFFF6432);
+            numeralPaint.setColor(0xFFFFFFFF);
+            captionPaint.setColor(0xCCFFFFFF);
+        } else {
+            trackPaint.setColor(ThemeColors.resolve(getContext(), R.attr.arDividerStrong));
+            trackPaint.setAlpha(140);
+            fillPaint.setColor(ThemeColors.resolve(getContext(), R.attr.arPrimary));
+            numeralPaint.setColor(ThemeColors.resolve(getContext(), R.attr.arTextPrimary));
+            captionPaint.setColor(ThemeColors.resolve(getContext(), R.attr.arTextMuted));
+        }
+        invalidate();
+    }
+
     public void setProgress(int done, int total) {
         int safeDone = Math.max(0, done);
         int safeTotal = Math.max(0, total);
@@ -104,7 +125,7 @@ public class DailyProgressArcView extends View {
         this.doneCount = safe.done;
         this.totalCount = safe.total;
         this.ratioText = safe.getRatioLabel();
-        setContentDescription(safe.getRingContentDescription());
+        setContentDescription(safe.getRingContentDescription(getContext()));
         invalidate();
     }
 
@@ -158,6 +179,6 @@ public class DailyProgressArcView extends View {
         canvas.drawText(ratioText, cx, numY, numeralPaint);
 
         float capY = numY + numeralPaint.getTextSize() * 0.85f + (2f * d);
-        canvas.drawText("done", cx, capY, captionPaint);
+        canvas.drawText(captionText, cx, capY, captionPaint);
     }
 }

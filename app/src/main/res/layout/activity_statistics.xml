@@ -1,0 +1,521 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootStatistics"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/arBg"
+    android:orientation="vertical">
+
+    <!-- Top App Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/topbar_height"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_xs"
+        android:paddingEnd="@dimen/space_screen_h"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingBottom="@dimen/space_xs">
+
+        <ImageButton
+            android:id="@+id/btnStatsBack"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/stats_back_cd"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_xs"
+            android:layout_weight="1"
+            android:text="@string/stats_screen_title"
+            android:textAppearance="@style/TextAppearance.AR.Headline"
+            android:textSize="22sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStatsRefresh"
+            style="@style/Widget.AR.TonalPillButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/space_md"
+            android:paddingEnd="@dimen/space_md"
+            android:text="@string/stats_refresh_action" />
+    </LinearLayout>
+
+    <!-- Loading Card -->
+    <LinearLayout
+        android:id="@+id/layoutStatsLoading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_screen_h"
+        android:layout_marginEnd="@dimen/space_screen_h"
+        android:layout_marginTop="@dimen/space_md"
+        android:background="@drawable/bg_soft_container"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/space_lg"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:indeterminateTint="?attr/arPrimary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_md"
+            android:text="@string/stats_loading_message"
+            android:textAppearance="@style/TextAppearance.AR.Body" />
+    </LinearLayout>
+
+    <!-- Offline / Error Banner -->
+    <LinearLayout
+        android:id="@+id/layoutStatsStatusBanner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_screen_h"
+        android:layout_marginEnd="@dimen/space_screen_h"
+        android:layout_marginTop="@dimen/space_sm"
+        android:background="@drawable/bg_soft_container"
+        android:orientation="vertical"
+        android:padding="@dimen/space_lg"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/txtStatsStatusTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.AR.Title"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/txtStatsStatusMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:textAppearance="@style/TextAppearance.AR.Body" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStatsRetry"
+            style="@style/Widget.AR.TonalPillButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:text="@string/stats_retry_action" />
+    </LinearLayout>
+
+    <!-- Empty State -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollStatsEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_screen_h"
+            android:layout_marginEnd="@dimen/space_screen_h"
+            android:layout_marginTop="@dimen/space_lg"
+            android:background="@drawable/bg_soft_container"
+            android:orientation="vertical"
+            android:padding="@dimen/space_xl">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_card_box" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:text="@string/stats_empty_title"
+                android:textAppearance="@style/TextAppearance.AR.Headline"
+                android:textSize="20sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:text="@string/stats_empty_body"
+                android:textAppearance="@style/TextAppearance.AR.Body" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Populated Statistics Content -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollStatsContent"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/space_screen_h"
+            android:paddingEnd="@dimen/space_screen_h"
+            android:paddingTop="@dimen/space_sm"
+            android:paddingBottom="@dimen/space_2xl">
+
+            <!-- KPI Row 1: Total Cards + Subjects -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_sm"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_soft_container"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_lg">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="@string/stats_kpi_total_cards"
+                        android:textAppearance="@style/TextAppearance.AR.Label" />
+
+                    <TextView
+                        android:id="@+id/txtStatTotalCards"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="15sp"
+                        app:autoSizeMaxTextSize="26sp"
+                        android:fontFamily="@font/jetbrains_mono_semibold"
+                        android:textColor="?attr/arTextPrimary"
+                        android:textSize="26sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_soft_container"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_lg">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="@string/stats_kpi_subjects"
+                        android:textAppearance="@style/TextAppearance.AR.Label" />
+
+                    <TextView
+                        android:id="@+id/txtStatTotalSubjects"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="15sp"
+                        app:autoSizeMaxTextSize="26sp"
+                        android:fontFamily="@font/jetbrains_mono_semibold"
+                        android:textColor="?attr/arTextPrimary"
+                        android:textSize="26sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- KPI Row 2: 30d Reviews + 30d Retention -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_sm"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_soft_container"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_lg">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="@string/stats_kpi_reviews_30d"
+                        android:textAppearance="@style/TextAppearance.AR.Label" />
+
+                    <TextView
+                        android:id="@+id/txtStatReviews30d"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="15sp"
+                        app:autoSizeMaxTextSize="26sp"
+                        android:fontFamily="@font/jetbrains_mono_semibold"
+                        android:textColor="?attr/arTextPrimary"
+                        android:textSize="26sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_soft_container"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_lg">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="@string/stats_kpi_retention_30d"
+                        android:textAppearance="@style/TextAppearance.AR.Label" />
+
+                    <TextView
+                        android:id="@+id/txtStatRetention30d"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="15sp"
+                        app:autoSizeMaxTextSize="26sp"
+                        android:fontFamily="@font/jetbrains_mono_semibold"
+                        android:textColor="?attr/arPrimaryText"
+                        android:textSize="26sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- KPI Row 3: Streak + Starred -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_sm"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_soft_container"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_lg">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="@string/stats_kpi_streak"
+                        android:textAppearance="@style/TextAppearance.AR.Label" />
+
+                    <TextView
+                        android:id="@+id/txtStatStreak"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="15sp"
+                        app:autoSizeMaxTextSize="22sp"
+                        android:fontFamily="@font/jetbrains_mono_semibold"
+                        android:textColor="?attr/arTextPrimary"
+                        android:textSize="22sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_soft_container"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_lg">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="@string/stats_kpi_starred"
+                        android:textAppearance="@style/TextAppearance.AR.Label" />
+
+                    <TextView
+                        android:id="@+id/txtStatStarred"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:maxLines="1"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="15sp"
+                        app:autoSizeMaxTextSize="22sp"
+                        android:fontFamily="@font/jetbrains_mono_semibold"
+                        android:textColor="?attr/arTextPrimary"
+                        android:textSize="22sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Global Mastery Stage Distribution -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:background="@drawable/bg_taupe_card"
+                android:orientation="vertical"
+                android:padding="@dimen/space_lg">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/stats_section_mastery"
+                        android:textAppearance="@style/TextAppearance.AR.Label" />
+
+                    <TextView
+                        android:id="@+id/txtStatsMasteryPct"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.AR.Supporting"
+                        android:textColor="?attr/arPrimaryText" />
+                </LinearLayout>
+
+                <com.hicesse.activerepetition.ui.StageDistributionBarView
+                    android:id="@+id/viewStatsGlobalStages"
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:layout_marginTop="@dimen/space_md" />
+
+                <TextView
+                    android:id="@+id/txtStatsGlobalStageCounts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:textAppearance="@style/TextAppearance.AR.Meta" />
+            </LinearLayout>
+
+            <!-- 7-Day Due Forecast with White Bolt Circle Header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:background="@drawable/bg_index_card"
+                android:orientation="vertical"
+                android:padding="@dimen/space_lg">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="@dimen/space_md"
+                        android:background="@drawable/bg_white_circle">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_ember"
+                            app:tint="#FF6432" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/stats_section_forecast"
+                        android:textAppearance="@style/TextAppearance.AR.Label" />
+                </LinearLayout>
+
+                <com.hicesse.activerepetition.ui.DueForecastBarChartView
+                    android:id="@+id/viewStatsDueForecast"
+                    android:layout_width="match_parent"
+                    android:layout_height="172dp"
+                    android:layout_marginTop="@dimen/space_md" />
+            </LinearLayout>
+
+            <!-- 12-Week Activity Heatmap in Deep #141310 Obsidian Shell -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:background="@drawable/bg_taupe_card"
+                android:orientation="vertical"
+                android:padding="@dimen/space_lg">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/stats_section_heatmap"
+                    android:textAppearance="@style/TextAppearance.AR.Label" />
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:background="@drawable/bg_heatmap_shell"
+                    android:padding="@dimen/space_md">
+
+                    <com.hicesse.activerepetition.ui.ReviewHeatmapView
+                        android:id="@+id/viewStatsHeatmap"
+                        android:layout_width="match_parent"
+                        android:layout_height="148dp" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/txtStatsHeatmapSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:textAppearance="@style/TextAppearance.AR.Meta" />
+            </LinearLayout>
+
+            <!-- Per-Subject Stage Breakdown -->
+            <TextView
+                android:id="@+id/txtStatsSubjectsLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:text="@string/stats_section_subjects"
+                android:textAppearance="@style/TextAppearance.AR.Label" />
+
+            <LinearLayout
+                android:id="@+id/containerSubjectStats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

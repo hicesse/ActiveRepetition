@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootReview"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="?attr/arSurfaceSecondary">
+    android:background="?attr/arBg">
 
     <!-- Card Catalog Study Desk Top Bar -->
     <LinearLayout
@@ -22,7 +23,7 @@
             android:layout_height="@dimen/touch_target_min"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_back"
-            android:contentDescription="Exit Review" />
+            android:contentDescription="@string/review_exit_cd" />
 
         <com.hicesse.activerepetition.ui.SegmentedTickBarView
             android:id="@+id/tickBarReviewSession"
@@ -69,7 +70,7 @@
                     android:layout_height="wrap_content"
                     android:paddingTop="@dimen/space_2xl"
                     android:textAppearance="@style/TextAppearance.AR.Body"
-                    android:text="Preparing your card stack..." />
+                    android:text="@string/review_preparing_stack" />
 
                 <!-- Restricted / Future Date Error -->
                 <LinearLayout
@@ -87,14 +88,14 @@
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.AR.Label"
                         android:textColor="?attr/arAccent"
-                        android:text="SCHEDULE LOCKED" />
+                        android:text="@string/review_locked_kicker" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Headline"
-                        android:text="Future cards are locked." />
+                        android:text="@string/review_locked_title" />
 
                     <TextView
                         android:id="@+id/txtReviewErrorMsg"
@@ -109,24 +110,41 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xl"
-                        android:text="Return" />
+                        android:text="@string/review_return" />
                 </LinearLayout>
 
-                <!-- Card Catalog Empty Queue / All Clear State -->
+                <!-- Caught-Up Card with Studio Sculpture Banner -->
                 <LinearLayout
                     android:id="@+id/layoutAllCaughtUp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xl"
                     android:orientation="vertical"
-                    android:background="@drawable/bg_index_card"
+                    android:background="@drawable/bg_taupe_card"
                     android:elevation="@dimen/card_elevation"
                     android:padding="@dimen/space_xl"
                     android:visibility="gone">
 
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="match_parent"
+                        android:layout_height="128dp"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="1dp"
+                        app:strokeColor="?attr/arCardRim">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/img_review_sculpture"
+                            android:contentDescription="@null" />
+                    </com.google.android.material.card.MaterialCardView>
+
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_lg"
                         android:background="@drawable/bg_pill_chip"
                         android:paddingStart="@dimen/space_md"
                         android:paddingEnd="@dimen/space_md"
@@ -134,14 +152,14 @@
                         android:paddingBottom="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Label"
                         android:textColor="?attr/arCompletedFg"
-                        android:text="BOX COMPLETE" />
+                        android:text="@string/review_box_complete_kicker" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_lg"
                         android:textAppearance="@style/TextAppearance.AR.Display"
-                        android:text="All clear." />
+                        android:text="@string/review_all_clear_title" />
 
                     <TextView
                         android:id="@+id/txtCaughtUpSub"
@@ -171,7 +189,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xl"
-                        android:text="Done" />
+                        android:text="@string/common_done" />
                 </LinearLayout>
 
                 <!-- Direct Notification Fallback Hub -->
@@ -186,7 +204,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.AR.Headline"
-                        android:text="Review Queue" />
+                        android:text="@string/review_queue_title" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -202,7 +220,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:layout_marginEnd="@dimen/space_xs"
-                            android:text="Today (0)" />
+                            tools:text="Today (0)" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnTabOverdue"
@@ -211,7 +229,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:layout_marginStart="@dimen/space_xs"
-                            android:text="Overdue (0)" />
+                            tools:text="Overdue (0)" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
@@ -220,7 +238,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_md"
-                        android:text="Start Session" />
+                        android:text="@string/review_start_session" />
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/recyclerReviewHubFallback"
@@ -257,7 +275,7 @@
                             android:paddingBottom="@dimen/space_xs"
                             android:textAppearance="@style/TextAppearance.AR.Label"
                             android:textColor="?attr/arCompletedFg"
-                            android:text="SESSION FILED" />
+                            android:text="@string/review_session_filed_kicker" />
 
                         <TextView
                             android:layout_width="match_parent"
@@ -265,7 +283,7 @@
                             android:layout_marginTop="@dimen/space_md"
                             android:textAppearance="@style/TextAppearance.AR.Display"
                             android:textSize="30sp"
-                            android:text="Session complete." />
+                            android:text="@string/review_session_complete_title" />
 
                         <TextView
                             android:id="@+id/txtSummaryStats"
@@ -275,13 +293,55 @@
                             android:textAppearance="@style/TextAppearance.AR.Body"
                             android:textColor="?attr/arTextSecondary" />
 
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_md"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/txtSummaryStreak"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/space_sm"
+                                android:background="@drawable/bg_streak_tag"
+                                android:paddingStart="@dimen/space_sm"
+                                android:paddingTop="4dp"
+                                android:paddingEnd="@dimen/space_sm"
+                                android:paddingBottom="4dp"
+                                android:textAppearance="@style/TextAppearance.AR.Supporting"
+                                android:textColor="?attr/arStreakFg" />
+
+                            <TextView
+                                android:id="@+id/txtSummaryNextDue"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:textAppearance="@style/TextAppearance.AR.Meta"
+                                android:textColor="?attr/arTextSecondary" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_lg"
+                            android:text="@string/stats_rating_distribution_label"
+                            android:textAppearance="@style/TextAppearance.AR.Label" />
+
+                        <com.hicesse.activerepetition.ui.RatingDistributionBarView
+                            android:id="@+id/viewSummaryRatingDist"
+                            android:layout_width="match_parent"
+                            android:layout_height="96dp"
+                            android:layout_marginTop="@dimen/space_xs" />
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnSummaryDone"
                             style="@style/Widget.AR.PrimaryButton"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_xl"
-                            android:text="Done" />
+                            android:text="@string/common_done" />
                     </LinearLayout>
 
                     <TextView
@@ -290,7 +350,7 @@
                         android:layout_marginTop="@dimen/space_xl"
                         android:layout_marginBottom="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Label"
-                        android:text="CARDS REVIEWED" />
+                        android:text="@string/review_cards_reviewed_label" />
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/recyclerSummaryItems"
@@ -307,8 +367,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:clipChildren="false"
-            android:clipToPadding="false"
+            android:clipChildren="true"
+            android:clipToPadding="true"
             android:visibility="gone">
 
             <!-- Vertically Centered Card Deck Stage -->
@@ -316,8 +376,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:clipChildren="false"
-                android:clipToPadding="false"
+                android:clipChildren="true"
+                android:clipToPadding="true"
                 android:paddingStart="@dimen/space_screen_h"
                 android:paddingEnd="@dimen/space_screen_h"
                 android:paddingTop="@dimen/space_md"
@@ -328,9 +388,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:layout_marginBottom="32dp"
-                    android:clipChildren="false"
-                    android:clipToPadding="false">
+                    android:layout_marginBottom="@dimen/review_deck_bottom_margin"
+                    android:paddingBottom="22dp"
+                    android:clipChildren="true"
+                    android:clipToPadding="true">
 
                     <!-- Back Card 2 (visible when >= 2 cards remain behind) -->
                     <View
@@ -339,8 +400,8 @@
                         android:layout_height="0dp"
                         android:layout_marginStart="24dp"
                         android:layout_marginEnd="24dp"
-                        android:translationY="@dimen/card_stack_offset_2"
-                        android:rotation="1.8"
+                        android:translationY="18dp"
+                        android:rotation="0"
                         android:importantForAccessibility="no"
                         android:background="@drawable/bg_card_stack_2"
                         app:layout_constraintTop_toTopOf="@id/cardActiveFront"
@@ -355,8 +416,8 @@
                         android:layout_height="0dp"
                         android:layout_marginStart="12dp"
                         android:layout_marginEnd="12dp"
-                        android:translationY="@dimen/card_stack_offset_1"
-                        android:rotation="-1.4"
+                        android:translationY="10dp"
+                        android:rotation="0"
                         android:importantForAccessibility="no"
                         android:background="@drawable/bg_card_stack_1"
                         app:layout_constraintTop_toTopOf="@id/cardActiveFront"
@@ -364,17 +425,18 @@
                         app:layout_constraintStart_toStartOf="@id/cardActiveFront"
                         app:layout_constraintEnd_toEndOf="@id/cardActiveFront" />
 
-                    <!-- Active Paper Index Card (~50-60% viewport height, slightly above center) -->
+                    <!-- Active Tactile Flashcard -->
                     <LinearLayout
                         android:id="@+id/cardActiveFront"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:minHeight="410dp"
+                        android:minHeight="@dimen/review_card_min_height"
                         android:orientation="vertical"
-                        android:background="@drawable/bg_index_card"
+                        android:background="@drawable/bg_taupe_card"
                         android:elevation="@dimen/card_elevation"
                         android:clickable="true"
                         android:focusable="true"
+                        app:layout_constrainedHeight="true"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
@@ -405,7 +467,7 @@
                                 android:textAppearance="@style/TextAppearance.AR.Label"
                                 android:singleLine="true"
                                 android:ellipsize="end"
-                                android:text="SUBJECT" />
+                                tools:text="SUBJECT" />
 
                             <!-- 5-Pip Interval Stage Indicator -->
                             <LinearLayout
@@ -415,7 +477,7 @@
                                 android:orientation="horizontal"
                                 android:gravity="center_vertical"
                                 android:layout_marginEnd="@dimen/space_xs"
-                                android:contentDescription="Card mastery stage">
+                                android:contentDescription="@string/review_mastery_stage_cd">
 
                                 <View
                                     android:id="@+id/pipStage1"
@@ -453,12 +515,21 @@
                             </LinearLayout>
 
                             <ImageButton
+                                android:id="@+id/btnCardSpeak"
+                                android:layout_width="@dimen/touch_target_min"
+                                android:layout_height="@dimen/touch_target_min"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:src="@drawable/ic_volume_up"
+                                app:tint="?attr/arTextSecondary"
+                                android:contentDescription="@string/review_speak_card_cd" />
+
+                            <ImageButton
                                 android:id="@+id/btnCardInfo"
                                 android:layout_width="@dimen/touch_target_min"
                                 android:layout_height="@dimen/touch_target_min"
                                 android:background="?attr/selectableItemBackgroundBorderless"
                                 android:src="@drawable/ic_info"
-                                android:contentDescription="Toggle card scheduling details" />
+                                android:contentDescription="@string/review_toggle_details_cd" />
                         </LinearLayout>
 
                         <!-- Classic Index Card Top Rule -->
@@ -478,7 +549,7 @@
                                 android:id="@+id/layoutCardBodyTapTarget"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:minHeight="346dp"
+                                android:minHeight="@dimen/review_card_body_min_height"
                                 android:orientation="vertical"
                                 android:paddingStart="@dimen/space_xl"
                                 android:paddingEnd="@dimen/space_xl"
@@ -499,7 +570,7 @@
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:textAppearance="@style/TextAppearance.AR.CardTitle"
-                                    android:text="Recall Prompt" />
+                                    tools:text="Recall Prompt" />
 
                                 <!-- Revealed Notes Container (hidden in initial title-only state) -->
                                 <LinearLayout
@@ -509,6 +580,27 @@
                                     android:layout_marginTop="@dimen/space_lg"
                                     android:orientation="vertical"
                                     android:visibility="gone">
+
+                                    <com.google.android.material.card.MaterialCardView
+                                        android:id="@+id/cardReviewAttachedImage"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginBottom="@dimen/space_md"
+                                        app:cardCornerRadius="16dp"
+                                        app:cardElevation="0dp"
+                                        app:strokeWidth="1dp"
+                                        app:strokeColor="?attr/arCardRim"
+                                        android:visibility="gone">
+
+                                        <ImageView
+                                            android:id="@+id/imgReviewCardPhoto"
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:maxHeight="220dp"
+                                            android:adjustViewBounds="true"
+                                            android:scaleType="fitCenter"
+                                            android:contentDescription="@string/card_image_photo_cd" />
+                                    </com.google.android.material.card.MaterialCardView>
 
                                     <TextView
                                         android:id="@+id/txtCardNotes"
@@ -531,7 +623,7 @@
                                         android:padding="@dimen/space_md"
                                         android:textAppearance="@style/TextAppearance.AR.Body"
                                         android:textColor="?attr/arTextMuted"
-                                        android:text="No notes attached. Rate how clearly you recalled it."
+                                        android:text="@string/review_no_notes_hint"
                                         android:visibility="gone" />
                                 </LinearLayout>
 
@@ -547,7 +639,7 @@
                                     android:id="@+id/txtTapToReveal"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:minHeight="36dp"
+                                    android:minHeight="@dimen/touch_target_min"
                                     android:gravity="center"
                                     android:layout_gravity="start"
                                     android:background="@drawable/bg_reveal_prompt"
@@ -557,7 +649,7 @@
                                     android:paddingBottom="@dimen/space_xs"
                                     android:textAppearance="@style/TextAppearance.AR.Label"
                                     android:textColor="?attr/arPrimaryText"
-                                    android:text="Tap card to reveal" />
+                                    android:text="@string/review_tap_to_reveal" />
 
                                 <!-- Optional SM-2 Technical Info Drawer (hidden until Info icon tapped) -->
                                 <TextView
@@ -595,16 +687,17 @@
                     android:gravity="center_horizontal"
                     android:textAppearance="@style/TextAppearance.AR.Label"
                     android:textColor="?attr/arTextSecondary"
-                    android:text="REVEAL TO RATE" />
+                    android:text="@string/review_reveal_to_rate" />
 
-                <!-- One Unified Segmented 0–5 Scale (labels visible after reveal) -->
+                <!-- Individual 0–5 Tactile SM-2 Rating Tiles -->
                 <LinearLayout
                     android:id="@+id/layoutSegmentedScale"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="60dp"
                     android:orientation="horizontal"
-                    android:background="@drawable/bg_rating_dock_frame"
-                    android:padding="1dp"
+                    android:background="@android:color/transparent"
+                    android:clipChildren="true"
+                    android:clipToPadding="true"
                     android:weightSum="6">
 
                     <TextView
@@ -612,10 +705,11 @@
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
+                        android:layout_marginEnd="5dp"
                         android:gravity="center"
-                        android:paddingStart="2dp"
-                        android:paddingEnd="2dp"
-                        android:background="?attr/arRate0"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:background="@drawable/bg_rate_tile_0"
                         android:foreground="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
@@ -626,22 +720,18 @@
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
                         app:autoSizeMaxTextSize="12sp"
-                        android:contentDescription="Rate 0 Blank" />
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="match_parent"
-                        android:background="?attr/arBg" />
+                        android:contentDescription="@string/review_rate_0_cd" />
 
                     <TextView
                         android:id="@+id/btnRate1"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
+                        android:layout_marginEnd="5dp"
                         android:gravity="center"
-                        android:paddingStart="2dp"
-                        android:paddingEnd="2dp"
-                        android:background="?attr/arRate1"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:background="@drawable/bg_rate_tile_1"
                         android:foreground="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
@@ -652,22 +742,18 @@
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
                         app:autoSizeMaxTextSize="12sp"
-                        android:contentDescription="Rate 1 Wrong" />
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="match_parent"
-                        android:background="?attr/arBg" />
+                        android:contentDescription="@string/review_rate_1_cd" />
 
                     <TextView
                         android:id="@+id/btnRate2"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
+                        android:layout_marginEnd="5dp"
                         android:gravity="center"
-                        android:paddingStart="2dp"
-                        android:paddingEnd="2dp"
-                        android:background="?attr/arRate2"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:background="@drawable/bg_rate_tile_2"
                         android:foreground="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
@@ -678,22 +764,18 @@
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
                         app:autoSizeMaxTextSize="12sp"
-                        android:contentDescription="Rate 2 Familiar" />
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="match_parent"
-                        android:background="?attr/arBg" />
+                        android:contentDescription="@string/review_rate_2_cd" />
 
                     <TextView
                         android:id="@+id/btnRate3"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
+                        android:layout_marginEnd="5dp"
                         android:gravity="center"
-                        android:paddingStart="2dp"
-                        android:paddingEnd="2dp"
-                        android:background="?attr/arRate3"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:background="@drawable/bg_rate_tile_3"
                         android:foreground="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
@@ -704,22 +786,18 @@
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
                         app:autoSizeMaxTextSize="12sp"
-                        android:contentDescription="Rate 3 Hard" />
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="match_parent"
-                        android:background="?attr/arBg" />
+                        android:contentDescription="@string/review_rate_3_cd" />
 
                     <TextView
                         android:id="@+id/btnRate4"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
+                        android:layout_marginEnd="5dp"
                         android:gravity="center"
-                        android:paddingStart="2dp"
-                        android:paddingEnd="2dp"
-                        android:background="?attr/arRate4"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:background="@drawable/bg_rate_tile_4"
                         android:foreground="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
@@ -730,12 +808,7 @@
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
                         app:autoSizeMaxTextSize="12sp"
-                        android:contentDescription="Rate 4 Good" />
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="match_parent"
-                        android:background="?attr/arBg" />
+                        android:contentDescription="@string/review_rate_4_cd" />
 
                     <TextView
                         android:id="@+id/btnRate5"
@@ -743,9 +816,9 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:gravity="center"
-                        android:paddingStart="2dp"
-                        android:paddingEnd="2dp"
-                        android:background="?attr/arRate5"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:background="@drawable/bg_rate_tile_5"
                         android:foreground="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
@@ -756,7 +829,7 @@
                         app:autoSizeTextType="uniform"
                         app:autoSizeMinTextSize="9sp"
                         app:autoSizeMaxTextSize="12sp"
-                        android:contentDescription="Rate 5 Perfect" />
+                        android:contentDescription="@string/review_rate_5_cd" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

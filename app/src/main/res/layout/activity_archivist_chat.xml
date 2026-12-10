@@ -38,13 +38,13 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:layout_marginStart="2dp"
-            android:background="@drawable/bg_streak_tag"
+            android:background="@drawable/bg_avatar_ring"
             android:gravity="center"
             android:fontFamily="@font/jetbrains_mono_semibold"
             app:fontFamily="@font/jetbrains_mono_semibold"
             android:textSize="12sp"
             android:textColor="?attr/arStreakFg"
-            android:text="#00" />
+            android:text="@string/archivist_badge_code" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -88,6 +88,28 @@
         android:layout_height="@dimen/divider_thickness"
         android:background="?attr/arDivider" />
 
+    <!-- F4 Entry Strip: Draft batch flashcards from pasted study notes -->
+    <LinearLayout
+        android:id="@+id/layoutArchivistNotesEntry"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="?attr/arSurface"
+        android:paddingStart="@dimen/space_screen_h"
+        android:paddingEnd="@dimen/space_screen_h"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingBottom="@dimen/space_xs">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArchivistFromNotes"
+            style="@style/Widget.AR.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/notes_entry_from_chat" />
+    </LinearLayout>
+
     <!-- Main Conversation Stage -->
     <FrameLayout
         android:layout_width="match_parent"
@@ -116,7 +138,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:background="@drawable/bg_index_card"
+                    android:background="@drawable/bg_taupe_card"
                     android:elevation="@dimen/card_elevation"
                     android:padding="@dimen/space_lg">
 
@@ -170,7 +192,7 @@
                     android:layout_height="wrap_content"
                     android:minHeight="48dp"
                     android:gravity="center_vertical"
-                    android:background="@drawable/bg_soft_container"
+                    android:background="@drawable/bg_index_card"
                     android:foreground="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
@@ -188,7 +210,7 @@
                     android:layout_marginTop="@dimen/space_xs"
                     android:minHeight="48dp"
                     android:gravity="center_vertical"
-                    android:background="@drawable/bg_soft_container"
+                    android:background="@drawable/bg_index_card"
                     android:foreground="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
@@ -206,7 +228,7 @@
                     android:layout_marginTop="@dimen/space_xs"
                     android:minHeight="48dp"
                     android:gravity="center_vertical"
-                    android:background="@drawable/bg_soft_container"
+                    android:background="@drawable/bg_index_card"
                     android:foreground="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
@@ -288,8 +310,11 @@
             android:id="@+id/btnArchivistDismissError"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minWidth="40dp"
-            android:minHeight="36dp"
+            android:minWidth="@dimen/touch_target_min"
+            android:minHeight="@dimen/touch_target_min"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center"
             android:paddingStart="@dimen/space_sm"
             android:paddingEnd="@dimen/space_sm"
@@ -322,7 +347,7 @@
             android:minHeight="48dp"
             android:maxLines="4"
             android:maxLength="1200"
-            android:background="@drawable/bg_soft_container"
+            android:background="@drawable/bg_index_card"
             android:paddingStart="@dimen/space_md"
             android:paddingEnd="@dimen/space_md"
             android:paddingTop="12dp"

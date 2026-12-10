@@ -4,7 +4,7 @@ compatibility_date = "2026-01-01"
 workers_dev = true
 
 [vars]
-FIREBASE_PROJECT_ID = "active-repetition"
+FIREBASE_PROJECT_ID = "activerepetition"
 
 # Primary AI Provider ("gemini" or "openai-compatible")
 # Secret: AI_API_KEY (automatically falls back to GEMINI_API_KEY when AI_PROVIDER = "gemini")
@@ -23,7 +23,9 @@ FALLBACK_AI_BASE_URL = ""
 FALLBACK_AI_MODEL = ""
 
 MAX_OUTPUT_TOKENS = "700"
+MAX_NOTES_OUTPUT_TOKENS = "2600"
 MAX_USER_MESSAGE_CHARS = "1200"
+MAX_NOTES_MODE_CHARS = "4000"
 MAX_HISTORY_TURNS = "8"
 RATE_LIMIT_PER_MINUTE = "6"
 RATE_LIMIT_PER_DAY = "40"

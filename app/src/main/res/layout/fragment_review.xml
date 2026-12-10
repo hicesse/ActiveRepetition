@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/arBg"
-    android:clipChildren="false"
-    android:clipToPadding="false"
+    android:clipChildren="true"
+    android:clipToPadding="true"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:clipChildren="false"
-        android:clipToPadding="false"
+        android:clipChildren="true"
+        android:clipToPadding="true"
         android:paddingStart="@dimen/space_screen_h"
         android:paddingEnd="@dimen/space_screen_h"
         android:paddingTop="@dimen/space_xl"
@@ -41,7 +42,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_md"
                 android:textAppearance="@style/TextAppearance.AR.Body"
-                android:text="Syncing review queue…" />
+                android:text="@string/review_syncing" />
         </LinearLayout>
 
         <!-- Offline / Sync Error Banner Card -->
@@ -77,7 +78,7 @@
                     android:layout_weight="1"
                     android:textAppearance="@style/TextAppearance.AR.Title"
                     android:textSize="15sp"
-                    android:text="You're offline" />
+                    android:text="@string/stats_offline_title" />
             </LinearLayout>
 
             <TextView
@@ -86,7 +87,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.AR.Body"
-                android:text="Reconnect to load your review queue." />
+                android:text="@string/review_offline_body" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnReviewStatusRetry"
@@ -94,7 +95,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md"
-                android:text="Try again" />
+                android:text="@string/common_try_again" />
         </LinearLayout>
 
         <!-- First-Run Empty Card (0 cards exist in the account yet) -->
@@ -121,7 +122,7 @@
                 android:layout_marginTop="@dimen/space_md"
                 android:textAppearance="@style/TextAppearance.AR.Display"
                 android:textSize="28sp"
-                android:text="No cards to review yet." />
+                android:text="@string/review_empty_title" />
 
             <TextView
                 android:id="@+id/txtHubFirstRunSub"
@@ -129,7 +130,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_sm"
                 android:textAppearance="@style/TextAppearance.AR.Body"
-                android:text="Create a subject divider first, then file study cards to build your daily review queue." />
+                android:text="@string/review_empty_body" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnHubFirstRunAction"
@@ -137,24 +138,41 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
-                android:text="Create first subject" />
+                android:text="@string/common_create_first_subject" />
         </LinearLayout>
 
-        <!-- Card Catalog Caught-Up Queue State (Cards exist, none due today) -->
+        <!-- Caught-Up Card with Studio Sculpture Banner -->
         <LinearLayout
             android:id="@+id/layoutHubCaughtUp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
             android:orientation="vertical"
-            android:background="@drawable/bg_index_card"
+            android:background="@drawable/bg_taupe_card"
             android:elevation="@dimen/card_elevation"
             android:padding="@dimen/space_xl"
             android:visibility="gone">
 
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="128dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="?attr/arCardRim">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/img_review_sculpture"
+                    android:contentDescription="@null" />
+            </com.google.android.material.card.MaterialCardView>
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
                 android:background="@drawable/bg_pill_chip"
                 android:paddingStart="@dimen/space_md"
                 android:paddingEnd="@dimen/space_md"
@@ -162,14 +180,14 @@
                 android:paddingBottom="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.AR.Label"
                 android:textColor="?attr/arCompletedFg"
-                android:text="BOX COMPLETE" />
+                android:text="@string/review_box_complete_kicker" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
                 android:textAppearance="@style/TextAppearance.AR.Display"
-                android:text="All clear." />
+                android:text="@string/review_all_clear_title" />
 
             <TextView
                 android:id="@+id/txtHubCaughtUpSub"
@@ -177,7 +195,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_sm"
                 android:textAppearance="@style/TextAppearance.AR.Body"
-                android:text="All caught up for today." />
+                android:text="@string/review_all_caught_up_body" />
 
             <View
                 android:layout_width="match_parent"
@@ -200,7 +218,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
-                android:text="Open calendar" />
+                android:text="@string/common_open_calendar" />
         </LinearLayout>
 
         <!-- Active Queue Hub: Segmented Pill Tabs + Stacked-Deck Preview + Human Queue -->
@@ -209,38 +227,38 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:clipChildren="false"
-            android:clipToPadding="false"
+            android:clipChildren="true"
+            android:clipToPadding="true"
             android:visibility="gone">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="REVIEW BOX" />
+                android:text="@string/review_kicker" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.Headline"
-                android:text="Review Queue" />
+                android:text="@string/review_queue_title" />
 
-            <!-- Soft Stationery Segmented Pill Tabs -->
+            <!-- Tactile Segmented Capsule Tabs -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
                 android:orientation="horizontal"
-                android:background="@drawable/bg_soft_container"
-                android:padding="4dp"
+                android:background="@drawable/bg_floating_dock"
+                android:padding="5dp"
                 android:weightSum="2">
 
                 <LinearLayout
                     android:id="@+id/tabHubTodayWrap"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:minHeight="44dp"
+                    android:minHeight="@dimen/touch_target_min"
                     android:layout_weight="1"
                     android:gravity="center"
                     android:orientation="horizontal"
@@ -251,18 +269,22 @@
                         android:id="@+id/tabHubToday"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"
                         android:textSize="13sp"
                         android:textColor="?attr/arTextPrimary"
-                        android:text="Today · 0" />
+                        tools:text="Today · 0" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/tabHubOverdueWrap"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:minHeight="44dp"
+                    android:minHeight="@dimen/touch_target_min"
                     android:layout_weight="1"
                     android:gravity="center"
                     android:orientation="horizontal"
@@ -273,11 +295,15 @@
                         android:id="@+id/tabHubOverdue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:fontFamily="@font/dm_sans_medium"
         app:fontFamily="@font/dm_sans_medium"
                         android:textSize="13sp"
                         android:textColor="?attr/arTextMuted"
-                        android:text="Overdue · 0" />
+                        tools:text="Overdue · 0" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -286,18 +312,19 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
-                android:layout_marginBottom="@dimen/space_xl"
-                android:clipChildren="false"
-                android:clipToPadding="false">
+                android:layout_marginBottom="@dimen/space_lg"
+                android:paddingBottom="22dp"
+                android:clipChildren="true"
+                android:clipToPadding="true">
 
                 <View
                     android:id="@+id/viewPreviewBack2"
                     android:layout_width="0dp"
                     android:layout_height="0dp"
-                    android:layout_marginStart="22dp"
-                    android:layout_marginEnd="22dp"
-                    android:translationY="22dp"
-                    android:rotation="1.6"
+                    android:layout_marginStart="24dp"
+                    android:layout_marginEnd="24dp"
+                    android:translationY="18dp"
+                    android:rotation="0"
                     android:background="@drawable/bg_card_stack_2"
                     app:layout_constraintTop_toTopOf="@id/cardPreviewFront"
                     app:layout_constraintBottom_toBottomOf="@id/cardPreviewFront"
@@ -308,22 +335,23 @@
                     android:id="@+id/viewPreviewBack1"
                     android:layout_width="0dp"
                     android:layout_height="0dp"
-                    android:layout_marginStart="11dp"
-                    android:layout_marginEnd="11dp"
-                    android:translationY="12dp"
-                    android:rotation="-1.2"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="12dp"
+                    android:translationY="10dp"
+                    android:rotation="0"
                     android:background="@drawable/bg_card_stack_1"
                     app:layout_constraintTop_toTopOf="@id/cardPreviewFront"
                     app:layout_constraintBottom_toBottomOf="@id/cardPreviewFront"
                     app:layout_constraintStart_toStartOf="@id/cardPreviewFront"
                     app:layout_constraintEnd_toEndOf="@id/cardPreviewFront" />
 
+                <!-- Signature Coral-Orange Gradient Active Recall Player Card -->
                 <LinearLayout
                     android:id="@+id/cardPreviewFront"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:background="@drawable/bg_index_card"
+                    android:background="@drawable/bg_coral_player_card"
                     android:elevation="@dimen/card_elevation"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -333,7 +361,8 @@
                     <View
                         android:id="@+id/viewPreviewSubjectBand"
                         android:layout_width="match_parent"
-                        android:layout_height="@dimen/subject_band_height"
+                        android:layout_height="0dp"
+                        android:visibility="gone"
                         android:background="?attr/arPrimary" />
 
                     <LinearLayout
@@ -343,7 +372,7 @@
                         android:gravity="center_vertical"
                         android:paddingStart="@dimen/space_xl"
                         android:paddingEnd="@dimen/space_xl"
-                        android:paddingTop="@dimen/space_md"
+                        android:paddingTop="@dimen/space_xl"
                         android:paddingBottom="@dimen/space_sm">
 
                         <TextView
@@ -351,47 +380,50 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:layout_marginEnd="@dimen/space_sm"
                             android:textAppearance="@style/TextAppearance.AR.Label"
+                            android:textColor="#E6FFFFFF"
                             android:singleLine="true"
                             android:ellipsize="end"
-                            android:text="SUBJECT" />
+                            tools:text="SUBJECT" />
 
                         <TextView
                             android:id="@+id/txtHubEstimate"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:background="@drawable/bg_pill_chip"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:background="@drawable/bg_glass_pill"
                             android:paddingStart="@dimen/space_md"
                             android:paddingEnd="@dimen/space_md"
-                            android:paddingTop="4dp"
-                            android:paddingBottom="4dp"
-                            android:fontFamily="@font/dm_sans_medium"
-        app:fontFamily="@font/dm_sans_medium"
-                            android:textSize="12sp"
-                            android:textColor="?attr/arCompletedFg"
-                            android:text="3 cards · ~5 min" />
+                            android:paddingTop="5dp"
+                            android:paddingBottom="5dp"
+                            android:fontFamily="@font/jetbrains_mono_semibold"
+        app:fontFamily="@font/jetbrains_mono_semibold"
+                            android:textSize="11sp"
+                            android:textColor="#FFFFFF"
+                            tools:text="3 cards · ~5 min" />
                     </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/divider_thickness"
-                        android:background="?attr/arCardRule" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="@dimen/space_xl">
+                        android:paddingStart="@dimen/space_xl"
+                        android:paddingEnd="@dimen/space_xl"
+                        android:paddingTop="@dimen/space_xs"
+                        android:paddingBottom="@dimen/space_xl">
 
                         <TextView
                             android:id="@+id/txtPreviewTitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.AR.CardTitle"
+                            android:textColor="#FFFFFF"
                             android:textSize="24sp"
                             android:maxLines="2"
                             android:ellipsize="end"
-                            android:text="Top card title" />
+                            tools:text="Top card title" />
 
                         <TextView
                             android:id="@+id/txtPreviewSubline"
@@ -399,7 +431,8 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_sm"
                             android:textAppearance="@style/TextAppearance.AR.Body"
-                            android:text="2 more cards waiting in this stack" />
+                            android:textColor="#D9FFFFFF"
+                            tools:text="2 more cards waiting in this stack" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnHubLaunch"
@@ -407,7 +440,9 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/space_lg"
-                            android:text="Begin review" />
+                            android:textColor="#141416"
+                            app:backgroundTint="@android:color/white"
+                            android:text="@string/common_begin_review" />
                     </LinearLayout>
                 </LinearLayout>
             </androidx.constraintlayout.widget.ConstraintLayout>
@@ -419,7 +454,7 @@
                 android:layout_marginTop="28dp"
                 android:layout_marginBottom="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="UP NEXT" />
+                android:text="@string/review_up_next_label" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerHubQueue"

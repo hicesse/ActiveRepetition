@@ -58,15 +58,23 @@ export function resolveProviderConfigs(env = {}) {
   return { primary, fallback };
 }
 
-async function invokeSlot(slot, { message, history, context, maxOutputTokens, fetchFn }) {
+async function invokeSlot(
+  slot,
+  { message, image = null, history, context, mode, targetCardCount, targetSubject, maxCards, maxOutputTokens, fetchFn }
+) {
   if (slot.provider === "gemini") {
     const result = await generateGeminiReply({
       apiKey: slot.apiKey,
       primaryModel: slot.model || "auto",
       fallbackModel: slot.geminiFallbackModel,
       message,
+      image,
       history,
       context,
+      mode,
+      targetCardCount,
+      targetSubject,
+      maxCards,
       maxOutputTokens,
       fetchFn,
     });
@@ -81,6 +89,10 @@ async function invokeSlot(slot, { message, history, context, maxOutputTokens, fe
       message,
       history,
       context,
+      mode,
+      targetCardCount,
+      targetSubject,
+      maxCards,
       maxOutputTokens,
       fetchFn,
     });
@@ -101,8 +113,13 @@ async function invokeSlot(slot, { message, history, context, maxOutputTokens, fe
 export async function generateWithFailover({
   env,
   message,
+  image = null,
   history,
   context,
+  mode = "chat",
+  targetCardCount = null,
+  targetSubject = null,
+  maxCards = 6,
   maxOutputTokens = 700,
   fetchFn = globalThis.fetch.bind(globalThis),
 }) {
@@ -112,8 +129,13 @@ export async function generateWithFailover({
     if (fallback) {
       const fb = await invokeSlot(fallback, {
         message,
+        image,
         history,
         context,
+        mode,
+        targetCardCount,
+        targetSubject,
+        maxCards,
         maxOutputTokens,
         fetchFn,
       });
@@ -129,8 +151,13 @@ export async function generateWithFailover({
   try {
     const res = await invokeSlot(primary, {
       message,
+      image,
       history,
       context,
+      mode,
+      targetCardCount,
+      targetSubject,
+      maxCards,
       maxOutputTokens,
       fetchFn,
     });
@@ -148,8 +175,13 @@ export async function generateWithFailover({
 
     const fb = await invokeSlot(fallback, {
       message,
+      image,
       history,
       context,
+      mode,
+      targetCardCount,
+      targetSubject,
+      maxCards,
       maxOutputTokens,
       fetchFn,
     });

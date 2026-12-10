@@ -35,8 +35,12 @@ import java.util.concurrent.Executors;
 public final class ArchivistApiClient {
 
     public static final int MAX_HISTORY_TURNS = 8;
+    public static final String MODE_CHAT = "chat";
+    public static final String MODE_GENERATE_NOTES = "generate_notes";
     private static final int CONNECT_TIMEOUT_MS = 12_000;
     private static final int READ_TIMEOUT_MS = 28_000;
+    private static final int READ_TIMEOUT_MS_NOTES = 38_000;
+    private static final int READ_TIMEOUT_MS_MULTIMODAL = 48_000;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -93,19 +97,64 @@ public final class ArchivistApiClient {
     ) {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
-            postError(callback, "Please sign in with your @gmail.com account to chat with Card #00.");
+            postError(callback, "Please sign in with your verified Google account to chat with Card #00.");
             return;
         }
 
         String baseUrl = ArchivistConfigPreferences.getProxyBaseUrl(context);
         String requestPayload = buildRequestJson(userMessage, history, snapshot);
-        requestWithToken(user, baseUrl, requestPayload, false, callback);
+        requestWithToken(user, baseUrl, requestPayload, READ_TIMEOUT_MS, false, callback);
+    }
+
+    public void generateCardsFromNotes(
+            @NonNull Context context,
+            @NonNull String notes,
+            int targetCardCount,
+            @Nullable String targetSubject,
+            @Nullable StudyContextSnapshot snapshot,
+            @NonNull Callback callback
+    ) {
+        generateCardsFromNotesOrImage(
+                context,
+                notes,
+                null,
+                null,
+                targetCardCount,
+                targetSubject,
+                snapshot,
+                callback
+        );
+    }
+
+    public void generateCardsFromNotesOrImage(
+            @NonNull Context context,
+            @Nullable String notes,
+            @Nullable String imageBase64,
+            @Nullable String imageMimeType,
+            int targetCardCount,
+            @Nullable String targetSubject,
+            @Nullable StudyContextSnapshot snapshot,
+            @NonNull Callback callback
+    ) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            postError(callback, "Please sign in with your verified Google account to chat with Card #00.");
+            return;
+        }
+
+        String baseUrl = ArchivistConfigPreferences.getProxyBaseUrl(context);
+        String requestPayload = buildNotesOrImageRequestJson(
+                notes, imageBase64, imageMimeType, targetCardCount, targetSubject, snapshot);
+        boolean hasImage = imageBase64 != null && !imageBase64.trim().isEmpty();
+        int readTimeoutMs = hasImage ? READ_TIMEOUT_MS_MULTIMODAL : READ_TIMEOUT_MS_NOTES;
+        requestWithToken(user, baseUrl, requestPayload, readTimeoutMs, false, callback);
     }
 
     private void requestWithToken(
             @NonNull FirebaseUser user,
             @NonNull String baseUrl,
             @NonNull String requestPayload,
+            int readTimeoutMs,
             boolean forceRefreshToken,
             @NonNull Callback callback
     ) {
@@ -117,7 +166,7 @@ public final class ArchivistApiClient {
                         return;
                     }
                     executor.execute(() -> executeHttpCall(
-                            user, baseUrl, token, requestPayload, forceRefreshToken, callback));
+                            user, baseUrl, token, requestPayload, readTimeoutMs, forceRefreshToken, callback));
                 })
                 .addOnFailureListener(e -> postError(
                         callback,
@@ -130,6 +179,7 @@ public final class ArchivistApiClient {
             @NonNull String baseUrl,
             @NonNull String idToken,
             @NonNull String requestPayload,
+            int readTimeoutMs,
             boolean alreadyRefreshedToken,
             @NonNull Callback callback
     ) {
@@ -139,7 +189,7 @@ public final class ArchivistApiClient {
             conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-            conn.setReadTimeout(READ_TIMEOUT_MS);
+            conn.setReadTimeout(readTimeoutMs);
             conn.setDoOutput(true);
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             conn.setRequestProperty("Accept", "application/json");
@@ -158,7 +208,8 @@ public final class ArchivistApiClient {
             String responseBody = readStream(stream);
 
             if (status == 401 && !alreadyRefreshedToken) {
-                mainHandler.post(() -> requestWithToken(user, baseUrl, requestPayload, true, callback));
+                mainHandler.post(() -> requestWithToken(
+                        user, baseUrl, requestPayload, readTimeoutMs, true, callback));
                 return;
             }
 
@@ -227,6 +278,51 @@ public final class ArchivistApiClient {
     }
 
     @NonNull
+    public static String buildNotesRequestJson(
+            @NonNull String notes,
+            int targetCardCount,
+            @Nullable String targetSubject,
+            @Nullable StudyContextSnapshot snapshot
+    ) {
+        return buildNotesOrImageRequestJson(
+                notes, null, null, targetCardCount, targetSubject, snapshot);
+    }
+
+    @NonNull
+    public static String buildNotesOrImageRequestJson(
+            @Nullable String notes,
+            @Nullable String imageBase64,
+            @Nullable String imageMimeType,
+            int targetCardCount,
+            @Nullable String targetSubject,
+            @Nullable StudyContextSnapshot snapshot
+    ) {
+        int clampedCount = com.hicesse.activerepetition.domain.NotesGenerationPolicy
+                .clampCardCount(targetCardCount);
+        JSONObject root = new JSONObject();
+        try {
+            root.put("mode", MODE_GENERATE_NOTES);
+            root.put("message", notes != null ? notes.trim() : "");
+            if (imageBase64 != null && !imageBase64.trim().isEmpty()
+                    && imageMimeType != null && !imageMimeType.trim().isEmpty()) {
+                root.put("imageBase64", imageBase64.trim());
+                root.put("imageMimeType", imageMimeType.trim());
+            }
+            root.put("targetCardCount", clampedCount);
+            if (targetSubject != null && !targetSubject.trim().isEmpty()) {
+                root.put("targetSubject", targetSubject.trim());
+            }
+            root.put("history", new JSONArray());
+            if (snapshot != null) {
+                root.put("context", snapshot.toJson());
+            }
+        } catch (JSONException ignored) {
+            return "{\"mode\":\"generate_notes\",\"message\":\"\"}";
+        }
+        return root.toString();
+    }
+
+    @NonNull
     public static ChatResponse parseSuccessResponse(@Nullable String json) throws JSONException {
         if (json == null || json.trim().isEmpty()) {
             throw new JSONException("Empty response");
@@ -274,7 +370,7 @@ public final class ArchivistApiClient {
             }
         }
         if (httpStatus == 401 || httpStatus == 403) {
-            return "Sign-in verification failed. Try signing out and back in with your @gmail.com account.";
+            return "Sign-in verification failed. Try signing out and back in with your verified Google account.";
         }
         if (httpStatus == 429) {
             return "Card #00 is busy right now. Please wait a moment and try again.";

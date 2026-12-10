@@ -195,13 +195,13 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
 
         // 1. Offline with zero cached subjects
         if (offline && subjects.isEmpty()) {
-            txtEyebrow.setText("CARD BOX · OFFLINE");
+            txtEyebrow.setText(R.string.subjects_eyebrow_offline);
             layoutLoading.setVisibility(View.GONE);
             showStatusBanner(
                     false,
-                    "You're offline",
-                    "Reconnect to load your subjects and study cards.",
-                    "Try again");
+                    getString(R.string.stats_offline_title),
+                    getString(R.string.subjects_offline_no_data_body),
+                    getString(R.string.common_try_again));
             scrollEmpty.setVisibility(View.GONE);
             recycler.setVisibility(View.GONE);
             return;
@@ -209,7 +209,7 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
 
         // 2. Initial loading (online, before first Firestore snapshot)
         if (!hostDataLoaded && subjects.isEmpty() && hostSyncError == null) {
-            txtEyebrow.setText("CARD BOX");
+            txtEyebrow.setText(R.string.subjects_kicker);
             layoutLoading.setVisibility(View.VISIBLE);
             layoutStatusBanner.setVisibility(View.GONE);
             scrollEmpty.setVisibility(View.GONE);
@@ -223,11 +223,11 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
         if (hostSyncError != null) {
             showStatusBanner(
                     true,
-                    "Couldn't sync subjects",
+                    getString(R.string.subjects_sync_error_title),
                     friendlySyncError(hostSyncError, offline),
-                    "Try again");
+                    getString(R.string.common_try_again));
             if (subjects.isEmpty()) {
-                txtEyebrow.setText("CARD BOX");
+                txtEyebrow.setText(R.string.subjects_kicker);
                 scrollEmpty.setVisibility(View.GONE);
                 recycler.setVisibility(View.GONE);
                 return;
@@ -235,9 +235,9 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
         } else if (offline) {
             showStatusBanner(
                     false,
-                    "You're offline",
-                    "Showing saved subjects. Changes will sync when you reconnect.",
-                    "Retry");
+                    getString(R.string.stats_offline_title),
+                    getString(R.string.subjects_offline_cached_body),
+                    getString(R.string.common_retry));
         } else {
             layoutStatusBanner.setVisibility(View.GONE);
         }
@@ -278,11 +278,13 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
         }
 
         if (subjects.isEmpty()) {
-            txtEyebrow.setText("CARD BOX");
+            txtEyebrow.setText(R.string.subjects_kicker);
             scrollEmpty.setVisibility(View.VISIBLE);
             recycler.setVisibility(View.GONE);
         } else {
-            txtEyebrow.setText("CARD BOX · " + subjects.size() + (subjects.size() == 1 ? " SUBJECT" : " SUBJECTS"));
+            txtEyebrow.setText(subjects.size() == 1
+                    ? getString(R.string.subjects_eyebrow_one)
+                    : getString(R.string.subjects_eyebrow_many, subjects.size()));
             scrollEmpty.setVisibility(View.GONE);
             recycler.setVisibility(View.VISIBLE);
         }
@@ -291,15 +293,16 @@ public class SubjectsFragment extends Fragment implements MainActivity.TabRefres
 
     private void confirmDeleteSubject(MainActivity host, Subject sub) {
         new AlertDialog.Builder(requireContext())
-                .setTitle("Delete subject")
-                .setMessage("Delete \"" + sub.getTitle() + "\" and all of its cards?")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Delete", (d, w) ->
+                .setTitle(R.string.subject_delete_title)
+                .setMessage(getString(R.string.subject_delete_confirm_message, sub.getTitle()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.subject_delete_action, (d, w) ->
                         host.getRepo().deleteSubjectCascade(sub.getId(), new FirestoreRepository.Callback<Void>() {
                             @Override
                             public void onSuccess(Void data) {
                                 if (isAdded()) {
-                                    TaskDialogHelper.showStyledFeedback(requireContext(), "Subject deleted");
+                                    TaskDialogHelper.showStyledFeedback(
+                                            requireContext(), getString(R.string.subject_deleted_feedback));
                                 }
                             }
 

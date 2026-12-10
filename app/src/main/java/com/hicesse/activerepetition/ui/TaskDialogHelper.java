@@ -7,9 +7,11 @@ import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.LocaleList;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -20,11 +22,17 @@ import android.view.Window;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.DatePicker;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.ComponentActivity;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -33,12 +41,18 @@ import androidx.core.content.res.ResourcesCompat;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.hicesse.activerepetition.R;
+import com.hicesse.activerepetition.ai.ArchivistConfigPreferences;
+import com.hicesse.activerepetition.data.CardImageStore;
 import com.hicesse.activerepetition.data.FirestoreRepository;
+import com.hicesse.activerepetition.domain.CardDifficulty;
 import com.hicesse.activerepetition.domain.DateUtils;
+import com.hicesse.activerepetition.domain.DocumentTextExtractor;
+import com.hicesse.activerepetition.lock.AppLockSessionTracker;
 import com.hicesse.activerepetition.model.StudyTask;
 import com.hicesse.activerepetition.model.Subject;
 
@@ -46,6 +60,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /**
  * XML-backed BottomSheetDialog for creating and editing study cards.
@@ -69,7 +84,7 @@ public final class TaskDialogHelper {
             @Nullable String defaultDateStr
     ) {
         if (subjects.isEmpty()) {
-            showStyledFeedback(context, "Create a subject first before adding cards.");
+            showStyledFeedback(context, context.getString(R.string.sheet_card_need_subject));
             return;
         }
 
@@ -82,12 +97,225 @@ public final class TaskDialogHelper {
         TextInputLayout tilTitle = view.findViewById(R.id.tilSheetTaskTitle);
         TextInputEditText edtTitle = view.findViewById(R.id.edtSheetTaskTitle);
         TextInputEditText edtNotes = view.findViewById(R.id.edtSheetTaskNotes);
+        RadioGroup rgDifficulty = view.findViewById(R.id.rgSheetDifficulty);
+        MaterialCheckBox cbStarred = view.findViewById(R.id.cbSheetStarred);
         MaterialButton btnPickDate = view.findViewById(R.id.btnSheetPickDate);
         MaterialButton btnToday = view.findViewById(R.id.btnSheetToday);
         MaterialButton btnSave = view.findViewById(R.id.btnSheetSaveTask);
+        MaterialButton btnImportDoc = view.findViewById(R.id.btnSheetImportDoc);
+        MaterialButton btnAttachImage = view.findViewById(R.id.btnSheetAttachImage);
+        View layoutImagePreview = view.findViewById(R.id.layoutSheetImagePreview);
+        ImageView imgCardPreview = view.findViewById(R.id.imgSheetCardPreview);
+        ImageButton btnRemoveImage = view.findViewById(R.id.btnSheetRemoveImage);
+        MaterialButton btnGenerateFromNotes = view.findViewById(R.id.btnSheetGenerateFromNotes);
 
-        txtTitle.setText(editingTask == null ? "New card" : "Edit card");
-        btnSave.setText(editingTask == null ? "Add Card" : "Save Changes");
+        final byte[][] pendingImageBytes = new byte[1][];
+        final boolean[] removeExistingImage = new boolean[] { false };
+
+        ComponentActivity hostActivity = findComponentActivity(context);
+        @SuppressWarnings("unchecked")
+        final ActivityResultLauncher<Intent>[] docLauncherRef = new ActivityResultLauncher[1];
+        @SuppressWarnings("unchecked")
+        final ActivityResultLauncher<Intent>[] imgLauncherRef = new ActivityResultLauncher[1];
+
+        if (hostActivity != null && btnImportDoc != null) {
+            docLauncherRef[0] = hostActivity.getActivityResultRegistry().register(
+                    "sheet_doc_" + UUID.randomUUID(),
+                    new ActivityResultContracts.StartActivityForResult(),
+                    res -> {
+                        if (res.getResultCode() != Activity.RESULT_OK || res.getData() == null) {
+                            return;
+                        }
+                        Uri uri = res.getData().getData();
+                        if (uri == null || !sheet.isShowing()) return;
+                        btnImportDoc.setEnabled(false);
+                        btnImportDoc.setText(R.string.doc_reading_status);
+                        DocumentImportHelper.extractDocumentAsync(
+                                hostActivity,
+                                uri,
+                                DocumentTextExtractor.DEFAULT_MAX_CHARS,
+                                new DocumentImportHelper.Callback() {
+                                    @Override
+                                    public void onSuccess(
+                                            @NonNull String fileName,
+                                            @NonNull DocumentTextExtractor.ExtractionResult extraction
+                                    ) {
+                                        if (!sheet.isShowing()) return;
+                                        btnImportDoc.setEnabled(true);
+                                        btnImportDoc.setText(R.string.doc_upload_card_notes_cta);
+                                        String existing = edtNotes.getText() != null
+                                                ? edtNotes.getText().toString().trim()
+                                                : "";
+                                        String combined = existing.isEmpty()
+                                                ? extraction.getText()
+                                                : existing + "\n\n" + extraction.getText();
+                                        if (combined.length() > DocumentTextExtractor.DEFAULT_MAX_CHARS) {
+                                            combined = combined.substring(
+                                                    0, DocumentTextExtractor.DEFAULT_MAX_CHARS).trim();
+                                        }
+                                        edtNotes.setText(combined);
+                                        TactileFeedback.playSuccess(edtNotes);
+                                        String toastMsg = extraction.isTruncated()
+                                                ? hostActivity.getString(
+                                                        R.string.doc_loaded_truncated,
+                                                        fileName,
+                                                        combined.length())
+                                                : hostActivity.getString(
+                                                        R.string.doc_loaded_badge,
+                                                        fileName,
+                                                        extraction.getText().length());
+                                        showStyledFeedback(hostActivity, toastMsg);
+                                    }
+
+                                    @Override
+                                    public void onError(@NonNull String localizedMessage) {
+                                        if (!sheet.isShowing()) return;
+                                        btnImportDoc.setEnabled(true);
+                                        btnImportDoc.setText(R.string.doc_upload_card_notes_cta);
+                                        showStyledFeedback(hostActivity, localizedMessage);
+                                    }
+                                });
+                    });
+            TactileFeedback.attachPressSpring(btnImportDoc);
+            btnImportDoc.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
+                AppLockSessionTracker.suppressNextBackgroundLock();
+                docLauncherRef[0].launch(DocumentImportHelper.createOpenDocumentIntent());
+            });
+        } else if (btnImportDoc != null) {
+            btnImportDoc.setVisibility(View.GONE);
+        }
+
+        if (editingTask != null
+                && editingTask.getId() != null
+                && CardImageStore.hasImage(context, repo.getCurrentUid(), editingTask.getId())) {
+            if (btnAttachImage != null) {
+                btnAttachImage.setText(R.string.card_image_change_cta);
+            }
+            CardImageStore.loadBitmapAsync(
+                    context, repo.getCurrentUid(), editingTask.getId(), 512, bmp -> {
+                        if (bmp == null) return;
+                        if (!sheet.isShowing() || removeExistingImage[0] || pendingImageBytes[0] != null) {
+                            if (!bmp.isRecycled()) bmp.recycle();
+                            return;
+                        }
+                        if (imgCardPreview != null && layoutImagePreview != null) {
+                            imgCardPreview.setImageBitmap(bmp);
+                            layoutImagePreview.setVisibility(View.VISIBLE);
+                        }
+                    });
+        }
+
+        if (hostActivity != null && btnAttachImage != null) {
+            imgLauncherRef[0] = hostActivity.getActivityResultRegistry().register(
+                    "sheet_img_" + UUID.randomUUID(),
+                    new ActivityResultContracts.StartActivityForResult(),
+                    res -> {
+                        if (res.getResultCode() != Activity.RESULT_OK || res.getData() == null) {
+                            return;
+                        }
+                        Uri uri = res.getData().getData();
+                        if (uri == null || !sheet.isShowing()) return;
+                        btnAttachImage.setEnabled(false);
+                        btnAttachImage.setText(R.string.card_image_preparing);
+                        CardImageStore.prepareFromUriAsync(hostActivity, uri, prepared -> {
+                            if (!sheet.isShowing()) {
+                                if (prepared != null && !prepared.getPreviewBitmap().isRecycled()) {
+                                    prepared.getPreviewBitmap().recycle();
+                                }
+                                return;
+                            }
+                            btnAttachImage.setEnabled(true);
+                            if (prepared == null) {
+                                boolean stillHas = layoutImagePreview != null
+                                        && layoutImagePreview.getVisibility() == View.VISIBLE;
+                                btnAttachImage.setText(stillHas
+                                        ? R.string.card_image_change_cta
+                                        : R.string.card_image_attach_cta);
+                                showStyledFeedback(
+                                        hostActivity,
+                                        hostActivity.getString(R.string.card_image_err_failed));
+                                return;
+                            }
+                            pendingImageBytes[0] = prepared.getJpegBytes();
+                            removeExistingImage[0] = false;
+                            if (imgCardPreview != null) {
+                                imgCardPreview.setImageBitmap(prepared.getPreviewBitmap());
+                            }
+                            if (layoutImagePreview != null) {
+                                layoutImagePreview.setVisibility(View.VISIBLE);
+                            }
+                            btnAttachImage.setText(R.string.card_image_change_cta);
+                            TactileFeedback.playSuccess(
+                                    layoutImagePreview != null ? layoutImagePreview : btnAttachImage);
+                            showStyledFeedback(
+                                    hostActivity,
+                                    hostActivity.getString(R.string.card_image_ready_feedback));
+                        });
+                    });
+            TactileFeedback.attachPressSpring(btnAttachImage);
+            btnAttachImage.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
+                AppLockSessionTracker.suppressNextBackgroundLock();
+                imgLauncherRef[0].launch(StudyImageHelper.createPickImageIntent());
+            });
+        } else if (btnAttachImage != null) {
+            btnAttachImage.setVisibility(View.GONE);
+        }
+
+        if (btnRemoveImage != null) {
+            btnRemoveImage.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
+                pendingImageBytes[0] = null;
+                removeExistingImage[0] = true;
+                if (imgCardPreview != null) {
+                    imgCardPreview.setImageDrawable(null);
+                }
+                if (layoutImagePreview != null) {
+                    layoutImagePreview.setVisibility(View.GONE);
+                }
+                if (btnAttachImage != null) {
+                    btnAttachImage.setText(R.string.card_image_attach_cta);
+                }
+            });
+        }
+
+        sheet.setOnDismissListener(d -> {
+            if (docLauncherRef[0] != null) {
+                docLauncherRef[0].unregister();
+                docLauncherRef[0] = null;
+            }
+            if (imgLauncherRef[0] != null) {
+                imgLauncherRef[0].unregister();
+                imgLauncherRef[0] = null;
+            }
+            if (imgCardPreview != null) {
+                imgCardPreview.setImageDrawable(null);
+            }
+        });
+
+        txtTitle.setText(context.getString(
+                editingTask == null ? R.string.sheet_new_card_title : R.string.sheet_edit_card_title));
+        btnSave.setText(context.getString(
+                editingTask == null ? R.string.sheet_card_add_cta : R.string.sheet_card_save_cta));
+
+        if (editingTask == null && ArchivistConfigPreferences.isAiEnabled(context)) {
+            btnGenerateFromNotes.setVisibility(View.VISIBLE);
+            btnGenerateFromNotes.setOnClickListener(v -> {
+                Subject selected = (Subject) subjectSpinner.getSelectedItem();
+                String chosenSubjectId = selected != null
+                        ? selected.getId()
+                        : (fixedSubjectId != null ? fixedSubjectId : subjects.get(0).getId());
+                String chosenSubjectTitle = selected != null
+                        ? selected.getTitle()
+                        : subjects.get(0).getTitle();
+                sheet.dismiss();
+                context.startActivity(NotesToCardsActivity.createIntent(
+                        context, chosenSubjectId, chosenSubjectTitle));
+            });
+        } else {
+            btnGenerateFromNotes.setVisibility(View.GONE);
+        }
 
         ArrayAdapter<Subject> adapter = new ArrayAdapter<>(
                 context, R.layout.item_spinner_subject, subjects);
@@ -103,12 +331,24 @@ public final class TaskDialogHelper {
                 }
             }
         }
-        layoutSubjectPicker.setVisibility(
-                (fixedSubjectId == null || editingTask != null) ? View.VISIBLE : View.GONE);
+        // Always show Subject Spinner alongside text inputs, radio buttons, checkbox, and buttons
+        layoutSubjectPicker.setVisibility(View.VISIBLE);
 
         if (editingTask != null) {
             if (editingTask.getTitle() != null) edtTitle.setText(editingTask.getTitle());
             if (editingTask.getNotes() != null) edtNotes.setText(editingTask.getNotes());
+            String diff = editingTask.getDifficulty();
+            if (CardDifficulty.EASY.equals(diff)) {
+                rgDifficulty.check(R.id.rbDifficultyEasy);
+            } else if (CardDifficulty.HARD.equals(diff)) {
+                rgDifficulty.check(R.id.rbDifficultyHard);
+            } else {
+                rgDifficulty.check(R.id.rbDifficultyNormal);
+            }
+            cbStarred.setChecked(editingTask.isStarred());
+        } else {
+            rgDifficulty.check(R.id.rbDifficultyNormal);
+            cbStarred.setChecked(false);
         }
 
         final String[] selectedDate = new String[] {
@@ -119,7 +359,7 @@ public final class TaskDialogHelper {
                                 : DateUtils.tomorrowStr(DateUtils.todayStr()))
         };
 
-        btnPickDate.setText(DateUtils.formatDisplayDate(selectedDate[0]));
+        btnPickDate.setText(HumanCopyFormatter.formatDisplayDate(context, selectedDate[0]));
         btnPickDate.setOnClickListener(v -> {
             int[] ymd = DateUtils.parseYmd(selectedDate[0]);
             Context pickerCtx = createEnglishPickerContext(context);
@@ -128,7 +368,7 @@ public final class TaskDialogHelper {
                     R.style.ThemeOverlay_AR_PickerDialog,
                     (p, year, month, dayOfMonth) -> {
                         selectedDate[0] = DateUtils.formatFromYmd(year, month, dayOfMonth);
-                        btnPickDate.setText(DateUtils.formatDisplayDate(selectedDate[0]));
+                        btnPickDate.setText(HumanCopyFormatter.formatDisplayDate(context, selectedDate[0]));
                     },
                     ymd[0],
                     ymd[1],
@@ -140,34 +380,42 @@ public final class TaskDialogHelper {
 
         btnToday.setOnClickListener(v -> {
             selectedDate[0] = DateUtils.todayStr();
-            btnPickDate.setText(DateUtils.formatDisplayDate(selectedDate[0]));
+            btnPickDate.setText(HumanCopyFormatter.formatDisplayDate(context, selectedDate[0]));
         });
 
         btnSave.setOnClickListener(v -> {
             String title = edtTitle.getText() != null ? edtTitle.getText().toString().trim() : "";
             String notes = edtNotes.getText() != null ? edtNotes.getText().toString().trim() : "";
             if (title.isEmpty()) {
-                tilTitle.setError("Card title is required");
+                tilTitle.setError(context.getString(R.string.sheet_card_title_required));
                 return;
             }
             tilTitle.setError(null);
 
-            String chosenSubjectId;
-            if (fixedSubjectId != null && editingTask == null) {
-                chosenSubjectId = fixedSubjectId;
-            } else {
-                Subject selected = (Subject) subjectSpinner.getSelectedItem();
-                chosenSubjectId = selected != null ? selected.getId() : subjects.get(0).getId();
-            }
+            Subject selected = (Subject) subjectSpinner.getSelectedItem();
+            String chosenSubjectId = selected != null
+                    ? selected.getId()
+                    : (fixedSubjectId != null ? fixedSubjectId : subjects.get(0).getId());
+            String difficulty = readSelectedDifficulty(rgDifficulty);
+            boolean starred = cbStarred.isChecked();
 
             btnSave.setEnabled(false);
             if (editingTask == null) {
-                repo.createTask(chosenSubjectId, title, notes, selectedDate[0],
+                repo.createTask(chosenSubjectId, title, notes, selectedDate[0], difficulty, starred,
                         new FirestoreRepository.Callback<StudyTask>() {
                             @Override
                             public void onSuccess(StudyTask data) {
+                                if (pendingImageBytes[0] != null
+                                        && data != null
+                                        && data.getId() != null) {
+                                    CardImageStore.saveBytes(
+                                            context,
+                                            repo.getCurrentUid(),
+                                            data.getId(),
+                                            pendingImageBytes[0]);
+                                }
                                 sheet.dismiss();
-                                showStyledFeedback(context, "Card added");
+                                showStyledFeedback(context, context.getString(R.string.sheet_card_added_feedback));
                             }
 
                             @Override
@@ -177,12 +425,33 @@ public final class TaskDialogHelper {
                             }
                         });
             } else {
-                repo.updateTask(editingTask.getId(), chosenSubjectId, title, notes, selectedDate[0],
+                boolean recalcEf = CardDifficulty.shouldRecalculateInitialEaseFactor(editingTask);
+                repo.updateTask(
+                        editingTask.getId(),
+                        chosenSubjectId,
+                        title,
+                        notes,
+                        selectedDate[0],
+                        difficulty,
+                        starred,
+                        recalcEf,
                         new FirestoreRepository.Callback<Void>() {
                             @Override
                             public void onSuccess(Void data) {
+                                if (pendingImageBytes[0] != null) {
+                                    CardImageStore.saveBytes(
+                                            context,
+                                            repo.getCurrentUid(),
+                                            editingTask.getId(),
+                                            pendingImageBytes[0]);
+                                } else if (removeExistingImage[0]) {
+                                    CardImageStore.deleteImage(
+                                            context,
+                                            repo.getCurrentUid(),
+                                            editingTask.getId());
+                                }
                                 sheet.dismiss();
-                                showStyledFeedback(context, "Card updated");
+                                showStyledFeedback(context, context.getString(R.string.sheet_card_updated_feedback));
                             }
 
                             @Override
@@ -197,6 +466,30 @@ public final class TaskDialogHelper {
         sheet.setContentView(view);
         expandBottomSheet(sheet);
         sheet.show();
+    }
+
+    @Nullable
+    private static ComponentActivity findComponentActivity(@Nullable Context context) {
+        Context current = context;
+        while (current instanceof ContextWrapper) {
+            if (current instanceof ComponentActivity) {
+                return (ComponentActivity) current;
+            }
+            current = ((ContextWrapper) current).getBaseContext();
+        }
+        return null;
+    }
+
+    @NonNull
+    private static String readSelectedDifficulty(@NonNull RadioGroup rgDifficulty) {
+        int checkedId = rgDifficulty.getCheckedRadioButtonId();
+        if (checkedId == R.id.rbDifficultyEasy) {
+            return CardDifficulty.EASY;
+        }
+        if (checkedId == R.id.rbDifficultyHard) {
+            return CardDifficulty.HARD;
+        }
+        return CardDifficulty.NORMAL;
     }
 
     /** Ensures bottom sheets expand fully on compact 16:9 screens and at 1.35x font scale. */
@@ -219,11 +512,12 @@ public final class TaskDialogHelper {
      */
     @NonNull
     public static Context createEnglishPickerContext(@NonNull Context context) {
-        acquireEnglishPickerLocale();
+        Locale pickerLocale = HumanCopyFormatter.activeDisplayLocale(context);
+        acquirePickerLocale(pickerLocale);
         ContextThemeWrapper wrapped = new ContextThemeWrapper(context, R.style.Theme_ActiveRepetition);
         Configuration config = new Configuration(context.getResources().getConfiguration());
-        config.setLocales(new LocaleList(Locale.US));
-        config.setLocale(Locale.US);
+        config.setLocales(new LocaleList(pickerLocale));
+        config.setLocale(pickerLocale);
         config.setLayoutDirection(Locale.US);
         wrapped.applyOverrideConfiguration(config);
         return wrapped;
@@ -231,15 +525,15 @@ public final class TaskDialogHelper {
 
     /**
      * Reinforces Card Catalog button contrast (ar_primary_text), header text contrast
-     * (ar_on_primary on ar_primary), DM Sans typography, LTR layout direction, and 100% English
-     * header formatting on platform Date/TimePickerDialogs across Android 7–16 and OEM skins
-     * (including HyperOS under Indonesian and Arabic system locales).
+     * (ar_on_primary on ar_primary), DM Sans typography, LTR layout direction, and Gregorian
+     * header formatting on platform Date/TimePickerDialogs across Android 7–16 and OEM skins.
      */
     public static void stylePickerDialog(@NonNull Context context, @NonNull AlertDialog dialog) {
+        final Locale pickerLocale = HumanCopyFormatter.activeDisplayLocale(context);
         final boolean[] watchersAttached = new boolean[] { false };
         dialog.setOnDismissListener(d -> releaseEnglishPickerLocale());
         dialog.setOnShowListener(d -> {
-            applyEnglishDefaultLocale();
+            applyPickerDefaultLocale(pickerLocale);
             enforceLtrDirection(dialog);
 
             int btnColor = ThemeColors.resolve(context, R.attr.arPrimaryText);
@@ -248,13 +542,13 @@ public final class TaskDialogHelper {
             Button pos = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
             Button neg = dialog.getButton(DialogInterface.BUTTON_NEGATIVE);
             if (pos != null) {
-                pos.setText("OK");
+                pos.setText(context.getString(android.R.string.ok));
                 pos.setAllCaps(false);
                 pos.setTextColor(btnColor);
                 if (dmMedium != null) pos.setTypeface(dmMedium);
             }
             if (neg != null) {
-                neg.setText("Cancel");
+                neg.setText(context.getString(android.R.string.cancel));
                 neg.setAllCaps(false);
                 neg.setTextColor(btnColor);
                 if (dmMedium != null) neg.setTypeface(dmMedium);
@@ -280,14 +574,15 @@ public final class TaskDialogHelper {
             watchersAttached[0] = true;
 
             if (dialog instanceof DatePickerDialog) {
-                enforceEnglishDatePickerHeader((DatePickerDialog) dialog, sysRes, attachWatchers);
+                enforceGregorianDatePickerHeader(
+                        (DatePickerDialog) dialog, pickerLocale, sysRes, attachWatchers);
             } else if (dialog instanceof TimePickerDialog) {
                 enforceEnglishTimePickerHeader(dialog, sysRes, attachWatchers);
             }
         });
     }
 
-    private static void acquireEnglishPickerLocale() {
+    private static void acquirePickerLocale(@NonNull Locale locale) {
         synchronized (LOCALE_LOCK) {
             if (sPickerLocaleDepth == 0) {
                 sSavedLocaleList = LocaleList.getDefault();
@@ -295,16 +590,16 @@ public final class TaskDialogHelper {
                 sSavedFormatLocale = Locale.getDefault(Locale.Category.FORMAT);
             }
             sPickerLocaleDepth++;
-            applyEnglishDefaultLocale();
+            applyPickerDefaultLocale(locale);
         }
     }
 
-    private static void applyEnglishDefaultLocale() {
+    private static void applyPickerDefaultLocale(@NonNull Locale locale) {
         synchronized (LOCALE_LOCK) {
-            LocaleList.setDefault(new LocaleList(Locale.US));
-            Locale.setDefault(Locale.US);
-            Locale.setDefault(Locale.Category.DISPLAY, Locale.US);
-            Locale.setDefault(Locale.Category.FORMAT, Locale.US);
+            LocaleList.setDefault(new LocaleList(locale));
+            Locale.setDefault(locale);
+            Locale.setDefault(Locale.Category.DISPLAY, locale);
+            Locale.setDefault(Locale.Category.FORMAT, locale);
         }
     }
 
@@ -343,8 +638,9 @@ public final class TaskDialogHelper {
      * TextViews synchronously on show and via TextWatcher keeps the header 100% English with zero
      * flicker on every date or year selection.
      */
-    private static void enforceEnglishDatePickerHeader(
+    private static void enforceGregorianDatePickerHeader(
             @NonNull DatePickerDialog dateDialog,
+            @NonNull Locale pickerLocale,
             @NonNull Resources sysRes,
             boolean attachWatchers
     ) {
@@ -365,7 +661,8 @@ public final class TaskDialogHelper {
         if (dateId != 0) {
             enforceNormalizedText(
                     dateDialog.findViewById(dateId),
-                    cur -> formatPickerHeaderDate(dp.getYear(), dp.getMonth(), dp.getDayOfMonth()),
+                    cur -> formatPickerHeaderDate(
+                            dp.getYear(), dp.getMonth(), dp.getDayOfMonth(), pickerLocale),
                     attachWatchers
             );
         }
@@ -464,10 +761,20 @@ public final class TaskDialogHelper {
 
     @NonNull
     public static String formatPickerHeaderDate(int year, int monthZeroBased, int dayOfMonth) {
+        return formatPickerHeaderDate(year, monthZeroBased, dayOfMonth, Locale.US);
+    }
+
+    @NonNull
+    public static String formatPickerHeaderDate(
+            int year,
+            int monthZeroBased,
+            int dayOfMonth,
+            @NonNull Locale displayLocale
+    ) {
         Calendar cal = Calendar.getInstance(Locale.US);
         cal.clear();
         cal.set(year, monthZeroBased, dayOfMonth, 12, 0, 0);
-        return new SimpleDateFormat("EEE, MMM d", Locale.US).format(cal.getTime());
+        return new SimpleDateFormat("EEE, MMM d", displayLocale).format(cal.getTime());
     }
 
     @NonNull
@@ -489,6 +796,15 @@ public final class TaskDialogHelper {
     }
 
     public static void showStyledFeedback(@NonNull Context context, @NonNull String message) {
+        showStyledFeedbackWithAction(context, message, null, null);
+    }
+
+    public static void showStyledFeedbackWithAction(
+            @NonNull Context context,
+            @NonNull String message,
+            @Nullable String actionLabel,
+            @Nullable Runnable onAction
+    ) {
         Activity activity = findActivity(context);
         if (activity == null) {
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
@@ -499,9 +815,14 @@ public final class TaskDialogHelper {
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show();
             return;
         }
-        Snackbar bar = Snackbar.make(root, message, Snackbar.LENGTH_SHORT);
+        int duration = (actionLabel != null && onAction != null) ? 6000 : Snackbar.LENGTH_SHORT;
+        Snackbar bar = Snackbar.make(root, message, duration);
         bar.setBackgroundTint(ThemeColors.resolve(activity, R.attr.arTextPrimary));
         bar.setTextColor(ThemeColors.resolve(activity, R.attr.arOnInk));
+        if (actionLabel != null && onAction != null) {
+            bar.setActionTextColor(ThemeColors.resolve(activity, R.attr.arPrimary));
+            bar.setAction(actionLabel, v -> onAction.run());
+        }
         TextView snackText = bar.getView().findViewById(com.google.android.material.R.id.snackbar_text);
         if (snackText != null) {
             try {

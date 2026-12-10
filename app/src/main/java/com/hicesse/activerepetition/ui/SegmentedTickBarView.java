@@ -52,13 +52,14 @@ public class SegmentedTickBarView extends View {
         remainingPaint.setStyle(Paint.Style.FILL);
         remainingPaint.setColor(ThemeColors.resolve(context, R.attr.arPipInactive));
 
-        setContentDescription("Card 1 of 1");
+        setContentDescription(context.getString(R.string.copy_card_of_total_cd, 1, 1));
     }
 
     public void setProgress(int currentStep, int totalSteps) {
         this.totalSteps = Math.max(1, totalSteps);
         this.currentStep = Math.max(0, Math.min(currentStep, this.totalSteps));
-        setContentDescription("Card " + this.currentStep + " of " + this.totalSteps);
+        setContentDescription(getContext().getString(
+                R.string.copy_card_of_total_cd, this.currentStep, this.totalSteps));
         invalidate();
     }
 

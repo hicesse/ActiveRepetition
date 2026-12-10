@@ -7,14 +7,14 @@
     <string name="auth_headline">Sign in to your card box.</string>
     <string name="auth_subtitle">Your spaced repetition schedule syncs automatically across devices.</string>
     <string name="auth_card_strip">GOOGLE SIGN IN</string>
-    <string name="auth_card_description">Continue with your personal @gmail.com account to sync your subjects, cards, and daily streaks.</string>
+    <string name="auth_card_description">Continue with a verified Google account to sync your subjects, cards, and daily streaks.</string>
     <string name="auth_continue_google">Continue with Google</string>
     <string name="auth_signing_in">Signing in…</string>
     <string name="auth_loading_status">Connecting to your Google account…</string>
     <string name="auth_offline_title">You\'re offline</string>
     <string name="auth_offline_message">Connect to the internet to sign in with Google.</string>
-    <string name="auth_error_gmail_only">Only @gmail.com accounts are supported. Choose a personal Gmail address to continue.</string>
-    <string name="auth_footer_note">Personal @gmail.com accounts only.</string>
+    <string name="auth_error_gmail_only">Disposable or unverified email domains are not allowed. Choose a verified Google account to continue.</string>
+    <string name="auth_footer_note">Verified Google accounts (disposable/spam domains blocked).</string>
 
     <!-- Google-only Delete Account Flow -->
     <string name="delete_account_dialog_title">Delete account</string>
@@ -128,7 +128,7 @@
     <string name="app_lock_wrong_passcode">Incorrect passcode. Try again.</string>
     <string name="app_lock_forgot_action">Forgot passcode? Sign out</string>
     <string name="app_lock_forgot_title">Sign out to reset lock?</string>
-    <string name="app_lock_forgot_message">Signing out clears the local Study Lock on this device. Sign back in with your @gmail.com account to access your synced cards.</string>
+    <string name="app_lock_forgot_message">Signing out clears the local Study Lock on this device. Sign back in with your verified Google account to access your synced cards.</string>
     <string name="app_lock_forgot_confirm">Sign out</string>
 
     <!-- Card #00 Local Chat Cache & Auto-Clean -->
@@ -146,6 +146,11 @@
     <string name="chat_cache_opt_14_title">After 14 days</string>
     <string name="chat_cache_opt_30_title">After 30 days</string>
     <string name="chat_cache_opt_90_title">After 90 days</string>
+    <string name="chat_cache_short_never">Never</string>
+    <string name="chat_cache_short_7">7 days</string>
+    <string name="chat_cache_short_14">14 days</string>
+    <string name="chat_cache_short_30">30 days</string>
+    <string name="chat_cache_short_90">90 days</string>
     <string name="chat_cache_selected_cd">Selected</string>
     <string name="chat_cache_clear_dialog_title">Clear Card #00 chat cache?</string>
     <string name="chat_cache_clear_dialog_message">This removes %1$d cached messages (%2$s) from this device. Your saved study cards are unaffected.</string>
@@ -164,7 +169,7 @@
     <string name="archivist_screen_subtitle_subject">Focused on %1$s</string>
     <string name="archivist_welcome_headline">Ask me anything about your card box.</string>
     <string name="archivist_welcome_body">I can draft flashcards from your study notes, explain how Active Repetition works, or suggest what to review next.</string>
-    <string name="archivist_local_cache_note">Chat history stays cached locally on this device only.</string>
+    <string name="archivist_local_cache_note">Messages you send and a compact subject/due summary go to the Card #00 AI proxy (Gemini) and are never stored server-side. Chat history stays cached locally on this device only.</string>
     <string name="archivist_try_asking_label">TRY ASKING</string>
     <string name="archivist_starter_draft_generic">Draft 3 flashcards about spaced repetition</string>
     <string name="archivist_starter_draft_subject">Draft 3 flashcards for %1$s</string>
@@ -185,4 +190,567 @@
     <string name="archivist_menu_auto_delete">Auto-delete chat history</string>
     <string name="archivist_menu_clear_cache">Clear chat cache</string>
     <string name="archivist_paused_notice">Card #00 AI assistant is temporarily paused.</string>
+
+    <!-- Card Attributes (F1) -->
+    <string name="card_difficulty_label">Difficulty</string>
+    <string name="card_difficulty_easy">Easy</string>
+    <string name="card_difficulty_normal">Normal</string>
+    <string name="card_difficulty_hard">Hard</string>
+    <string name="card_difficulty_hint">Sets initial spacing ease: Easy 2.7 · Normal 2.5 · Hard 2.1</string>
+    <string name="card_star_checkbox">Star this card</string>
+    <string name="card_starred_cd">Starred card</string>
+    <string name="card_difficulty_easy_badge">EASY</string>
+    <string name="card_difficulty_hard_badge">HARD</string>
+
+    <!-- Search, Filter, Bulk Actions & Undo (F2) -->
+    <string name="search_cards_hint">Search cards or notes…</string>
+    <string name="filter_all">All</string>
+    <string name="filter_due">Due</string>
+    <string name="filter_overdue">Overdue</string>
+    <string name="filter_new">New</string>
+    <string name="filter_starred">Starred</string>
+    <string name="filter_count_format">%1$s (%2$d)</string>
+    <string name="filter_no_matches_title">No matching cards.</string>
+    <string name="filter_no_matches_body">Try clearing your search or switching to another filter chip.</string>
+    <string name="filter_reset_action">Reset filters</string>
+    <string name="bulk_selected_count">%1$d selected</string>
+    <string name="bulk_select_all">Select all</string>
+    <string name="bulk_move_action">Move</string>
+    <string name="bulk_delete_action">Delete</string>
+    <string name="bulk_close_cd">Exit selection</string>
+    <string name="bulk_move_dialog_title">Move %1$d cards to subject</string>
+    <string name="bulk_move_no_other_subjects">Create another subject first before moving cards.</string>
+    <string name="bulk_delete_confirm_title">Delete %1$d cards?</string>
+    <string name="bulk_delete_confirm_message">You can tap Undo right after deleting to restore their scheduling history.</string>
+    <string name="card_deleted_feedback">Card deleted</string>
+    <string name="cards_deleted_feedback">%1$d cards deleted</string>
+    <string name="cards_moved_feedback">%1$d cards moved to %2$s</string>
+    <string name="action_undo">Undo</string>
+    <string name="card_restored_feedback">Card restored</string>
+    <string name="cards_restored_feedback">%1$d cards restored</string>
+    <string name="cards_move_undone_feedback">Move undone</string>
+    <string name="card_selected_cd">Selected</string>
+
+    <!-- Session Summary & Statistics (F3) -->
+    <string name="stats_rating_distribution_label">RATING DISTRIBUTION (0–5)</string>
+    <string name="stats_rating_dist_empty_cd">No ratings recorded</string>
+    <string name="stats_rating_dist_cd">Ratings: %1$d Blank, %2$d Wrong, %3$d Familiar, %4$d Hard, %5$d Good, %6$d Perfect</string>
+    <string name="stats_summary_streak_value">%1$d-day streak</string>
+    <string name="stats_summary_next_due_none">No upcoming due cards</string>
+    <string name="stats_forecast_today_label">Today</string>
+    <string name="stats_forecast_empty_cd">No upcoming cards due in the next 7 days</string>
+    <string name="stats_forecast_cd">%1$d due today, %2$d total due over the next 7 days</string>
+    <string name="stats_heatmap_cd">%1$d active study days and %2$d reviews in the last 12 weeks</string>
+    <string name="stats_screen_title">Statistics</string>
+    <string name="stats_back_cd">Back</string>
+    <string name="stats_refresh_action">Refresh</string>
+    <string name="stats_loading_message">Calculating your study stats…</string>
+    <string name="stats_offline_title">You\'re offline</string>
+    <string name="stats_offline_body">Showing locally cached study data where available.</string>
+    <string name="stats_error_title">Couldn\'t load review history</string>
+    <string name="stats_retry_action">Try again</string>
+    <string name="stats_empty_title">No study statistics yet.</string>
+    <string name="stats_empty_body">Add cards and finish your first active recall session to unlock retention charts and your 12-week heatmap.</string>
+    <string name="stats_kpi_total_cards">TOTAL CARDS</string>
+    <string name="stats_kpi_subjects">SUBJECTS</string>
+    <string name="stats_kpi_reviews_30d">30-DAY REVIEWS</string>
+    <string name="stats_kpi_retention_30d">30-DAY RETENTION</string>
+    <string name="stats_kpi_streak">CURRENT STREAK</string>
+    <string name="stats_kpi_starred">STARRED CARDS</string>
+    <string name="stats_retention_empty">—</string>
+    <string name="stats_percent_format">%1$d%%</string>
+    <string name="stats_streak_days_value">%1$d days</string>
+    <string name="stats_streak_one_day_value">1 day</string>
+    <string name="stats_section_mastery">DECK MASTERY</string>
+    <string name="stats_mastery_pct_format">%1$d%% mastered</string>
+    <string name="stats_stage_legend_format">%1$d new · %2$d learning · %3$d maturing · %4$d mastered</string>
+    <string name="stats_section_forecast">7-DAY DUE FORECAST</string>
+    <string name="stats_section_heatmap">12-WEEK ACTIVITY</string>
+    <string name="stats_heatmap_summary_format">%1$d active days · %2$d reviews in last 12 weeks</string>
+    <string name="stats_section_subjects">PER SUBJECT</string>
+    <string name="stats_subject_cards_count">%1$d cards</string>
+    <string name="stats_subject_one_card">1 card</string>
+    <string name="stats_subject_meta_format">%1$s · %2$s</string>
+    <string name="home_statistics_title">Study Statistics</string>
+    <string name="home_statistics_subtitle">30-day retention, 7-day due forecast &amp; 12-week heatmap</string>
+
+    <!-- AI Notes to Flashcards (F4) -->
+    <string name="archivist_badge_code" translatable="false">#00</string>
+    <string name="notes_to_cards_title">Notes to Cards</string>
+    <string name="notes_to_cards_subtitle">Card #00 · Paste study notes to draft atomic cards</string>
+    <string name="notes_back_cd">Back</string>
+    <string name="notes_entry_from_chat">Generate flashcards from pasted notes</string>
+    <string name="notes_entry_from_sheet">Or generate cards from notes (#00)</string>
+    <string name="archivist_menu_generate_notes">Generate cards from notes</string>
+    <string name="notes_subject_label">TARGET SUBJECT</string>
+    <string name="notes_card_count_label">CARDS TO DRAFT</string>
+    <string name="notes_card_count_format">%1$d cards</string>
+    <string name="notes_card_count_slider_cd">Target number of cards to draft, 3 to 15</string>
+    <string name="notes_to_cards_input_hint">Paste lecture notes, definitions, or reading summary (max 4,000 chars)…</string>
+    <string name="notes_too_short_error">Paste at least 30 characters of study material to draft meaningful cards.</string>
+    <string name="notes_too_long_error">Notes exceed the 4,000-character limit. Please shorten your excerpt.</string>
+    <string name="notes_privacy_title">Privacy notice before sending</string>
+    <string name="notes_privacy_body">Only the text you paste here, selected subject name, and card count are sent to the Card #00 AI proxy (Gemini). Your existing cards stay on your device, and pasted notes are never stored server-side.</string>
+    <string name="notes_generate_cta">Draft Cards with Card #00</string>
+    <string name="notes_generating_label">Drafting active-recall flashcards…</string>
+    <string name="notes_ai_unavailable_title">AI unavailable right now</string>
+    <string name="notes_ai_unavailable_body">You can retry in a moment or add cards manually instead.</string>
+    <string name="notes_retry_cta">Retry</string>
+    <string name="notes_add_manually_cta">Add card manually</string>
+    <string name="notes_drafts_header_format">%1$d of %2$d selected</string>
+    <string name="notes_select_all">Select all</string>
+    <string name="notes_deselect_all">Deselect all</string>
+    <string name="notes_draft_index_format">DRAFT #%1$d</string>
+    <string name="notes_draft_select_cd">Include this drafted card</string>
+    <string name="notes_draft_prompt_hint">Card front (prompt / question)</string>
+    <string name="notes_draft_answer_hint">Card back (notes / answer)</string>
+    <string name="notes_draft_title_required_notice">Cards with a blank front prompt cannot be saved.</string>
+    <string name="notes_save_selected_format">Save %1$d selected cards</string>
+    <string name="notes_save_one_card">Save 1 selected card</string>
+    <string name="notes_save_none_cta">Select at least 1 valid card</string>
+    <string name="notes_no_valid_cards_returned">Card #00 did not find enough distinct facts to draft cards. Try pasting clearer notes or add cards manually.</string>
+    <string name="notes_saved_batch_feedback">Saved %1$d cards to %2$s</string>
+    <string name="notes_need_subject_first">Create a subject first before generating flashcards.</string>
+    <string name="notes_ai_paused_error">Card #00 AI assistant is currently paused in Settings. You can still add cards manually.</string>
+
+    <!-- CSV Import / Export (F5) -->
+    <string name="settings_data_backup_label">DATA &amp; BACKUP</string>
+    <string name="settings_export_csv_title">Export all cards (CSV)</string>
+    <string name="settings_export_csv_subtitle">Save a standard spreadsheet backup via Files</string>
+    <string name="settings_export_csv_badge" translatable="false">CSV</string>
+    <string name="settings_import_csv_title">Import cards from CSV</string>
+    <string name="settings_import_csv_subtitle">Preview and import cards from a .csv file</string>
+    <string name="csv_subject_menu_cd">Subject options</string>
+    <string name="csv_menu_export_subject">Export this subject (CSV)</string>
+    <string name="csv_menu_import_into_subject">Import CSV into subject</string>
+    <string name="csv_export_empty">No cards to export yet.</string>
+    <string name="csv_exported_feedback">Exported %1$d cards to CSV</string>
+    <string name="csv_exported_one_feedback">Exported 1 card to CSV</string>
+    <string name="csv_export_failed">Could not export CSV: %1$s</string>
+    <string name="csv_import_failed">Could not import CSV: %1$s</string>
+    <string name="csv_preview_title">Import CSV Preview</string>
+    <string name="csv_preview_valid_summary">Ready to import %1$d cards into %2$s.</string>
+    <string name="csv_preview_one_valid_summary">Ready to import 1 card into %1$s.</string>
+    <string name="csv_preview_subjects_existing">%1$d subject(s)</string>
+    <string name="csv_preview_subjects_with_new">%1$d subject(s) (%2$d new to create)</string>
+    <string name="csv_preview_sample_header">Sample cards:</string>
+    <string name="csv_preview_warnings_header">Notices (%1$d):</string>
+    <string name="csv_preview_skipped_header">Skipped rows (%1$d):</string>
+    <string name="csv_preview_more_items">… and %1$d more</string>
+    <string name="csv_preview_no_valid_cards">No valid cards could be found in this CSV file.</string>
+    <string name="csv_preview_row_error_format">Line %1$d: %2$s</string>
+    <string name="csv_preview_confirm_format">Import %1$d cards</string>
+    <string name="csv_preview_confirm_one">Import 1 card</string>
+    <string name="csv_imported_feedback">Imported %1$d cards</string>
+    <string name="csv_imported_with_subjects_feedback">Imported %1$d cards across %2$d new subject(s)</string>
+
+    <!-- Language & Localization Externalization (F6) -->
+    <string name="common_back_cd">Back</string>
+    <string name="common_try_again">Try again</string>
+    <string name="common_selected_cd">Selected</string>
+    <string name="common_loading">Loading…</string>
+    <string name="common_done">Done</string>
+    <string name="common_edit">Edit</string>
+    <string name="common_new">New</string>
+    <string name="common_new_plus">+ New</string>
+    <string name="common_add_card">+ Add card</string>
+    <string name="common_today">Today</string>
+    <string name="common_tomorrow">Tomorrow</string>
+    <string name="common_yesterday">Yesterday</string>
+    <string name="common_learner">Learner</string>
+    <string name="common_open_calendar">Open calendar</string>
+    <string name="common_create_first_subject">Create first subject</string>
+    <string name="common_back_to_home">Back to Home</string>
+    <string name="common_begin_review">Begin review</string>
+    <string name="common_initials_fallback" translatable="false">AR</string>
+    <string name="onboarding_advance_glyph" translatable="false">▼</string>
+
+    <!-- Bottom Dock Navigation -->
+    <string name="nav_today">Today</string>
+    <string name="nav_review">Review</string>
+    <string name="nav_subjects">Subjects</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_review_due_cd">Review, %1$d cards due</string>
+    <string name="nav_review_due_one_cd">Review, 1 card due</string>
+    <string name="nav_review_none_cd">Review, no cards due</string>
+
+    <!-- Settings & Appearance & Language Sheets -->
+    <string name="settings_section_preferences">PREFERENCES</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">APPEARANCE</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_subtitle">Light, dark, or match device</string>
+    <string name="appearance_sheet_title">Appearance</string>
+    <string name="appearance_sheet_subtitle">Choose how your card box renders on your device.</string>
+    <string name="appearance_system">System default</string>
+    <string name="appearance_system_desc">Match your device appearance</string>
+    <string name="appearance_system_short">System</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_light_desc">Warm earthy parchment</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="appearance_dark_desc">Deep espresso &amp; amber</string>
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_subtitle">English or Bahasa Indonesia</string>
+    <string name="settings_language_sheet_title">Language</string>
+    <string name="settings_language_sheet_subtitle">Choose your display language. Scheduling dates always use the standard Gregorian calendar.</string>
+    <string name="settings_language_system">System default</string>
+    <string name="settings_language_system_desc">Match your device language</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_english_desc">Display menus and study labels in English</string>
+    <string name="settings_language_indonesian">Bahasa Indonesia</string>
+    <string name="settings_language_indonesian_desc">Display menus and study labels in Indonesian</string>
+    <string name="settings_section_reminder">DAILY REMINDER</string>
+    <string name="settings_reminder_switch">Notify when cards are due</string>
+    <string name="settings_reminder_time">Reminder time</string>
+    <string name="settings_reminder_set_feedback">Daily reminder set for %1$s</string>
+    <string name="settings_reminder_off_feedback">Daily reminder turned off</string>
+    <string name="settings_reminder_perm_needed">Notification permission is needed for reminders.</string>
+    <string name="settings_section_account">ACCOUNT</string>
+    <string name="settings_sign_out_title">Sign out</string>
+    <string name="settings_delete_account_title">Delete account</string>
+    <string name="settings_delete_account_subtitle">Permanently remove your account and study cards</string>
+    <string name="settings_display_name_sheet_title">Edit display name</string>
+    <string name="settings_display_name_hint">Display name</string>
+    <string name="settings_display_name_save">Save Name</string>
+    <string name="settings_display_name_required">Display name cannot be blank</string>
+    <string name="settings_display_name_updated">Display name updated</string>
+
+    <!-- Notifications & Speech Bubbles -->
+    <string name="reminder_channel_name">Daily Study Reminders</string>
+    <string name="reminder_channel_desc">Reminds you when Active Repetition tasks are due for review.</string>
+    <string name="reminder_notif_body_single">You have 1 study card ready for active recall.</string>
+    <string name="reminder_notif_body_plural">You have %1$d study cards ready for active recall.</string>
+    <string name="reminder_notif_body_generic">Time for your daily Active Repetition check-in.</string>
+    <string-array name="archivist_overdue_singular">
+        <item>1 overdue card waiting on your desk.</item>
+        <item>1 card slipped past due — let\'s clear it.</item>
+        <item>Card #00 here. 1 overdue card needs a quick look.</item>
+        <item>1 overdue card ready whenever you are.</item>
+        <item>1 overdue card still filed in your queue.</item>
+    </string-array>
+    <string-array name="archivist_overdue_plural">
+        <item>%1$d overdue cards waiting on your desk.</item>
+        <item>%1$d cards slipped past due — let\'s clear them.</item>
+        <item>Card #00 here. %1$d overdue cards need a quick look.</item>
+        <item>%1$d overdue cards ready whenever you are.</item>
+        <item>%1$d overdue cards still filed in your queue.</item>
+    </string-array>
+
+    <!-- Home Fragment & Progress Ring -->
+    <string name="home_streak_unit">day streak</string>
+    <string name="home_syncing">Syncing your card box…</string>
+    <string name="home_offline_body">Reconnect to sync your card box and review schedule.</string>
+    <string name="home_hero_caught_up">All caught up.</string>
+    <string name="home_hero_caught_up_cd">All caught up</string>
+    <string name="home_hero_empty_box_cd">Empty card box</string>
+    <string name="home_hero_no_cards_cd">No study cards yet</string>
+    <string name="home_section_this_week">THIS WEEK</string>
+    <string name="home_section_due_today">DUE TODAY</string>
+    <string name="home_nothing_due_today">Nothing due today.</string>
+    <string name="home_done_today_format">Done today (%1$d)</string>
+    <string name="home_toggle_completed_cd">Toggle completed cards</string>
+    <string name="home_ring_caption_done">done</string>
+    <string name="home_ring_empty_cd">No cards scheduled today</string>
+    <string name="home_ring_progress_one_cd">%1$d of 1 card done today</string>
+    <string name="home_ring_progress_many_cd">%1$d of %2$d cards done today</string>
+    <string name="home_ring_progress_overdue_suffix">, %1$d overdue</string>
+    <string name="home_headline_due_one">card due today</string>
+    <string name="home_headline_due_many">cards due today</string>
+    <string name="home_headline_overdue_one">overdue card waiting</string>
+    <string name="home_headline_overdue_many">overdue cards waiting</string>
+    <string name="home_headline_mixed_one">card waiting, %1$d overdue</string>
+    <string name="home_headline_mixed_many">cards waiting, %1$d overdue</string>
+    <string name="home_cta_review_now">Review now</string>
+    <string name="home_cta_review_overdue">Review overdue cards</string>
+    <string name="home_cta_add_first_card">Add your first card</string>
+    <string name="home_empty_due_no_cards">Add study cards to begin building your daily recall habit.</string>
+    <string name="home_empty_due_caught_up_one">All clear. 1 card reviewed today.</string>
+    <string name="home_empty_due_caught_up_many">All clear. %1$d cards reviewed today.</string>
+    <string name="home_empty_due_default">Nothing scheduled for today. Check upcoming dates on Calendar.</string>
+    <string name="home_empty_due_but_overdue">Nothing due today, but %1$d overdue.</string>
+    <string name="home_empty_due_else">Nothing else due today.</string>
+    <string name="home_cta_catch_up_overdue">Catch up overdue</string>
+    <string name="stage_dist_cd_format">%1$d new, %2$d learning, %3$d maturing, %4$d mastered</string>
+    <string name="home_greeting_format">%1$s, %2$s</string>
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+
+    <!-- Subjects & Subject Cards -->
+    <string name="subjects_kicker">CARD BOX</string>
+    <string name="subjects_title">Subjects</string>
+    <string name="subjects_syncing">Syncing subjects…</string>
+    <string name="subjects_offline_body">Reconnect to load your subjects.</string>
+    <string name="subjects_empty_title">No subjects yet.</string>
+    <string name="subjects_empty_body">Create your first divider tab to file study cards and track mastery.</string>
+    <string name="subject_options_cd">Subject options</string>
+    <string name="subject_cards_default_title">Subject</string>
+    <string name="subject_cards_loading">Loading cards…</string>
+    <string name="subject_cards_offline_body">Reconnect to load cards in this subject.</string>
+    <string name="subject_cards_empty_title">No cards filed yet.</string>
+    <string name="subject_cards_empty_body">Start this divider tab by adding your first concept to recall.</string>
+    <string name="subject_cards_add_first">Add first card</string>
+    <string name="card_options_cd">Card options</string>
+
+    <!-- Review Tab & Activity -->
+    <string name="review_syncing">Syncing review queue…</string>
+    <string name="review_offline_body">Reconnect to load your review queue.</string>
+    <string name="review_empty_title">No cards to review yet.</string>
+    <string name="review_empty_body">Create a subject divider first, then file study cards to build your daily review queue.</string>
+    <string name="review_box_complete_kicker">BOX COMPLETE</string>
+    <string name="review_all_clear_title">All clear.</string>
+    <string name="review_all_caught_up_body">All caught up for today.</string>
+    <string name="review_kicker">REVIEW BOX</string>
+    <string name="review_queue_title">Review Queue</string>
+    <string name="review_today_count_format">Today · %1$d</string>
+    <string name="review_overdue_count_format">Overdue · %1$d</string>
+    <string name="review_up_next_label">UP NEXT</string>
+    <string name="review_exit_cd">Exit Review</string>
+    <string name="review_preparing_stack">Preparing your card stack…</string>
+    <string name="review_locked_kicker">SCHEDULE LOCKED</string>
+    <string name="review_locked_title">Future cards are locked.</string>
+    <string name="review_return">Return</string>
+    <string name="review_today_paren_format">Today (%1$d)</string>
+    <string name="review_overdue_paren_format">Overdue (%1$d)</string>
+    <string name="review_start_session">Start Session</string>
+    <string name="review_session_filed_kicker">SESSION FILED</string>
+    <string name="review_session_complete_title">Session complete.</string>
+    <string name="review_cards_reviewed_label">CARDS REVIEWED</string>
+    <string name="review_mastery_stage_cd">Card mastery stage</string>
+    <string name="review_toggle_details_cd">Toggle card scheduling details</string>
+    <string name="review_no_notes_hint">No notes attached. Rate how clearly you recalled it.</string>
+    <string name="review_tap_to_reveal">Tap card to reveal</string>
+    <string name="review_reveal_to_rate">REVEAL TO RATE</string>
+    <string name="review_rate_0_cd">Rate 0 Blank</string>
+    <string name="review_rate_1_cd">Rate 1 Wrong</string>
+    <string name="review_rate_2_cd">Rate 2 Familiar</string>
+    <string name="review_rate_3_cd">Rate 3 Hard</string>
+    <string name="review_rate_4_cd">Rate 4 Good</string>
+    <string name="review_rate_5_cd">Rate 5 Perfect</string>
+    <string name="rating_0_label">Blank</string>
+    <string name="rating_1_label">Wrong</string>
+    <string name="rating_2_label">Familiar</string>
+    <string name="rating_3_label">Hard</string>
+    <string name="rating_4_label">Good</string>
+    <string name="rating_5_label">Perfect</string>
+
+    <!-- Calendar -->
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_syncing">Syncing schedule…</string>
+    <string name="calendar_offline_body">Reconnect to sync your calendar and scheduled cards.</string>
+    <string name="calendar_prev_month_cd">Previous month</string>
+    <string name="calendar_next_month_cd">Next month</string>
+    <string name="calendar_weekday_sun_short">S</string>
+    <string name="calendar_weekday_mon_short">M</string>
+    <string name="calendar_weekday_tue_short">T</string>
+    <string name="calendar_weekday_wed_short">W</string>
+    <string name="calendar_weekday_thu_short">T</string>
+    <string name="calendar_weekday_fri_short">F</string>
+    <string name="calendar_weekday_sat_short">S</string>
+    <string name="calendar_selected_date_fallback">Selected Date</string>
+    <string name="calendar_section_scheduled">SCHEDULED CARDS</string>
+    <string name="calendar_no_subjects_body">Create a subject first from Subjects to schedule cards.</string>
+    <string name="calendar_none_scheduled">No cards scheduled for this date.</string>
+    <string name="calendar_section_done_on_day">DONE ON THIS DAY</string>
+
+    <!-- Dialogs & Forms & Meta Formatting -->
+    <string name="sheet_new_subject_title">New subject</string>
+    <string name="sheet_edit_subject_title">Edit subject</string>
+    <string name="sheet_subject_name_hint">Subject name (e.g., Cell Biology)</string>
+    <string name="sheet_subject_desc_hint">Short description (optional)</string>
+    <string name="sheet_subject_color_label">Index Marker Color</string>
+    <string name="sheet_subject_create_cta">Create Subject</string>
+    <string name="sheet_subject_save_cta">Save Changes</string>
+    <string name="sheet_subject_name_required">Subject name is required</string>
+    <string name="sheet_subject_created_feedback">Subject created</string>
+    <string name="sheet_subject_updated_feedback">Subject updated</string>
+    <string name="sheet_subject_color_cd">Color option %1$d</string>
+    <string name="sheet_subject_color_selected_cd">Color option %1$d, selected</string>
+
+    <string name="sheet_new_card_title">New card</string>
+    <string name="sheet_edit_card_title">Edit card</string>
+    <string name="sheet_card_subject_label">Subject</string>
+    <string name="sheet_card_title_hint">Topic or concept to recall</string>
+    <string name="sheet_card_notes_hint">Notes or reference URL (optional)</string>
+    <string name="sheet_card_schedule_label">Schedule Date</string>
+    <string name="sheet_card_add_cta">Add Card</string>
+    <string name="sheet_card_save_cta">Save Changes</string>
+    <string name="sheet_card_need_subject">Create a subject first before adding cards.</string>
+    <string name="sheet_card_title_required">Card title is required</string>
+    <string name="sheet_card_added_feedback">Card added</string>
+    <string name="sheet_card_updated_feedback">Card updated</string>
+
+    <string name="copy_new_card">New card</string>
+    <string name="copy_reviewed_daily_format">Reviewed %1$d× · Daily</string>
+    <string name="copy_every_days_reviewed_format">Every %1$d days · Reviewed %2$d×</string>
+    <string name="copy_due_yesterday">Due yesterday</string>
+    <string name="copy_due_on_format">Due %1$s</string>
+    <string name="copy_reviewed_today">Reviewed today</string>
+    <string name="copy_next_review_tomorrow">Next review tomorrow</string>
+    <string name="copy_next_review_today">Next review today</string>
+    <string name="copy_next_review_on_format">Next review %1$s</string>
+    <string name="copy_next_review_in_days">Next review in %1$d days</string>
+    <string name="copy_next_up_one_format">Next up: %1$s · 1 card</string>
+    <string name="copy_next_up_many_format">Next up: %1$s · %2$d cards</string>
+    <string name="copy_card_of_total_cd">Card %1$d of %2$d</string>
+    <string name="copy_no_cards_yet_cd">No cards yet</string>
+    <string name="copy_mastery_stage_cd">Mastery stage %1$d of 5</string>
+
+    <!-- Remaining Screen / Adapter Java UI Strings (F6) -->
+    <string name="home_empty_box_headline">Your card box is empty.</string>
+    <string name="home_empty_box_sub">Create a subject divider to start filing study cards.</string>
+    <string name="home_ready_first_headline">Ready for your first card.</string>
+    <string name="home_ready_first_sub">File a concept under one of your subjects to begin spaced repetition.</string>
+    <string name="home_agenda_empty_first_run">Once you create a subject and add cards, your daily schedule appears here.</string>
+    <string name="home_agenda_empty_future_other">Nothing else scheduled for this day.</string>
+    <string name="home_agenda_empty_future_none">No cards scheduled for this day.</string>
+    <string name="home_week_day_reviewed">%1$d reviewed</string>
+
+    <string name="subjects_eyebrow_offline">CARD BOX · OFFLINE</string>
+    <string name="subjects_eyebrow_one">CARD BOX · 1 SUBJECT</string>
+    <string name="subjects_eyebrow_many">CARD BOX · %1$d SUBJECTS</string>
+    <string name="subject_delete_title">Delete subject</string>
+    <string name="subject_delete_confirm_message">Delete \"%1$s\" and all of its cards?</string>
+    <string name="subject_delete_action">Delete</string>
+    <string name="subject_deleted_feedback">Subject deleted</string>
+    <string name="subject_due_badge_format">%1$d due</string>
+    <string name="subject_cards_count_one">1 card</string>
+    <string name="subject_cards_count_zero">No cards yet</string>
+    <string name="subject_mastery_pct_format">%1$d%% mastered</string>
+
+    <string name="subject_tasks_offline_count">Offline</string>
+    <string name="subject_tasks_sync_paused_count">Sync paused</string>
+    <string name="card_delete_title">Delete card</string>
+    <string name="card_delete_confirm_message">Delete \"%1$s\"?</string>
+    <string name="card_status_due">DUE</string>
+    <string name="card_status_overdue">OVERDUE</string>
+    <string name="card_status_done">DONE</string>
+
+    <string name="review_first_run_no_subjects_sub">Create a subject divider first, then file study cards to build your daily review queue.</string>
+    <string name="review_first_run_no_cards_sub">Add your first study card to start spaced-repetition reviews.</string>
+    <string name="review_first_run_add_card">Add a card</string>
+    <string name="review_caught_up_for_date">All caught up for %1$s.</string>
+    <string name="review_preview_ready">Ready to review</string>
+    <string name="review_preview_more_one">+ 1 more card waiting in this stack</string>
+    <string name="review_preview_more_many">+ %1$d more cards waiting in this stack</string>
+    <string name="review_estimate_one_card">1 card · %1$s</string>
+    <string name="review_estimate_many_cards">%1$d cards · %2$s</string>
+    <string name="review_estimate_under_one_min">&lt; 1 min</string>
+    <string name="review_estimate_mins">~%1$d min</string>
+
+    <string name="review_future_locked_msg">Cards scheduled for %1$s unlock on that day.</string>
+    <string name="review_caught_up_filed_msg">Every card scheduled for %1$s is filed away.</string>
+    <string name="review_start_session_count">Start Session (%1$d)</string>
+    <string name="review_tap_to_reveal_notes">Tap card to reveal notes</string>
+    <string name="review_rate_your_recall">RATE YOUR RECALL</string>
+
+    <string name="calendar_status_syncing">Syncing schedule…</string>
+    <string name="calendar_status_offline">Offline · reconnect to load your schedule</string>
+    <string name="calendar_future_one_locked">Future preview · 1 card scheduled (locked until due)</string>
+    <string name="calendar_future_many_locked">Future preview · %1$d cards scheduled (locked until due)</string>
+    <string name="calendar_today_status_format">Today · %1$d due · %2$d done</string>
+    <string name="calendar_past_status_format">Past day · %1$d overdue · %2$d done</string>
+    <string name="calendar_begin_review_count">Begin review (%1$d)</string>
+    <string name="calendar_done_on_day_count_format">DONE ON THIS DAY (%1$d)</string>
+
+    <string name="menu_edit">Edit</string>
+    <string name="menu_delete">Delete</string>
+    <string name="menu_edit_card">Edit card</string>
+    <string name="menu_delete_card">Delete card</string>
+    <string name="menu_edit_subject">Edit subject</string>
+    <string name="menu_delete_subject">Delete subject</string>
+    <string name="card_status_scheduled">SCHEDULED</string>
+    <string name="card_status_upcoming">UPCOMING</string>
+    <string name="card_status_due_today">DUE TODAY</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_retry">Retry</string>
+    <string name="home_offline_no_data_body">Reconnect to load your card box and review schedule.</string>
+    <string name="home_offline_cached_body">Showing saved cards. Changes will sync when you reconnect.</string>
+    <string name="home_sync_error_title">Couldn\'t sync right now</string>
+    <string name="home_streak_cd_one">1 day streak</string>
+    <string name="home_streak_cd_many">%1$d days streak</string>
+    <string name="home_cards_reviewed_one">1 card reviewed today</string>
+    <string name="home_cards_reviewed_many">%1$d cards reviewed today</string>
+    <string name="home_done_count_format">Done (%1$d)</string>
+    <string name="home_done_expanded_cd">%1$s, expanded, tap to collapse</string>
+    <string name="home_done_collapsed_cd">%1$s, collapsed, tap to expand</string>
+    <string name="home_completed_card_fallback">Completed Card</string>
+    <string name="card_reviewed_fallback">REVIEWED</string>
+    <string name="subjects_offline_no_data_body">Reconnect to load your subjects and study cards.</string>
+    <string name="subjects_offline_cached_body">Showing saved subjects. Changes will sync when you reconnect.</string>
+    <string name="subjects_sync_error_title">Couldn\'t sync subjects</string>
+    <string name="review_offline_cached_body">Showing saved cards. Reviews completed offline will sync once you reconnect.</string>
+    <string name="review_sync_error_title">Couldn\'t sync review queue</string>
+    <string name="review_start_session_one">Start Session (1 Card)</string>
+    <string name="review_start_session_many">Start Session (%1$d Cards)</string>
+    <string name="review_summary_stats_one">1 card · %1$d%% recalled</string>
+    <string name="review_summary_stats_many">%1$d cards · %2$d%% recalled</string>
+    <string name="subject_tasks_sync_error_title">Couldn\'t load cards</string>
+    <string name="calendar_cell_today_suffix">, today</string>
+    <string name="calendar_cell_selected_suffix">, selected</string>
+    <string name="calendar_cell_one_scheduled">, 1 card scheduled</string>
+    <string name="calendar_cell_many_scheduled">, %1$d cards scheduled</string>
+    <string name="calendar_cell_has_completed">, has completed reviews</string>
+    <string name="calendar_reviewed_card_fallback">Reviewed card</string>
+    <string name="csv_error_open_output">Unable to open destination file.</string>
+    <string name="csv_error_write_failed">File write failed.</string>
+    <string name="csv_error_open_input">Unable to open selected file.</string>
+    <string name="csv_error_read_failed">File read failed.</string>
+    <string name="sync_still_offline_feedback">Still offline. Check your connection and try again.</string>
+    <string name="sync_error_offline_cards">You\'re offline. Reconnect to sync your cards.</string>
+    <string name="sync_error_session_expired">Your session expired. Sign in again to load your cards.</string>
+    <string name="sync_error_permission">We couldn\'t verify access to this subject. Try again shortly.</string>
+    <string name="sync_error_unreachable">Couldn\'t reach the server. Check your connection and try again.</string>
+    <string name="sync_error_generic_cards">Couldn\'t load cards right now. Check your connection and try again.</string>
+
+    <!-- Secure Document Import (S1) -->
+    <string name="doc_upload_lecture_cta">Upload File (.pdf, .pptx, .docx, .md, .txt)</string>
+    <string name="doc_upload_card_notes_cta">Import from file (.pdf, .pptx, .docx, .md, .txt)</string>
+    <string name="doc_reading_status">Reading document securely…</string>
+    <string name="doc_loaded_badge">Loaded: %1$s (%2$d chars)</string>
+    <string name="doc_loaded_truncated">Loaded %1$s (trimmed to %2$d chars).</string>
+    <string name="doc_err_unsupported">Unsupported file type. Choose .pdf, .pptx, .docx, .md, or .txt.</string>
+    <string name="doc_err_too_large">File exceeds the 10 MiB safety limit.</string>
+    <string name="doc_err_invalid_signature">File content does not match its declared document format.</string>
+    <string name="doc_err_unsafe_archive">Document rejected because it exceeds archive decompression safety limits.</string>
+    <string name="doc_err_encrypted_pdf">Password-protected PDFs are not supported.</string>
+    <string name="doc_err_no_text">No selectable text was found in this file (scanned images need OCR/text first).</string>
+    <string name="doc_err_parse_failed">Couldn\'t read this document. Try another file or paste the text directly.</string>
+
+    <!-- Multimodal Photo & Scanned PDF to Cards (S2) -->
+    <string name="notes_upload_file_short">Upload File</string>
+    <string name="notes_attach_photo_cta">Scan Photo</string>
+    <string name="notes_photo_processing">Preparing photo securely…</string>
+    <string name="notes_photo_attached_meta">%1$s · %2$d KB (EXIF removed)</string>
+    <string name="notes_photo_remove_cd">Remove attached photo</string>
+    <string name="notes_photo_privacy_hint">Photo is resized on-device (EXIF removed), sent only to draft cards, and never stored on our server.</string>
+    <string name="notes_scanned_pdf_attached">Scanned PDF detected — Page 1 attached as an image for AI.</string>
+    <string name="notes_photo_err_failed">Couldn\'t prepare this image. Try a clearer JPEG/PNG photo.</string>
+
+    <!-- Text-to-Speech Card Playback (S3) -->
+    <string name="review_speak_card_cd">Read card aloud</string>
+    <string name="review_stop_speak_cd">Stop reading aloud</string>
+    <string name="review_tts_unavailable">Text-to-speech voice engine is unavailable on this device.</string>
+
+    <!-- Private On-Device Card Images (S4) -->
+    <string name="card_image_attach_cta">Attach Card Image</string>
+    <string name="card_image_change_cta">Change Card Image</string>
+    <string name="card_image_local_hint">Stored privately on this device (EXIF removed)</string>
+    <string name="card_image_remove_cd">Remove card image</string>
+    <string name="card_image_photo_cd">Attached study card illustration</string>
+    <string name="card_image_preparing">Preparing image…</string>
+    <string name="card_image_ready_feedback">Card image attached.</string>
+    <string name="card_image_err_failed">Couldn\'t attach this image. Choose a valid JPEG, PNG, or WebP.</string>
+    <string name="widget_due_label">Active Repetition Due</string>
+    <string name="widget_due_description">Shows cards due today and your current study streak without opening the app.</string>
+    <string name="widget_due_one">1 card due today</string>
+    <string name="widget_due_many">%1$d cards due today</string>
+    <string name="widget_caught_up">All caught up today</string>
+    <string name="widget_signed_out_title">Sign in to sync cards</string>
+    <string name="widget_signed_out_sub">Tap to open Active Repetition</string>
+    <string name="widget_streak_pill">%1$dd streak</string>
+    <string name="widget_overdue_suffix">%1$d overdue</string>
+    <string name="widget_cta_review">Review</string>
+    <string name="widget_cta_open">Open</string>
+    <string name="widget_tap_open_hint">Active Recall · On-device snapshot</string>
 </resources>

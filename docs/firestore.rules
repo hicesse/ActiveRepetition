@@ -1,0 +1,172 @@
+// =============================================================================
+// Active Repetition — Firestore Security Rules (v2.5.0)
+// Status: PROPOSED — NOT YET DEPLOYED (must be published manually in Firebase Console)
+//
+// Provenance Notice (Gate A):
+// - The original v2.4.0 baseline Firestore rules lived only in the Firebase
+//   Console owned by an inactive teammate and were not checked into git.
+// - This file copies verbatim the complete PROPOSED v2.5.0 ruleset derived from
+//   verified client/Worker requirements in docs/final-report/RULES_CHANGES_NEEDED.md:
+//     * F1: Optional `difficulty` ('easy'|'normal'|'hard') & `starred` (bool)
+//     * F2: `allow create` preserving `lastReviewedDate` & SM-2 fields for Undo
+//     * F3/F4/F5: Bounded queries + chunked batch creates/deletes
+//     * F7: Verified Google OAuth ('google.com', email_verified == true) plus
+//           canonical 29-domain disposable/spam email denylist (with subdomains)
+// - Self-managed Firebase Console publish steps (Muhammad Ghiffari):
+//   Open Firebase Console -> Firestore Database -> Rules -> paste & Publish.
+// =============================================================================
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Authentication & Anti-Spam Account Policy (v2.5.0 F7)
+    // Requires Google OAuth ("google.com") + verified email + non-disposable domain.
+    // Note: Google permits creating non-Gmail Google Accounts with external inboxes
+    // after email link verification; the denylist blocks throwaway/burner domains
+    // (both exact domain and subdomains) in lockstep with Android & Worker checks.
+    // -------------------------------------------------------------------------
+    function isAllowedEmail(email) {
+      return email is string
+        && email.size() >= 5
+        && email.size() <= 254
+        && email.lower().matches('^[^@\\s]+@[^@\\s.]+(\\.[^@\\s.]+)+$')
+        && !email.lower().matches(
+          '^.+@([a-z0-9-]+\\.)*(10minutemail\\.com|10minutemail\\.net|burnermail\\.io|discard\\.email|dispostable\\.com|fakeinbox\\.com|getairmail\\.com|getnada\\.com|guerrillamail\\.com|guerrillamail\\.net|guerrillamail\\.org|harakirimail\\.com|maildrop\\.cc|mailesia\\.com|mailinator\\.com|mailnesia\\.com|mohmal\\.com|mytemp\\.email|sharklasers\\.com|spam4\\.me|temp-mail\\.io|temp-mail\\.org|tempmail\\.com|tempmailo\\.com|throwawaymail\\.com|trashmail\\.com|yopmail\\.com|yopmail\\.fr|yopmail\\.net)$'
+        );
+    }
+
+    function isOwner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && isAllowedEmail(request.auth.token.email);
+    }
+
+    function isIsoDate(val) {
+      return val is string && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isNullableStringMax(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Read-Only App Config & Update Gate (/app_config/android)
+    // Must allow unauthenticated `get` because LoginActivity.onStart() checks
+    // minimum supported version before sign-in. Writes are Console/Admin-only.
+    // -------------------------------------------------------------------------
+    match /app_config/android {
+      allow get: if true;
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Per-User Isolated Data Tree (/users/{uid}/...)
+    // -------------------------------------------------------------------------
+    match /users/{uid} {
+      allow get, delete: if isOwner(uid);
+      allow list: if false;
+
+      // Both createUserProfile ({email, displayName, createdAt}) and
+      // updateDisplayName ({displayName}) use SetOptions.merge().
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['email', 'displayName', 'createdAt'])
+        && (!('email' in request.resource.data)
+            || (request.resource.data.email is string && request.resource.data.email.size() <= 254))
+        && (!('displayName' in request.resource.data)
+            || isNullableStringMax(request.resource.data.displayName, 120))
+        && (!('createdAt' in request.resource.data)
+            || request.resource.data.createdAt is int);
+
+      // Subjects (/users/{uid}/subjects/{subjectId})
+      match /subjects/{subjectId} {
+        allow read, delete: if isOwner(uid);
+
+        allow create: if isOwner(uid)
+          && validSubjectData(request.resource.data, subjectId);
+
+        allow update: if isOwner(uid)
+          && validSubjectData(request.resource.data, subjectId)
+          && request.resource.data.createdAt == resource.data.createdAt;
+      }
+
+      // Flashcards / Study Tasks (/users/{uid}/tasks/{taskId})
+      // Supports v2.4.0 fields + optional v2.5.0 F1 fields (`difficulty`, `starred`),
+      // plus F2 Undo & F5 CSV import (preserving `lastReviewedDate` and SM-2 state).
+      match /tasks/{taskId} {
+        allow read, delete: if isOwner(uid);
+
+        allow create: if isOwner(uid)
+          && validTaskData(request.resource.data, taskId);
+
+        allow update: if isOwner(uid)
+          && validTaskData(request.resource.data, taskId)
+          && request.resource.data.createdAt == resource.data.createdAt;
+      }
+
+      // Append-Only Review History (/users/{uid}/review_log/{logId})
+      // Immutable after creation (`update: if false`), but owner `delete` is
+      // permitted for re-authenticated Account Deletion cleanup.
+      match /review_log/{logId} {
+        allow read, delete: if isOwner(uid);
+        allow update: if false;
+
+        allow create: if isOwner(uid)
+          && validReviewLogData(request.resource.data, logId);
+      }
+    }
+
+    function validSubjectData(data, subjectId) {
+      return data.keys().hasOnly(['id', 'title', 'description', 'color', 'createdAt'])
+        && (!('id' in data) || data.id == null || data.id == subjectId)
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 120
+        && (!('description' in data) || isNullableStringMax(data.description, 500))
+        && data.color is string && data.color.matches('^#[0-9A-Fa-f]{6}$')
+        && data.createdAt is int;
+    }
+
+    function validTaskData(data, taskId) {
+      return data.keys().hasOnly([
+          'id', 'subjectId', 'title', 'notes', 'nextReview',
+          'easeFactor', 'intervalDays', 'repetitions',
+          'lastReviewedDate', 'createdAt',
+          'difficulty', 'starred'
+        ])
+        && (!('id' in data) || data.id == null || data.id == taskId)
+        && data.subjectId is string && data.subjectId.size() > 0 && data.subjectId.size() <= 128
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 500
+        && (!('notes' in data) || isNullableStringMax(data.notes, 5000))
+        && isIsoDate(data.nextReview)
+        && data.easeFactor is number && data.easeFactor >= 1.3 && data.easeFactor <= 10.0
+        && data.intervalDays is int && data.intervalDays >= 1
+        && data.repetitions is int && data.repetitions >= 0
+        && (!('lastReviewedDate' in data) || data.lastReviewedDate == null || isIsoDate(data.lastReviewedDate))
+        && data.createdAt is int
+        && (!('difficulty' in data) || data.difficulty == null || data.difficulty in ['easy', 'normal', 'hard'])
+        && (!('starred' in data) || data.starred == null || data.starred is bool);
+    }
+
+    function validReviewLogData(data, logId) {
+      return data.keys().hasOnly([
+          'id', 'taskId', 'taskTitle', 'subjectId',
+          'reviewedDate', 'reviewedAt', 'quality',
+          'easeFactor', 'intervalDays', 'nextReview'
+        ])
+        && (!('id' in data) || data.id == null || data.id == logId)
+        && data.taskId is string && data.taskId.size() > 0 && data.taskId.size() <= 128
+        && (!('taskTitle' in data) || isNullableStringMax(data.taskTitle, 500))
+        && data.subjectId is string && data.subjectId.size() > 0 && data.subjectId.size() <= 128
+        && isIsoDate(data.reviewedDate)
+        && data.reviewedAt is int
+        && data.quality is int && data.quality >= 0 && data.quality <= 5
+        && data.easeFactor is number && data.easeFactor >= 1.3 && data.easeFactor <= 10.0
+        && data.intervalDays is int && data.intervalDays >= 1
+        && isIsoDate(data.nextReview);
+    }
+  }
+}

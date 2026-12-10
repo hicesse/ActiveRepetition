@@ -23,6 +23,7 @@ import com.hicesse.activerepetition.lock.StudyLockPreferences;
 import com.hicesse.activerepetition.notification.ReminderPreferences;
 import com.hicesse.activerepetition.notification.ReminderScheduler;
 import com.hicesse.activerepetition.ui.auth.GoogleSignInHelper;
+import com.hicesse.activerepetition.widget.DueCardsWidgetProvider;
 
 /**
  * Local Study Lock unlock screen in The Card Catalog style.
@@ -132,6 +133,7 @@ public class AppLockActivity extends AppCompatActivity {
         AppLockSessionTracker.resetSession();
         ReminderPreferences.clearTaskSchedule(this);
         ReminderScheduler.cancel(this);
+        DueCardsWidgetProvider.clearAndRefresh(this);
         FirebaseAuth.getInstance().signOut();
         GoogleSignInHelper.clearCredentialState(this, () -> {
             if (!isFinishing() && !isDestroyed()) {

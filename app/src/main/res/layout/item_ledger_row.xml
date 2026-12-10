@@ -1,20 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="?attr/selectableItemBackground">
+    android:clipChildren="true"
+    android:clipToPadding="false"
+    android:paddingBottom="10dp">
 
     <LinearLayout
         android:id="@+id/layoutRowContent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingTop="@dimen/space_md"
-        android:paddingBottom="@dimen/space_md"
-        android:paddingStart="@dimen/space_screen_h"
-        android:paddingEnd="@dimen/space_screen_h"
+        android:background="@drawable/bg_index_card"
+        android:foreground="?attr/selectableItemBackground"
+        android:paddingTop="@dimen/space_lg"
+        android:paddingBottom="@dimen/space_lg"
+        android:paddingStart="@dimen/space_lg"
+        android:paddingEnd="@dimen/space_lg"
         android:gravity="top">
+
+        <!-- Multi-select checkbox (visible only in selection mode) -->
+        <com.google.android.material.checkbox.MaterialCheckBox
+            android:id="@+id/cbRowSelect"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_xs"
+            android:clickable="false"
+            android:focusable="false"
+            android:importantForAccessibility="no"
+            android:visibility="gone"
+            app:buttonTint="?attr/arPrimary" />
 
         <!-- 4dp vertical subject marker bar -->
         <View
@@ -46,14 +64,32 @@
                     android:textAppearance="@style/TextAppearance.AR.Label"
                     android:singleLine="true"
                     android:ellipsize="end"
-                    android:text="SUBJECT" />
+                    tools:text="SUBJECT" />
+
+                <ImageView
+                    android:id="@+id/imgRowStar"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="@dimen/space_xs"
+                    android:src="@drawable/ic_star"
+                    android:contentDescription="@string/card_starred_cd"
+                    android:visibility="gone"
+                    app:tint="?attr/arPrimary" />
+
+                <TextView
+                    android:id="@+id/txtRowDifficulty"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_xs"
+                    android:textAppearance="@style/TextAppearance.AR.Meta"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/txtRowStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.AR.Label"
-                    android:text="DUE" />
+                    tools:text="DUE" />
             </LinearLayout>
 
             <TextView
@@ -62,7 +98,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.Title"
-                android:text="Card Title" />
+                tools:text="Card Title" />
 
             <TextView
                 android:id="@+id/txtRowNotes"
@@ -83,7 +119,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.AR.Meta"
-                android:text="New card" />
+                android:text="@string/copy_new_card" />
         </LinearLayout>
 
         <!-- Accessible 48dp overflow trigger (shown only on editable screens) -->
@@ -93,15 +129,15 @@
             android:layout_height="@dimen/touch_target_min"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_more_vert"
-            android:contentDescription="Card options"
+            android:contentDescription="@string/card_options_cd"
             android:visibility="gone" />
     </LinearLayout>
 
     <View
         android:id="@+id/viewRowDivider"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/divider_thickness"
-        android:layout_marginStart="@dimen/space_screen_h"
+        android:layout_height="0dp"
+        android:visibility="gone"
         android:background="?attr/arDivider" />
 
 </LinearLayout>

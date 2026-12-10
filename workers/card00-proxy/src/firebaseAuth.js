@@ -1,7 +1,81 @@
 const DEFAULT_JWKS_URL =
   "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 const CLOCK_SKEW_SECONDS = 300;
-const GMAIL_REGEX = /^[^@\s]+@gmail\.com$/i;
+const DOMAIN_LABEL_REGEX = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+const TLD_REGEX = /^[a-z]{2,}$/;
+
+/**
+ * Canonical 29-domain disposable / throwaway email denylist synced with Android GmailValidator
+ * and docs/final-report/RULES_CHANGES_NEEDED.md.
+ */
+export const DISPOSABLE_EMAIL_DOMAINS = new Set([
+  "10minutemail.com",
+  "10minutemail.net",
+  "burnermail.io",
+  "discard.email",
+  "dispostable.com",
+  "fakeinbox.com",
+  "getairmail.com",
+  "getnada.com",
+  "guerrillamail.com",
+  "guerrillamail.net",
+  "guerrillamail.org",
+  "harakirimail.com",
+  "maildrop.cc",
+  "mailesia.com",
+  "mailinator.com",
+  "mailnesia.com",
+  "mohmal.com",
+  "mytemp.email",
+  "sharklasers.com",
+  "spam4.me",
+  "temp-mail.io",
+  "temp-mail.org",
+  "tempmail.com",
+  "tempmailo.com",
+  "throwawaymail.com",
+  "trashmail.com",
+  "yopmail.com",
+  "yopmail.fr",
+  "yopmail.net",
+]);
+
+export function isAllowedGoogleEmail(rawEmail) {
+  if (typeof rawEmail !== "string") {
+    return false;
+  }
+  const normalized = rawEmail.trim().toLowerCase();
+  if (normalized.length < 5 || normalized.length > 254 || /\s/.test(normalized)) {
+    return false;
+  }
+  const atIdx = normalized.indexOf("@");
+  if (atIdx <= 0 || atIdx !== normalized.lastIndexOf("@") || atIdx === normalized.length - 1) {
+    return false;
+  }
+  const local = normalized.slice(0, atIdx);
+  const domain = normalized.slice(atIdx + 1);
+  if (!local || !domain) {
+    return false;
+  }
+  const labels = domain.split(".");
+  if (labels.length < 2) {
+    return false;
+  }
+  for (const label of labels) {
+    if (!DOMAIN_LABEL_REGEX.test(label)) {
+      return false;
+    }
+  }
+  if (!TLD_REGEX.test(labels[labels.length - 1])) {
+    return false;
+  }
+  for (const blocked of DISPOSABLE_EMAIL_DOMAINS) {
+    if (domain === blocked || domain.endsWith(`.${blocked}`)) {
+      return false;
+    }
+  }
+  return true;
+}
 
 export class AuthError extends Error {
   constructor(code, message, status = 401) {
@@ -143,7 +217,7 @@ export function createFirebaseTokenVerifier({
       throw new AuthError("invalid_auth_time", "Token auth_time is in the future");
     }
 
-    // Match ActiveRepetition Firestore Rules: Google sign-in + verified @gmail.com
+    // Match ActiveRepetition Firestore Rules: Google sign-in + verified non-disposable email
     const signInProvider = payload.firebase?.sign_in_provider;
     if (signInProvider !== "google.com") {
       throw new AuthError("provider_not_allowed", "Only Google Sign-In accounts are permitted", 403);
@@ -151,8 +225,12 @@ export function createFirebaseTokenVerifier({
     if (payload.email_verified !== true) {
       throw new AuthError("email_unverified", "Email address must be verified", 403);
     }
-    if (typeof payload.email !== "string" || !GMAIL_REGEX.test(payload.email)) {
-      throw new AuthError("gmail_only", "Only @gmail.com accounts are permitted", 403);
+    if (!isAllowedGoogleEmail(payload.email)) {
+      throw new AuthError(
+        "email_domain_blocked",
+        "Please use a valid, non-disposable Google account",
+        403
+      );
     }
 
     const jwk = await findJwk(header.kid);
@@ -183,7 +261,7 @@ export function createFirebaseTokenVerifier({
 
     return {
       uid: payload.sub,
-      email: payload.email.toLowerCase(),
+      email: payload.email.trim().toLowerCase(),
       name: typeof payload.name === "string" ? payload.name : "",
     };
   }

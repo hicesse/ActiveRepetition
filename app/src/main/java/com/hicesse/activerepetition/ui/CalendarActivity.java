@@ -158,6 +158,7 @@ public class CalendarActivity extends AppCompatActivity {
         findViewById(R.id.btnCalendarBack).setOnClickListener(v -> finish());
 
         findViewById(R.id.btnPrevMonth).setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             displayMonthZero--;
             if (displayMonthZero < 0) {
                 displayMonthZero = 11;
@@ -167,6 +168,7 @@ public class CalendarActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnNextMonth).setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             displayMonthZero++;
             if (displayMonthZero > 11) {
                 displayMonthZero = 0;
@@ -176,12 +178,14 @@ public class CalendarActivity extends AppCompatActivity {
         });
 
         btnReviewDay.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             Intent intent = new Intent(this, ReviewActivity.class);
             intent.putExtra(ReviewActivity.EXTRA_MODE, ReviewActivity.MODE_SINGLE_DATE);
             intent.putExtra(ReviewActivity.EXTRA_DATE, selectedDate);
             intent.putExtra(ReviewActivity.EXTRA_AUTO_START, true);
             startActivity(intent);
         });
+        TactileFeedback.attachPressSpring(btnReviewDay);
 
         findViewById(R.id.btnCalendarAddTask).setOnClickListener(v -> {
             if (subjects.isEmpty()) {
@@ -376,7 +380,7 @@ public class CalendarActivity extends AppCompatActivity {
     }
 
     private void renderMonthGrid() {
-        String monthTitle = DateUtils.formatMonthYear(displayYear, displayMonthZero);
+        String monthTitle = HumanCopyFormatter.formatMonthYear(this, displayYear, displayMonthZero);
         txtMonthTitle.setText(monthTitle);
         containerMonthGrid.removeAllViews();
 
@@ -442,9 +446,9 @@ public class CalendarActivity extends AppCompatActivity {
             cell.setPadding(0, (int) (5 * d), 0, (int) (5 * d));
 
             GradientDrawable bg = new GradientDrawable();
-            bg.setCornerRadius(10 * d);
+            bg.setCornerRadius(12 * d);
             if (isSelected) {
-                bg.setColor(ink);
+                bg.setColor(primary);
             } else if (isToday) {
                 bg.setColor(surface);
                 bg.setStroke((int) (1.5f * d), primary);
@@ -461,7 +465,7 @@ public class CalendarActivity extends AppCompatActivity {
             tvDay.setGravity(Gravity.CENTER);
             Typeface tf = (isSelected || isToday) ? monoSemiBold : monoRegular;
             if (tf != null) tvDay.setTypeface(tf);
-            tvDay.setTextColor(isSelected ? onInk : ink);
+            tvDay.setTextColor(isSelected ? Color.WHITE : ink);
             cell.addView(tvDay);
 
             LinearLayout dotsRow = new LinearLayout(this);
@@ -473,7 +477,7 @@ public class CalendarActivity extends AppCompatActivity {
                     View dot = new View(this);
                     GradientDrawable dotBg = new GradientDrawable();
                     dotBg.setShape(GradientDrawable.OVAL);
-                    dotBg.setColor(isSelected ? onInk : ColorUtils.resolveAccentColor(this, hex, primary));
+                    dotBg.setColor(isSelected ? Color.WHITE : ColorUtils.resolveAccentColor(this, hex, primary));
                     dot.setBackground(dotBg);
                     LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams((int) (5 * d), (int) (5 * d));
                     dlp.setMargins((int) (1.5f * d), (int) (2 * d), (int) (1.5f * d), 0);
@@ -485,7 +489,7 @@ public class CalendarActivity extends AppCompatActivity {
                 GradientDrawable tickBg = new GradientDrawable();
                 tickBg.setShape(GradientDrawable.RECTANGLE);
                 tickBg.setCornerRadius(2 * d);
-                tickBg.setColor(isSelected ? onInk : completedColor);
+                tickBg.setColor(isSelected ? Color.WHITE : completedColor);
                 tick.setBackground(tickBg);
                 LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams((int) (14 * d), (int) (2.5f * d));
                 tlp.setMargins(0, (int) (3 * d), 0, 0);
@@ -493,18 +497,22 @@ public class CalendarActivity extends AppCompatActivity {
             }
             cell.addView(dotsRow);
 
-            StringBuilder desc = new StringBuilder(DateUtils.formatDisplayDate(dateStr));
-            if (isToday) desc.append(", today");
-            if (isSelected) desc.append(", selected");
-            if (scheduledCount > 0) {
-                desc.append(", ").append(scheduledCount).append(scheduledCount == 1 ? " card scheduled" : " cards scheduled");
+            StringBuilder desc = new StringBuilder(
+                    HumanCopyFormatter.formatDisplayDate(this, dateStr));
+            if (isToday) desc.append(getString(R.string.calendar_cell_today_suffix));
+            if (isSelected) desc.append(getString(R.string.calendar_cell_selected_suffix));
+            if (scheduledCount == 1) {
+                desc.append(getString(R.string.calendar_cell_one_scheduled));
+            } else if (scheduledCount > 1) {
+                desc.append(getString(R.string.calendar_cell_many_scheduled, scheduledCount));
             }
             if (hasPastCompleted) {
-                desc.append(", has completed reviews");
+                desc.append(getString(R.string.calendar_cell_has_completed));
             }
             cell.setContentDescription(desc.toString());
 
             cell.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
                 selectedDate = dateStr;
                 attachDayLogsListener();
                 renderMonthGrid();
@@ -518,7 +526,7 @@ public class CalendarActivity extends AppCompatActivity {
     }
 
     private void renderSelectedDay() {
-        txtSelectedDate.setText(DateUtils.formatDisplayDate(selectedDate));
+        txtSelectedDate.setText(HumanCopyFormatter.formatDisplayDate(this, selectedDate));
 
         boolean isFuture = selectedDate.compareTo(todayStr) > 0;
         boolean isToday = selectedDate.equals(todayStr);
@@ -529,14 +537,17 @@ public class CalendarActivity extends AppCompatActivity {
         for (StudyTask task : allTasks) {
             if (!selectedDate.equals(task.getNextReview())) continue;
             Subject sub = subjectMap.get(task.getSubjectId());
-            String statusLabel = isFuture ? "SCHEDULED" : (isToday ? "DUE" : "OVERDUE");
+            String statusLabel = getString(isFuture
+                    ? R.string.card_status_scheduled
+                    : (isToday ? R.string.card_status_due : R.string.card_status_overdue));
             int statusColor = isFuture ? R.attr.arTextMuted
                     : (isToday ? R.attr.arPrimaryText : R.attr.arAccent);
             String meta = isFuture || isToday
-                    ? HumanCopyFormatter.formatTaskMeta(task)
-                    : HumanCopyFormatter.formatOverdueMeta(task, todayStr) + " · " + HumanCopyFormatter.formatTaskMeta(task);
+                    ? HumanCopyFormatter.formatTaskMeta(this, task)
+                    : HumanCopyFormatter.formatOverdueMeta(this, task, todayStr)
+                            + " · " + HumanCopyFormatter.formatTaskMeta(this, task);
             dueRows.add(new LedgerRowAdapter.RowItem(
-                    sub != null ? sub.getTitle() : "SUBJECT",
+                    sub != null ? sub.getTitle() : getString(R.string.sheet_card_subject_label),
                     sub != null ? sub.getColor() : ColorUtils.SUBJECT_COLORS[0],
                     statusLabel,
                     statusColor,
@@ -549,21 +560,24 @@ public class CalendarActivity extends AppCompatActivity {
 
         boolean canReview = !isFuture && !dueRows.isEmpty();
         if (isInitialLoadPending() && !hasAnyData && !offline && syncErrorMessage == null) {
-            txtDayStatus.setText("Syncing schedule…");
+            txtDayStatus.setText(R.string.calendar_status_syncing);
         } else if (offline && !hasAnyData) {
-            txtDayStatus.setText("Offline · reconnect to load your schedule");
+            txtDayStatus.setText(R.string.calendar_status_offline);
         } else if (isFuture) {
-            String noun = dueRows.size() == 1 ? "card" : "cards";
-            txtDayStatus.setText("Future preview · " + dueRows.size() + " " + noun + " scheduled (locked until due)");
+            txtDayStatus.setText(dueRows.size() == 1
+                    ? getString(R.string.calendar_future_one_locked)
+                    : getString(R.string.calendar_future_many_locked, dueRows.size()));
         } else if (isToday) {
-            txtDayStatus.setText("Today · " + dueRows.size() + " due · " + dayLogs.size() + " done");
+            txtDayStatus.setText(getString(
+                    R.string.calendar_today_status_format, dueRows.size(), dayLogs.size()));
         } else {
-            txtDayStatus.setText("Past day · " + dueRows.size() + " overdue · " + dayLogs.size() + " done");
+            txtDayStatus.setText(getString(
+                    R.string.calendar_past_status_format, dueRows.size(), dayLogs.size()));
         }
 
         if (canReview) {
             btnReviewDay.setVisibility(View.VISIBLE);
-            btnReviewDay.setText("Begin review (" + dueRows.size() + ")");
+            btnReviewDay.setText(getString(R.string.calendar_begin_review_count, dueRows.size()));
         } else {
             btnReviewDay.setVisibility(View.GONE);
         }
@@ -584,14 +598,16 @@ public class CalendarActivity extends AppCompatActivity {
         List<LedgerRowAdapter.RowItem> completedRows = new ArrayList<>();
         for (ReviewLog log : dayLogs) {
             Subject sub = subjectMap.get(log.getSubjectId());
-            String meta = HumanCopyFormatter.formatCompletedMeta(log, todayStr);
-            String qualityLabel = Sm2Algorithm.qualityLabel(log.getQuality());
+            String meta = HumanCopyFormatter.formatCompletedMeta(this, log, todayStr);
+            String qualityLabel = HumanCopyFormatter.formatQualityLabel(this, log.getQuality());
             completedRows.add(new LedgerRowAdapter.RowItem(
-                    sub != null ? sub.getTitle() : "REVIEWED",
+                    sub != null ? sub.getTitle() : getString(R.string.card_reviewed_fallback),
                     sub != null ? sub.getColor() : ColorUtils.SUBJECT_COLORS[0],
                     qualityLabel,
                     R.attr.arCompletedFg,
-                    log.getTaskTitle() != null ? log.getTaskTitle() : "Reviewed card",
+                    log.getTaskTitle() != null
+                            ? log.getTaskTitle()
+                            : getString(R.string.calendar_reviewed_card_fallback),
                     null,
                     meta,
                     null,
@@ -600,20 +616,21 @@ public class CalendarActivity extends AppCompatActivity {
         }
 
         txtCompletedHeader.setVisibility(completedRows.isEmpty() ? View.GONE : View.VISIBLE);
-        txtCompletedHeader.setText("DONE ON THIS DAY (" + completedRows.size() + ")");
+        txtCompletedHeader.setText(getString(R.string.calendar_done_on_day_count_format, completedRows.size()));
         completedAdapter.submitList(completedRows);
     }
 
     private void confirmDeleteTask(StudyTask task) {
         new AlertDialog.Builder(this)
-                .setTitle("Delete card")
-                .setMessage("Delete \"" + task.getTitle() + "\"?")
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Delete", (d, w) ->
+                .setTitle(R.string.card_delete_title)
+                .setMessage(getString(R.string.card_delete_confirm_message, task.getTitle()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.menu_delete, (d, w) ->
                         repo.deleteTask(task.getId(), new FirestoreRepository.Callback<Void>() {
                             @Override
                             public void onSuccess(Void data) {
-                                TaskDialogHelper.showStyledFeedback(CalendarActivity.this, "Card deleted");
+                                TaskDialogHelper.showStyledFeedback(
+                                        CalendarActivity.this, getString(R.string.card_deleted_feedback));
                             }
 
                             @Override

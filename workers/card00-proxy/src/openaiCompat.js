@@ -15,13 +15,16 @@ export function buildOpenAiRequestBody({
   message,
   history,
   context,
+  mode = "chat",
+  targetCardCount = null,
+  targetSubject = null,
   maxOutputTokens = 700,
   includeJsonResponseFormat = true,
 }) {
   const messages = [
     {
       role: "system",
-      content: buildSystemInstruction(context),
+      content: buildSystemInstruction(context, { mode, targetCardCount, targetSubject }),
     },
   ];
 
@@ -37,11 +40,12 @@ export function buildOpenAiRequestBody({
     content: message,
   });
 
+  const tokenCap = mode === "generate_notes" ? 3000 : 1200;
   const body = {
     model,
     messages,
     temperature: 0.4,
-    max_tokens: Math.max(128, Math.min(Number(maxOutputTokens) || 700, 1200)),
+    max_tokens: Math.max(128, Math.min(Number(maxOutputTokens) || 700, tokenCap)),
   };
 
   if (includeJsonResponseFormat) {
@@ -51,7 +55,7 @@ export function buildOpenAiRequestBody({
   return body;
 }
 
-async function invokeOpenAiCompat({ apiKey, baseUrl, requestBody, fetchFn }) {
+async function invokeOpenAiCompat({ apiKey, baseUrl, requestBody, maxCards, fetchFn }) {
   const url = `${baseUrl}/chat/completions`;
   const response = await fetchFn(url, {
     method: "POST",
@@ -110,7 +114,7 @@ async function invokeOpenAiCompat({ apiKey, baseUrl, requestBody, fetchFn }) {
     );
   }
 
-  const normalized = normalizeArchivistOutput(rawText);
+  const normalized = normalizeArchivistOutput(rawText, { maxCards });
   return {
     ...normalized,
     model: json?.model || requestBody.model,
@@ -129,6 +133,10 @@ export async function generateOpenAiCompatReply({
   message,
   history,
   context,
+  mode = "chat",
+  targetCardCount = null,
+  targetSubject = null,
+  maxCards = 6,
   maxOutputTokens = 700,
   fetchFn = globalThis.fetch.bind(globalThis),
 }) {
@@ -159,6 +167,9 @@ export async function generateOpenAiCompatReply({
     message,
     history,
     context,
+    mode,
+    targetCardCount,
+    targetSubject,
     maxOutputTokens,
     includeJsonResponseFormat: true,
   });
@@ -168,6 +179,7 @@ export async function generateOpenAiCompatReply({
       apiKey: cleanKey,
       baseUrl: cleanBaseUrl,
       requestBody: bodyWithFormat,
+      maxCards,
       fetchFn,
     });
   } catch (err) {
@@ -181,6 +193,9 @@ export async function generateOpenAiCompatReply({
         message,
         history,
         context,
+        mode,
+        targetCardCount,
+        targetSubject,
         maxOutputTokens,
         includeJsonResponseFormat: false,
       });
@@ -188,6 +203,7 @@ export async function generateOpenAiCompatReply({
         apiKey: cleanKey,
         baseUrl: cleanBaseUrl,
         requestBody: bodyPlain,
+        maxCards,
         fetchFn,
       });
     }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/arBg">
@@ -8,14 +9,14 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipChildren="false"
+        android:clipChildren="true"
         android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:clipChildren="false"
+            android:clipChildren="true"
             android:clipToPadding="false"
             android:paddingStart="@dimen/space_screen_h"
             android:paddingEnd="@dimen/space_screen_h"
@@ -27,14 +28,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="PREFERENCES" />
+                android:text="@string/settings_section_preferences" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.Headline"
-                android:text="Settings" />
+                android:text="@string/settings_title" />
 
             <!-- PROFILE: Paper Index Card -->
             <LinearLayout
@@ -43,7 +44,7 @@
                 android:layout_marginTop="@dimen/space_lg"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:background="@drawable/bg_index_card"
+                android:background="@drawable/bg_taupe_card"
                 android:elevation="@dimen/card_elevation"
                 android:padding="@dimen/space_lg">
 
@@ -51,13 +52,14 @@
                     android:id="@+id/txtSettingsAvatar"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:background="@drawable/bg_streak_tag"
+                    android:background="@drawable/bg_avatar_ring"
                     android:gravity="center"
-                    android:fontFamily="@font/fraunces_semibold"
-        app:fontFamily="@font/fraunces_semibold"
+                    android:fontFamily="@font/dm_sans_medium"
+        app:fontFamily="@font/dm_sans_medium"
+                    android:textStyle="bold"
                     android:textSize="17sp"
-                    android:textColor="?attr/arStreakFg"
-                    android:text="AR" />
+                    android:textColor="#141416"
+                    android:text="@string/common_initials_fallback" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -75,7 +77,7 @@
                         android:textSize="20sp"
                         android:singleLine="true"
                         android:ellipsize="end"
-                        android:text="Learner" />
+                        android:text="@string/common_learner" />
 
                     <TextView
                         android:id="@+id/txtSettingsEmail"
@@ -86,14 +88,14 @@
                         android:textColor="?attr/arTextSecondary"
                         android:singleLine="true"
                         android:ellipsize="end"
-                        android:text="user@example.com" />
+                        tools:text="user@example.com" />
                 </LinearLayout>
 
                 <TextView
                     android:id="@+id/btnEditDisplayName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="@dimen/touch_target_min"
                     android:minWidth="48dp"
                     android:gravity="center"
                     android:background="@drawable/bg_pill_chip"
@@ -106,7 +108,7 @@
         app:fontFamily="@font/dm_sans_medium"
                     android:textSize="13sp"
                     android:textColor="?attr/arTextPrimary"
-                    android:text="Edit" />
+                    android:text="@string/common_edit" />
             </LinearLayout>
 
             <!-- APPEARANCE -->
@@ -116,7 +118,7 @@
                 android:layout_marginTop="@dimen/space_xl"
                 android:layout_marginBottom="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="APPEARANCE" />
+                android:text="@string/settings_section_appearance" />
 
             <LinearLayout
                 android:id="@+id/rowAppearance"
@@ -125,7 +127,7 @@
                 android:minHeight="64dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:background="@drawable/bg_soft_container"
+                android:background="@drawable/bg_index_card"
                 android:foreground="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
@@ -144,7 +146,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.AR.Title"
-                        android:text="Theme" />
+                        android:text="@string/settings_theme_title" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -152,7 +154,7 @@
                         android:layout_marginTop="2dp"
                         android:textAppearance="@style/TextAppearance.AR.Body"
                         android:textSize="13sp"
-                        android:text="Light, dark, or match device" />
+                        android:text="@string/settings_theme_subtitle" />
                 </LinearLayout>
 
                 <TextView
@@ -169,7 +171,69 @@
         app:fontFamily="@font/dm_sans_medium"
                     android:textSize="12sp"
                     android:textColor="?attr/arTextPrimary"
-                    android:text="System" />
+                    android:text="@string/appearance_system_short" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_chevron_right"
+                    android:contentDescription="@null" />
+            </LinearLayout>
+
+            <!-- Language selector (F6) -->
+            <LinearLayout
+                android:id="@+id/rowLanguage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:minHeight="64dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_index_card"
+                android:foreground="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_md"
+                android:paddingTop="@dimen/space_md"
+                android:paddingBottom="@dimen/space_md">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.AR.Title"
+                        android:text="@string/settings_language_title" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="@style/TextAppearance.AR.Body"
+                        android:textSize="13sp"
+                        android:text="@string/settings_language_subtitle" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/txtLanguageValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_xs"
+                    android:background="@drawable/bg_pill_chip"
+                    android:paddingStart="@dimen/space_md"
+                    android:paddingEnd="@dimen/space_md"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:fontFamily="@font/dm_sans_medium"
+                    app:fontFamily="@font/dm_sans_medium"
+                    android:textSize="12sp"
+                    android:textColor="?attr/arTextPrimary"
+                    android:text="@string/settings_language_system" />
 
                 <ImageView
                     android:layout_width="20dp"
@@ -185,13 +249,13 @@
                 android:layout_marginTop="@dimen/space_xl"
                 android:layout_marginBottom="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="DAILY REMINDER" />
+                android:text="@string/settings_section_reminder" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="@drawable/bg_soft_container"
+                android:background="@drawable/bg_index_card"
                 android:paddingStart="@dimen/space_lg"
                 android:paddingEnd="@dimen/space_lg"
                 android:paddingTop="@dimen/space_sm"
@@ -202,7 +266,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/touch_target_min"
-                    android:text="Notify when cards are due"
+                    android:text="@string/settings_reminder_switch"
                     android:textAppearance="@style/TextAppearance.AR.Title"
                     android:textSize="15sp" />
 
@@ -228,7 +292,7 @@
                         android:layout_weight="1"
                         android:textAppearance="@style/TextAppearance.AR.Body"
                         android:textColor="?attr/arTextSecondary"
-                        android:text="Reminder time" />
+                        android:text="@string/settings_reminder_time" />
 
                     <TextView
                         android:id="@+id/txtReminderTime"
@@ -243,7 +307,7 @@
         app:fontFamily="@font/jetbrains_mono_semibold"
                         android:textSize="13sp"
                         android:textColor="?attr/arStreakFg"
-                        android:text="09:00" />
+                        tools:text="09:00" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -263,7 +327,7 @@
                 android:minHeight="64dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:background="@drawable/bg_soft_container"
+                android:background="@drawable/bg_index_card"
                 android:foreground="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
@@ -333,7 +397,7 @@
                 android:minHeight="64dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:background="@drawable/bg_soft_container"
+                android:background="@drawable/bg_index_card"
                 android:foreground="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
@@ -392,7 +456,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_sm"
                 android:orientation="vertical"
-                android:background="@drawable/bg_soft_container"
+                android:background="@drawable/bg_index_card"
                 android:paddingStart="@dimen/space_lg"
                 android:paddingEnd="@dimen/space_md"
                 android:paddingTop="@dimen/space_xs"
@@ -431,7 +495,7 @@
                             android:layout_marginTop="2dp"
                             android:textAppearance="@style/TextAppearance.AR.Body"
                             android:textSize="13sp"
-                            android:text="Local cache · 0 messages · 0 B" />
+                            tools:text="Local cache · 0 messages · 0 B" />
                     </LinearLayout>
 
                     <TextView
@@ -503,6 +567,132 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- DATA & BACKUP (F5 CSV Import & Export via SAF) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:layout_marginBottom="@dimen/space_xs"
+                android:textAppearance="@style/TextAppearance.AR.Label"
+                android:text="@string/settings_data_backup_label" />
+
+            <LinearLayout
+                android:id="@+id/cardCsvTransferContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_index_card"
+                android:paddingStart="@dimen/space_lg"
+                android:paddingEnd="@dimen/space_md"
+                android:paddingTop="@dimen/space_xs"
+                android:paddingBottom="@dimen/space_xs">
+
+                <LinearLayout
+                    android:id="@+id/rowExportAllCsv"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingTop="@dimen/space_sm"
+                    android:paddingBottom="@dimen/space_sm">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.AR.Title"
+                            android:text="@string/settings_export_csv_title" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/TextAppearance.AR.Body"
+                            android:textSize="13sp"
+                            android:text="@string/settings_export_csv_subtitle" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_xs"
+                        android:background="@drawable/bg_pill_chip"
+                        android:paddingStart="@dimen/space_md"
+                        android:paddingEnd="@dimen/space_md"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:fontFamily="@font/jetbrains_mono_semibold"
+                        app:fontFamily="@font/jetbrains_mono_semibold"
+                        android:textSize="11sp"
+                        android:textColor="?attr/arPrimaryText"
+                        android:text="@string/settings_export_csv_badge" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_chevron_right"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/divider_thickness"
+                    android:layout_marginEnd="@dimen/space_xs"
+                    android:background="?attr/arDivider" />
+
+                <LinearLayout
+                    android:id="@+id/rowImportCsv"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingTop="@dimen/space_sm"
+                    android:paddingBottom="@dimen/space_sm">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.AR.Title"
+                            android:text="@string/settings_import_csv_title" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textAppearance="@style/TextAppearance.AR.Body"
+                            android:textSize="13sp"
+                            android:text="@string/settings_import_csv_subtitle" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_chevron_right"
+                        android:contentDescription="@null" />
+                </LinearLayout>
+            </LinearLayout>
+
             <!-- ACCOUNT: Ordinary action clearly separated from destructive action -->
             <TextView
                 android:layout_width="wrap_content"
@@ -510,7 +700,7 @@
                 android:layout_marginTop="@dimen/space_xl"
                 android:layout_marginBottom="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="ACCOUNT" />
+                android:text="@string/settings_section_account" />
 
             <LinearLayout
                 android:id="@+id/btnLogout"
@@ -519,7 +709,7 @@
                 android:minHeight="56dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:background="@drawable/bg_soft_container"
+                android:background="@drawable/bg_index_card"
                 android:foreground="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
@@ -533,7 +723,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:textAppearance="@style/TextAppearance.AR.Title"
-                    android:text="Sign out" />
+                    android:text="@string/settings_sign_out_title" />
 
                 <ImageView
                     android:layout_width="20dp"
@@ -564,7 +754,7 @@
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.AR.Title"
                     android:textColor="?attr/arError"
-                    android:text="Delete account" />
+                    android:text="@string/settings_delete_account_title" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -572,7 +762,7 @@
                     android:layout_marginTop="2dp"
                     android:textAppearance="@style/TextAppearance.AR.Body"
                     android:textSize="13sp"
-                    android:text="Permanently remove your account and study cards" />
+                    android:text="@string/settings_delete_account_subtitle" />
             </LinearLayout>
 
         </LinearLayout>

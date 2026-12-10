@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootSubjectTasks"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="?attr/arBg">
 
-    <!-- Subject Divider Tab Accent Strip -->
+    <!-- Subject Accent Top Strip -->
     <View
         android:id="@+id/viewSubjectTopBand"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/subject_band_height"
+        android:layout_height="4dp"
         android:background="?attr/arPrimary" />
 
     <!-- Header with Back, Title (max 2 lines), and + New Pill -->
@@ -22,7 +24,7 @@
         android:gravity="center_vertical"
         android:background="?attr/arBg"
         android:paddingStart="@dimen/space_xs"
-        android:paddingEnd="@dimen/space_screen_h"
+        android:paddingEnd="@dimen/space_xs"
         android:paddingTop="@dimen/space_xs"
         android:paddingBottom="@dimen/space_xs">
 
@@ -32,7 +34,7 @@
             android:layout_height="@dimen/touch_target_min"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_back"
-            android:contentDescription="Back" />
+            android:contentDescription="@string/common_back_cd" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -50,7 +52,7 @@
                 android:textSize="22sp"
                 android:maxLines="2"
                 android:ellipsize="end"
-                android:text="Subject" />
+                android:text="@string/subject_cards_default_title" />
 
             <TextView
                 android:id="@+id/txtSubjectTaskCount"
@@ -58,7 +60,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textAppearance="@style/TextAppearance.AR.Meta"
-                android:text="Loading…" />
+                android:text="@string/common_loading" />
         </LinearLayout>
 
         <TextView
@@ -66,10 +68,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/space_xs"
-            android:minHeight="40dp"
-            android:minWidth="48dp"
+            android:minHeight="@dimen/touch_target_min"
+            android:minWidth="@dimen/touch_target_min"
             android:gravity="center"
-            android:background="@drawable/bg_pill_chip"
+            android:background="@drawable/bg_avatar_ring"
             android:foreground="?attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
@@ -78,15 +80,23 @@
             android:paddingEnd="12dp"
             android:fontFamily="@font/jetbrains_mono_semibold"
             android:textSize="12sp"
-            android:textColor="?attr/arPrimaryText"
-            android:text="#00" />
+            android:textColor="#141416"
+            android:text="@string/archivist_badge_code" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAddSubjectTask"
             style="@style/Widget.AR.TonalPillButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="+ New" />
+            android:text="@string/common_new_plus" />
+
+        <ImageButton
+            android:id="@+id/btnSubjectTasksMenu"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_more_vert"
+            android:contentDescription="@string/csv_subject_menu_cd" />
     </LinearLayout>
 
     <TextView
@@ -101,6 +111,194 @@
         android:ellipsize="end"
         android:textAppearance="@style/TextAppearance.AR.Body"
         android:visibility="gone" />
+
+    <!-- Contextual Multi-Select Bulk Action Bar -->
+    <LinearLayout
+        android:id="@+id/layoutBulkActionBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_md"
+        android:layout_marginBottom="@dimen/space_xs"
+        android:background="@drawable/bg_taupe_card"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_xs"
+        android:paddingEnd="@dimen/space_screen_h"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingBottom="@dimen/space_xs"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnBulkClose"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/bulk_close_cd"
+                android:src="@drawable/ic_back" />
+
+            <TextView
+                android:id="@+id/txtBulkCount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_xs"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.AR.Title" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBulkSelectAll"
+                style="@style/Widget.AR.TonalPillButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="@dimen/space_md"
+                android:paddingEnd="@dimen/space_md"
+                android:text="@string/bulk_select_all" />
+        </LinearLayout>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:paddingStart="@dimen/space_md"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnBulkMove"
+                    style="@style/Widget.AR.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_sm"
+                    android:text="@string/bulk_move_action" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnBulkDelete"
+                    style="@style/Widget.AR.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/bulk_delete_action"
+                    android:textColor="?attr/arError"
+                    app:strokeColor="?attr/arError" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <!-- Search & Filter Chips -->
+    <LinearLayout
+        android:id="@+id/layoutSearchFilterControls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_screen_h"
+        android:paddingEnd="@dimen/space_screen_h"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingBottom="@dimen/space_xs"
+        android:visibility="gone">
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilSubjectSearch"
+            style="@style/Widget.AR.TextInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/search_cards_hint"
+            app:endIconMode="clear_text">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtSubjectSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupCardFilters"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="@dimen/space_xs"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFilterAll"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="@string/filter_all"
+                    android:textColor="@color/selector_filter_chip_text"
+                    app:chipBackgroundColor="@color/selector_filter_chip_bg"
+                    app:chipStrokeColor="?attr/arDividerStrong"
+                    app:chipStrokeWidth="1dp"
+                    app:ensureMinTouchTargetSize="true" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFilterDue"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filter_due"
+                    android:textColor="@color/selector_filter_chip_text"
+                    app:chipBackgroundColor="@color/selector_filter_chip_bg"
+                    app:chipStrokeColor="?attr/arDividerStrong"
+                    app:chipStrokeWidth="1dp"
+                    app:ensureMinTouchTargetSize="true" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFilterOverdue"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filter_overdue"
+                    android:textColor="@color/selector_filter_chip_text"
+                    app:chipBackgroundColor="@color/selector_filter_chip_bg"
+                    app:chipStrokeColor="?attr/arDividerStrong"
+                    app:chipStrokeWidth="1dp"
+                    app:ensureMinTouchTargetSize="true" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFilterNew"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filter_new"
+                    android:textColor="@color/selector_filter_chip_text"
+                    app:chipBackgroundColor="@color/selector_filter_chip_bg"
+                    app:chipStrokeColor="?attr/arDividerStrong"
+                    app:chipStrokeWidth="1dp"
+                    app:ensureMinTouchTargetSize="true" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipFilterStarred"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filter_starred"
+                    android:textColor="@color/selector_filter_chip_text"
+                    app:chipBackgroundColor="@color/selector_filter_chip_bg"
+                    app:chipStrokeColor="?attr/arDividerStrong"
+                    app:chipStrokeWidth="1dp"
+                    app:ensureMinTouchTargetSize="true" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
+    </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -136,7 +334,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/space_md"
                     android:textAppearance="@style/TextAppearance.AR.Body"
-                    android:text="Loading cards…" />
+                    android:text="@string/subject_cards_loading" />
             </LinearLayout>
 
             <!-- Designed Offline / Sync Error Card with Retry -->
@@ -174,7 +372,7 @@
                         android:layout_weight="1"
                         android:textAppearance="@style/TextAppearance.AR.Title"
                         android:textSize="15sp"
-                        android:text="You're offline" />
+                        android:text="@string/stats_offline_title" />
                 </LinearLayout>
 
                 <TextView
@@ -183,7 +381,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xs"
                     android:textAppearance="@style/TextAppearance.AR.Body"
-                    android:text="Reconnect to load cards in this subject." />
+                    android:text="@string/subject_cards_offline_body" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSubjectTasksStatusRetry"
@@ -191,7 +389,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_md"
-                    android:text="Try again" />
+                    android:text="@string/common_try_again" />
             </LinearLayout>
 
             <!-- Scrollable Soft Tonal Empty State with Card-Box Glyph & CTA Pill -->
@@ -228,14 +426,14 @@
                         android:layout_marginTop="@dimen/space_md"
                         android:textAppearance="@style/TextAppearance.AR.Headline"
                         android:textSize="20sp"
-                        android:text="No cards filed yet." />
+                        android:text="@string/subject_cards_empty_title" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_xs"
                         android:textAppearance="@style/TextAppearance.AR.Body"
-                        android:text="Start this divider tab by adding your first concept to recall." />
+                        android:text="@string/subject_cards_empty_body" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnEmptyAddFirstCard"
@@ -243,9 +441,44 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_lg"
-                        android:text="Add first card" />
+                        android:text="@string/subject_cards_add_first" />
                 </LinearLayout>
             </androidx.core.widget.NestedScrollView>
+
+            <LinearLayout
+                android:id="@+id/layoutFilterNoMatches"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_screen_h"
+                android:layout_marginEnd="@dimen/space_screen_h"
+                android:layout_marginTop="@dimen/space_lg"
+                android:background="@drawable/bg_soft_container"
+                android:orientation="vertical"
+                android:padding="@dimen/space_xl"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filter_no_matches_title"
+                    android:textAppearance="@style/TextAppearance.AR.Headline"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/filter_no_matches_body"
+                    android:textAppearance="@style/TextAppearance.AR.Body" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnResetFilters"
+                    style="@style/Widget.AR.TonalPillButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_lg"
+                    android:text="@string/filter_reset_action" />
+            </LinearLayout>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerSubjectTasks"

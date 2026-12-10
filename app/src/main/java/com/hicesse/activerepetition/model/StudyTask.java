@@ -1,5 +1,9 @@
 package com.hicesse.activerepetition.model;
 
+import androidx.annotation.Nullable;
+
+import com.google.firebase.firestore.Exclude;
+import com.hicesse.activerepetition.domain.CardDifficulty;
 import com.hicesse.activerepetition.domain.Sm2Algorithm;
 
 /**
@@ -17,6 +21,8 @@ public class StudyTask {
     private int repetitions = Sm2Algorithm.INITIAL_REPETITIONS;
     private String lastReviewedDate; // YYYY-MM-DD local date (prevents double-review per cycle)
     private long createdAt;
+    private String difficulty = CardDifficulty.NORMAL;
+    private Boolean starred = Boolean.FALSE;
 
     public StudyTask() {}
 
@@ -49,6 +55,37 @@ public class StudyTask {
 
     public long getCreatedAt() { return createdAt; }
     public void setCreatedAt(long createdAt) { this.createdAt = createdAt; }
+
+    public String getDifficulty() { return CardDifficulty.normalize(difficulty); }
+    public void setDifficulty(@Nullable String difficulty) {
+        this.difficulty = CardDifficulty.normalize(difficulty);
+    }
+
+    public Boolean getStarred() { return Boolean.TRUE.equals(starred); }
+    public void setStarred(@Nullable Boolean starred) {
+        this.starred = Boolean.TRUE.equals(starred);
+    }
+
+    @Exclude
+    public boolean isStarred() { return Boolean.TRUE.equals(starred); }
+
+    /** Creates an immutable snapshot clone of all persisted card fields (used for Undo). */
+    public StudyTask copy() {
+        StudyTask clone = new StudyTask();
+        clone.id = this.id;
+        clone.subjectId = this.subjectId;
+        clone.title = this.title;
+        clone.notes = this.notes;
+        clone.nextReview = this.nextReview;
+        clone.easeFactor = this.easeFactor;
+        clone.intervalDays = this.intervalDays;
+        clone.repetitions = this.repetitions;
+        clone.lastReviewedDate = this.lastReviewedDate;
+        clone.createdAt = this.createdAt;
+        clone.difficulty = CardDifficulty.normalize(this.difficulty);
+        clone.starred = Boolean.TRUE.equals(this.starred);
+        return clone;
+    }
 
     public boolean isReviewableOn(String todayStr) {
         if (nextReview == null || todayStr == null) return false;

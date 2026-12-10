@@ -156,21 +156,25 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
         });
 
         tabTodayWrap.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             selectedTab = ReviewActivity.MODE_TODAY;
             onDataUpdated();
         });
 
         tabOverdueWrap.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             selectedTab = ReviewActivity.MODE_OVERDUE;
             onDataUpdated();
         });
 
         btnLaunch.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             Intent intent = new Intent(requireContext(), ReviewActivity.class);
             intent.putExtra(ReviewActivity.EXTRA_MODE, selectedTab);
             intent.putExtra(ReviewActivity.EXTRA_AUTO_START, true);
             startActivity(intent);
         });
+        TactileFeedback.attachPressSpring(btnLaunch, tabTodayWrap, tabOverdueWrap);
 
         MainActivity host = host();
         if (host != null) {
@@ -249,9 +253,9 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
             layoutLoading.setVisibility(View.GONE);
             showStatusBanner(
                     false,
-                    "You're offline",
-                    "Reconnect to load your review queue.",
-                    "Try again");
+                    getString(R.string.stats_offline_title),
+                    getString(R.string.review_offline_body),
+                    getString(R.string.common_try_again));
             layoutFirstRun.setVisibility(View.GONE);
             layoutCaughtUp.setVisibility(View.GONE);
             layoutActive.setVisibility(View.GONE);
@@ -274,9 +278,9 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
         if (hostSyncError != null) {
             showStatusBanner(
                     true,
-                    "Couldn't sync review queue",
+                    getString(R.string.review_sync_error_title),
                     friendlySyncError(hostSyncError, offline),
-                    "Try again");
+                    getString(R.string.common_try_again));
             if (!hasAnyData) {
                 layoutFirstRun.setVisibility(View.GONE);
                 layoutCaughtUp.setVisibility(View.GONE);
@@ -286,9 +290,9 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
         } else if (offline) {
             showStatusBanner(
                     false,
-                    "You're offline",
-                    "Showing saved cards. Reviews completed offline will sync once you reconnect.",
-                    "Retry");
+                    getString(R.string.stats_offline_title),
+                    getString(R.string.review_offline_cached_body),
+                    getString(R.string.common_retry));
         } else {
             layoutStatusBanner.setVisibility(View.GONE);
         }
@@ -299,11 +303,11 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
             layoutCaughtUp.setVisibility(View.GONE);
             layoutActive.setVisibility(View.GONE);
             if (subjects.isEmpty()) {
-                txtFirstRunSub.setText("Create a subject divider first, then file study cards to build your daily review queue.");
-                btnFirstRunAction.setText("Create first subject");
+                txtFirstRunSub.setText(R.string.review_first_run_no_subjects_sub);
+                btnFirstRunAction.setText(R.string.common_create_first_subject);
             } else {
-                txtFirstRunSub.setText("Add your first study card to start spaced-repetition reviews.");
-                btnFirstRunAction.setText("Add a card");
+                txtFirstRunSub.setText(R.string.review_first_run_no_cards_sub);
+                btnFirstRunAction.setText(R.string.review_first_run_add_card);
             }
             return;
         }
@@ -325,10 +329,13 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
         if (todayList.isEmpty() && overdueList.isEmpty()) {
             layoutCaughtUp.setVisibility(View.VISIBLE);
             layoutActive.setVisibility(View.GONE);
-            txtCaughtUpSub.setText("All caught up for " + DateUtils.formatDisplayDate(today) + ".");
+            txtCaughtUpSub.setText(getString(
+                    R.string.review_caught_up_for_date,
+                    HumanCopyFormatter.formatDisplayDate(requireContext(), today)));
             StreakCalculator.NextUpcoming next = StreakCalculator.findNextUpcoming(allTasks, today);
             if (next != null) {
-                txtNextUpcoming.setText(HumanCopyFormatter.formatNextDueProse(next.date, next.count, today));
+                txtNextUpcoming.setText(HumanCopyFormatter.formatNextDueProse(
+                        requireContext(), next.date, next.count, today));
                 txtNextUpcoming.setVisibility(View.VISIBLE);
             } else {
                 txtNextUpcoming.setVisibility(View.GONE);
@@ -345,19 +352,18 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
             selectedTab = ReviewActivity.MODE_TODAY;
         }
 
-        tabToday.setText("Today · " + todayList.size());
-        tabOverdue.setText("Overdue · " + overdueList.size());
+        tabToday.setText(getString(R.string.review_today_count_format, todayList.size()));
+        tabOverdue.setText(getString(R.string.review_overdue_count_format, overdueList.size()));
 
         boolean isToday = ReviewActivity.MODE_TODAY.equals(selectedTab);
-        int activeInk = ThemeColors.resolve(requireContext(), R.attr.arTextPrimary);
-        int accentInk = ThemeColors.resolve(requireContext(), R.attr.arAccent);
+        int activeOnPillInk = ThemeColors.resolve(requireContext(), R.attr.arOnInk);
         int mutedInk = ThemeColors.resolve(requireContext(), R.attr.arTextMuted);
 
-        tabTodayWrap.setBackgroundResource(isToday ? R.drawable.bg_index_card : 0);
-        tabToday.setTextColor(isToday ? activeInk : mutedInk);
+        tabTodayWrap.setBackgroundResource(isToday ? R.drawable.bg_dock_active_pill : 0);
+        tabToday.setTextColor(isToday ? activeOnPillInk : mutedInk);
 
-        tabOverdueWrap.setBackgroundResource(!isToday ? R.drawable.bg_index_card : 0);
-        tabOverdue.setTextColor(!isToday ? accentInk : mutedInk);
+        tabOverdueWrap.setBackgroundResource(!isToday ? R.drawable.bg_dock_active_pill : 0);
+        tabOverdue.setTextColor(!isToday ? activeOnPillInk : mutedInk);
 
         List<StudyTask> activeList = isToday ? todayList : overdueList;
         Map<String, Subject> subjectMap = host.getSubjectMap();
@@ -365,7 +371,12 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
         // Populate Stacked-Deck Preview Hero
         int count = activeList.size();
         int estMin = Math.max(1, (int) Math.ceil(count * 1.5));
-        txtEstimate.setText(count + (count == 1 ? " card" : " cards") + " · ~" + estMin + " min");
+        String timeStr = estMin <= 1
+                ? getString(R.string.review_estimate_under_one_min)
+                : getString(R.string.review_estimate_mins, estMin);
+        txtEstimate.setText(count == 1
+                ? getString(R.string.review_estimate_one_card, timeStr)
+                : getString(R.string.review_estimate_many_cards, count, timeStr));
 
         viewPreviewBack1.setVisibility(count >= 2 ? View.VISIBLE : View.GONE);
         viewPreviewBack2.setVisibility(count >= 3 ? View.VISIBLE : View.GONE);
@@ -374,19 +385,20 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
             StudyTask first = activeList.get(0);
             Subject firstSub = subjectMap.get(first.getSubjectId());
             ColorUtils.styleTopBand(viewPreviewSubjectBand, firstSub != null ? firstSub.getColor() : "#C07F5A");
-            txtPreviewSubject.setText(firstSub != null ? firstSub.getTitle() : "SUBJECT");
+            txtPreviewSubject.setText(firstSub != null ? firstSub.getTitle() : getString(R.string.sheet_card_subject_label));
             txtPreviewTitle.setText(first.getTitle());
             if (count == 1) {
-                txtPreviewSubline.setText("Ready to review");
+                txtPreviewSubline.setText(R.string.review_preview_ready);
             } else {
                 int behind = count - 1;
-                txtPreviewSubline.setText("+ " + behind + (behind == 1 ? " more card" : " more cards")
-                        + " waiting in this stack");
+                txtPreviewSubline.setText(behind == 1
+                        ? getString(R.string.review_preview_more_one)
+                        : getString(R.string.review_preview_more_many, behind));
             }
         }
 
         btnLaunch.setEnabled(!activeList.isEmpty());
-        btnLaunch.setText(isToday ? "Begin review" : "Catch up overdue");
+        btnLaunch.setText(isToday ? R.string.common_begin_review : R.string.home_cta_catch_up_overdue);
 
         // UP NEXT starts from the 2nd card (1st card is already previewed in the deck above)
         List<LedgerRowAdapter.RowItem> rows = new ArrayList<>();
@@ -394,12 +406,12 @@ public class ReviewFragment extends Fragment implements MainActivity.TabRefresha
             StudyTask task = activeList.get(i);
             Subject sub = subjectMap.get(task.getSubjectId());
             String contextLine = isToday
-                    ? HumanCopyFormatter.formatTaskMeta(task)
-                    : HumanCopyFormatter.formatOverdueMeta(task, today);
+                    ? HumanCopyFormatter.formatTaskMeta(requireContext(), task)
+                    : HumanCopyFormatter.formatOverdueMeta(requireContext(), task, today);
             rows.add(new LedgerRowAdapter.RowItem(
-                    sub != null ? sub.getTitle() : "SUBJECT",
+                    sub != null ? sub.getTitle() : getString(R.string.sheet_card_subject_label),
                     sub != null ? sub.getColor() : "#C07F5A",
-                    isToday ? "DUE" : "OVERDUE",
+                    getString(isToday ? R.string.card_status_due : R.string.card_status_overdue),
                     isToday ? R.attr.arPrimaryText : R.attr.arAccent,
                     task.getTitle(),
                     null,

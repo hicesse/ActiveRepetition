@@ -1,0 +1,752 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Active Repetition</string>
+
+    <!-- Google-only Auth Screen -->
+    <string name="auth_brand_label">ACTIVE REPETITION</string>
+    <string name="auth_headline">Masuk ke kotak kartu Anda.</string>
+    <string name="auth_subtitle">Jadwal pengulangan berjarak Anda tersinkronisasi otomatis antarperangkat.</string>
+    <string name="auth_card_strip">MASUK DENGAN GOOGLE</string>
+    <string name="auth_card_description">Lanjutkan dengan akun Google terverifikasi untuk menyinkronkan subjek, kartu, dan streak harian Anda.</string>
+    <string name="auth_continue_google">Lanjutkan dengan Google</string>
+    <string name="auth_signing_in">Sedang masuk…</string>
+    <string name="auth_loading_status">Menghubungkan ke akun Google Anda…</string>
+    <string name="auth_offline_title">Anda sedang luring</string>
+    <string name="auth_offline_message">Hubungkan ke internet untuk masuk dengan Google.</string>
+    <string name="auth_error_gmail_only">Domain email sekali pakai atau tidak terverifikasi tidak diizinkan. Pilih akun Google terverifikasi untuk melanjutkan.</string>
+    <string name="auth_footer_note">Akun Google terverifikasi (domain sekali pakai/spam diblokir).</string>
+
+    <!-- Google-only Delete Account Flow -->
+    <string name="delete_account_dialog_title">Hapus akun</string>
+    <string name="delete_account_dialog_message">Tindakan ini menghapus subjek, kartu, riwayat ulasan, dan akun Anda secara permanen. Selanjutnya, konfirmasi dengan akun Google yang sedang masuk.</string>
+    <string name="delete_account_cancel">Batal</string>
+    <string name="delete_account_continue">Lanjutkan</string>
+    <string name="delete_account_offline_title">Anda sedang luring</string>
+    <string name="delete_account_offline_message">Hubungkan ke internet untuk menghapus akun Anda.</string>
+    <string name="delete_account_mismatch_title">Akun Google salah</string>
+    <string name="delete_account_cancelled">Penghapusan akun dibatalkan.</string>
+    <string name="delete_account_error_title">Tidak dapat menghapus akun</string>
+    <string name="delete_account_data_failed_prefix">Akun Anda tidak dihapus karena kami tidak dapat menghapus semua data:</string>
+    <string name="delete_account_progress_title">Menghapus akun…</string>
+    <string name="delete_account_progress_message">Menghapus data belajar dan akun Anda…</string>
+
+    <!-- Onboarding Dialogue (Card #00 — Phase 1) -->
+    <string name="onboarding_speaker_card_00">CARD #00 · ARCHIVIST</string>
+    <string name="onboarding_skip">LEWATI</string>
+    <string name="onboarding_skip_cd">Lewati panduan pengenalan</string>
+    <string name="onboarding_fallback_name">kawan</string>
+    <string name="onboarding_continue_cd">Ketuk untuk melanjutkan</string>
+    <string name="onboarding_n1_welcome">Selamat datang di meja belajar Anda, %1$s. Saya Card #00. Saya membantu mengelola katalog memori Anda.</string>
+    <string name="onboarding_n2_goal">Sebelum mulai merapikan kartu, apa yang sedang Anda pelajari saat ini?</string>
+    <string name="onboarding_choice_exams">Kuliah / Ujian</string>
+    <string name="onboarding_choice_language">Bahasa Baru</string>
+    <string name="onboarding_choice_code">Kode &amp; Konsep</string>
+    <string name="onboarding_choice_exploring">Sekadar Melihat</string>
+    <string name="onboarding_n3_exams">Ujian menguji daya ingat aktif, bukan sekadar membaca ulang. Langkah awal yang tepat.</string>
+    <string name="onboarding_n3_language">Kosakata cepat memudar jika tidak Anda tarik langsung dari ingatan.</string>
+    <string name="onboarding_n3_code">Sintaks cepat lupa bila tidak ditarik dari memori, bukan hanya dibaca ulang.</string>
+    <string name="onboarding_n3_exploring">Santai saja. Jelajahi fiturnya, tidak ada yang bisa rusak di sini.</string>
+    <string name="onboarding_n4_first_run">Kotak kartu Anda masih kosong. Ketuk \'Buat subjek pertama\' untuk memulai. Anda bisa memutar ulang panduan ini dari Pengaturan.</string>
+    <string name="onboarding_n4_replay">Sekian turnya. Anda bisa memutar ulang panduan ini kapan saja dari Pengaturan.</string>
+
+    <!-- Onboarding Phase 2: Playable Sample Card (DEMO_CARD) -->
+    <string name="onboarding_demo_n3b">Ini kartu contoh. Baca bagian depan, jawab dalam hati, lalu ketuk untuk memeriksa.</string>
+    <string name="onboarding_demo_card_tag">KARTU CONTOH</string>
+    <string name="onboarding_demo_front">Apa yang dioptimalkan oleh pengulangan berjarak?</string>
+    <string name="onboarding_demo_back">Mengulas materi tepat sebelum Anda lupa.</string>
+    <string name="onboarding_demo_hint_before">KETUK KARTU UNTUK MELIHAT</string>
+    <string name="onboarding_demo_hint_after">NILAI DAYA INGAT ANDA</string>
+    <string name="onboarding_demo_rate_0">Kosong</string>
+    <string name="onboarding_demo_rate_1">Salah</string>
+    <string name="onboarding_demo_rate_2">Ragu</string>
+    <string name="onboarding_demo_rate_3">Sulit</string>
+    <string name="onboarding_demo_rate_4">Bagus</string>
+    <string name="onboarding_demo_rate_5">Sempurna</string>
+    <string name="onboarding_demo_n3c_miss">Melupakan itu wajar. Kartu yang terlewat akan muncul lebih cepat.</string>
+    <string name="onboarding_demo_n3c_hard">Teringat, tetapi terasa sulit. Kartu ini akan segera dijadwalkan kembali.</string>
+    <string name="onboarding_demo_n3c_solid">Ingatan mantap. Jarak kemunculannya akan diperpanjang.</string>
+    <string name="onboarding_demo_card_front_cd">Bagian depan kartu contoh: %1$s. Ketuk dua kali untuk melihat jawaban.</string>
+    <string name="onboarding_demo_card_back_cd">Kartu contoh terbuka. Depan: %1$s. Belakang: %2$s.</string>
+    <string name="onboarding_demo_rate_cd">Nilai %1$d, %2$s</string>
+
+    <!-- Settings: Replay Intro Guide -->
+    <string name="settings_replay_guide_section">PANDUAN</string>
+    <string name="settings_replay_guide_title">Putar ulang panduan</string>
+    <string name="settings_replay_guide_subtitle">Jelajahi pengenalan Card #00 lagi</string>
+    <string name="settings_replay_guide_badge">Card #00</string>
+
+    <!-- App Version Gate (Force & Optional Update) -->
+    <string name="update_required_title">Pembaruan wajib</string>
+    <string name="update_available_title">Pembaruan tersedia</string>
+    <string name="update_required_message">Versi terbaru Active Repetition (%1$s) diperlukan untuk melanjutkan. Unduh dan pasang rilis terbaru dari GitHub.</string>
+    <string name="update_required_message_generic">Versi terbaru Active Repetition diperlukan untuk melanjutkan. Unduh dan pasang rilis terbaru dari GitHub.</string>
+    <string name="update_available_message">Active Repetition %1$s kini tersedia (Anda memakai v%2$s). Perbarui untuk mendapatkan fitur dan perbaikan keamanan terbaru.</string>
+    <string name="update_available_message_generic">Versi terbaru Active Repetition telah tersedia (Anda memakai v%1$s). Perbarui untuk mendapatkan perbaikan terbaru.</string>
+    <string name="update_action_now">Perbarui</string>
+    <string name="update_action_later">Nanti</string>
+    <string name="update_action_close">Tutup aplikasi</string>
+    <string name="update_open_browser_error">Tidak dapat membuka peramban. Kunjungi github.com/hicesse/ActiveRepetition/releases/latest untuk memperbarui.</string>
+
+    <!-- Study Lock (Optional Local Passcode) -->
+    <string name="settings_privacy_section">PRIVASI</string>
+    <string name="settings_study_lock_title">Kunci belajar</string>
+    <string name="settings_study_lock_subtitle">Lindungi kotak kartu di perangkat ini dengan kode sandi</string>
+    <string name="settings_study_lock_on">Aktif</string>
+    <string name="settings_study_lock_off">Mati</string>
+
+    <string name="study_lock_sheet_title_enable">Atur kunci belajar</string>
+    <string name="study_lock_sheet_title_manage">Pengaturan kunci belajar</string>
+    <string name="study_lock_sheet_subtitle">Disimpan lokal di perangkat ini. Akun Google tetap menjadi login utama Anda.</string>
+    <string name="study_lock_current_passcode_hint">Kode sandi saat ini</string>
+    <string name="study_lock_passcode_hint">Kode sandi (4–32 karakter)</string>
+    <string name="study_lock_new_passcode_hint">Kode sandi baru (kosongkan jika tetap)</string>
+    <string name="study_lock_recovery_hint">Petunjuk kode sandi (opsional)</string>
+    <string name="study_lock_timeout_label">Batas waktu kunci otomatis</string>
+    <string name="study_lock_timeout_immediate">Segera</string>
+    <string name="study_lock_timeout_1_min">Setelah 1 menit</string>
+    <string name="study_lock_timeout_5_min">Setelah 5 menit</string>
+    <string name="study_lock_show_hint_checkbox">Tampilkan petunjuk di layar kunci</string>
+    <string name="study_lock_action_enable">Aktifkan Kunci Belajar</string>
+    <string name="study_lock_action_save">Simpan Kunci Belajar</string>
+    <string name="study_lock_action_remove">Hapus Kunci Belajar</string>
+    <string name="study_lock_error_empty">Masukkan kode sandi</string>
+    <string name="study_lock_error_too_short">Gunakan minimal 4 karakter</string>
+    <string name="study_lock_error_too_long">Gunakan maksimal 32 karakter</string>
+    <string name="study_lock_error_current_required">Masukkan kode sandi saat ini untuk mengubah pengaturan</string>
+    <string name="study_lock_error_current_wrong">Kode sandi saat ini salah</string>
+    <string name="study_lock_feedback_enabled">Kunci belajar diaktifkan</string>
+    <string name="study_lock_feedback_updated">Pengaturan kunci belajar disimpan</string>
+    <string name="study_lock_feedback_removed">Kunci belajar dihapus</string>
+
+    <!-- App Lock Unlock Screen -->
+    <string name="app_lock_headline">Buka kotak kartu Anda.</string>
+    <string name="app_lock_subtitle">Masukkan kode sandi belajar lokal untuk melanjutkan ulasan.</string>
+    <string name="app_lock_card_strip">KUNCI BELAJAR</string>
+    <string name="app_lock_hint_prefix">Petunjuk: %1$s</string>
+    <string name="app_lock_passcode_label">Kode sandi</string>
+    <string name="app_lock_unlock_button">Buka</string>
+    <string name="app_lock_wrong_passcode">Kode sandi salah. Coba lagi.</string>
+    <string name="app_lock_forgot_action">Lupa kode sandi? Keluar</string>
+    <string name="app_lock_forgot_title">Keluar untuk mereset kunci?</string>
+    <string name="app_lock_forgot_message">Keluar akan menghapus Kunci Belajar lokal di perangkat ini. Masuk kembali dengan akun Google terverifikasi Anda untuk mengakses kartu tersinkron.</string>
+    <string name="app_lock_forgot_confirm">Keluar</string>
+
+    <!-- Card #00 Local Chat Cache & Auto-Clean -->
+    <string name="settings_chat_cache_title">Hapus otomatis riwayat chat</string>
+    <string name="settings_chat_cache_subtitle_format">Cache lokal · %1$d pesan · %2$s</string>
+    <string name="settings_chat_cache_subtitle_single">Cache lokal · 1 pesan · %1$s</string>
+    <string name="settings_chat_cache_clear_title">Bersihkan cache chat</string>
+    <string name="settings_chat_cache_clear_action">Bersihkan</string>
+    <string name="settings_chat_cache_clear_empty">Kosong</string>
+    <string name="chat_cache_sheet_title">Hapus otomatis riwayat chat</string>
+    <string name="chat_cache_sheet_subtitle">Chat Card #00 hanya disimpan di perangkat ini dan tidak menggunakan penyimpanan cloud.</string>
+    <string name="chat_cache_opt_never_title">Tidak pernah</string>
+    <string name="chat_cache_opt_never_desc">Simpan riwayat chat sampai Anda menghapusnya manual</string>
+    <string name="chat_cache_opt_7_title">Setelah 7 hari</string>
+    <string name="chat_cache_opt_14_title">Setelah 14 hari</string>
+    <string name="chat_cache_opt_30_title">Setelah 30 hari</string>
+    <string name="chat_cache_opt_90_title">Setelah 90 hari</string>
+    <string name="chat_cache_short_never">Tidak pernah</string>
+    <string name="chat_cache_short_7">7 hari</string>
+    <string name="chat_cache_short_14">14 hari</string>
+    <string name="chat_cache_short_30">30 hari</string>
+    <string name="chat_cache_short_90">90 hari</string>
+    <string name="chat_cache_selected_cd">Dipilih</string>
+    <string name="chat_cache_clear_dialog_title">Bersihkan cache chat Card #00?</string>
+    <string name="chat_cache_clear_dialog_message">Ini akan menghapus %1$d pesan tersimpan (%2$s) dari perangkat ini. Kartu belajar Anda tidak terpengaruh.</string>
+    <string name="chat_cache_clear_confirm">Bersihkan</string>
+    <string name="chat_cache_cleared_feedback">Cache chat Card #00 dibersihkan</string>
+    <string name="chat_cache_already_empty_feedback">Cache chat sudah kosong</string>
+    <string name="chat_cache_retention_updated_feedback">Hapus otomatis diatur ke %1$s</string>
+
+    <!-- Card #00 · Archivist AI Assistant Chat -->
+    <string name="archivist_pill_label">Card #00</string>
+    <string name="archivist_pill_cd">Buka asisten Card #00 Archivist</string>
+    <string name="archivist_back_cd">Kembali</string>
+    <string name="archivist_menu_cd">Opsi chat</string>
+    <string name="archivist_screen_title">Card #00 · Archivist</string>
+    <string name="archivist_screen_subtitle_default">Panduan aplikasi &amp; penyusun kartu</string>
+    <string name="archivist_screen_subtitle_subject">Fokus pada %1$s</string>
+    <string name="archivist_welcome_headline">Tanyakan apa saja tentang kotak kartu Anda.</string>
+    <string name="archivist_welcome_body">Saya bisa menyusun kartu belajar dari catatan Anda, menjelaskan cara kerja Active Repetition, atau menyarankan ulasan berikutnya.</string>
+    <string name="archivist_local_cache_note">Pesan yang Anda kirim beserta ringkasan singkat subjek/jatuh tempo dikirim ke proksi AI Card #00 (Gemini) dan tidak pernah disimpan di server. Riwayat chat hanya tersimpan lokal di perangkat ini.</string>
+    <string name="archivist_try_asking_label">COBA TANYAKAN</string>
+    <string name="archivist_starter_draft_generic">Buat 3 kartu tentang pengulangan berjarak</string>
+    <string name="archivist_starter_draft_subject">Buat 3 kartu untuk %1$s</string>
+    <string name="archivist_starter_plan">Apa yang sebaiknya saya ulas lebih dulu hari ini?</string>
+    <string name="archivist_starter_guide">Bagaimana cara kerja skala nilai SM-2 0–5?</string>
+    <string name="archivist_typing_status">Card #00 sedang menyusun…</string>
+    <string name="archivist_input_hint">Tanya Card #00 atau tempel catatan…</string>
+    <string name="archivist_send_cd">Kirim pesan</string>
+    <string name="archivist_dismiss">Tutup</string>
+    <string name="archivist_draft_card_label">DRAF KARTU</string>
+    <string name="archivist_save_card_action">Simpan ke subjek</string>
+    <string name="archivist_save_card_saving">Menyimpan…</string>
+    <string name="archivist_save_card_saved">Tersimpan ✓</string>
+    <string name="archivist_saved_to_subject_feedback">Kartu disimpan ke %1$s</string>
+    <string name="archivist_pick_subject_title">Simpan draf kartu ke</string>
+    <string name="archivist_create_subject_option">+ Buat \"%1$s\" &amp; simpan</string>
+    <string name="archivist_default_new_subject">Studi Umum</string>
+    <string name="archivist_menu_auto_delete">Hapus otomatis riwayat chat</string>
+    <string name="archivist_menu_clear_cache">Bersihkan cache chat</string>
+    <string name="archivist_paused_notice">Asisten AI Card #00 sedang dijeda sementara.</string>
+
+    <!-- Card Attributes (F1) -->
+    <string name="card_difficulty_label">Tingkat Kesulitan</string>
+    <string name="card_difficulty_easy">Mudah</string>
+    <string name="card_difficulty_normal">Normal</string>
+    <string name="card_difficulty_hard">Sulit</string>
+    <string name="card_difficulty_hint">Atur kemudahan awal interval: Mudah 2.7 · Normal 2.5 · Sulit 2.1</string>
+    <string name="card_star_checkbox">Bintangi kartu ini</string>
+    <string name="card_starred_cd">Kartu berbintang</string>
+    <string name="card_difficulty_easy_badge">MUDAH</string>
+    <string name="card_difficulty_hard_badge">SULIT</string>
+
+    <!-- Search, Filter, Bulk Actions & Undo (F2) -->
+    <string name="search_cards_hint">Cari kartu atau catatan…</string>
+    <string name="filter_all">Semua</string>
+    <string name="filter_due">Jatuh Tempo</string>
+    <string name="filter_overdue">Terlambat</string>
+    <string name="filter_new">Baru</string>
+    <string name="filter_starred">Berbintang</string>
+    <string name="filter_count_format">%1$s (%2$d)</string>
+    <string name="filter_no_matches_title">Tidak ada kartu yang cocok.</string>
+    <string name="filter_no_matches_body">Coba hapus pencarian atau pilih chip filter lain.</string>
+    <string name="filter_reset_action">Atur ulang filter</string>
+    <string name="bulk_selected_count">%1$d dipilih</string>
+    <string name="bulk_select_all">Pilih semua</string>
+    <string name="bulk_move_action">Pindah</string>
+    <string name="bulk_delete_action">Hapus</string>
+    <string name="bulk_close_cd">Keluar dari mode pilih</string>
+    <string name="bulk_move_dialog_title">Pindahkan %1$d kartu ke subjek</string>
+    <string name="bulk_move_no_other_subjects">Buat subjek lain terlebih dahulu sebelum memindahkan kartu.</string>
+    <string name="bulk_delete_confirm_title">Hapus %1$d kartu?</string>
+    <string name="bulk_delete_confirm_message">Anda dapat mengetuk Urungkan segera setelah menghapus untuk memulihkan riwayat jadwalnya.</string>
+    <string name="card_deleted_feedback">Kartu dihapus</string>
+    <string name="cards_deleted_feedback">%1$d kartu dihapus</string>
+    <string name="cards_moved_feedback">%1$d kartu dipindahkan ke %2$s</string>
+    <string name="action_undo">Urungkan</string>
+    <string name="card_restored_feedback">Kartu dipulihkan</string>
+    <string name="cards_restored_feedback">%1$d kartu dipulihkan</string>
+    <string name="cards_move_undone_feedback">Pemindahan dibatalkan</string>
+    <string name="card_selected_cd">Dipilih</string>
+
+    <!-- Session Summary & Statistics (F3) -->
+    <string name="stats_rating_distribution_label">DISTRIBUSI PENILAIAN (0–5)</string>
+    <string name="stats_rating_dist_empty_cd">Belum ada penilaian tercatat</string>
+    <string name="stats_rating_dist_cd">Penilaian: %1$d Kosong, %2$d Salah, %3$d Ragu, %4$d Sulit, %5$d Bagus, %6$d Sempurna</string>
+    <string name="stats_summary_streak_value">Streak %1$d hari</string>
+    <string name="stats_summary_next_due_none">Tidak ada jadwal kartu berikutnya</string>
+    <string name="stats_forecast_today_label">Hari Ini</string>
+    <string name="stats_forecast_empty_cd">Tidak ada kartu jatuh tempo dalam 7 hari ke depan</string>
+    <string name="stats_forecast_cd">%1$d jatuh tempo hari ini, total %2$d jatuh tempo 7 hari ke depan</string>
+    <string name="stats_heatmap_cd">%1$d hari belajar aktif dan %2$d ulasan dalam 12 minggu terakhir</string>
+    <string name="stats_screen_title">Statistik</string>
+    <string name="stats_back_cd">Kembali</string>
+    <string name="stats_refresh_action">Muat ulang</string>
+    <string name="stats_loading_message">Menghitung statistik belajar Anda…</string>
+    <string name="stats_offline_title">Anda sedang luring</string>
+    <string name="stats_offline_body">Menampilkan data belajar tersimpan secara lokal bila tersedia.</string>
+    <string name="stats_error_title">Tidak dapat memuat riwayat ulasan</string>
+    <string name="stats_retry_action">Coba lagi</string>
+    <string name="stats_empty_title">Belum ada statistik belajar.</string>
+    <string name="stats_empty_body">Tambahkan kartu dan selesaikan sesi ingat aktif pertama Anda untuk membuka grafik retensi dan peta panas 12 minggu.</string>
+    <string name="stats_kpi_total_cards">TOTAL KARTU</string>
+    <string name="stats_kpi_subjects">SUBJEK</string>
+    <string name="stats_kpi_reviews_30d">ULASAN 30 HARI</string>
+    <string name="stats_kpi_retention_30d">RETENSI 30 HARI</string>
+    <string name="stats_kpi_streak">STREAK SAAT INI</string>
+    <string name="stats_kpi_starred">KARTU BERBINTANG</string>
+    <string name="stats_retention_empty">—</string>
+    <string name="stats_percent_format">%1$d%%</string>
+    <string name="stats_streak_days_value">%1$d hari</string>
+    <string name="stats_streak_one_day_value">1 hari</string>
+    <string name="stats_section_mastery">PENGUASAAN DEK</string>
+    <string name="stats_mastery_pct_format">%1$d%% dikuasai</string>
+    <string name="stats_stage_legend_format">%1$d baru · %2$d belajar · %3$d matang · %4$d dikuasai</string>
+    <string name="stats_section_forecast">PRAKIRAAN 7 HARI</string>
+    <string name="stats_section_heatmap">AKTIVITAS 12 MINGGU</string>
+    <string name="stats_heatmap_summary_format">%1$d hari aktif · %2$d ulasan dalam 12 minggu terakhir</string>
+    <string name="stats_section_subjects">PER SUBJEK</string>
+    <string name="stats_subject_cards_count">%1$d kartu</string>
+    <string name="stats_subject_one_card">1 kartu</string>
+    <string name="stats_subject_meta_format">%1$s · %2$s</string>
+    <string name="home_statistics_title">Statistik Belajar</string>
+    <string name="home_statistics_subtitle">Retensi 30 hari, prakiraan 7 hari &amp; peta aktivitas 12 minggu</string>
+
+    <!-- AI Notes to Flashcards (F4) -->
+    <string name="notes_to_cards_title">Catatan ke Kartu</string>
+    <string name="notes_to_cards_subtitle">Card #00 · Tempel catatan untuk menyusun kartu belajar</string>
+    <string name="notes_back_cd">Kembali</string>
+    <string name="notes_entry_from_chat">Buat kartu dari catatan yang ditempel</string>
+    <string name="notes_entry_from_sheet">Atau buat kartu dari catatan (#00)</string>
+    <string name="archivist_menu_generate_notes">Buat kartu dari catatan</string>
+    <string name="notes_subject_label">SUBJEK TUJUAN</string>
+    <string name="notes_card_count_label">JUMLAH DRAF KARTU</string>
+    <string name="notes_card_count_format">%1$d kartu</string>
+    <string name="notes_card_count_slider_cd">Target jumlah kartu untuk disusun, 3 sampai 15</string>
+    <string name="notes_to_cards_input_hint">Tempel catatan kuliah, definisi, atau ringkasan bacaan (maks. 4.000 karakter)…</string>
+    <string name="notes_too_short_error">Tempel minimal 30 karakter materi belajar untuk menyusun kartu yang bermakna.</string>
+    <string name="notes_too_long_error">Catatan melebihi batas 4.000 karakter. Harap ringkas teks Anda.</string>
+    <string name="notes_privacy_title">Pemberitahuan privasi sebelum mengirim</string>
+    <string name="notes_privacy_body">Hanya teks yang Anda tempel di sini, nama subjek tujuan, dan jumlah kartu yang dikirim ke proksi AI Card #00 (Gemini). Kartu Anda yang sudah ada tetap di perangkat dan catatan tidak pernah disimpan di server.</string>
+    <string name="notes_generate_cta">Susun Kartu dengan Card #00</string>
+    <string name="notes_generating_label">Menyusun kartu ingat aktif…</string>
+    <string name="notes_ai_unavailable_title">AI sedang tidak tersedia</string>
+    <string name="notes_ai_unavailable_body">Anda dapat mencoba lagi sebentar atau menambahkan kartu secara manual.</string>
+    <string name="notes_retry_cta">Coba lagi</string>
+    <string name="notes_add_manually_cta">Tambah kartu manual</string>
+    <string name="notes_drafts_header_format">%1$d dari %2$d dipilih</string>
+    <string name="notes_select_all">Pilih semua</string>
+    <string name="notes_deselect_all">Batal pilih semua</string>
+    <string name="notes_draft_index_format">DRAF #%1$d</string>
+    <string name="notes_draft_select_cd">Sertakan kartu draf ini</string>
+    <string name="notes_draft_prompt_hint">Depan kartu (pertanyaan / konsep)</string>
+    <string name="notes_draft_answer_hint">Belakang kartu (catatan / jawaban)</string>
+    <string name="notes_draft_title_required_notice">Kartu dengan pertanyaan depan kosong tidak dapat disimpan.</string>
+    <string name="notes_save_selected_format">Simpan %1$d kartu terpilih</string>
+    <string name="notes_save_one_card">Simpan 1 kartu terpilih</string>
+    <string name="notes_save_none_cta">Pilih minimal 1 kartu valid</string>
+    <string name="notes_no_valid_cards_returned">Card #00 tidak menemukan cukup fakta terpisah untuk dijadikan kartu. Coba tempel catatan yang lebih jelas atau tambah manual.</string>
+    <string name="notes_saved_batch_feedback">%1$d kartu disimpan ke %2$s</string>
+    <string name="notes_need_subject_first">Buat subjek terlebih dahulu sebelum membuat kartu.</string>
+    <string name="notes_ai_paused_error">Asisten AI Card #00 sedang dijeda di Pengaturan. Anda tetap bisa menambah kartu secara manual.</string>
+
+    <!-- CSV Import / Export (F5) -->
+    <string name="settings_data_backup_label">DATA &amp; CADANGAN</string>
+    <string name="settings_export_csv_title">Ekspor semua kartu (CSV)</string>
+    <string name="settings_export_csv_subtitle">Simpan cadangan spreadsheet standar melalui Berkas</string>
+    <string name="settings_import_csv_title">Impor kartu dari CSV</string>
+    <string name="settings_import_csv_subtitle">Pratinjau dan impor kartu dari berkas .csv</string>
+    <string name="csv_subject_menu_cd">Opsi subjek</string>
+    <string name="csv_menu_export_subject">Ekspor subjek ini (CSV)</string>
+    <string name="csv_menu_import_into_subject">Impor CSV ke subjek ini</string>
+    <string name="csv_export_empty">Belum ada kartu untuk diekspor.</string>
+    <string name="csv_exported_feedback">Berhasil mengekspor %1$d kartu ke CSV</string>
+    <string name="csv_exported_one_feedback">Berhasil mengekspor 1 kartu ke CSV</string>
+    <string name="csv_export_failed">Tidak dapat mengekspor CSV: %1$s</string>
+    <string name="csv_import_failed">Tidak dapat mengimpor CSV: %1$s</string>
+    <string name="csv_preview_title">Pratinjau Impor CSV</string>
+    <string name="csv_preview_valid_summary">Siap mengimpor %1$d kartu ke %2$s.</string>
+    <string name="csv_preview_one_valid_summary">Siap mengimpor 1 kartu ke %1$s.</string>
+    <string name="csv_preview_subjects_existing">%1$d subjek</string>
+    <string name="csv_preview_subjects_with_new">%1$d subjek (%2$d baru akan dibuat)</string>
+    <string name="csv_preview_sample_header">Contoh kartu:</string>
+    <string name="csv_preview_warnings_header">Pemberitahuan (%1$d):</string>
+    <string name="csv_preview_skipped_header">Baris dilewati (%1$d):</string>
+    <string name="csv_preview_more_items">… dan %1$d lainnya</string>
+    <string name="csv_preview_no_valid_cards">Tidak ditemukan kartu yang valid dalam berkas CSV ini.</string>
+    <string name="csv_preview_row_error_format">Baris %1$d: %2$s</string>
+    <string name="csv_preview_confirm_format">Impor %1$d kartu</string>
+    <string name="csv_preview_confirm_one">Impor 1 kartu</string>
+    <string name="csv_imported_feedback">Berhasil mengimpor %1$d kartu</string>
+    <string name="csv_imported_with_subjects_feedback">Berhasil mengimpor %1$d kartu ke %2$d subjek baru</string>
+
+    <!-- Language & Localization Externalization (F6) -->
+    <string name="common_back_cd">Kembali</string>
+    <string name="common_try_again">Coba lagi</string>
+    <string name="common_selected_cd">Dipilih</string>
+    <string name="common_loading">Memuat…</string>
+    <string name="common_done">Selesai</string>
+    <string name="common_edit">Ubah</string>
+    <string name="common_new">Baru</string>
+    <string name="common_new_plus">+ Baru</string>
+    <string name="common_add_card">+ Tambah kartu</string>
+    <string name="common_today">Hari Ini</string>
+    <string name="common_tomorrow">Besok</string>
+    <string name="common_yesterday">Kemarin</string>
+    <string name="common_learner">Pelajar</string>
+    <string name="common_open_calendar">Buka kalender</string>
+    <string name="common_create_first_subject">Buat subjek pertama</string>
+    <string name="common_back_to_home">Kembali ke Beranda</string>
+    <string name="common_begin_review">Mulai ulasan</string>
+
+    <!-- Bottom Dock Navigation -->
+    <string name="nav_today">Hari Ini</string>
+    <string name="nav_review">Ulasan</string>
+    <string name="nav_subjects">Subjek</string>
+    <string name="nav_settings">Setelan</string>
+    <string name="nav_review_due_cd">Ulasan, %1$d kartu jatuh tempo</string>
+    <string name="nav_review_due_one_cd">Ulasan, 1 kartu jatuh tempo</string>
+    <string name="nav_review_none_cd">Ulasan, tidak ada kartu jatuh tempo</string>
+
+    <!-- Settings & Appearance & Language Sheets -->
+    <string name="settings_section_preferences">PREFERENSI</string>
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_section_appearance">TAMPILAN</string>
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_theme_subtitle">Terang, gelap, atau ikuti perangkat</string>
+    <string name="appearance_sheet_title">Tampilan</string>
+    <string name="appearance_sheet_subtitle">Pilih tampilan kotak kartu Anda di perangkat ini.</string>
+    <string name="appearance_system">Ikuti sistem</string>
+    <string name="appearance_system_desc">Cocokkan dengan tampilan perangkat</string>
+    <string name="appearance_system_short">Sistem</string>
+    <string name="appearance_light">Terang</string>
+    <string name="appearance_light_desc">Kertas hangat bernuansa alami</string>
+    <string name="appearance_dark">Gelap</string>
+    <string name="appearance_dark_desc">Espresso gelap &amp; kuning hangat</string>
+    <string name="settings_language_title">Bahasa</string>
+    <string name="settings_language_subtitle">English atau Bahasa Indonesia</string>
+    <string name="settings_language_sheet_title">Bahasa</string>
+    <string name="settings_language_sheet_subtitle">Pilih bahasa tampilan Anda. Tanggal jadwal selalu menggunakan kalender Gregorian standar.</string>
+    <string name="settings_language_system">Ikuti sistem</string>
+    <string name="settings_language_system_desc">Cocokkan dengan bahasa perangkat Anda</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_english_desc">Tampilkan menu dan label belajar dalam bahasa Inggris</string>
+    <string name="settings_language_indonesian">Bahasa Indonesia</string>
+    <string name="settings_language_indonesian_desc">Tampilkan menu dan label belajar dalam bahasa Indonesia</string>
+    <string name="settings_section_reminder">PENGINGAT HARIAN</string>
+    <string name="settings_reminder_switch">Ingatkan saat kartu jatuh tempo</string>
+    <string name="settings_reminder_time">Waktu pengingat</string>
+    <string name="settings_reminder_set_feedback">Pengingat harian diatur ke %1$s</string>
+    <string name="settings_reminder_off_feedback">Pengingat harian dimatikan</string>
+    <string name="settings_reminder_perm_needed">Izin notifikasi diperlukan untuk pengingat.</string>
+    <string name="settings_section_account">AKUN</string>
+    <string name="settings_sign_out_title">Keluar</string>
+    <string name="settings_delete_account_title">Hapus akun</string>
+    <string name="settings_delete_account_subtitle">Hapus akun dan semua kartu belajar Anda secara permanen</string>
+    <string name="settings_display_name_sheet_title">Ubah nama tampilan</string>
+    <string name="settings_display_name_hint">Nama tampilan</string>
+    <string name="settings_display_name_save">Simpan Nama</string>
+    <string name="settings_display_name_required">Nama tampilan tidak boleh kosong</string>
+    <string name="settings_display_name_updated">Nama tampilan diperbarui</string>
+
+    <!-- Notifications & Speech Bubbles -->
+    <string name="reminder_channel_name">Pengingat Belajar Harian</string>
+    <string name="reminder_channel_desc">Mengingatkan Anda saat kartu Active Repetition jatuh tempo untuk diulas.</string>
+    <string name="reminder_notif_body_single">Anda memiliki 1 kartu belajar yang siap diulas.</string>
+    <string name="reminder_notif_body_plural">Anda memiliki %1$d kartu belajar yang siap diulas.</string>
+    <string name="reminder_notif_body_generic">Waktunya sesi harian Active Repetition Anda.</string>
+    <string-array name="archivist_overdue_singular">
+        <item>1 kartu terlambat menunggu di meja Anda.</item>
+        <item>1 kartu melewati jatuh tempo — yuk selesaikan.</item>
+        <item>Card #00 di sini. 1 kartu terlambat perlu segera diperiksa.</item>
+        <item>1 kartu terlambat siap diulas kapan pun Anda siap.</item>
+        <item>1 kartu terlambat masih menunggu di antrean Anda.</item>
+    </string-array>
+    <string-array name="archivist_overdue_plural">
+        <item>%1$d kartu terlambat menunggu di meja Anda.</item>
+        <item>%1$d kartu melewati jatuh tempo — yuk selesaikan.</item>
+        <item>Card #00 di sini. %1$d kartu terlambat perlu segera diperiksa.</item>
+        <item>%1$d kartu terlambat siap diulas kapan pun Anda siap.</item>
+        <item>%1$d kartu terlambat masih menunggu di antrean Anda.</item>
+    </string-array>
+
+    <!-- Home Fragment & Progress Ring -->
+    <string name="home_streak_unit">hari streak</string>
+    <string name="home_syncing">Menyinkronkan kotak kartu…</string>
+    <string name="home_offline_body">Hubungkan kembali untuk menyinkronkan kotak kartu dan jadwal Anda.</string>
+    <string name="home_hero_caught_up">Semua tuntas.</string>
+    <string name="home_hero_caught_up_cd">Semua tuntas</string>
+    <string name="home_hero_empty_box_cd">Kotak kartu kosong</string>
+    <string name="home_hero_no_cards_cd">Belum ada kartu belajar</string>
+    <string name="home_section_this_week">MINGGU INI</string>
+    <string name="home_section_due_today">JATUH TEMPO HARI INI</string>
+    <string name="home_nothing_due_today">Tidak ada jatuh tempo hari ini.</string>
+    <string name="home_done_today_format">Selesai hari ini (%1$d)</string>
+    <string name="home_toggle_completed_cd">Tampilkan atau sembunyikan kartu selesai</string>
+    <string name="home_ring_caption_done">selesai</string>
+    <string name="home_ring_empty_cd">Tidak ada kartu dijadwalkan hari ini</string>
+    <string name="home_ring_progress_one_cd">%1$d dari 1 kartu selesai hari ini</string>
+    <string name="home_ring_progress_many_cd">%1$d dari %2$d kartu selesai hari ini</string>
+    <string name="home_ring_progress_overdue_suffix">, %1$d terlambat</string>
+    <string name="home_headline_due_one">kartu hari ini</string>
+    <string name="home_headline_due_many">kartu hari ini</string>
+    <string name="home_headline_overdue_one">kartu terlambat</string>
+    <string name="home_headline_overdue_many">kartu terlambat</string>
+    <string name="home_headline_mixed_one">kartu menunggu, %1$d terlambat</string>
+    <string name="home_headline_mixed_many">kartu menunggu, %1$d terlambat</string>
+    <string name="home_cta_review_now">Mulai ulasan</string>
+    <string name="home_cta_review_overdue">Ulas kartu terlambat</string>
+    <string name="home_cta_add_first_card">Tambah kartu pertama</string>
+    <string name="home_empty_due_no_cards">Tambahkan kartu belajar untuk mulai membangun kebiasaan ingat aktif harian.</string>
+    <string name="home_empty_due_caught_up_one">Semua beres. 1 kartu diulas hari ini.</string>
+    <string name="home_empty_due_caught_up_many">Semua beres. %1$d kartu diulas hari ini.</string>
+    <string name="home_empty_due_default">Tidak ada jadwal hari ini. Cek tanggal berikutnya di Kalender.</string>
+    <string name="home_empty_due_but_overdue">Tidak ada jadwal hari ini, tetapi ada %1$d kartu terlambat.</string>
+    <string name="home_empty_due_else">Tidak ada lagi jadwal hari ini.</string>
+    <string name="home_cta_catch_up_overdue">Kejar keterlambatan</string>
+    <string name="stage_dist_cd_format">%1$d baru, %2$d belajar, %3$d matang, %4$d dikuasai</string>
+    <string name="home_greeting_format">%1$s, %2$s</string>
+    <string name="greeting_morning">Selamat pagi</string>
+    <string name="greeting_afternoon">Selamat siang</string>
+    <string name="greeting_evening">Selamat malam</string>
+
+    <!-- Subjects & Subject Cards -->
+    <string name="subjects_kicker">KOTAK KARTU</string>
+    <string name="subjects_title">Subjek</string>
+    <string name="subjects_syncing">Menyinkronkan subjek…</string>
+    <string name="subjects_offline_body">Hubungkan kembali untuk memuat subjek Anda.</string>
+    <string name="subjects_empty_title">Belum ada subjek.</string>
+    <string name="subjects_empty_body">Buat sekat subjek pertama Anda untuk menyimpan kartu dan memantau penguasaan.</string>
+    <string name="subject_options_cd">Opsi subjek</string>
+    <string name="subject_cards_default_title">Subjek</string>
+    <string name="subject_cards_loading">Memuat kartu…</string>
+    <string name="subject_cards_offline_body">Hubungkan kembali untuk memuat kartu di subjek ini.</string>
+    <string name="subject_cards_empty_title">Belum ada kartu tersimpan.</string>
+    <string name="subject_cards_empty_body">Mulai sekat subjek ini dengan menambahkan konsep pertama Anda.</string>
+    <string name="subject_cards_add_first">Tambah kartu pertama</string>
+    <string name="card_options_cd">Opsi kartu</string>
+
+    <!-- Review Tab & Activity -->
+    <string name="review_syncing">Menyinkronkan antrean ulasan…</string>
+    <string name="review_offline_body">Hubungkan kembali untuk memuat antrean ulasan Anda.</string>
+    <string name="review_empty_title">Belum ada kartu untuk diulas.</string>
+    <string name="review_empty_body">Buat sekat subjek terlebih dahulu, lalu tambahkan kartu untuk membangun antrean ulasan harian.</string>
+    <string name="review_box_complete_kicker">KOTAK TUNTAS</string>
+    <string name="review_all_clear_title">Semua beres.</string>
+    <string name="review_all_caught_up_body">Semua ulasan hari ini selesai.</string>
+    <string name="review_kicker">KOTAK ULASAN</string>
+    <string name="review_queue_title">Antrean Ulasan</string>
+    <string name="review_today_count_format">Hari Ini · %1$d</string>
+    <string name="review_overdue_count_format">Terlambat · %1$d</string>
+    <string name="review_up_next_label">BERIKUTNYA</string>
+    <string name="review_exit_cd">Keluar dari Ulasan</string>
+    <string name="review_preparing_stack">Menyiapkan tumpukan kartu…</string>
+    <string name="review_locked_kicker">JADWAL TERKUNCI</string>
+    <string name="review_locked_title">Kartu mendatang masih terkunci.</string>
+    <string name="review_return">Kembali</string>
+    <string name="review_today_paren_format">Hari Ini (%1$d)</string>
+    <string name="review_overdue_paren_format">Terlambat (%1$d)</string>
+    <string name="review_start_session">Mulai Sesi</string>
+    <string name="review_session_filed_kicker">SESI TERSIMPAN</string>
+    <string name="review_session_complete_title">Sesi selesai.</string>
+    <string name="review_cards_reviewed_label">KARTU DIULAS</string>
+    <string name="review_mastery_stage_cd">Tahap penguasaan kartu</string>
+    <string name="review_toggle_details_cd">Tampilkan detail penjadwalan kartu</string>
+    <string name="review_no_notes_hint">Tidak ada catatan. Nilai seberapa jelas Anda mengingatnya.</string>
+    <string name="review_tap_to_reveal">Ketuk kartu untuk melihat</string>
+    <string name="review_reveal_to_rate">BUKA JAWABAN UNTUK MENILAI</string>
+    <string name="review_rate_0_cd">Nilai 0 Kosong</string>
+    <string name="review_rate_1_cd">Nilai 1 Salah</string>
+    <string name="review_rate_2_cd">Nilai 2 Ragu</string>
+    <string name="review_rate_3_cd">Nilai 3 Sulit</string>
+    <string name="review_rate_4_cd">Nilai 4 Bagus</string>
+    <string name="review_rate_5_cd">Nilai 5 Sempurna</string>
+    <string name="rating_0_label">Kosong</string>
+    <string name="rating_1_label">Salah</string>
+    <string name="rating_2_label">Ragu</string>
+    <string name="rating_3_label">Sulit</string>
+    <string name="rating_4_label">Bagus</string>
+    <string name="rating_5_label">Sempurna</string>
+
+    <!-- Calendar -->
+    <string name="calendar_title">Kalender</string>
+    <string name="calendar_syncing">Menyinkronkan jadwal…</string>
+    <string name="calendar_offline_body">Hubungkan kembali untuk menyinkronkan kalender dan kartu terjadwal.</string>
+    <string name="calendar_prev_month_cd">Bulan sebelumnya</string>
+    <string name="calendar_next_month_cd">Bulan berikutnya</string>
+    <string name="calendar_weekday_sun_short">M</string>
+    <string name="calendar_weekday_mon_short">S</string>
+    <string name="calendar_weekday_tue_short">S</string>
+    <string name="calendar_weekday_wed_short">R</string>
+    <string name="calendar_weekday_thu_short">K</string>
+    <string name="calendar_weekday_fri_short">J</string>
+    <string name="calendar_weekday_sat_short">S</string>
+    <string name="calendar_selected_date_fallback">Tanggal Dipilih</string>
+    <string name="calendar_section_scheduled">KARTU TERJADWAL</string>
+    <string name="calendar_no_subjects_body">Buat subjek terlebih dahulu dari Subjek untuk menjadwalkan kartu.</string>
+    <string name="calendar_none_scheduled">Tidak ada kartu dijadwalkan untuk tanggal ini.</string>
+    <string name="calendar_section_done_on_day">SELESAI PADA HARI INI</string>
+
+    <!-- Dialogs & Forms & Meta Formatting -->
+    <string name="sheet_new_subject_title">Subjek baru</string>
+    <string name="sheet_edit_subject_title">Ubah subjek</string>
+    <string name="sheet_subject_name_hint">Nama subjek (mis. Biologi Sel)</string>
+    <string name="sheet_subject_desc_hint">Deskripsi singkat (opsional)</string>
+    <string name="sheet_subject_color_label">Warna Penanda Indeks</string>
+    <string name="sheet_subject_create_cta">Buat Subjek</string>
+    <string name="sheet_subject_save_cta">Simpan Perubahan</string>
+    <string name="sheet_subject_name_required">Nama subjek wajib diisi</string>
+    <string name="sheet_subject_created_feedback">Subjek dibuat</string>
+    <string name="sheet_subject_updated_feedback">Subjek diperbarui</string>
+    <string name="sheet_subject_color_cd">Pilihan warna %1$d</string>
+    <string name="sheet_subject_color_selected_cd">Pilihan warna %1$d, dipilih</string>
+
+    <string name="sheet_new_card_title">Kartu baru</string>
+    <string name="sheet_edit_card_title">Ubah kartu</string>
+    <string name="sheet_card_subject_label">Subjek</string>
+    <string name="sheet_card_title_hint">Topik atau konsep untuk diingat</string>
+    <string name="sheet_card_notes_hint">Catatan atau tautan referensi (opsional)</string>
+    <string name="sheet_card_schedule_label">Tanggal Jadwal</string>
+    <string name="sheet_card_add_cta">Tambah Kartu</string>
+    <string name="sheet_card_save_cta">Simpan Perubahan</string>
+    <string name="sheet_card_need_subject">Buat subjek terlebih dahulu sebelum menambah kartu.</string>
+    <string name="sheet_card_title_required">Judul kartu wajib diisi</string>
+    <string name="sheet_card_added_feedback">Kartu ditambahkan</string>
+    <string name="sheet_card_updated_feedback">Kartu diperbarui</string>
+
+    <string name="copy_new_card">Kartu baru</string>
+    <string name="copy_reviewed_daily_format">Diulas %1$d× · Harian</string>
+    <string name="copy_every_days_reviewed_format">Setiap %1$d hari · Diulas %2$d×</string>
+    <string name="copy_due_yesterday">Jatuh tempo kemarin</string>
+    <string name="copy_due_on_format">Jatuh tempo %1$s</string>
+    <string name="copy_reviewed_today">Diulas hari ini</string>
+    <string name="copy_next_review_tomorrow">Ulasan berikutnya besok</string>
+    <string name="copy_next_review_today">Ulasan berikutnya hari ini</string>
+    <string name="copy_next_review_on_format">Ulasan berikutnya %1$s</string>
+    <string name="copy_next_review_in_days">Ulasan berikutnya dalam %1$d hari</string>
+    <string name="copy_next_up_one_format">Berikutnya: %1$s · 1 kartu</string>
+    <string name="copy_next_up_many_format">Berikutnya: %1$s · %2$d kartu</string>
+    <string name="copy_card_of_total_cd">Kartu %1$d dari %2$d</string>
+    <string name="copy_no_cards_yet_cd">Belum ada kartu</string>
+    <string name="copy_mastery_stage_cd">Tahap penguasaan %1$d dari 5</string>
+
+    <!-- Remaining Screen / Adapter Java UI Strings (F6) -->
+    <string name="home_empty_box_headline">Kotak kartu Anda kosong.</string>
+    <string name="home_empty_box_sub">Buat sekat subjek untuk mulai mengarsipkan kartu belajar.</string>
+    <string name="home_ready_first_headline">Siap untuk kartu pertama.</string>
+    <string name="home_ready_first_sub">Simpan konsep di salah satu subjek Anda untuk memulai pengulangan berjarak.</string>
+    <string name="home_agenda_empty_first_run">Setelah Anda membuat subjek dan menambahkan kartu, jadwal harian akan muncul di sini.</string>
+    <string name="home_agenda_empty_future_other">Tidak ada lagi jadwal untuk hari ini.</string>
+    <string name="home_agenda_empty_future_none">Tidak ada kartu dijadwalkan untuk hari ini.</string>
+    <string name="home_week_day_reviewed">%1$d diulas</string>
+
+    <string name="subjects_eyebrow_offline">KOTAK KARTU · LURING</string>
+    <string name="subjects_eyebrow_one">KOTAK KARTU · 1 SUBJEK</string>
+    <string name="subjects_eyebrow_many">KOTAK KARTU · %1$d SUBJEK</string>
+    <string name="subject_delete_title">Hapus subjek</string>
+    <string name="subject_delete_confirm_message">Hapus \"%1$s\" beserta seluruh kartunya?</string>
+    <string name="subject_delete_action">Hapus</string>
+    <string name="subject_deleted_feedback">Subjek dihapus</string>
+    <string name="subject_due_badge_format">%1$d jatuh tempo</string>
+    <string name="subject_cards_count_one">1 kartu</string>
+    <string name="subject_cards_count_zero">Belum ada kartu</string>
+    <string name="subject_mastery_pct_format">%1$d%% dikuasai</string>
+
+    <string name="subject_tasks_offline_count">Luring</string>
+    <string name="subject_tasks_sync_paused_count">Sinkronisasi terjeda</string>
+    <string name="card_delete_title">Hapus kartu</string>
+    <string name="card_delete_confirm_message">Hapus \"%1$s\"?</string>
+    <string name="card_status_due">JATUH TEMPO</string>
+    <string name="card_status_overdue">TERLAMBAT</string>
+    <string name="card_status_done">SELESAI</string>
+
+    <string name="review_first_run_no_subjects_sub">Buat sekat subjek terlebih dahulu, lalu tambahkan kartu untuk membangun antrean ulasan harian.</string>
+    <string name="review_first_run_no_cards_sub">Tambahkan kartu belajar pertama untuk memulai ulasan pengulangan berjarak.</string>
+    <string name="review_first_run_add_card">Tambah kartu</string>
+    <string name="review_caught_up_for_date">Semua tuntas untuk %1$s.</string>
+    <string name="review_preview_ready">Siap diulas</string>
+    <string name="review_preview_more_one">+ 1 kartu lagi menunggu di tumpukan ini</string>
+    <string name="review_preview_more_many">+ %1$d kartu lagi menunggu di tumpukan ini</string>
+    <string name="review_estimate_one_card">1 kartu · %1$s</string>
+    <string name="review_estimate_many_cards">%1$d kartu · %2$s</string>
+    <string name="review_estimate_under_one_min">&lt; 1 mnt</string>
+    <string name="review_estimate_mins">~%1$d mnt</string>
+
+    <string name="review_future_locked_msg">Kartu yang dijadwalkan untuk %1$s akan terbuka pada hari tersebut.</string>
+    <string name="review_caught_up_filed_msg">Semua kartu yang dijadwalkan untuk %1$s sudah selesai diulas.</string>
+    <string name="review_start_session_count">Mulai Sesi (%1$d)</string>
+    <string name="review_tap_to_reveal_notes">Ketuk kartu untuk melihat catatan</string>
+    <string name="review_rate_your_recall">NILAI DAYA INGAT ANDA</string>
+
+    <string name="calendar_status_syncing">Menyinkronkan jadwal…</string>
+    <string name="calendar_status_offline">Luring · hubungkan kembali untuk memuat jadwal</string>
+    <string name="calendar_future_one_locked">Pratinjau mendatang · 1 kartu terjadwal (terkunci sampai jatuh tempo)</string>
+    <string name="calendar_future_many_locked">Pratinjau mendatang · %1$d kartu terjadwal (terkunci sampai jatuh tempo)</string>
+    <string name="calendar_today_status_format">Hari ini · %1$d jatuh tempo · %2$d selesai</string>
+    <string name="calendar_past_status_format">Hari lalu · %1$d terlambat · %2$d selesai</string>
+    <string name="calendar_begin_review_count">Mulai ulasan (%1$d)</string>
+    <string name="calendar_done_on_day_count_format">SELESAI HARI INI (%1$d)</string>
+
+    <string name="menu_edit">Ubah</string>
+    <string name="menu_delete">Hapus</string>
+    <string name="menu_edit_card">Ubah kartu</string>
+    <string name="menu_delete_card">Hapus kartu</string>
+    <string name="menu_edit_subject">Ubah subjek</string>
+    <string name="menu_delete_subject">Hapus subjek</string>
+    <string name="card_status_scheduled">DIJADWALKAN</string>
+    <string name="card_status_upcoming">MENDATANG</string>
+    <string name="card_status_due_today">HARI INI</string>
+    <string name="common_cancel">Batal</string>
+    <string name="common_retry">Coba lagi</string>
+    <string name="home_offline_no_data_body">Hubungkan kembali untuk memuat kotak kartu dan jadwal ulasan Anda.</string>
+    <string name="home_offline_cached_body">Menampilkan kartu tersimpan. Perubahan akan disinkronkan saat terhubung kembali.</string>
+    <string name="home_sync_error_title">Tidak dapat menyinkronkan saat ini</string>
+    <string name="home_streak_cd_one">Streak 1 hari</string>
+    <string name="home_streak_cd_many">Streak %1$d hari</string>
+    <string name="home_cards_reviewed_one">1 kartu diulas hari ini</string>
+    <string name="home_cards_reviewed_many">%1$d kartu diulas hari ini</string>
+    <string name="home_done_count_format">Selesai (%1$d)</string>
+    <string name="home_done_expanded_cd">%1$s, terbuka, ketuk untuk menutup</string>
+    <string name="home_done_collapsed_cd">%1$s, tertutup, ketuk untuk membuka</string>
+    <string name="home_completed_card_fallback">Kartu Selesai</string>
+    <string name="card_reviewed_fallback">DIULAS</string>
+    <string name="subjects_offline_no_data_body">Hubungkan kembali untuk memuat subjek dan kartu belajar Anda.</string>
+    <string name="subjects_offline_cached_body">Menampilkan subjek tersimpan. Perubahan akan disinkronkan saat terhubung kembali.</string>
+    <string name="subjects_sync_error_title">Tidak dapat menyinkronkan subjek</string>
+    <string name="review_offline_cached_body">Menampilkan kartu tersimpan. Ulasan yang diselesaikan secara luring akan disinkronkan setelah terhubung kembali.</string>
+    <string name="review_sync_error_title">Tidak dapat menyinkronkan antrean ulasan</string>
+    <string name="review_start_session_one">Mulai Sesi (1 Kartu)</string>
+    <string name="review_start_session_many">Mulai Sesi (%1$d Kartu)</string>
+    <string name="review_summary_stats_one">1 kartu · %1$d%% teringat</string>
+    <string name="review_summary_stats_many">%1$d kartu · %2$d%% teringat</string>
+    <string name="subject_tasks_sync_error_title">Tidak dapat memuat kartu</string>
+    <string name="calendar_cell_today_suffix">, hari ini</string>
+    <string name="calendar_cell_selected_suffix">, dipilih</string>
+    <string name="calendar_cell_one_scheduled">, 1 kartu dijadwalkan</string>
+    <string name="calendar_cell_many_scheduled">, %1$d kartu dijadwalkan</string>
+    <string name="calendar_cell_has_completed">, ada ulasan selesai</string>
+    <string name="calendar_reviewed_card_fallback">Kartu diulas</string>
+    <string name="csv_error_open_output">Tidak dapat membuka berkas tujuan.</string>
+    <string name="csv_error_write_failed">Gagal menulis berkas.</string>
+    <string name="csv_error_open_input">Tidak dapat membuka berkas terpilih.</string>
+    <string name="csv_error_read_failed">Gagal membaca berkas.</string>
+    <string name="sync_still_offline_feedback">Masih luring. Periksa koneksi Anda lalu coba lagi.</string>
+    <string name="sync_error_offline_cards">Anda sedang luring. Hubungkan kembali untuk menyinkronkan kartu.</string>
+    <string name="sync_error_session_expired">Sesi Anda berakhir. Masuk kembali untuk memuat kartu Anda.</string>
+    <string name="sync_error_permission">Kami tidak dapat memverifikasi akses ke subjek ini. Coba lagi sebentar.</string>
+    <string name="sync_error_unreachable">Tidak dapat menjangkau server. Periksa koneksi Anda lalu coba lagi.</string>
+    <string name="sync_error_generic_cards">Tidak dapat memuat kartu saat ini. Periksa koneksi Anda lalu coba lagi.</string>
+
+    <!-- Impor Dokumen Aman (S1) -->
+    <string name="doc_upload_lecture_cta">Unggah File (.pdf, .pptx, .docx, .md, .txt)</string>
+    <string name="doc_upload_card_notes_cta">Impor dari file (.pdf, .pptx, .docx, .md, .txt)</string>
+    <string name="doc_reading_status">Membaca dokumen secara aman…</string>
+    <string name="doc_loaded_badge">Dimuat: %1$s (%2$d karakter)</string>
+    <string name="doc_loaded_truncated">%1$s dimuat (dipotong menjadi %2$d karakter).</string>
+    <string name="doc_err_unsupported">Format file tidak didukung. Pilih .pdf, .pptx, .docx, .md, atau .txt.</string>
+    <string name="doc_err_too_large">Ukuran file melebihi batas aman 10 MiB.</string>
+    <string name="doc_err_invalid_signature">Isi file tidak sesuai dengan format dokumen yang dinyatakan.</string>
+    <string name="doc_err_unsafe_archive">Dokumen ditolak karena melebihi batas keamanan dekompresi arsip.</string>
+    <string name="doc_err_encrypted_pdf">PDF yang dilindungi kata sandi belum didukung.</string>
+    <string name="doc_err_no_text">Tidak ditemukan teks yang dapat dipilih di file ini (PDF hasil pindai memerlukan teks).</string>
+    <string name="doc_err_parse_failed">Tidak dapat membaca dokumen ini. Coba file lain atau tempel teks secara langsung.</string>
+
+    <!-- Foto Multimodal & PDF Hasil Pindai ke Kartu (S2) -->
+    <string name="notes_upload_file_short">Unggah File</string>
+    <string name="notes_attach_photo_cta">Foto Catatan</string>
+    <string name="notes_photo_processing">Menyiapkan foto secara aman…</string>
+    <string name="notes_photo_attached_meta">%1$s · %2$d KB (EXIF dihapus)</string>
+    <string name="notes_photo_remove_cd">Hapus foto terlampir</string>
+    <string name="notes_photo_privacy_hint">Foto diperkecil di perangkat (EXIF dihapus), dikirim hanya untuk membuat draf kartu, dan tidak disimpan di server kami.</string>
+    <string name="notes_scanned_pdf_attached">PDF hasil pindai terdeteksi — Halaman 1 dilampirkan sebagai gambar untuk AI.</string>
+    <string name="notes_photo_err_failed">Tidak dapat memproses gambar ini. Coba foto JPEG/PNG yang lebih jelas.</string>
+
+    <!-- Pembacaan Kartu Text-to-Speech (S3) -->
+    <string name="review_speak_card_cd">Bacakan kartu dengan suara</string>
+    <string name="review_stop_speak_cd">Hentikan pembacaan suara</string>
+    <string name="review_tts_unavailable">Mesin suara Text-to-Speech tidak tersedia di perangkat ini.</string>
+
+    <!-- Gambar Kartu Privat di Perangkat (S4) -->
+    <string name="card_image_attach_cta">Lampirkan Gambar Kartu</string>
+    <string name="card_image_change_cta">Ganti Gambar Kartu</string>
+    <string name="card_image_local_hint">Disimpan privat di perangkat ini (EXIF dihapus)</string>
+    <string name="card_image_remove_cd">Hapus gambar kartu</string>
+    <string name="card_image_photo_cd">Ilustrasi gambar kartu belajar</string>
+    <string name="card_image_preparing">Menyiapkan gambar…</string>
+    <string name="card_image_ready_feedback">Gambar kartu dilampirkan.</string>
+    <string name="card_image_err_failed">Tidak dapat melampirkan gambar ini. Pilih gambar JPEG, PNG, atau WebP yang valid.</string>
+    <string name="widget_due_label">Kartu Jatuh Tempo</string>
+    <string name="widget_due_description">Menampilkan jumlah kartu hari ini dan streak belajarmu tanpa membuka aplikasi.</string>
+    <string name="widget_due_one">1 kartu jatuh tempo hari ini</string>
+    <string name="widget_due_many">%1$d kartu jatuh tempo hari ini</string>
+    <string name="widget_caught_up">Semua kartu hari ini selesai</string>
+    <string name="widget_signed_out_title">Masuk untuk sinkronisasi kartu</string>
+    <string name="widget_signed_out_sub">Ketuk untuk membuka Active Repetition</string>
+    <string name="widget_streak_pill">%1$d hari streak</string>
+    <string name="widget_overdue_suffix">%1$d terlambat</string>
+    <string name="widget_cta_review">Ulas</string>
+    <string name="widget_cta_open">Buka</string>
+    <string name="widget_tap_open_hint">Active Recall · Data lokal perangkat</string>
+</resources>

@@ -148,6 +148,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         txtDueHeadline = view.findViewById(R.id.txtDueHeadline);
         txtOverdueSubline = view.findViewById(R.id.txtOverdueSubline);
         progressArcView = view.findViewById(R.id.viewDailyProgressArc);
+        progressArcView.setOnDarkHero(true);
         btnHeroStartReview = view.findViewById(R.id.btnHeroStartReview);
         containerWeekStrip = view.findViewById(R.id.containerWeekStrip);
         txtAgendaTitle = view.findViewById(R.id.txtAgendaTitle);
@@ -178,6 +179,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         btnStatusRetry.setOnClickListener(v -> handleRetry());
 
         btnHeroStartReview.setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             MainActivity host = host();
             if (host == null) return;
             if (heroAction == HERO_ACTION_CREATE_SUBJECT) {
@@ -194,6 +196,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         });
 
         view.findViewById(R.id.btnOpenFullCalendar).setOnClickListener(v -> {
+            TactileFeedback.playTap(v);
             Intent intent = new Intent(requireContext(), CalendarActivity.class);
             MainActivity host = host();
             if (host != null) {
@@ -203,6 +206,17 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             }
             startActivity(intent);
         });
+
+        View cardStats = view.findViewById(R.id.cardHomeStatistics);
+        if (cardStats != null) {
+            cardStats.setClipToOutline(true);
+            cardStats.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
+                startActivity(new Intent(requireContext(), StatisticsActivity.class));
+            });
+        }
+        TactileFeedback.attachPressSpring(btnHeroStartReview, cardStats, layoutStreakBadge);
+        TactileFeedback.animateStaggeredEntrance(cardHero, layoutWeekStrip, cardStats);
 
         view.findViewById(R.id.btnAgendaAddTask).setOnClickListener(v -> {
             MainActivity host = host();
@@ -359,17 +373,23 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         MainActivity host = host();
         if (host == null) return;
 
-        txtTodayDate.setText(DateUtils.formatDisplayDate(todayStr).toUpperCase(Locale.US));
+        txtTodayDate.setText(HumanCopyFormatter.formatDisplayDate(requireContext(), todayStr)
+                .toUpperCase(HumanCopyFormatter.activeDisplayLocale(requireContext())));
         String name = host.getDisplayName();
-        String safeName = (name != null && !name.isEmpty()) ? name : "Learner";
-        txtGreetingLine.setText(DateUtils.greetingPrefix() + " " + safeName);
+        String safeName = (name != null && !name.isEmpty()) ? name : getString(R.string.common_learner);
+        txtGreetingLine.setText(getString(
+                R.string.home_greeting_format,
+                HumanCopyFormatter.formatGreetingPrefix(requireContext()),
+                safeName));
 
         int streak = StreakCalculator.calculateCurrentStreak(host.getAllReviewDates(), todayStr);
         if (streak > 0) {
             layoutStreakBadge.setVisibility(View.VISIBLE);
             txtStreakCount.setText(String.valueOf(streak));
-            txtStreakSuffix.setText("day streak");
-            layoutStreakBadge.setContentDescription(streak + (streak == 1 ? " day streak" : " days streak"));
+            txtStreakSuffix.setText(R.string.home_streak_unit);
+            layoutStreakBadge.setContentDescription(streak == 1
+                    ? getString(R.string.home_streak_cd_one)
+                    : getString(R.string.home_streak_cd_many, streak));
         } else {
             layoutStreakBadge.setVisibility(View.GONE);
         }
@@ -383,9 +403,9 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             layoutLoading.setVisibility(View.GONE);
             showStatusBanner(
                     false,
-                    "You're offline",
-                    "Reconnect to load your card box and review schedule.",
-                    "Try again");
+                    getString(R.string.stats_offline_title),
+                    getString(R.string.home_offline_no_data_body),
+                    getString(R.string.common_try_again));
             cardHero.setVisibility(View.GONE);
             layoutWeekStrip.setVisibility(View.GONE);
             layoutAgendaSection.setVisibility(View.GONE);
@@ -408,9 +428,9 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         if (activeError != null) {
             showStatusBanner(
                     true,
-                    "Couldn't sync right now",
+                    getString(R.string.home_sync_error_title),
                     friendlySyncError(activeError, offline),
-                    "Try again");
+                    getString(R.string.common_try_again));
             if (!hasAnyData) {
                 cardHero.setVisibility(View.GONE);
                 layoutWeekStrip.setVisibility(View.GONE);
@@ -420,9 +440,9 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         } else if (offline) {
             showStatusBanner(
                     false,
-                    "You're offline",
-                    "Showing saved cards. Changes will sync when you reconnect.",
-                    "Retry");
+                    getString(R.string.stats_offline_title),
+                    getString(R.string.home_offline_cached_body),
+                    getString(R.string.common_retry));
         } else {
             layoutStatusBanner.setVisibility(View.GONE);
         }
@@ -464,13 +484,13 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             progressArcView.setVisibility(View.GONE);
             imgHeroCaughtUpGlyph.setVisibility(View.VISIBLE);
             imgHeroCaughtUpGlyph.setImageResource(R.drawable.ic_card_box);
-            imgHeroCaughtUpGlyph.setContentDescription("Empty card box");
-            txtDueHeadline.setText("Your card box is empty.");
+            imgHeroCaughtUpGlyph.setContentDescription(getString(R.string.home_hero_empty_box_cd));
+            txtDueHeadline.setText(R.string.home_empty_box_headline);
             txtOverdueSubline.setVisibility(View.VISIBLE);
-            txtOverdueSubline.setTextColor(ThemeColors.resolve(requireContext(), R.attr.arTextSecondary));
-            txtOverdueSubline.setText("Create a subject divider to start filing study cards.");
+            txtOverdueSubline.setTextColor(Color.parseColor("#D6D2CB"));
+            txtOverdueSubline.setText(R.string.home_empty_box_sub);
             btnHeroStartReview.setVisibility(View.VISIBLE);
-            btnHeroStartReview.setText("Create first subject");
+            btnHeroStartReview.setText(R.string.common_create_first_subject);
             return;
         }
 
@@ -481,19 +501,20 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             progressArcView.setVisibility(View.GONE);
             imgHeroCaughtUpGlyph.setVisibility(View.VISIBLE);
             imgHeroCaughtUpGlyph.setImageResource(R.drawable.ic_card_box);
-            imgHeroCaughtUpGlyph.setContentDescription("No study cards yet");
-            txtDueHeadline.setText("Ready for your first card.");
+            imgHeroCaughtUpGlyph.setContentDescription(getString(R.string.home_hero_no_cards_cd));
+            txtDueHeadline.setText(R.string.home_ready_first_headline);
             txtOverdueSubline.setVisibility(View.VISIBLE);
-            txtOverdueSubline.setTextColor(ThemeColors.resolve(requireContext(), R.attr.arTextSecondary));
-            txtOverdueSubline.setText("File a concept under one of your subjects to begin spaced repetition.");
+            txtOverdueSubline.setTextColor(Color.parseColor("#D6D2CB"));
+            txtOverdueSubline.setText(R.string.home_ready_first_sub);
             btnHeroStartReview.setVisibility(View.VISIBLE);
-            btnHeroStartReview.setText("Add your first card");
+            btnHeroStartReview.setText(R.string.home_cta_add_first_card);
             return;
         }
 
         HomeDailyProgress progress = computeDailyProgress(allTasks);
         if (progress.isRingVisible()) {
             progressArcView.setVisibility(View.VISIBLE);
+            progressArcView.setOnDarkHero(true);
             progressArcView.setProgress(progress);
         } else {
             progressArcView.setVisibility(View.GONE);
@@ -507,30 +528,33 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             txtDueBigNumber.setVisibility(View.VISIBLE);
             imgHeroCaughtUpGlyph.setVisibility(View.GONE);
             txtDueBigNumber.setText(progress.getHeroBigNumber());
-            txtDueBigNumber.setTextColor(ThemeColors.resolve(
-                    requireContext(),
-                    progress.isOverdueOnly() ? R.attr.arAccent : R.attr.arTextPrimary));
-            txtDueHeadline.setText(progress.getHeroHeadline());
+            txtDueBigNumber.setTextColor(progress.isOverdueOnly()
+                    ? Color.parseColor("#F5B971")
+                    : Color.WHITE);
+            txtDueHeadline.setText(progress.getHeroHeadline(requireContext()));
             txtOverdueSubline.setVisibility(View.GONE);
             btnHeroStartReview.setVisibility(View.VISIBLE);
-            btnHeroStartReview.setText(progress.getHeroCtaLabel());
+            btnHeroStartReview.setText(progress.getHeroCtaLabel(requireContext()));
         } else {
             heroAction = HERO_ACTION_REVIEW;
             txtDueBigNumber.setVisibility(View.GONE);
             imgHeroCaughtUpGlyph.setVisibility(View.VISIBLE);
             imgHeroCaughtUpGlyph.setImageResource(R.drawable.ic_caught_up);
-            imgHeroCaughtUpGlyph.setContentDescription("All caught up");
-            txtDueHeadline.setText(progress.getHeroHeadline());
+            imgHeroCaughtUpGlyph.setContentDescription(getString(R.string.home_hero_caught_up_cd));
+            txtDueHeadline.setText(progress.getHeroHeadline(requireContext()));
             if (progress.done > 0) {
                 txtOverdueSubline.setVisibility(View.VISIBLE);
-                txtOverdueSubline.setTextColor(ThemeColors.resolve(requireContext(), R.attr.arTextSecondary));
-                txtOverdueSubline.setText(progress.done + (progress.done == 1 ? " card reviewed today" : " cards reviewed today"));
+                txtOverdueSubline.setTextColor(Color.parseColor("#D6D2CB"));
+                txtOverdueSubline.setText(progress.done == 1
+                        ? getString(R.string.home_cards_reviewed_one)
+                        : getString(R.string.home_cards_reviewed_many, progress.done));
             } else {
                 StreakCalculator.NextUpcoming next = StreakCalculator.findNextUpcoming(allTasks, todayStr);
                 if (next != null) {
                     txtOverdueSubline.setVisibility(View.VISIBLE);
-                    txtOverdueSubline.setTextColor(ThemeColors.resolve(requireContext(), R.attr.arTextSecondary));
-                    txtOverdueSubline.setText(HumanCopyFormatter.formatNextDueProse(next.date, next.count, todayStr));
+                    txtOverdueSubline.setTextColor(Color.parseColor("#D6D2CB"));
+                    txtOverdueSubline.setText(HumanCopyFormatter.formatNextDueProse(
+                            requireContext(), next.date, next.count, todayStr));
                 } else {
                     txtOverdueSubline.setVisibility(View.GONE);
                 }
@@ -581,9 +605,9 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             cell.setPadding((int) (2 * d), (int) (8 * d), (int) (2 * d), (int) (8 * d));
 
             GradientDrawable bg = new GradientDrawable();
-            bg.setCornerRadius(12 * d);
+            bg.setCornerRadius(14 * d);
             if (isSelected) {
-                bg.setColor(ink);
+                bg.setColor(primary);
             } else if (isToday) {
                 bg.setColor(surface);
                 bg.setStroke((int) (1.5f * d), primary);
@@ -593,11 +617,12 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             cell.setBackground(bg);
 
             TextView tvDow = new TextView(requireContext());
-            tvDow.setText(DateUtils.shortDayLabel(day).toUpperCase(Locale.US));
+            tvDow.setText(HumanCopyFormatter.formatShortWeekday(requireContext(), day)
+                    .toUpperCase(HumanCopyFormatter.activeDisplayLocale(requireContext())));
             tvDow.setTextSize(10f);
             tvDow.setGravity(Gravity.CENTER);
             if (sansMed != null) tvDow.setTypeface(sansMed);
-            tvDow.setTextColor(isSelected ? onInkMuted : secondary);
+            tvDow.setTextColor(isSelected ? 0xD9FFFFFF : secondary);
             cell.addView(tvDow);
 
             TextView tvNum = new TextView(requireContext());
@@ -606,14 +631,14 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             if (mono != null) tvNum.setTypeface(mono);
             tvNum.setGravity(Gravity.CENTER);
             tvNum.setPadding(0, (int) (3 * d), 0, (int) (5 * d));
-            tvNum.setTextColor(isSelected ? onInk : ink);
+            tvNum.setTextColor(isSelected ? Color.WHITE : ink);
             cell.addView(tvNum);
 
             Set<String> dotColors = new LinkedHashSet<>();
             for (StudyTask t : tasks) {
                 if (day.equals(t.getNextReview())) {
                     Subject s = subjectMap.get(t.getSubjectId());
-                    dotColors.add(s != null ? s.getColor() : "#C07F5A");
+                    dotColors.add(s != null ? s.getColor() : "#FF6432");
                     if (dotColors.size() >= 3) break;
                 }
             }
@@ -626,7 +651,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
                 View dot = new View(requireContext());
                 GradientDrawable dotBg = new GradientDrawable();
                 dotBg.setShape(GradientDrawable.OVAL);
-                dotBg.setColor(isSelected ? onInk : ColorUtils.resolveAccentColor(requireContext(), hex, primary));
+                dotBg.setColor(isSelected ? Color.WHITE : ColorUtils.resolveAccentColor(requireContext(), hex, primary));
                 dot.setBackground(dotBg);
                 LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams((int) (5 * d), (int) (5 * d));
                 dLp.setMargins((int) (1.5f * d), 0, (int) (1.5f * d), 0);
@@ -635,6 +660,7 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             cell.addView(dotsRow);
 
             cell.setOnClickListener(v -> {
+                TactileFeedback.playTap(v);
                 selectedDate = day;
                 doneExpanded = false;
                 attachSelectedDayLogsListener();
@@ -657,9 +683,10 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         boolean isFuture = selectedDate.compareTo(todayStr) > 0;
 
         if (isTodaySelected) {
-            txtAgendaTitle.setText("DUE TODAY");
+            txtAgendaTitle.setText(R.string.home_section_due_today);
         } else {
-            txtAgendaTitle.setText(HumanCopyFormatter.formatShortDate(selectedDate, todayStr).toUpperCase(Locale.US));
+            txtAgendaTitle.setText(HumanCopyFormatter.formatShortDate(requireContext(), selectedDate, todayStr)
+                    .toUpperCase(HumanCopyFormatter.activeDisplayLocale(requireContext())));
         }
 
         List<LedgerRowAdapter.RowItem> dueRows = new ArrayList<>();
@@ -668,17 +695,19 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         for (StudyTask task : host.getAllTasks()) {
             if (!selectedDate.equals(task.getNextReview())) continue;
             Subject sub = subjectMap.get(task.getSubjectId());
-            String statusLabel = isFuture ? "UPCOMING" : (isTodaySelected ? "DUE" : "OVERDUE");
+            String statusLabel = isFuture ? getString(R.string.card_status_upcoming)
+                    : (isTodaySelected ? getString(R.string.card_status_due)
+                    : getString(R.string.card_status_overdue));
             int statusColor = isFuture ? R.attr.arTextMuted
                     : (isTodaySelected ? R.attr.arPrimaryText : R.attr.arAccent);
             dueRows.add(new LedgerRowAdapter.RowItem(
-                    sub != null ? sub.getTitle() : "SUBJECT",
+                    sub != null ? sub.getTitle() : getString(R.string.sheet_card_subject_label),
                     sub != null ? sub.getColor() : "#C07F5A",
                     statusLabel,
                     statusColor,
                     task.getTitle(),
                     task.getNotes(),
-                    HumanCopyFormatter.formatTaskMeta(task),
+                    HumanCopyFormatter.formatTaskMeta(requireContext(), task),
                     null,
                     false
             ));
@@ -689,13 +718,15 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         for (ReviewLog log : activeLogs) {
             Subject sub = subjectMap.get(log.getSubjectId());
             doneRows.add(new LedgerRowAdapter.RowItem(
-                    sub != null ? sub.getTitle() : "REVIEWED",
+                    sub != null ? sub.getTitle() : getString(R.string.card_reviewed_fallback),
                     sub != null ? sub.getColor() : "#8C6B5A",
-                    Sm2Algorithm.qualityLabel(log.getQuality()),
+                    HumanCopyFormatter.formatQualityLabel(requireContext(), log.getQuality()),
                     R.attr.arCompletedFg,
-                    log.getTaskTitle() != null ? log.getTaskTitle() : "Completed Card",
+                    log.getTaskTitle() != null
+                            ? log.getTaskTitle()
+                            : getString(R.string.home_completed_card_fallback),
                     null,
-                    HumanCopyFormatter.formatCompletedMeta(log, todayStr),
+                    HumanCopyFormatter.formatCompletedMeta(requireContext(), log, todayStr),
                     null,
                     true
             ));
@@ -707,14 +738,14 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
         if (dueRows.isEmpty()) {
             txtAgendaEmpty.setVisibility(View.VISIBLE);
             if (host.getSubjects().isEmpty() && host.getAllTasks().isEmpty()) {
-                txtAgendaEmpty.setText("Once you create a subject and add cards, your daily schedule appears here.");
+                txtAgendaEmpty.setText(R.string.home_agenda_empty_first_run);
             } else if (isTodaySelected) {
                 HomeDailyProgress progress = computeDailyProgress(host.getAllTasks());
-                txtAgendaEmpty.setText(progress.getEmptyDueTodayMessage());
+                txtAgendaEmpty.setText(progress.getEmptyDueTodayMessage(requireContext()));
             } else if (!doneRows.isEmpty()) {
-                txtAgendaEmpty.setText("Nothing else scheduled for this day.");
+                txtAgendaEmpty.setText(R.string.home_agenda_empty_future_other);
             } else {
-                txtAgendaEmpty.setText("No cards scheduled for this day.");
+                txtAgendaEmpty.setText(R.string.home_agenda_empty_future_none);
             }
         } else {
             txtAgendaEmpty.setVisibility(View.GONE);
@@ -724,8 +755,9 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
             layoutDoneSection.setVisibility(View.GONE);
         } else {
             layoutDoneSection.setVisibility(View.VISIBLE);
-            String prefix = isTodaySelected ? "Done today (" : "Done (";
-            txtDoneToggleLabel.setText(prefix + doneRows.size() + ")");
+            txtDoneToggleLabel.setText(isTodaySelected
+                    ? getString(R.string.home_done_today_format, doneRows.size())
+                    : getString(R.string.home_done_count_format, doneRows.size()));
             applyDoneDrawerState();
         }
     }
@@ -733,8 +765,9 @@ public class HomeFragment extends Fragment implements MainActivity.TabRefreshabl
     private void applyDoneDrawerState() {
         recyclerDone.setVisibility(doneExpanded ? View.VISIBLE : View.GONE);
         imgDoneChevron.setRotation(doneExpanded ? 180f : 0f);
-        layoutDoneToggle.setContentDescription(
-                txtDoneToggleLabel.getText() + ", " + (doneExpanded ? "expanded, tap to collapse" : "collapsed, tap to expand"));
+        layoutDoneToggle.setContentDescription(getString(
+                doneExpanded ? R.string.home_done_expanded_cd : R.string.home_done_collapsed_cd,
+                txtDoneToggleLabel.getText()));
     }
 
     private static boolean isDeviceOffline(@Nullable Context context) {

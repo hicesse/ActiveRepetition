@@ -70,15 +70,17 @@ public class DailyReminderReceiver extends BroadcastReceiver {
         PendingIntent contentIntent = PendingIntent.getActivity(context, 3001, openIntent, flags);
 
         String body;
-        if (dueCount > 0) {
-            body = "You have " + dueCount + " study " + (dueCount == 1 ? "task" : "tasks") + " ready for active recall.";
+        if (dueCount == 1) {
+            body = context.getString(R.string.reminder_notif_body_single);
+        } else if (dueCount > 1) {
+            body = context.getString(R.string.reminder_notif_body_plural, dueCount);
         } else {
-            body = "Time for your daily Active Repetition check-in.";
+            body = context.getString(R.string.reminder_notif_body_generic);
         }
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, ReminderScheduler.CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle("Active Repetition")
+                .setContentTitle(context.getString(R.string.app_name))
                 .setContentText(body)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)

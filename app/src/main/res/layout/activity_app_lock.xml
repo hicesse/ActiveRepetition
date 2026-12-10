@@ -5,8 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/arBg"
-    android:clipChildren="false"
-    android:clipToPadding="false"
+    android:clipChildren="true"
+    android:clipToPadding="true"
     android:fillViewport="true"
     android:overScrollMode="ifContentScrolls"
     android:scrollbars="none">
@@ -15,34 +15,82 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:clipChildren="false"
-        android:clipToPadding="false"
+        android:clipChildren="true"
+        android:clipToPadding="true"
         android:paddingStart="@dimen/space_screen_h"
         android:paddingEnd="@dimen/space_screen_h"
         android:paddingTop="@dimen/space_xl"
         android:paddingBottom="@dimen/space_xl">
 
-        <!-- Card Catalog Masthead -->
-        <LinearLayout
-            android:layout_width="wrap_content"
+        <!-- Tactile Editorial Masthead + Sculptural Hero Banner -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            app:cardCornerRadius="32dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
 
-            <ImageView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:src="@mipmap/ic_launcher"
-                android:contentDescription="@null"
-                android:importantForAccessibility="no" />
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="144dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_sm"
-                android:textAppearance="@style/TextAppearance.AR.Label"
-                android:text="@string/auth_brand_label" />
-        </LinearLayout>
+                <ImageView
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/img_review_sculpture"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:background="@drawable/bg_hero_photo_scrim"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:orientation="vertical"
+                    android:gravity="bottom"
+                    android:padding="@dimen/space_lg"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_brand_logo"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_sm"
+                            android:textAppearance="@style/TextAppearance.AR.Label"
+                            android:textColor="#FFFFFF"
+                            android:text="@string/auth_brand_label" />
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:id="@+id/txtAppLockHeadline"
@@ -62,16 +110,16 @@
             android:textAppearance="@style/TextAppearance.AR.Body"
             android:text="@string/app_lock_subtitle" />
 
-        <!-- Paper Index Card Unlock Container -->
+        <!-- Tactile Taupe Unlock Panel -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xl"
             android:orientation="vertical"
-            android:background="@drawable/bg_index_card"
-            android:elevation="@dimen/card_elevation"
-            android:clipChildren="false"
-            android:clipToPadding="false">
+            android:background="@drawable/bg_taupe_card"
+            android:elevation="0dp"
+            android:clipChildren="true"
+            android:clipToPadding="true">
 
             <TextView
                 android:layout_width="match_parent"
@@ -86,8 +134,7 @@
 
             <View
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/divider_thickness"
-                android:background="?attr/arCardRule" />
+                android:layout_height="4dp" />
 
             <LinearLayout
                 android:layout_width="match_parent"

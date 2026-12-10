@@ -6,9 +6,10 @@ import androidx.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Pure guards and batch-chunking utilities for Google-only account deletion.
+ * Pure guards and batch-chunking utilities for Google account deletion.
  */
 public final class AccountDeletionGuard {
 
@@ -17,18 +18,20 @@ public final class AccountDeletionGuard {
     private AccountDeletionGuard() {}
 
     /**
-     * Returns true iff both emails are valid @gmail.com addresses and match case-insensitively
-     * after trimming whitespace.
+     * Returns true iff both emails are valid, non-disposable Google addresses and match
+     * case-insensitively ({@link Locale#US}) after trimming whitespace.
      */
     public static boolean isSameAccountEmail(
             @Nullable String currentEmail,
             @Nullable String chosenEmail
     ) {
-        if (!GmailValidator.isAllowedGmail(currentEmail)
-                || !GmailValidator.isAllowedGmail(chosenEmail)) {
+        if (!GmailValidator.isAllowedGoogleEmail(currentEmail)
+                || !GmailValidator.isAllowedGoogleEmail(chosenEmail)) {
             return false;
         }
-        return currentEmail.trim().equalsIgnoreCase(chosenEmail.trim());
+        String left = currentEmail.trim().toLowerCase(Locale.US);
+        String right = chosenEmail.trim().toLowerCase(Locale.US);
+        return left.equals(right);
     }
 
     /**

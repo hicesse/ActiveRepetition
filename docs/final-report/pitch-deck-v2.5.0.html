@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Active Repetition v2.5.0 — Final Project Presentation</title>
+<style>
+  :root {
+    --bg: #160D02;
+    --bg-elev: #251705;
+    --card: #2E1D07;
+    --card-soft: rgba(46, 29, 7, 0.72);
+    --border: rgba(255, 168, 0, 0.22);
+    --border-strong: rgba(255, 168, 0, 0.48);
+    --ink: #FFF3DE;
+    --ink-muted: #D2B892;
+    --accent: #FFA800;
+    --accent-2: #D97E4A;
+    --accent-soft: rgba(255, 168, 0, 0.14);
+    --mint: #4ADE80;
+    --mint-soft: rgba(74, 222, 128, 0.15);
+    --coral: #FB7185;
+    --sky: #38BDF8;
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    --font-display: Georgia, "Times New Roman", serif;
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  [data-theme="light"] {
+    --bg: #FDF4EA;
+    --bg-elev: #F6E8D7;
+    --card: #FFFBF5;
+    --card-soft: rgba(255, 251, 245, 0.88);
+    --border: rgba(140, 82, 48, 0.18);
+    --border-strong: rgba(192, 127, 90, 0.45);
+    --ink: #1F1301;
+    --ink-muted: #6C5237;
+    --accent: #C07F5A;
+    --accent-2: #A2572C;
+    --accent-soft: rgba(192, 127, 90, 0.14);
+    --mint: #15803D;
+    --mint-soft: rgba(21, 128, 61, 0.12);
+    --coral: #BE123C;
+    --sky: #0369A1;
+    --shadow: 0 18px 45px rgba(84, 48, 18, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--font-sans);
+    transition: background 0.35s ease, color 0.35s ease;
+  }
+
+  /* Ambient glowing backdrop orbs */
+  .bg-orb {
+    position: fixed; border-radius: 50%; filter: blur(95px); pointer-events: none; z-index: 0;
+    opacity: 0.28; animation: floatOrb 16s ease-in-out infinite alternate;
+  }
+  .bg-orb.o1 { width: 520px; height: 520px; background: var(--accent); top: -160px; right: -120px; }
+  .bg-orb.o2 { width: 420px; height: 420px; background: var(--accent-2); bottom: -150px; left: -100px; animation-delay: -6s; }
+  @keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-28px, 24px) scale(1.08); }
+  }
+
+  /* Top progress & HUD */
+  .progress-track {
+    position: fixed; top: 0; left: 0; right: 0; height: 4px; background: var(--border); z-index: 50;
+  }
+  .progress-fill {
+    height: 100%; width: 7%; background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hud {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 50;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card-soft); backdrop-filter: blur(14px);
+    border: 1px solid var(--border-strong); border-radius: 999px;
+    padding: 6px 14px; box-shadow: var(--shadow); font-size: 13px;
+  }
+  .hud button {
+    background: var(--accent-soft); color: var(--ink); border: 1px solid var(--border);
+    padding: 5px 11px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 12px;
+    transition: all 0.2s ease;
+  }
+  .hud button:hover { background: var(--accent); color: #1F1301; border-color: var(--accent); }
+  .hud .counter { font-family: var(--font-mono); color: var(--ink-muted); min-width: 58px; text-align: center; }
+
+  /* Deck stage */
+  .deck {
+    position: relative; width: 100vw; height: 100vh; z-index: 1;
+    display: flex; align-items: center; justify-content: center; perspective: 1600px;
+  }
+  .slide {
+    position: absolute; width: min(1240px, 94vw); height: min(690px, 86vh);
+    background: var(--card-soft); backdrop-filter: blur(18px);
+    border: 1px solid var(--border); border-radius: 24px; box-shadow: var(--shadow);
+    padding: 36px 44px; display: flex; flex-direction: column; justify-content: space-between;
+    opacity: 0; pointer-events: none;
+    transform: translate3d(40px, 0, -60px) scale(0.96);
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+  }
+  .slide.active {
+    opacity: 1; pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  .slide.prev {
+    opacity: 0; transform: translate3d(-40px, 0, -60px) scale(0.96);
+  }
+
+  /* Slide Header */
+  .slide-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono);
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--accent); background: var(--accent-soft); padding: 4px 10px;
+    border-radius: 999px; border: 1px solid var(--border);
+  }
+  .pill-badge {
+    font-family: var(--font-mono); font-size: 11px; padding: 4px 10px;
+    border-radius: 999px; border: 1px solid var(--border); color: var(--ink-muted);
+  }
+  .pill-mint { color: var(--mint); background: var(--mint-soft); border-color: rgba(74, 222, 128, 0.35); }
+  h1, h2 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+  h1 { font-size: clamp(32px, 4vw, 48px); }
+  h2 { font-size: clamp(24px, 2.7vw, 34px); margin-bottom: 6px; }
+  .lead { color: var(--ink-muted); font-size: 15px; line-height: 1.45; }
+
+  /* Grids & cards */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; flex: 1; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; flex: 1; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .grid-7-5 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; flex: 1; align-items: stretch; }
+  .grid-5-7 { display: grid; grid-template-columns: 1fr 1.35fr; gap: 22px; flex: 1; align-items: stretch; }
+
+  .card {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px 20px; display: flex; flex-direction: column; justify-content: center;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+  .card h3 { font-size: 16px; margin-bottom: 6px; color: var(--accent); font-weight: 700; }
+  .card p, .card li { font-size: 13.5px; line-height: 1.45; color: var(--ink-muted); }
+  .card ul { padding-left: 18px; }
+  .card li { margin-bottom: 4px; }
+  .stat-num { font-family: var(--font-mono); font-size: 28px; font-weight: 800; color: var(--ink); }
+  .stat-lbl { font-size: 12px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* Staggered entry animation */
+  .slide.active .anim-up { animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .slide.active .d1 { animation-delay: 0.05s; }
+  .slide.active .d2 { animation-delay: 0.14s; }
+  .slide.active .d3 { animation-delay: 0.23s; }
+  .slide.active .d4 { animation-delay: 0.32s; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 3D Isometric Card Stack (Slide 1) */
+  .stack-3d-wrap {
+    display: flex; align-items: center; justify-content: center; perspective: 1200px; height: 100%;
+  }
+  .stack-3d {
+    position: relative; width: 320px; height: 220px;
+    transform-style: preserve-3d;
+    transform: rotateX(16deg) rotateY(-22deg);
+    transition: transform 0.25s ease-out;
+  }
+  .stack-layer {
+    position: absolute; inset: 0; border-radius: 18px; padding: 20px;
+    border: 1px solid var(--border-strong); background: var(--card);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .stack-layer.l1 { transform: translateZ(-56px) translate(-18px, 18px); opacity: 0.55; }
+  .stack-layer.l2 { transform: translateZ(-28px) translate(-9px, 9px); opacity: 0.8; }
+  .stack-layer.l3 { transform: translateZ(0); background: linear-gradient(145deg, var(--card), var(--bg-elev)); }
+
+  /* 3D Flip Recall Card (Slide 7) */
+  .flip-scene { perspective: 1200px; width: 100%; height: 245px; cursor: pointer; }
+  .flip-card {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .flip-card.flipped { transform: rotateY(180deg); }
+  .flip-face {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    background: var(--bg-elev); border: 1.5px solid var(--border-strong); border-radius: 18px;
+    padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: var(--shadow);
+  }
+  .flip-back { transform: rotateY(180deg); background: linear-gradient(155deg, var(--bg-elev), var(--card)); }
+
+  .rating-dock { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .rate-btn {
+    flex: 1; min-width: 44px; padding: 8px 4px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--border-strong); color: var(--ink);
+    font-family: var(--font-mono); font-size: 12px; cursor: pointer; text-align: center;
+    transition: all 0.2s ease;
+  }
+  .rate-btn:hover { background: var(--accent); color: #1F1301; transform: translateY(-2px); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { font-family: var(--font-mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+  td { color: var(--ink-muted); }
+  td strong, th strong { color: var(--ink); }
+
+  /* Chips & Buttons inside interactive slides */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+  .chip {
+    font-size: 12px; padding: 5px 11px; border-radius: 999px;
+    border: 1px solid var(--border-strong); background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  .chip.active { background: var(--accent); color: #1F1301; font-weight: 700; }
+
+  .canvas-box {
+    width: 100%; height: 100%; min-height: 220px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  canvas { width: 100%; height: 100%; display: block; }
+
+  /* Grid overview modal */
+  .overview-overlay {
+    position: fixed; inset: 0; background: rgba(15, 9, 2, 0.92); z-index: 80;
+    padding: 36px; overflow-y: auto; display: none;
+  }
+  .overview-overlay.open { display: block; }
+  .overview-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; max-width: 1240px; margin: 20px auto;
+  }
+  .ov-item {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; cursor: pointer; transition: border-color 0.2s;
+  }
+  .ov-item:hover { border-color: var(--accent); }
+
+  @media print {
+    html, body { overflow: visible; height: auto; }
+    .hud, .progress-track, .bg-orb, .overview-overlay { display: none !important; }
+    .deck { display: block; width: 100%; height: auto; perspective: none; }
+    .slide {
+      position: relative; opacity: 1 !important; transform: none !important; pointer-events: auto;
+      width: 100%; height: auto; min-height: 680px; margin-bottom: 24px; page-break-after: always;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="bg-orb o1"></div>
+<div class="bg-orb o2"></div>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<main class="deck" id="deck">
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide active" data-title="Cover — Active Repetition v2.5.0">
+    <div class="slide-top">
+      <span class="kicker">Mobile Application Development · Semester 20261 · Group 1</span>
+      <span class="pill-badge pill-mint">v2.5.0 (versionCode 8) · Final Submission</span>
+    </div>
+    <div class="grid-7-5" style="align-items: center;">
+      <div class="anim-up d1">
+        <h1>Active <span style="color: var(--accent);">Repetition</span></h1>
+        <p class="lead" style="margin: 14px 0 18px; font-size: 17px;">
+          Tactile active-recall study companion pairing the verified SM-2 spaced-repetition engine with Cloud Firestore sync, data-minimized Card #00 AI drafting, SAF CSV portability, and full English / Bahasa Indonesia localization.
+        </p>
+        <div class="grid-4" style="margin-bottom: 16px;">
+          <div class="card"><div class="stat-num" data-count="9">9</div><div class="stat-lbl">Activities</div></div>
+          <div class="card"><div class="stat-num" data-count="130">130</div><div class="stat-lbl">Unit Tests</div></div>
+          <div class="card"><div class="stat-num" data-count="18">18</div><div class="stat-lbl">Worker Tests</div></div>
+          <div class="card"><div class="stat-num">0</div><div class="stat-lbl">Lint Errors</div></div>
+        </div>
+        <div style="font-size: 13px; color: var(--ink-muted); line-height: 1.6;">
+          <strong>Team:</strong> Radithia Ary Winata (<code>@Catalna</code> · <code>001202500044</code>) · Fhutka Hiban Dairoby (<code>@hicesse</code> · <code>001202500055</code>) · Muhammad Ghiffari (<code>@muhammadghiffari</code> · <code>001202500212</code>)<br/>
+          <strong>Baseline -> Final:</strong> Pitch <code>v2.4.0 (a3f9e2b)</code> -> Submitted <code>v2.5.0</code> on <code>release/2.5.0</code>
+        </div>
+      </div>
+      <div class="stack-3d-wrap anim-up d2">
+        <div class="stack-3d" id="heroStack3D">
+          <div class="stack-layer l1">
+            <span class="kicker">Card #02 · Algorithms</span>
+            <p style="font-family: var(--font-display); font-size: 18px;">QuickSort Worst-Case Time</p>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);">EF 2.50 · Interval 6d</span>
+          </div>
+          <div class="stack-layer l2">
+            <span class="kicker">Card #01 · Operating Systems</span>
+            <p style="font-family: var(--font-display); font-size: 18px;">Deadlock 4 Coffman Conditions</p>
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);">Hard · EF 2.10 · Starred</span>
+          </div>
+          <div class="stack-layer l3">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="kicker">Card #00 · Active Recall</span>
+              <span class="pill-badge pill-mint">SM-2 Ready</span>
+            </div>
+            <div>
+              <p style="font-family: var(--font-display); font-size: 21px; margin-bottom: 6px;">Retain what you study — without manual scheduling.</p>
+              <p style="font-size: 12.5px; color: var(--ink-muted);">Move pointer to tilt 3D card stack · Press → to begin</p>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-family: var(--font-mono); font-size: 11px; color: var(--accent);">
+              <span>Java 17 · Firestore · Gemini</span>
+              <span>EN / ID</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size: 12px; color: var(--ink-muted); display: flex; justify-content: space-between;">
+      <span>Repo: github.com/hicesse/ActiveRepetition</span>
+      <span>Arrows / Space to navigate · T Theme · G Overview</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: PROBLEM & CLIENT -->
+  <section class="slide" data-title="Problem & Simulated Client">
+    <div class="slide-top">
+      <span class="kicker">02 · Problem Statement & Simulated Client</span>
+      <span class="pill-badge">Scenario-Based Persona (Pitch Slides 02–03)</span>
+    </div>
+    <div>
+      <h2>Why Passive Cramming Fails STEM Students</h2>
+      <p class="lead">Simulated Client: University STEM students balancing <strong>4–6 technical courses</strong> across a 14-week term (OS, Data Structures, Mobile App Dev) on an Android device.</p>
+    </div>
+    <div class="grid-7-5" style="margin-top: 10px;">
+      <div class="card anim-up d1">
+        <h3>Animated Chart: Forgetting Curve vs SM-2 Spacing</h3>
+        <div class="canvas-box" style="min-height: 280px;"><canvas id="chartForgetting"></canvas></div>
+        <p style="font-size: 12px; margin-top: 6px;">Illustrative comparison (Wozniak SM-2 intervals <code>1d -> 6d -> 16d</code> vs unspaced review decay).</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px;" class="anim-up d2">
+        <div class="card">
+          <h3>Core Pain Points</h3>
+          <ul>
+            <li><strong>Arbitrary Timing:</strong> Re-reading easy notes while forgetting difficult concepts right before exams.</li>
+            <li><strong>No Recall Enforcement:</strong> Static PDFs expose answers immediately instead of prompting active retrieval.</li>
+            <li><strong>Slow Authoring & Lock-In:</strong> Manual card typing stalls study momentum; proprietary decks block portability.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Client Needs (<code>CN-1</code> – <code>CN-11</code>)</h3>
+          <ul>
+            <li>Color-coded mastery decks + deterministic <code>0–5</code> SM-2 scheduler.</li>
+            <li>Offline-capable review desk + search/filter + batch Undo.</li>
+            <li>Privacy-capped AI Notes-to-Cards, SAF CSV, and Bahasa Indonesia.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: POST-PITCH EVOLUTION -->
+  <section class="slide" data-title="Post-Pitch Evolution (v2.4.0 -> v2.5.0)">
+    <div class="slide-top">
+      <span class="kicker">03 · Post-Pitch Changelog (a3f9e2b -> v2.5.0)</span>
+      <span class="pill-badge pill-mint">Zero Breaking Changes · 0B SM-2 Diff</span>
+    </div>
+    <div>
+      <h2>What Changed After the Pitch (Features F1 – F7 + Hardening)</h2>
+      <p class="lead">Completed every planned rubric gap and workflow enhancement locally on <code>release/2.5.0</code> without altering <code>Sm2Algorithm.java</code>.</p>
+    </div>
+    <div class="grid-3 anim-up d1" style="margin-top: 10px;">
+      <div class="card">
+        <h3>F1 & F2 · Card Creation & Recovery</h3>
+        <ul>
+          <li><strong>F1:</strong> Always-visible Subject <code>Spinner</code>, Difficulty <code>RadioGroup</code> (<code>Easy 2.70</code> / <code>Normal 2.50</code> / <code>Hard 2.10</code>), &amp; Star <code>MaterialCheckBox</code>.</li>
+          <li><strong>F2:</strong> Live search + 5 chips (<code>All/Due/Overdue/New/Starred</code>) + multi-select Move/Delete + 6s exact-ID <strong>Undo</strong>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>F3 & F4 · Analytics & AI Drafting</h3>
+        <ul>
+          <li><strong>F3:</strong> Enriched review summary + <strong>Statistics</strong> (8th Activity): 7-day forecast, 12-week heatmap, <code>&lt;= 5000</code>-doc session cache.</li>
+          <li><strong>F4:</strong> <strong>Notes to Cards</strong> (9th Activity): <code>30..4000</code> char cap, <code>null</code> deck context, editable <code>3–15</code> drafts, bilingual EN/ID Worker mode.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>F5–F7, S1–S5 &amp; Phase 3 Hardening ($0 Cost)</h3>
+        <ul>
+          <li><strong>F5 + S1/S2:</strong> SAF CSV transfer, on-device <code>.pdf/.pptx/.docx/.md</code> import &amp; EXIF-stripped photo-to-cards.</li>
+          <li><strong>F6 + S3–S5:</strong> Full 668-string EN/ID localization, on-device TTS, private card diagrams &amp; due-cards Home Widget.</li>
+          <li><strong>F7 + Security:</strong> Verified Google + 29 disposable domains blocked; <code>allowBackup</code> exclusions &amp; <code>48dp</code> targets.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid-4 anim-up d2" style="margin-top: 12px;">
+      <div class="card"><div class="stat-num">53 -> 68 -> 130</div><div class="stat-lbl">JUnit Tests (v2.3.5->v2.4->v2.5)</div></div>
+      <div class="card"><div class="stat-num">6 -> 7 -> 9</div><div class="stat-lbl">Android Activities (+ Widget)</div></div>
+      <div class="card"><div class="stat-num">668 / 668</div><div class="stat-lbl">EN/ID Parity Strings</div></div>
+      <div class="card"><div class="stat-num">29 Domains</div><div class="stat-lbl">Synced F7 Blocklist</div></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: DESIGN SYSTEM & ACCESSIBILITY -->
+  <section class="slide" data-title="UI/UX Design System & Accessibility">
+    <div class="slide-top">
+      <span class="kicker">04 · Tactile Archival UI & Accessibility</span>
+      <span class="pill-badge">49 Semantic ?attr/ar* Tokens · 0 HardcodedText</span>
+    </div>
+    <div>
+      <h2>The Card Catalog Design System</h2>
+      <p class="lead">75 primitive hues mapped through 49 semantic tokens cleanly power both Warm Parchment Light and Deep Espresso Dark modes.</p>
+    </div>
+    <div class="grid-2 anim-up d1" style="margin-top: 12px;">
+      <div class="card">
+        <h3>Dual-Mode Palette & Typography (SIL OFL)</h3>
+        <div style="display:flex; gap:10px; margin: 10px 0;">
+          <div style="flex:1; background:#FDF4EA; color:#1F1301; border-radius:12px; padding:12px; border:1px solid #C07F5A;">
+            <strong style="font-family:var(--font-display);">Light Parchment</strong><br/>
+            <span style="font-family:var(--font-mono); font-size:11px;">#FDF4EA · #FFFBF5 · #C07F5A</span>
+          </div>
+          <div style="flex:1; background:#1F1301; color:#FFF2D8; border-radius:12px; padding:12px; border:1px solid #FFA800;">
+            <strong style="font-family:var(--font-display);">Dark Espresso</strong><br/>
+            <span style="font-family:var(--font-mono); font-size:11px;">#1F1301 · #2D1C04 · #FFA800</span>
+          </div>
+        </div>
+        <ul>
+          <li><strong>Bundled Fonts (6 <code>.ttf</code>):</strong> <code>Fraunces</code> (prompts), <code>DM Sans</code> (UI controls), <code>JetBrains Mono</code> (progress/telemetry).</li>
+          <li><strong>6 Custom Canvas Views:</strong> Progress ring, tick bar, 4-stage mastery bar, rating histogram, 7-day forecast, 12-week heatmap.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Verified Accessibility &amp; Responsive Resilience</h3>
+        <ul>
+          <li><strong>100% Media Labeling:</strong> <code>17/17</code> ImageButtons and <code>54/54</code> ImageViews define accessibility attributes.</li>
+          <li><strong>Scalable Text (`1.3x` Tested):</strong> <code>90/90</code>+ XML text sizes use scalable <code>sp</code> (`0` <code>dp</code> text sizes); forecast axes auto-fit under Indonesian strings.</li>
+          <li><strong>Minimum Tap Targets:</strong> Phase 3 upgraded all sub-<code>48dp</code> icons/chips to <code>@dimen/touch_target_min</code> (<code>48dp</code>).</li>
+          <li><strong>Luminance &amp; Landscape:</strong> <code>ColorUtils.contrastTextColor</code> picks readable ink; <code>values-land/dimens.xml</code> + <code>onSaveInstanceState</code> keep review smooth on rotation.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: ARCHITECTURE & ACTIVITIES/INTENTS -->
+  <section class="slide" data-title="Architecture, 9 Activities & Intents">
+    <div class="slide-top">
+      <span class="kicker">05 · Android Architecture & Intent Map</span>
+      <span class="pill-badge">Java 17 · Single-Activity Tabs + 8 Focused Flows</span>
+    </div>
+    <div>
+      <h2>9 Activities, 4 Fragments & Explicit / Implicit Intents</h2>
+      <p class="lead">Clean separation between Android UI, pure JVM domain logic (tested without Android runtime), Cloud Firestore repository, and SAF/Proxy boundaries.</p>
+    </div>
+    <div class="grid-5-7 anim-up d1" style="margin-top: 10px;">
+      <div class="card">
+        <h3>Layer Boundaries</h3>
+        <ul>
+          <li><strong>UI Layer (<code>ui/</code>):</strong> <code>9</code> Activities (only <code>LoginActivity</code> exported), <code>4</code> Main Fragments, custom Canvas views, BottomSheets.</li>
+          <li><strong>Domain Layer (<code>domain/</code>):</strong> Pure Java — <code>Sm2Algorithm</code>, <code>CardDifficulty</code>, <code>CardFilterEngine</code>, <code>StatsCalculator</code>, <code>NotesGenerationPolicy</code>, <code>CsvCardCodec</code>, <code>DateUtils</code>.</li>
+          <li><strong>Data &amp; Security:</strong> <code>FirestoreRepository</code>, <code>ReviewLogStatsCache</code>, <code>StudyLockPolicy</code>, <code>ArchivistApiClient</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Explicit vs Implicit Intent Inventory</h3>
+        <table>
+          <thead><tr><th>Intent Type</th><th>Source -> Target / Action</th><th>Purpose / Extras</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Explicit</strong></td><td><code>LoginActivity -> MainActivity</code></td><td>Signed-in gate (<code>NEW_TASK | CLEAR_TASK</code>)</td></tr>
+            <tr><td><strong>Explicit</strong></td><td><code>SubjectsFragment -> SubjectTasksActivity</code></td><td><code>subject_id/title/desc/color</code></td></tr>
+            <tr><td><strong>Explicit</strong></td><td><code>Home / Calendar -> ReviewActivity</code></td><td><code>mode=today|overdue|single_date</code></td></tr>
+            <tr><td><strong>Explicit</strong></td><td><code>HomeFragment -> StatisticsActivity</code></td><td><code>8th</code> Activity (12-week analytics)</td></tr>
+            <tr><td><strong>Explicit</strong></td><td><code>Chat / Sheet -> NotesToCardsActivity</code></td><td><code>9th</code> Activity (AI notes generator)</td></tr>
+            <tr><td><strong>Explicit</strong></td><td><code>Tracker -> AppLockActivity</code></td><td>Study Lock inactivity gate</td></tr>
+            <tr><td><strong>Implicit (SAF)</strong></td><td><code>ACTION_CREATE_DOCUMENT</code></td><td>CSV Export (`text/csv`, 0 perms)</td></tr>
+            <tr><td><strong>Implicit (SAF)</strong></td><td><code>ACTION_OPEN_DOCUMENT</code></td><td>CSV Import preview &amp; batch save</td></tr>
+            <tr><td><strong>Implicit (Web)</strong></td><td><code>Intent.ACTION_VIEW</code></td><td>Allowlisted GitHub Release URL</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: RUBRIC FORM & F1/F2 -->
+  <section class="slide" data-title="Rubric Form, Search, Filters & Undo">
+    <div class="slide-top">
+      <span class="kicker">06 · F1 Rubric Form & F2 Bulk Recovery</span>
+      <span class="pill-badge">Text · Password · Spinner · Radio · Checkbox · Undo</span>
+    </div>
+    <div>
+      <h2>Complete Rubric Form & Zero-Regret Deck Organization</h2>
+      <p class="lead">Every required Android form control sits in the primary study workflow, paired with instant search, filtering, and ID-preserving Undo.</p>
+    </div>
+    <div class="grid-2 anim-up d1" style="margin-top: 10px;">
+      <div class="card">
+        <h3>New / Edit Card Sheet (<code>bottom_sheet_task.xml</code>)</h3>
+        <ul>
+          <li><strong>Selection:</strong> Always-visible Subject <code>Spinner</code> + <code>DatePickerDialog</code> (ASCII Gregorian).</li>
+          <li><strong>Text Inputs:</strong> Card Prompt title &amp; Answer notes (<code>bottom_sheet_task.xml:60-88</code>) — plus masked <code>textPassword</code> inputs in Study Lock.</li>
+          <li><strong>RadioGroup (`F1`):</strong> Difficulty <code>Easy (2.70)</code> / <code>Normal (2.50)</code> / <code>Hard (2.10)</code> sets initial EF on new/unreviewed cards only.</li>
+          <li><strong>MaterialCheckBox (`F1`):</strong> <strong>Star this card</strong> toggle (`starred`) + AI Notes-to-Cards shortcut + <code>MaterialButton</code> Save.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Interactive Filter &amp; Undo Preview (`SubjectTasksActivity`)</h3>
+        <div class="chip-row" id="demoChips">
+          <button class="chip active" data-filter="all">All (4)</button>
+          <button class="chip" data-filter="due">Due (2)</button>
+          <button class="chip" data-filter="overdue">Overdue (1)</button>
+          <button class="chip" data-filter="new">New (1)</button>
+          <button class="chip" data-filter="starred">Starred (2)</button>
+        </div>
+        <div id="demoCardList" style="display:flex; flex-direction:column; gap:7px; margin:8px 0;"></div>
+        <div style="display:flex; gap:8px; align-items:center; margin-top:6px;">
+          <button class="chip" id="btnSimDelete">Simulate Bulk Delete</button>
+          <button class="chip" id="btnSimUndo" style="display:none; background:var(--mint-soft); color:var(--mint);">Undo Restore (Exact IDs &amp; SM-2)</button>
+          <span id="demoUndoMsg" style="font-size:12px; color:var(--ink-muted);">Click chips or test Undo behavior</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: 3D INTERACTIVE SM-2 RECALL -->
+  <section class="slide" data-title="Interactive 3D SM-2 Active Recall">
+    <div class="slide-top">
+      <span class="kicker">07 · Live 3D Active Recall & SM-2 Engine</span>
+      <span class="pill-badge pill-mint">Sm2Algorithm.java · 0-Byte Diff vs v2.4.0</span>
+    </div>
+    <div>
+      <h2>Click Card to Flip in 3D · Rate <code>0–5</code> Live</h2>
+      <p class="lead">Runs the exact Java SM-2 formula in real time below, matching our verified OpenJDK 17 <code>jshell</code> trajectory.</p>
+    </div>
+    <div class="grid-2 anim-up d1" style="margin-top: 10px;">
+      <div>
+        <div class="flip-scene" id="sm2FlipScene">
+          <div class="flip-card" id="sm2FlipCard">
+            <div class="flip-face">
+              <div style="display:flex; justify-content:space-between;">
+                <span class="kicker">Operating Systems · Front Prompt</span>
+                <span class="pill-badge" id="sm2StateBadge">n=0 · I=1d · EF=2.50</span>
+              </div>
+              <p style="font-family:var(--font-display); font-size:23px; text-align:center;">
+                Why must SM-2 reduce intervals cleanly when recall quality drops below <code>q = 3</code>?
+              </p>
+              <p style="font-size:12px; text-align:center; color:var(--accent);">Tap card to reveal notes &amp; unlock 0–5 ratings</p>
+            </div>
+            <div class="flip-face flip-back">
+              <div style="display:flex; justify-content:space-between;">
+                <span class="kicker">Notes Revealed</span>
+                <span class="pill-badge pill-mint">0–5 Active</span>
+              </div>
+              <p style="font-size:14px; line-height:1.5;">
+                Ratings <code>q &lt; 3</code> reset <code>repetitions = 0</code> and <code>intervalDays = 1</code> while retaining degraded <code>EF'</code> (clamped at <code>1.30</code>), reinforcing fragile memories tomorrow before long intervals resume.
+              </p>
+              <span style="font-size:11.5px; color:var(--ink-muted);">Click card again to flip back · Pick a rating below</span>
+            </div>
+          </div>
+        </div>
+        <div class="rating-dock" id="sm2Dock">
+          <button class="rate-btn" data-q="0">0<br/>Blank</button>
+          <button class="rate-btn" data-q="1">1<br/>Wrong</button>
+          <button class="rate-btn" data-q="2">2<br/>Familiar</button>
+          <button class="rate-btn" data-q="3">3<br/>Hard</button>
+          <button class="rate-btn" data-q="4">4<br/>Good</button>
+          <button class="rate-btn" data-q="5">5<br/>Perfect</button>
+          <button class="rate-btn" id="sm2Reset" style="border-style:dashed;">Reset</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>SM-2 Execution Log (<span id="sm2LastOut">Step 0 · Baseline Normal</span>)</h3>
+        <table>
+          <thead><tr><th>Step</th><th>Rating</th><th>In (EF, n, I)</th><th>Out -> Next Due</th></tr></thead>
+          <tbody id="sm2LogBody">
+            <tr><td>1</td><td>4 (Good)</td><td>2.50, n=0, 1d</td><td><strong>2.50, n=1, 1d -> 2026-12-02</strong></td></tr>
+            <tr><td>2</td><td>4 (Good)</td><td>2.50, n=1, 1d</td><td><strong>2.50, n=2, 6d -> 2026-12-08</strong></td></tr>
+            <tr><td>3</td><td>5 (Perfect)</td><td>2.50, n=2, 6d</td><td><strong>2.60, n=3, 16d -> 2026-12-24</strong></td></tr>
+            <tr><td>4</td><td>2 (Familiar)</td><td>2.60, n=3, 16d</td><td><strong>2.28, n=0, 1d -> 2026-12-25</strong></td></tr>
+            <tr><td>5</td><td>3 (Hard)</td><td>2.28, n=0, 1d</td><td><strong>2.14, n=1, 1d -> 2026-12-26</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <!-- SLIDE 8: STATISTICS & CUSTOM CHARTS -->
+  <section class="slide" data-title="F3 Session Summary & Statistics Charts">
+    <div class="slide-top">
+      <span class="kicker">08 · F3 Study Statistics & Custom Canvas Views</span>
+      <span class="pill-badge">0 Chart Libraries · Bounded &lt;= 5,000 Review Log Query</span>
+    </div>
+    <div>
+      <h2>Bounded Analytics & Three New Custom Canvas Views</h2>
+      <p class="lead">Review summary celebrates accuracy &amp; streaks; <code>StatisticsActivity</code> (8th Activity) caches a bounded 12-week Firestore slice per session.</p>
+    </div>
+    <div class="grid-3 anim-up d1" style="margin-top: 10px;">
+      <div class="card">
+        <h3>Rating Distribution (<code>0–5</code>)</h3>
+        <div class="canvas-box"><canvas id="chartRatings"></canvas></div>
+        <p style="font-size:12px;"><code>RatingDistributionBarView</code> in Session Summary (<code>accuracy = q >= 3</code>).</p>
+      </div>
+      <div class="card">
+        <h3>7-Day Due Forecast</h3>
+        <div class="canvas-box"><canvas id="chartForecast"></canvas></div>
+        <p style="font-size:12px;"><code>DueForecastBarChartView</code> auto-fits localized weekday ticks at <code>1.3x</code> font scale.</p>
+      </div>
+      <div class="card">
+        <h3>12-Week Review Heatmap</h3>
+        <div class="canvas-box"><canvas id="chartHeatmap"></canvas></div>
+        <p style="font-size:12px;">84-day Mon–Sun grid rendered natively on Android <code>Canvas</code> (`ReviewHeatmapView`).</p>
+      </div>
+    </div>
+    <p style="font-size:12px; color:var(--ink-muted); margin-top:8px;"><em>Sample visualization illustrates Canvas chart geometry; live device values load from <code>ReviewLogStatsCache</code> &amp; <code>StatsCalculator</code>.</em></p>
+  </section>
+
+  <!-- SLIDE 9: AI NOTES-TO-CARDS & PRIVACY -->
+  <section class="slide" data-title="F4 AI Notes-to-Cards & Privacy Architecture">
+    <div class="slide-top">
+      <span class="kicker">09 · F4 AI Notes-to-Cards (Card #00 Proxy)</span>
+      <span class="pill-badge">Null Deck Snapshot · Zero Server Storage</span>
+    </div>
+    <div>
+      <h2>Privacy-Minimized AI Card Generation via Edge Proxy</h2>
+      <p class="lead">Lecture excerpts turn into editable flashcard drafts inside <code>NotesToCardsActivity</code> (9th Activity) — never auto-saved without human review.</p>
+    </div>
+    <div class="grid-4 anim-up d1" style="margin-top: 14px;">
+      <div class="card">
+        <h3>1. Explicit Consent</h3>
+        <p>Pre-send privacy banner informs students before dispatch; notes capped strictly at <code>30..4,000</code> chars with <code>null</code> deck context.</p>
+      </div>
+      <div class="card">
+        <h3>2. Edge Guardrails</h3>
+        <p>Cloudflare Worker checks Firebase JWT, F7 non-disposable claim, <code>6/min &amp; 40/day</code> limits, and Pre/Post jailbreak filters.</p>
+      </div>
+      <div class="card">
+        <h3>3. Bilingual Gemini</h3>
+        <p>Server-side <code>x-goog-api-key</code> calls Gemini (OpenAI failover), returning <code>3–15</code> drafts matched to EN or ID input language.</p>
+      </div>
+      <div class="card">
+        <h3>4. Edit &amp; Fallback</h3>
+        <p>Students edit prompts/notes or uncheck drafts before batch save; offline failures route cleanly to <strong>Add card manually</strong>.</p>
+      </div>
+    </div>
+    <div class="card anim-up d2" style="margin-top: 12px;">
+      <p><strong>Deployment Status:</strong> Worker updates (including S2 multimodal photo/scan <code>inlineData</code>) pass <strong><code>18/18</code></strong> Node tests, preserve backward-compatible JSON shape <code>{ reply, cards, meta }</code>, and are deployed at <code>active-repetition-card00.activerepetition.workers.dev</code> (Version <code>325a7a35-7aec-4440-8551-4c46efc1a462</code>).</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: CSV PORTABILITY & LOCALIZATION -->
+  <section class="slide" data-title="F5 SAF CSV Portability & F6 Indonesian Localization">
+    <div class="slide-top">
+      <span class="kicker">10 · F5 CSV Portability & F6 Localization</span>
+      <span class="pill-badge">0 Storage Perms · 668/668 String Parity</span>
+    </div>
+    <div>
+      <h2>Spreadsheet Portability &amp; Live EN / ID Switching</h2>
+      <p class="lead">RFC-4180 import/export uses Android Storage Access Framework implicit Intents; localization preserves ASCII Gregorian dates.</p>
+    </div>
+    <div class="grid-2 anim-up d1" style="margin-top: 10px;">
+      <div class="card">
+        <h3>F5 · SAF CSV Transfer &amp; Injection Safety</h3>
+        <ul>
+          <li><strong>Zero Permissions:</strong> Uses <code>ACTION_CREATE_DOCUMENT</code> &amp; <code>ACTION_OPEN_DOCUMENT</code> via OS Files picker.</li>
+          <li><strong>Bounded Streaming:</strong> Caps files at <code>1 MiB</code> &amp; <code>1,000</code> rows, previews counts/skips, and writes in <code>&lt;= 450</code>-op chunks.</li>
+          <li><strong>Formula Escaping:</strong> Export prefixes leading <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, <code>|</code>, <code>\t</code>, <code>\r</code> with <code>'</code> to neutralize spreadsheet formulas.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3>F6 · Live Language Toggle Preview</h3>
+          <div style="display:flex; gap:6px;">
+            <button class="chip active" id="langEnBtn">English (en)</button>
+            <button class="chip" id="langIdBtn">Bahasa Indonesia (id)</button>
+          </div>
+        </div>
+        <div id="langPreviewBox" style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:13.5px; line-height:1.5;"></div>
+        <p style="font-size:12px; margin-top:8px;"><strong>Invariant Proven (`LocaleCalendarTest`):</strong> <code>DateUtils</code> &amp; <code>Sm2Algorithm</code> always output <code>Locale.US</code> Gregorian <code>YYYY-MM-DD</code> under Indonesian locale.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: DATABASE COMPARISON -->
+  <section class="slide" data-title="Database Choice & Trade-Offs">
+    <div class="slide-top">
+      <span class="kicker">11 · Architecture Decision: Cloud Firestore</span>
+      <span class="pill-badge">Compared Against SQLite/Room &amp; Managed Postgres</span>
+    </div>
+    <div>
+      <h2>Database Choice with Honest Engineering Trade-Offs</h2>
+      <p class="lead">Hierarchical per-user subcollections (<code>/users/{uid}/subjects|tasks|review_log</code>) optimize cross-device sync and zero-ops deployment.</p>
+    </div>
+    <div class="grid-7-5 anim-up d1" style="margin-top: 10px;">
+      <div class="card">
+        <h3>Animated Weighted Fit Chart (Qualitative Assessment)</h3>
+        <div class="canvas-box" style="min-height: 250px;"><canvas id="chartDatabase"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Verified Limitations &amp; Mitigations</h3>
+        <ul>
+          <li><strong>No Multi-Table SQL JOINs:</strong> Solved via <code>StatsCalculator</code> client aggregation over bounded <code>12</code>-week <code>review_log</code> query (<code>limit(5000)</code>).</li>
+          <li><strong>500-Op Batch Limit:</strong> Solved via sequential <code>&lt;= 450</code>-op batch chunking across bulk Move, Delete Undo, CSV Import, &amp; Cascade Delete.</li>
+          <li><strong>Edit Dialog Ack:</strong> Flashcard reviews finish offline, whereas edit sheets await server ack before closing.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: SECURITY & HARDENING -->
+  <section class="slide" data-title="Security, F7 Sign-In & Backup Hardening">
+    <div class="slide-top">
+      <span class="kicker">12 · Phase 3 & F7 Security Posture</span>
+      <span class="pill-badge pill-mint">Zero Secrets in Repo · Defense in Depth</span>
+    </div>
+    <div>
+      <h2>End-to-End Privacy, Sign-In &amp; Storage Hardening</h2>
+      <p class="lead">F7 replaces the strict <code>@gmail.com</code> check with verified Google OAuth paired against a synchronized 29-domain disposable email blocklist.</p>
+    </div>
+    <div class="grid-4 anim-up d1" style="margin-top: 12px;">
+      <div class="card">
+        <h3>F7 · Verified Google Guard</h3>
+        <p>Validates <code>google.com</code> provider + <code>email_verified</code> + blocks <code>29</code> disposable domains (&amp; subdomains) across Client, Worker, and <code>docs/firestore.rules</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Study Lock Crypto</h3>
+        <p><code>16</code>-byte <code>SecureRandom</code> salt + <code>SHA-256</code> checked with constant-time <code>MessageDigest.isEqual</code>; fail-closed clock rollback + SAF picker exemption.</p>
+      </div>
+      <div class="card">
+        <h3>Backup Exclusions</h3>
+        <p><code>backup_rules.xml</code> &amp; <code>data_extraction_rules.xml</code> exclude Study Lock prefs and <code>card00_chat_*.json</code> from cloud backup &amp; D2D transfer.</p>
+      </div>
+      <div class="card">
+        <h3>Re-Auth Account Wipe</h3>
+        <p>Requires matching Google re-authentication (<code>AccountDeletionGuard</code>) before chunked subcollection purge, local wipe, &amp; Auth user delete.</p>
+      </div>
+    </div>
+    <div class="card anim-up d2" style="margin-top: 12px;">
+      <p><strong>Security Deployment Prerequisite:</strong> <code>docs/firestore.rules</code> enforces exact field bounds (`120`/`500`/`5000` chars, `EF` `1.3..10.0`) and F7 email regex — ready in repository for human publishing in Firebase Console.</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 13: VERIFICATION & QA -->
+  <section class="slide" data-title="Automated Verification & Device Readiness">
+    <div class="slide-top">
+      <span class="kicker">13 · Testing, Quality Assurance & Truthfulness</span>
+      <span class="pill-badge pill-mint">130/130 Unit Tests · 18/18 Worker · 0 Lint Errors</span>
+    </div>
+    <div>
+      <h2>Automated Test Progression &amp; Real Verification Boundaries</h2>
+      <p class="lead">All automated JVM, Node, and Lint suites run green on <code>release/2.5.0</code>; physical device cases and usability runs are clearly scoped as <code>TODO(user)</code>.</p>
+    </div>
+    <div class="grid-7-5 anim-up d1" style="margin-top: 10px;">
+      <div class="card">
+        <h3>Animated Chart: Automated Coverage Growth</h3>
+        <div class="canvas-box" style="min-height: 250px;"><canvas id="chartTests"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Honest QA Ledger</h3>
+        <ul>
+          <li><strong>Android Unit Tests:</strong> <code>130/130</code> passing across <code>23</code> JUnit 4 suites (<code>0</code> skipped).</li>
+          <li><strong>Worker Proxy Tests:</strong> <code>18/18</code> Node tests passing (deployed).</li>
+          <li><strong>Android Lint:</strong> <code>0</code> errors (<code>228</code> non-blocking warnings; <code>0</code> <code>HardcodedText</code> / <code>MissingTranslation</code>).</li>
+          <li><strong>Instrumented UI (<code>8</code> tests):</strong> <strong><code>8/8 PASS</code></strong> on <code>Infinix X6815B</code> (Android 12, <code>6.85s</code>).</li>
+          <li><strong>Manual &amp; SUS Kits:</strong> <strong><code>34/34</code> device tests PASS</strong> (<code>24/26</code> screenshots); 5-task SUS kit optional (not run externally).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 14: TEAM, CONTRIBUTION & ROADMAP -->
+  <section class="slide" data-title="Team Roles, Post-Pitch Work & Release Path">
+    <div class="slide-top">
+      <span class="kicker">14 · Group 1 Roles & Submission Readiness</span>
+      <span class="pill-badge">GitHub: hicesse/ActiveRepetition · release/2.5.0</span>
+    </div>
+    <div>
+      <h2>Team Roles, Post-Pitch Delivery &amp; Final Pre-Flight</h2>
+      <p class="lead">Commit history (<code>2026-11-26</code> to <code>2026-12-10</code>): 54 <code>Muhammad Ghiffari</code> (+1 Phase 7 audit sync) · 51 <code>hicesse</code> · 1 <code>Cocoa</code>.</p>
+    </div>
+    <div class="card anim-up d1" style="margin-top: 8px;">
+      <h3>Roles and Responsibilities (Consistent with Pitch Slide 12)</h3>
+      <table>
+        <thead><tr><th>Member</th><th>GitHub</th><th>Student ID</th><th>Role</th><th>Pitch Slides</th><th>Responsibility Scope</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Radithia Ary Winata</strong></td><td><code>@Catalna</code></td><td><code>001202500044</code></td><td>Product &amp; UX Lead</td><td><code>1, 2, 3, 9, 10</code></td><td>Led client framing, design system, accessibility, onboarding, Today &amp; Add Card narrative</td></tr>
+          <tr><td><strong>Fhutka Hiban Dairoby</strong></td><td><code>@hicesse</code></td><td><code>001202500055</code></td><td>Lead Android Developer</td><td><code>4, 5, 6, 11, 12</code></td><td>Responsible for core Android navigation, forms, Study Lock, v2.4.0 tests, &amp; pitch phone demo</td></tr>
+          <tr><td><strong>Muhammad Ghiffari</strong></td><td><code>@muhammadghiffari</code></td><td><code>001202500212</code></td><td>Backend &amp; Data Lead</td><td><code>7, 8</code></td><td>Responsible for SM-2 math, Firestore data model, rules, sync/offline, privacy &amp; backend flow</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 8px; font-size: 12.5px;">
+        <strong>Muhammad Ghiffari — Project integration and delivery (<code>v2.5.0</code>):</strong> Feature completion (<code>F1</code>–<code>F7</code> core features &amp; <code>S1</code>–<code>S5</code> zero-cost stretch features), Modern Tactile UI/UX &amp; SDK 36 upgrade, self-managed Firebase/Cloudflare Worker deployment, Phase 3 hardening, quality assurance (<code>130/130</code> Android + <code>18/18</code> Worker tests), release engineering (<code>versionCode 8</code>), technical docs, and final report. <em>(Additional member notes: <code>TODO(user): member to confirm</code>.)</em>
+      </p>
+    </div>
+    <div class="grid-2 anim-up d2" style="margin-top: 10px;">
+      <div class="card">
+        <h3>Immediate Launch Checklist (<code>TODO(user)</code>)</h3>
+        <p>1. Capture final <code>S25</code>–<code>S26</code> screenshots (<code>S01..24</code> &amp; <code>34/34</code> manual pass done) · 2. Run optional <code>USABILITY_KIT.md</code> · 3. Merge PR #2 on <code>hicesse/ActiveRepetition</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Thank You — Questions &amp; Live Walkthrough</h3>
+        <p>Full technical evidence, SM-2 worked proof, and compliance matrix documented in <code>docs/final-report/REPORT.md</code>.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- SLIDE OVERVIEW MODAL -->
+<div class="overview-overlay" id="overviewOverlay">
+  <div style="display:flex; justify-content:space-between; align-items:center; max-width:1240px; margin:0 auto;">
+    <h2 style="font-size:24px;">Slide Index (`G` to toggle)</h2>
+    <button class="chip" id="closeOverviewBtn">Close</button>
+  </div>
+  <div class="overview-grid" id="overviewGrid"></div>
+</div>
+
+<!-- PERSISTENT BOTTOM HUD -->
+<nav class="hud" aria-label="Presentation controls">
+  <button id="prevBtn" title="Previous (Left Arrow)">Prev</button>
+  <span class="counter" id="slideCounter">1 / 14</span>
+  <button id="nextBtn" title="Next (Right Arrow / Space)">Next</button>
+  <button id="gridBtn" title="Slide Grid (G)">Grid</button>
+  <button id="themeBtn" title="Toggle Light/Dark Theme (T)">Theme</button>
+  <button id="fsBtn" title="Fullscreen (F)">Full</button>
+</nav>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counterEl = document.getElementById('slideCounter');
+  const progressFill = document.getElementById('progressFill');
+  const overview = document.getElementById('overviewOverlay');
+  const overviewGrid = document.getElementById('overviewGrid');
+  let idx = 0;
+
+  function renderSlides(newIdx) {
+    idx = Math.max(0, Math.min(slides.length - 1, newIdx));
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === idx) s.classList.add('active');
+      else if (i < idx) s.classList.add('prev');
+    });
+    counterEl.textContent = (idx + 1) + ' / ' + slides.length;
+    progressFill.style.width = (((idx + 1) / slides.length) * 100).toFixed(1) + '%';
+    if (idx === 1) drawForgettingChart();
+    if (idx === 7) { drawRatingChart(); drawForecastChart(); drawHeatmapChart(); }
+    if (idx === 10) drawDatabaseChart();
+    if (idx === 12) drawTestsChart();
+  }
+
+  document.getElementById('prevBtn').onclick = () => renderSlides(idx - 1);
+  document.getElementById('nextBtn').onclick = () => renderSlides(idx + 1);
+  document.getElementById('themeBtn').onclick = () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+    renderSlides(idx);
+  };
+  document.getElementById('fsBtn').onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  };
+
+  function toggleOverview(force) {
+    const open = typeof force === 'boolean' ? force : !overview.classList.contains('open');
+    overview.classList.toggle('open', open);
+    if (open) {
+      overviewGrid.innerHTML = '';
+      slides.forEach((s, i) => {
+        const div = document.createElement('div');
+        div.className = 'ov-item';
+        div.innerHTML = '<div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);">SLIDE ' + String(i + 1).padStart(2, '0') + '</div><div style="font-weight:700;margin-top:4px;">' + s.dataset.title + '</div>';
+        div.onclick = () => { toggleOverview(false); renderSlides(i); };
+        overviewGrid.appendChild(div);
+      });
+    }
+  }
+  document.getElementById('gridBtn').onclick = () => toggleOverview();
+  document.getElementById('closeOverviewBtn').onclick = () => toggleOverview(false);
+
+  document.addEventListener('keydown', (e) => {
+    if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); renderSlides(idx + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); renderSlides(idx - 1); }
+    else if (e.key === 'Home') renderSlides(0);
+    else if (e.key === 'End') renderSlides(slides.length - 1);
+    else if (e.key.toLowerCase() === 't') document.getElementById('themeBtn').click();
+    else if (e.key.toLowerCase() === 'f') document.getElementById('fsBtn').click();
+    else if (e.key.toLowerCase() === 'g') toggleOverview();
+    else if (e.key === 'Escape') toggleOverview(false);
+  });
+
+  /* Hero 3D Pointer Tilt */
+  const heroStack = document.getElementById('heroStack3D');
+  document.addEventListener('mousemove', (e) => {
+    if (idx !== 0 || !heroStack) return;
+    const rx = 16 + ((0.5 - e.clientY / window.innerHeight) * 18);
+    const ry = -22 + ((e.clientX / window.innerWidth - 0.5) * 26);
+    heroStack.style.transform = 'rotateX(' + rx.toFixed(1) + 'deg) rotateY(' + ry.toFixed(1) + 'deg)';
+  });
+
+  /* Slide 6 Interactive Filter + Undo Demo */
+  const demoData = [
+    { id: 'c1', title: 'Binary Search Complexity', badge: 'HARD', tags: ['all', 'due', 'starred'], due: 'Due Today' },
+    { id: 'c2', title: 'Deadlock 4 Conditions', badge: 'NORMAL', tags: ['all', 'overdue', 'starred'], due: '2d Overdue' },
+    { id: 'c3', title: 'Dijkstra Priority Queue', badge: 'EASY', tags: ['all', 'due', 'new'], due: 'New · Today' },
+    { id: 'c4', title: 'B+ Tree Leaf Linking', badge: 'NORMAL', tags: ['all'], due: 'Next in 6d' }
+  ];
+  let currentFilter = 'all';
+  let deleted = false;
+  function renderDemoList() {
+    const box = document.getElementById('demoCardList');
+    if (!box) return;
+    box.innerHTML = '';
+    const visible = deleted ? [] : demoData.filter(d => d.tags.includes(currentFilter));
+    if (visible.length === 0) {
+      box.innerHTML = '<div style="padding:14px;border:1px dashed var(--border-strong);border-radius:10px;font-size:12.5px;color:var(--ink-muted);">No cards visible right now' + (deleted ? ' — deleted batch awaiting Undo.' : '.') + '</div>';
+      return;
+    }
+    visible.forEach(item => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--border);font-size:12.5px;';
+      row.innerHTML = '<span><strong>' + item.title + '</strong> <span style="font-family:var(--font-mono);font-size:10px;color:var(--accent);">[' + item.badge + ']</span></span><span style="color:var(--ink-muted);">' + item.due + '</span>';
+      box.appendChild(row);
+    });
+  }
+  document.querySelectorAll('#demoChips .chip').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#demoChips .chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderDemoList();
+    };
+  });
+  document.getElementById('btnSimDelete').onclick = () => {
+    deleted = true;
+    document.getElementById('btnSimUndo').style.display = 'inline-block';
+    document.getElementById('demoUndoMsg').textContent = 'Deleted! 6s Snackbar active ->';
+    renderDemoList();
+  };
+  document.getElementById('btnSimUndo').onclick = () => {
+    deleted = false;
+    document.getElementById('btnSimUndo').style.display = 'none';
+    document.getElementById('demoUndoMsg').textContent = 'Restored with original doc IDs & EF!';
+    renderDemoList();
+  };
+  renderDemoList();
+
+  /* Slide 7 Exact Live JS SM-2 Engine */
+  const flipCard = document.getElementById('sm2FlipCard');
+  document.getElementById('sm2FlipScene').onclick = () => flipCard.classList.toggle('flipped');
+  let sm2 = { ef: 2.50, n: 0, i: 1, date: '2026-12-01', step: 0, rows: [] };
+  function addDays(iso, days) {
+    const d = new Date(iso + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+  function calcSm2(ef, interval, reps, q, reviewDate) {
+    const d = 5 - q;
+    const rawEf = Math.max(1.3, ef + (0.1 - d * (0.08 + d * 0.02)));
+    const nextEf = Math.round(rawEf * 100) / 100;
+    let nextReps, nextInt;
+    if (q < 3) { nextReps = 0; nextInt = 1; }
+    else {
+      if (reps === 0) nextInt = 1;
+      else if (reps === 1) nextInt = 6;
+      else nextInt = Math.round(interval * rawEf);
+      nextReps = reps + 1;
+    }
+    return { nextEf, nextReps, nextInt, nextDate: addDays(reviewDate, nextInt) };
+  }
+  document.querySelectorAll('#sm2Dock .rate-btn[data-q]').forEach(btn => {
+    btn.onclick = () => {
+      const q = parseInt(btn.dataset.q, 10);
+      const res = calcSm2(sm2.ef, sm2.i, sm2.n, q, sm2.date);
+      sm2.step += 1;
+      sm2.rows.push({
+        step: sm2.step, q,
+        inp: sm2.ef.toFixed(2) + ', n=' + sm2.n + ', ' + sm2.i + 'd',
+        out: res.nextEf.toFixed(2) + ', n=' + res.nextReps + ', ' + res.nextInt + 'd -> ' + res.nextDate
+      });
+      sm2.ef = res.nextEf; sm2.n = res.nextReps; sm2.i = res.nextInt; sm2.date = res.nextDate;
+      document.getElementById('sm2StateBadge').textContent = 'n=' + sm2.n + ' · I=' + sm2.i + 'd · EF=' + sm2.ef.toFixed(2);
+      document.getElementById('sm2LastOut').textContent = 'Live Step ' + sm2.step + ' · Due ' + sm2.date;
+      document.getElementById('sm2LogBody').innerHTML = sm2.rows.slice(-5).map(r =>
+        '<tr><td>' + r.step + '</td><td>q=' + r.q + '</td><td>' + r.inp + '</td><td><strong>' + r.out + '</strong></td></tr>'
+      ).join('');
+    };
+  });
+  document.getElementById('sm2Reset').onclick = () => {
+    sm2 = { ef: 2.50, n: 0, i: 1, date: '2026-12-01', step: 0, rows: [] };
+    document.getElementById('sm2StateBadge').textContent = 'n=0 · I=1d · EF=2.50';
+    document.getElementById('sm2LastOut').textContent = 'Reset to JDK 17 Baseline';
+    document.getElementById('sm2LogBody').innerHTML =
+      '<tr><td>1</td><td>4 (Good)</td><td>2.50, n=0, 1d</td><td><strong>2.50, n=1, 1d -> 2026-12-02</strong></td></tr>' +
+      '<tr><td>2</td><td>4 (Good)</td><td>2.50, n=1, 1d</td><td><strong>2.50, n=2, 6d -> 2026-12-08</strong></td></tr>' +
+      '<tr><td>3</td><td>5 (Perfect)</td><td>2.50, n=2, 6d</td><td><strong>2.60, n=3, 16d -> 2026-12-24</strong></td></tr>' +
+      '<tr><td>4</td><td>2 (Familiar)</td><td>2.60, n=3, 16d</td><td><strong>2.28, n=0, 1d -> 2026-12-25</strong></td></tr>' +
+      '<tr><td>5</td><td>3 (Hard)</td><td>2.28, n=0, 1d</td><td><strong>2.14, n=1, 1d -> 2026-12-26</strong></td></tr>';
+  };
+
+  /* Slide 10 Live EN / ID Copy Switcher */
+  const copyMap = {
+    en: '<strong>Today Tab:</strong> <em>"Good evening! 4 cards due today · 5-day streak"</em><br/><strong>Dock:</strong> <code>Today | Review | Subjects | Settings</code><br/><strong>Language:</strong> English -> Settings picker updates UI instantly.',
+    id: '<strong>Tab Hari Ini:</strong> <em>"Selamat malam! 4 kartu jatuh tempo · beruntun 5 hari"</em><br/><strong>Navigasi:</strong> <code>Hari Ini | Ulasan | Subjek | Setelan</code><br/><strong>Bahasa:</strong> Bahasa Indonesia -> Tanggal SM-2 tetap <code>YYYY-MM-DD</code>.'
+  };
+  function setLang(l) {
+    document.getElementById('langPreviewBox').innerHTML = copyMap[l];
+    document.getElementById('langEnBtn').classList.toggle('active', l === 'en');
+    document.getElementById('langIdBtn').classList.toggle('active', l === 'id');
+  }
+  document.getElementById('langEnBtn').onclick = () => setLang('en');
+  document.getElementById('langIdBtn').onclick = () => setLang('id');
+  setLang('en');
+
+  /* Canvas Chart Helpers */
+  function themeColors() {
+    const s = getComputedStyle(document.documentElement);
+    return {
+      ink: s.getPropertyValue('--ink').trim(),
+      muted: s.getPropertyValue('--ink-muted').trim(),
+      accent: s.getPropertyValue('--accent').trim(),
+      accent2: s.getPropertyValue('--accent-2').trim(),
+      mint: s.getPropertyValue('--mint').trim(),
+      coral: s.getPropertyValue('--coral').trim(),
+      sky: s.getPropertyValue('--sky').trim(),
+      border: s.getPropertyValue('--border').trim()
+    };
+  }
+  function prepCanvas(id) {
+    const c = document.getElementById(id);
+    if (!c) return null;
+    const rect = c.parentElement.getBoundingClientRect();
+    const w = Math.max(260, rect.width || 420), h = Math.max(190, rect.height || 230);
+    const dpr = window.devicePixelRatio || 1;
+    c.width = w * dpr; c.height = h * dpr;
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h, col: themeColors() };
+  }
+
+  function drawForgettingChart() {
+    const p = prepCanvas('chartForgetting'); if (!p) return;
+    const { ctx, w, h, col } = p;
+    const pad = { l: 42, r: 18, t: 18, b: 32 };
+    const gw = w - pad.l - pad.r, gh = h - pad.t - pad.b;
+    ctx.strokeStyle = col.border; ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.t + (gh * i) / 4;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    }
+    ctx.fillStyle = col.muted; ctx.font = '11px monospace';
+    ctx.fillText('100%', 6, pad.t + 8); ctx.fillText('0%', 16, h - pad.b);
+    ctx.fillText('Day 0', pad.l, h - 10); ctx.fillText('Day 16+', w - 62, h - 10);
+
+    // Passive Cram Decay
+    ctx.strokeStyle = col.coral; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    for (let x = 0; x <= 60; x++) {
+      const px = pad.l + (x / 60) * gw;
+      const val = Math.exp(-x / 12);
+      const py = pad.t + gh * (1 - val);
+      if (x === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // SM-2 Spaced Sawtooth Retention
+    ctx.strokeStyle = col.mint; ctx.lineWidth = 3;
+    const pts = [[0,0.95],[0.06,0.75],[0.07,0.96],[0.38,0.82],[0.39,0.97],[1.0,0.88]];
+    ctx.beginPath();
+    pts.forEach((pt, idx) => {
+      const px = pad.l + pt[0] * gw, py = pad.t + (1 - pt[1]) * gh;
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    ctx.fillStyle = col.mint; ctx.fillText('SM-2 Spaced Recall (1d -> 6d -> 16d)', pad.l + 10, pad.t + 16);
+    ctx.fillStyle = col.coral; ctx.fillText('Unspaced Cramming Decay', pad.l + 10, pad.t + 34);
+  }
+
+  function drawRatingChart() {
+    const p = prepCanvas('chartRatings'); if (!p) return;
+    const { ctx, w, h, col } = p;
+    const vals = [1, 2, 3, 5, 11, 7];
+    const maxV = 12, bw = (w - 40) / 6;
+    vals.forEach((v, i) => {
+      const bh = ((h - 48) * v) / maxV;
+      const x = 20 + i * bw + 6, y = h - 26 - bh;
+      ctx.fillStyle = i < 3 ? col.coral : col.accent;
+      ctx.fillRect(x, y, bw - 12, bh);
+      ctx.fillStyle = col.ink; ctx.font = '11px monospace'; ctx.fillText('q=' + i, x + 4, h - 10);
+    });
+  }
+
+  function drawForecastChart() {
+    const p = prepCanvas('chartForecast'); if (!p) return;
+    const { ctx, w, h, col } = p;
+    const lbls = ['Today', 'D+1', 'D+2', 'D+3', 'D+4', 'D+5', 'D+6'];
+    const vals = [8, 5, 3, 9, 4, 2, 6];
+    const bw = (w - 30) / 7;
+    vals.forEach((v, i) => {
+      const bh = ((h - 48) * v) / 10;
+      const x = 15 + i * bw + 4, y = h - 26 - bh;
+      ctx.fillStyle = i === 0 ? col.mint : col.sky;
+      ctx.fillRect(x, y, bw - 8, bh);
+      ctx.fillStyle = col.muted; ctx.font = '10px monospace'; ctx.fillText(lbls[i], x + 1, h - 10);
+    });
+  }
+
+  function drawHeatmapChart() {
+    const p = prepCanvas('chartHeatmap'); if (!p) return;
+    const { ctx, w, h, col } = p;
+    const cols = 12, rows = 7;
+    const cw = Math.min(18, (w - 28) / cols), ch = Math.min(18, (h - 24) / rows);
+    const ox = (w - cols * cw) / 2, oy = (h - rows * ch) / 2;
+    for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < rows; r++) {
+        const lvl = ((c * 7 + r * 3) % 5);
+        ctx.fillStyle = lvl === 0 ? col.border : (lvl < 3 ? col.accent2 : col.accent);
+        ctx.globalAlpha = lvl === 0 ? 0.5 : (0.35 + lvl * 0.16);
+        ctx.fillRect(ox + c * cw + 1, oy + r * ch + 1, cw - 3, ch - 3);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawDatabaseChart() {
+    const p = prepCanvas('chartDatabase'); if (!p) return;
+    const { ctx, w, h, col } = p;
+    const metrics = ['Sync', 'Offline', 'Auth', 'Zero-Ops', 'Query Fit', 'Rules'];
+    const fs = [95, 85, 95, 95, 72, 92];
+    const rm = [15, 98, 25, 95, 96, 55];
+    const rowH = (h - 32) / metrics.length;
+    metrics.forEach((m, i) => {
+      const y = 14 + i * rowH;
+      ctx.fillStyle = col.ink; ctx.font = '12px sans-serif'; ctx.fillText(m, 8, y + 12);
+      ctx.fillStyle = col.accent; ctx.fillRect(88, y + 2, ((w - 115) * fs[i]) / 100, 9);
+      ctx.fillStyle = col.muted; ctx.fillRect(88, y + 14, ((w - 115) * rm[i]) / 100, 7);
+    });
+    ctx.fillStyle = col.accent; ctx.font = '11px monospace'; ctx.fillText('Amber = Cloud Firestore | Gray = Local SQLite/Room', 8, h - 6);
+  }
+
+  function drawTestsChart() {
+    const p = prepCanvas('chartTests'); if (!p) return;
+    const { ctx, w, h, col } = p;
+    const milestones = ['v2.3.5 Pitch', 'v2.4.0 Base', 'v2.5.0 Final'];
+    const androidTests = [53, 68, 130];
+    const workerTests = [0, 12, 18];
+    const gw = (w - 60) / 3;
+    milestones.forEach((m, i) => {
+      const x = 35 + i * gw;
+      const ah = ((h - 60) * androidTests[i]) / 140;
+      const wh = ((h - 60) * workerTests[i]) / 140;
+      ctx.fillStyle = col.mint; ctx.fillRect(x, h - 34 - ah, 36, ah);
+      ctx.fillStyle = col.sky; ctx.fillRect(x + 42, h - 34 - wh, 28, wh);
+      ctx.fillStyle = col.ink; ctx.font = '11px monospace';
+      ctx.fillText(String(androidTests[i]), x + 6, h - 40 - ah);
+      if (workerTests[i] > 0) ctx.fillText(String(workerTests[i]), x + 46, h - 40 - wh);
+      ctx.fillText(m, x - 4, h - 14);
+    });
+    ctx.fillStyle = col.mint; ctx.fillText('Green: Android JUnit 4 | Blue: Worker Node Tests', 35, 16);
+  }
+
+  window.addEventListener('resize', () => renderSlides(idx));
+  renderSlides(0);
+})();
+</script>
+</body>
+</html>

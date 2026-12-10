@@ -14,6 +14,7 @@ public class ActiveRepetitionApp extends Application {
     public void onCreate() {
         super.onCreate();
         ThemePreferences.applySavedTheme(this);
+        com.hicesse.activerepetition.ui.TactileFeedback.init(this);
         AppLockSessionTracker.install(this);
     }
 }
