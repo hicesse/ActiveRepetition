@@ -154,7 +154,7 @@ cd workers/card00-proxy && npm test
 | UI, Audio & Widget | AndroidX AppCompat 1.7.0, Material Components 1.12.0, ConstraintLayout 2.2.1, RecyclerView 1.4.0, Android `TextToSpeech`, `AppWidgetProvider`, EN/ID (`values-in`) |
 | Auth & Database | Firebase Auth & Cloud Firestore (Firebase BoM 35.2.0), AndroidX Credentials 1.5.0, Google ID 1.1.1 |
 | AI Proxy | Stateless Cloudflare Worker (`workers/card00-proxy/`), Gemini multimodal/text primary + OpenAI-compatible failover |
-| Verification | `130` Android JUnit 4 unit tests (`23` suites), `8` compiled `androidTest` UI checks (`NOT RUN` headless), `18` Worker Node tests |
+| Verification | `130` Android JUnit 4 unit tests (`23` suites), `8/8` `androidTest` UI checks (`Infinix X6815B`, API 31), `18` Worker Node tests |
 
 ---
 

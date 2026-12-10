@@ -20,7 +20,7 @@
 3. **Phase 3 Hardening, Modern Tactile UI/UX & Toolchain Upgrade (`782024b`..`8034dda`):**
    - Upgraded to `Gradle 9.1.0`, `AGP 9.0.1`, `compileSdk 36`, `targetSdk 36`, `google-services 4.6.0`, `Firebase BoM 35.2.0` on JDK 17.
    - Rebuilt consistent Modern Tactile UI (`126` palette primitives -> `49` semantic `?attr/ar*` tokens: Warm Stone Light & Obsidian Dark), RGBA PNG logos, edge-to-edge Login, `clipChildren="true"`, and 5 WAV micro-interactions (`TactileFeedback`, `TactileSoundPolicy`).
-   - Added `backup_rules.xml` & `data_extraction_rules.xml`, `>= 48dp` targets, rotation state preservation, SAF Study Lock exemption, and `MainFlowsInstrumentedTest` (`8` tests compiled, `NOT RUN`).
+   - Added `backup_rules.xml` & `data_extraction_rules.xml`, `>= 48dp` targets, rotation state preservation, SAF Study Lock exemption, and `MainFlowsInstrumentedTest` (`8` UI checks).
    - Configured self-managed Firebase project (`activerepetition`) and deployed Cloudflare Worker `https://active-repetition-card00.activerepetition.workers.dev` (Version `325a7a35-7aec-4440-8551-4c46efc1a462`).
 4. **Zero-Cost (`$0`) Stretch Features (`S1`–`S5`):**
    - `S1` (`cb26f64`): On-device `.pdf`, `.pptx`, `.docx`, `.md`, `.txt` import (`DocumentTextExtractor`, XXE & ZIP-bomb guards, `0` external deps).
@@ -36,7 +36,7 @@
 - **Android Unit Tests:** **`130 / 130` PASS** across **`23` JUnit 4 suites** (`0` fail, `0` skipped)
 - **Cloudflare Worker Tests:** **`18 / 18` PASS** (deployed Version `325a7a35-7aec-4440-8551-4c46efc1a462`)
 - **Android Lint:** **`0` errors**, `228` warnings (`0` `HardcodedText`, `0` `MissingTranslation`, `0` `StringFormatMatches`, `0` `FullBackupContent`)
-- **Instrumented Tests:** `8` tests compiled (`app-debug-androidTest.apk`, `171,086` bytes, **`NOT RUN`**)
+- **Instrumented Tests:** **`8 / 8` PASS** in `6.845s` on physical **`Infinix X6815B` (Android 12 / API 31)** (`MainFlowsInstrumentedTest`, `0` fail, `0` skipped)
 - **APKs (`versionCode 8`, `versionName "2.5.0"`):**
   - `app-release.apk`: `12,228,480` bytes (`11.66 MiB`), `SHA-256 = adb4a9e51c9f4d4c419cd9a3322f1b98a7d92f2cdfedf5e00c4d5061f029367a`
   - `app-debug.apk`: `14,819,897` bytes (`14.13 MiB`), `SHA-256 = 3dd1ace6857991958b08362d5789e868a577497f2df84a120ae291b02b07b424`

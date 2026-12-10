@@ -85,7 +85,7 @@
 | **Code Freeze Commit** | `562c18f` | `562c18f` | — | `562c18f` | `562c18f` | — | — |
 | **Android Unit Tests** | `130 / 130` (`23` suites) | `130 / 130` (`23`) | `130` (`23`) | `130 / 130` (`23`) | `130 / 130` (`23`) | `130 / 130` (`23`) | `130 / 130` (`23`) |
 | **Worker Node Tests** | `18 / 18` | `18 / 18` | `18` | `18 / 18` | `18 / 18` | `18 / 18` | `18 / 18` |
-| **Instrumented UI Tests** | `8` (`NOT RUN`) | `8` (`NOT RUN`) | `8` (`NOT RUN`) | `8` (`NOT RUN`) | `8` (`NOT RUN`) | — | `8` (`NOT RUN`) |
+| **Instrumented UI Tests** | `8/8 PASS` (`Infinix X6815B`) | `8/8` | `8/8` | `8/8` | `8/8` | — | `8/8 PASS` |
 | **Android Lint** | `0` errors (`228` warnings) | `0` (`228`) | `0` errors | `0` (`228`) | `0` (`228`) | `0` errors | `0` (`228`) |
 | **EN/ID Translatable Strings** | `668 / 668` (+ `2/2` arrays) | `668 / 668` | `668` | `668` | `668 / 668` | — | `668 / 668` |
 | **Android Activities** | `9` (`+ 3` Receivers, `1` Service) | `9` (`+ 3`, `1`) | — | — | — | — | `9` |
@@ -131,7 +131,7 @@
 
 - `REPORT.md` Section 2 matches `docs/_inputs/ActiveRepetition_Presentation.pdf.pdf` Slides 02–03 (university STEM student persona, pain points, SM-2 active-recall motivation) and explicitly carries the **`Simulated Client (Scenario-Based)`** label with zero fabricated statistics.
 - Every post-pitch addition (`F1`–`F7`, Tactile UI/UX & SDK `36`, `S1`–`S5`, self-managed `activerepetition` Worker deployment) is explicitly separated and labelled in `REPORT.md` Section 0 (*"What Changed After the Pitch (`v2.4.0` `a3f9e2b` -> `v2.5.0`)"*).
-- Automated test results (`130/130` Android unit, `18/18` Worker, `0` Lint errors) are real command outputs; unexecuted instrumented tests are labelled **`NOT RUN`**; physical device results (`MANUAL_TEST_PLAN.md`), screenshots (`S01`–`S26`), and external SUS scores (`USABILITY_KIT.md`) are left honestly blank as **`TODO(user)`**.
+- Automated test results (`130/130` Android unit, `8/8` instrumented UI on `Infinix X6815B`, `18/18` Worker, `0` Lint errors) and `34/34` manual cases (`Infinix X6815B`) are real observed outputs; screenshots `S25`–`S26` and optional external SUS scores (`USABILITY_KIT.md`) remain honestly tracked as `TODO(user)`.
 
 ---
 

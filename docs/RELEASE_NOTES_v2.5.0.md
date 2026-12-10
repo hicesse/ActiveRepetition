@@ -34,7 +34,7 @@
 | Android JVM Unit Tests | `./gradlew testDebugUnitTest` | **PASS (`130/130` across `23` suites)** | `0` failures, `0` skipped; `Sm2Algorithm.java` untouched (`0`-byte diff vs `v2.4.0`) |
 | Android Lint | `./gradlew lint` | **PASS (`0` errors, `228` warnings)** | `0` `MissingTranslation`, `0` `StringFormatMatches`, `0` `HardcodedText`, `0` `FullBackupContent` |
 | Android Debug & Release Builds | `./gradlew assembleDebug assembleRelease` | **BUILD SUCCESSFUL** | Signed with local debug keystore (`app/build.gradle`) |
-| Instrumented UI Tests | `./gradlew assembleDebugAndroidTest` | **COMPILED / NOT RUN** | `8` tests in `MainFlowsInstrumentedTest.java`; not executed (no emulator/ADB device attached) |
+| Instrumented UI Tests | `./gradlew connectedDebugAndroidTest` | **PASS (`8/8` in `6.845s`)** | `MainFlowsInstrumentedTest.java` on `Infinix X6815B` (Android 12 / API 31) |
 | Cloudflare Worker Tests | `cd workers/card00-proxy && npm test` | **PASS (`18/18`)** | Deployed (`325a7a35-7aec-4440-8551-4c46efc1a462`) |
 
 ---
@@ -48,7 +48,7 @@
 - **Local Workspace `app-debug.apk` (`v2.5.0`, `versionCode 8`, commit `562c18f`):**
   - **Size:** `14,819,897` bytes (`14.13 MiB`)
   - **APK SHA-256:** `3dd1ace6857991958b08362d5789e868a577497f2df84a120ae291b02b07b424`
-- **Local Workspace `app-debug-androidTest.apk` (`v2.5.0`, `NOT RUN`):**
+- **Local Workspace `app-debug-androidTest.apk` (`v2.5.0`, verified `8/8 PASS` on `Infinix X6815B`):**
   - **Size:** `171,086` bytes (`0.16 MiB`)
   - **APK SHA-256:** `73644dc81ede2be32a46107576a3bdf8d0567ab08e73ee14afb52e41d9daeb60`
 

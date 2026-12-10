@@ -30,13 +30,13 @@
 | **S1 — Secure Document Import (`$0`)** | On-device text extraction for `.pdf`, `.pptx`, `.docx`, `.md`, and `.txt` via SAF `ACTION_OPEN_DOCUMENT` (`DocumentImportHelper`, `DocumentTextExtractor`) with ZIP-bomb, XXE, and character caps (`0` external libraries) | `+11` unit tests (`DocumentTextExtractorTest`) |
 | **S2 — AI Multimodal Photo/PDF (`$0`)** | EXIF-stripped JPEG downscaling (`<= 1280px`, `<= 900 KB`) in `StudyImageHelper` + `ImageAttachmentPolicy` for handwritten notes & scanned PDFs via Gemini multimodal Worker (`deployed`) | `+3` Android tests (`ImageAttachmentPolicyTest`), `+2` Worker tests (`18/18`) |
 | **S3 & S4 — On-Device TTS & Card Images (`$0`)** | Locale-aware `TextToSpeech` card reading in `ReviewActivity` (`CardSpeechFormatter`) + private on-device EXIF-stripped card illustrations under `filesDir/card_images/` (`CardImageStore`, zero Firebase Storage) | `+6` unit tests (`CardSpeechFormatterTest`, `CardImagePathPolicyTest`) |
-| **S5 & Hardening — Home Widget & Backup** | Resizable `4x2` `DueCardsWidgetProvider` reading local `WidgetSnapshotStore` (`zero` extra Firestore reads); Android Auto Backup / D2D exclusions, `48dp` touch targets, rotation state, and `MainFlowsInstrumentedTest` (`NOT RUN`) | `+5` unit tests (`WidgetDueSummaryTest`); **`130/130`** (`23` suites), **`0`** lint errors |
+| **S5 & Hardening — Home Widget & Backup** | Resizable `4x2` `DueCardsWidgetProvider` reading local `WidgetSnapshotStore` (`zero` extra Firestore reads); Android Auto Backup / D2D exclusions, `48dp` touch targets, rotation state, and `MainFlowsInstrumentedTest` (`8/8 PASS` on `Infinix X6815B`) | `+5` unit tests (`WidgetDueSummaryTest`); **`130/130`** unit (`23` suites), **`8/8`** UI, **`0`** lint errors |
 
 ---
 
 ## 1. Executive Summary
 
-Active Repetition is a native Android study application (`Java 17`, Cloud Firestore, SM-2 spaced repetition) designed to help university students retain technical coursework without manual scheduling overhead. Building on the `v2.4.0` course pitch while keeping `Sm2Algorithm` unchanged (`0`-byte diff), `v2.5.0` completes the product on a zero-cost infrastructure footprint: adding a full rubric card form (Difficulty radios, starring, private on-device illustrations, and `.pdf`/`.pptx`/`.docx`/`.md` import), live search/filtering with bulk Undo, a custom-Canvas Statistics dashboard, privacy-minimized text and photo Notes-to-Cards generation via a stateless Cloudflare Worker, permissionless SAF CSV import/export, on-device Text-to-Speech, an on-device due-cards Home Widget, verified non-disposable Google Sign-In, full English/Bahasa Indonesia localization, and backup hardening. Automated checks on `release/2.5.0` verify `130/130` Android unit tests (`23` suites), `18/18` Worker tests, and `0` Lint errors; physical-device testing passes `34/34` cases (`24/26` screenshots captured), with `S25`–`S26` and external SUS remaining.
+Active Repetition is a native Android study application (`Java 17`, Cloud Firestore, SM-2 spaced repetition) designed to help university students retain technical coursework without manual scheduling overhead. Building on the `v2.4.0` course pitch while keeping `Sm2Algorithm` unchanged (`0`-byte diff), `v2.5.0` completes the product on a zero-cost infrastructure footprint: adding a full rubric card form (Difficulty radios, starring, private on-device illustrations, `.pdf`/`.pptx`/`.docx`/`.md` import), live search/filtering with bulk Undo, a custom-Canvas Statistics dashboard, privacy-minimized text and photo Notes-to-Cards drafting via a stateless Cloudflare Worker, permissionless SAF CSV portability, on-device Text-to-Speech, a zero-read Home Widget, verified non-disposable Google Sign-In, full EN/ID localization, and backup hardening. Automated checks verify `130/130` unit tests (`23` suites), `8/8` instrumented UI tests, `18/18` Worker tests, and `0` Lint errors; physical-device testing passes `34/34` cases (`24/26` screenshots captured), leaving `S25`–`S26` and external SUS.
 
 ---
 
@@ -374,10 +374,10 @@ Executed directly on OpenJDK `17.0.21.1+2` / Gradle `9.1.0` / AGP `9.0.1` (`./gr
 
 [SCREENSHOT S26: Terminal Verification Output of 130/130 JUnit Tests, Lint, and 18/18 Worker Tests]
 
-### 8.2 Instrumented Android Tests (`NOT RUN`)
+### 8.2 Instrumented Android Tests (`8/8 PASS` on `Infinix X6815B`)
 
-- `app/src/androidTest/java/com/hicesse/activerepetition/MainFlowsInstrumentedTest.java` defines `8` UI instrumentation checks built solely on Android SDK `android.test.runner`/`android.test.base` (`0` new Maven dependencies).
-- Compiled cleanly via `./gradlew assembleDebugAndroidTest` (`app-debug-androidTest.apk`, `171,086` bytes), and is **explicitly reported as `NOT RUN`** because no Android emulator or physical USB device was attached to the WSL2 build host (`adb devices -l` empty).
+- `app/src/androidTest/java/com/hicesse/activerepetition/MainFlowsInstrumentedTest.java` defines `8` UI instrumentation checks built solely on Android SDK `android.test.runner`/`android.test.base` (`0` new Maven dependencies, runtime `<uses-library>` declared in `app/src/androidTest/AndroidManifest.xml`).
+- Executed directly via `./gradlew connectedDebugAndroidTest --no-daemon` over ADB Wireless Debugging on **`Infinix X6815B` (`Android 12`, API `31`)**, recording **`8 / 8 PASS` (`0` failures, `0` errors, `0` skipped, `6.845s`)** in `TEST-Infinix X6815B - 12-_app-.xml` across `testLoginScreenInflatesWithAccessibleGoogleCta`, `testStudyLockRoundTripAndUnlockFormComponents`, `testF1CardFormExposesAllRubricControls`, `testF2SubjectTasksSearchFilterChipsAndBulkBar`, `testF3StatisticsCustomViewsPopulateAccessibilityDescriptions`, `testF4NotesToCardsDisplaysPreSendPrivacyNotice`, `testF5CsvSafImplicitIntentsRequireNoStoragePermissions`, and `testF6IndonesianLocaleAndLargeFontScaleResolveCleanly`.
 
 ### 8.3 Manual Device Testing (`34/34 PASS`) & Usability Evaluation Status
 
@@ -426,7 +426,7 @@ Consistent with academic transparency approved at Gate A, an AI coding assistant
 
 ## 11. Conclusion
 
-Active Repetition `v2.5.0` delivers a complete, zero-cost (`$0`), privacy-conscious mobile spaced-repetition platform tailored to university STEM coursework. Preserving the verified `v2.4.0` SM-2 scheduling engine (`0`-byte algorithm diff), `v2.5.0` unifies full rubric form controls, bulk Undo recovery, custom-Canvas study analytics, data-minimized text/document/photo AI card drafting, permissionless SAF CSV portability, on-device Text-to-Speech, private card illustrations, a local due-cards Home Widget, verified non-disposable Google Sign-In, and full English/Bahasa Indonesia localization across nine Activities. Automated checks (`130/130` Android unit tests, `18/18` Worker tests, `0` Lint errors) and physical-device verification (`34/34` manual cases on `Infinix_X6815B`, `v2.5.0` fork Release live) pass cleanly, leaving only `S25`–`S26` captures and optional external SUS collection for submission.
+Active Repetition `v2.5.0` delivers a complete, zero-cost (`$0`), privacy-conscious mobile spaced-repetition platform tailored to university STEM coursework. Preserving the verified `v2.4.0` SM-2 scheduling engine (`0`-byte diff), `v2.5.0` unifies full rubric form controls, bulk Undo recovery, custom-Canvas analytics, data-minimized text/document/photo AI drafting, permissionless SAF CSV portability, on-device Text-to-Speech, private card illustrations, a zero-read Home Widget, verified Google Sign-In, and EN/ID localization across nine Activities. Automated checks (`130/130` unit, `8/8` instrumented UI, `18/18` Worker, `0` Lint errors) and physical-device verification (`34/34` manual cases on `Infinix X6815B`, `v2.5.0` fork Release live) pass cleanly, leaving only `S25`–`S26` captures and optional external SUS collection.
 
 ---
 
@@ -444,7 +444,7 @@ Active Repetition `v2.5.0` delivers a complete, zero-cost (`$0`), privacy-consci
 | :--- | :---: | :--- | :--- |
 | `app-release.apk` | `12,228,480` bytes (`11.66 MiB`) | `adb4a9e51c9f4d4c419cd9a3322f1b98a7d92f2cdfedf5e00c4d5061f029367a` | Signed by `CN=Android Debug` (`SHA-256: f558ed922d6e3de1d2d7a620aa7bce2993fb7f1c3a6d35bed189eb3555275357`) |
 | `app-debug.apk` | `14,819,897` bytes (`14.13 MiB`) | `3dd1ace6857991958b08362d5789e868a577497f2df84a120ae291b02b07b424` | Debuggable APK for physical device testing |
-| `app-debug-androidTest.apk` | `171,086` bytes (`0.16 MiB`) | `73644dc81ede2be32a46107576a3bdf8d0567ab08e73ee14afb52e41d9daeb60` | `8` tests (`MainFlowsInstrumentedTest`, `NOT RUN`) |
+| `app-debug-androidTest.apk` | `171,086` bytes (`0.16 MiB`) | `73644dc81ede2be32a46107576a3bdf8d0567ab08e73ee14afb52e41d9daeb60` | **`8/8 PASS`** on `Infinix X6815B` (`Android 12`, API `31`, `6.845s`) |
 
 ---
 

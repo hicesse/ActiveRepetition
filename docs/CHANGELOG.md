@@ -56,7 +56,7 @@ All notable changes to **Active Repetition** are documented in this file.
 
 ### Testing
 - **Android Unit Tests (`./gradlew testDebugUnitTest`):** `130/130` passing across `23` JUnit 4 suites (`0` failures, `0` skipped), up from `68/68` (`11` suites) at `v2.4.0`.
-- **Android Instrumented Tests (`./gradlew assembleDebugAndroidTest`):** `8` UI/flow tests compiled in `MainFlowsInstrumentedTest.java` (`NOT RUN` — no emulator/ADB device attached in WSL2).
+- **Android Instrumented Tests (`./gradlew connectedDebugAndroidTest`):** `8/8` PASS (`0` failures, `0` skipped, `6.845s`) in `MainFlowsInstrumentedTest.java` on physical `Infinix X6815B` (Android 12 / API 31), with runtime `<uses-library android:name="android.test.runner" />` declared in `app/src/androidTest/AndroidManifest.xml`.
 - **Android Lint (`./gradlew lint`):** `0` errors (`228` warnings; `0` `MissingTranslation`, `0` `ExtraTranslation`, `0` `StringFormatMatches`, `0` `HardcodedText`, `0` `FullBackupContent`).
 - **Cloudflare Worker (`npm test`):** `18/18` Node tests passing (up from `12/12` at `v2.4.0`).
 
