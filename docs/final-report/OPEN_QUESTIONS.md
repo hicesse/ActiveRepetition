@@ -32,11 +32,11 @@ Tracks resolved Gate decisions and remaining `TODO(user)` items across phases.
 
 1. **Published Firestore Rules (`S24`) & Console Collections (`S23`):**
    - **CAPTURED** in `docs/_inputs/screenshots/S23.png` and `S24.png` (`activerepetition` Firebase Console).
-2. **`TODO(user)` — Remaining Screenshots (`S25`–`S26`) & Manual Test Log (`MANUAL_TEST_PLAN.md`):**
-   - `S01`–`S24` (`24/26`) are **CAPTURED** (`docs/_inputs/screenshots/S01.png`–`S24.png`). Remaining: record `TC-01`–`TC-34` results in [`MANUAL_TEST_PLAN.md`](MANUAL_TEST_PLAN.md) and save `S25` (GitHub Release UI) & `S26` (Terminal verification output) per [`SCREENSHOTS.md`](SCREENSHOTS.md).
+2. **Physical Device Manual Tests (`34/34 PASS`) & Remaining Captures (`S25`–`S26`):**
+   - **`TC-01`–`TC-34` (`34/34 PASS`)** verified on `Infinix_X6815B` (`2026-12-10`, [`MANUAL_TEST_PLAN.md`](MANUAL_TEST_PLAN.md)); screenshots **`S01`–`S24` (`24/26`) are `CAPTURED`**. Only `S25` (GitHub Release UI) and `S26` (Terminal output) remain `TODO(user)`.
 3. **`TODO(user)` — External Usability Run (`USABILITY_KIT.md`):**
    - Either run the 15-minute task script + Brooke (1996) SUS questionnaire with `3–5` participants and enter real scores, or keep the plain statement in [`REPORT.md`](REPORT.md) that no external participant study was conducted (Internal Team Heuristic Review only).
 4. **`TODO(user)` — Team Member Confirmation (Section 2 Contribution Rules):**
    - Confirm whether any additional member-specific notes exist beyond the pitch roles table and `git shortlog -sne` facts (`REPORT.md` Section `9.2`).
-5. **Published Fork Release (`v2.5.0`) & Open PR on `hicesse/ActiveRepetition`:**
-   - Tag `v2.5.0` and Release (`https://github.com/muhammadghiffari/ActiveRepetition/releases/tag/v2.5.0`, `ActiveRepetition-v2.5.0.apk`, `SHA-256: adb4a9e51c9f4d4c419cd9a3322f1b98a7d92f2cdfedf5e00c4d5061f029367a`) are published; Pull Request `release/2.5.0 -> main` on `hicesse/ActiveRepetition` awaits `@hicesse` review/merge (`origin/main` remains untouched due to branch & tag protection).
+5. **Published Fork Release (`v2.5.0`) & Open PR #2 on `hicesse/ActiveRepetition`:**
+   - Tag `v2.5.0`, APK Release (`https://github.com/muhammadghiffari/ActiveRepetition/releases/tag/v2.5.0`), and repository metadata (Description, Website, 12 Topics) are live on `muhammadghiffari/ActiveRepetition`; PR `#2` (`https://github.com/hicesse/ActiveRepetition/pull/2`) awaits `@hicesse` merge.
